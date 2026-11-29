@@ -16455,7 +16455,12 @@ function diskMatches(handle, expected) {
   };
 }
 
+var saveWaiting = false;   // salvataggio in attesa della cartella (lenta)
 async function save() {
+  if (saveWaiting) {
+    toast('Il salvataggio di prima aspetta ancora la cartella: le modifiche nuove si salvano dopo.', 'info');
+    return false;
+  }
   if (!current || loading || fileActionBusy) return false;
   flushMark();
   if (!dirty) {
@@ -16477,7 +16482,7 @@ async function save() {
   let waiting = false, created = null;
   const waitTimer = setTimeout(() => {
     if (!loading) return;
-    waiting = true;
+    waiting = saveWaiting = true;
     workspace.inert = false;
     $('status').textContent = 'In attesa della cartella… puoi continuare a scrivere';
   }, 4000);
@@ -16574,6 +16579,7 @@ async function save() {
     return false;
   } finally {
     clearTimeout(waitTimer);
+    saveWaiting = false;
     workspace.inert = false;
     loading = false;
     updateSaveButton();
@@ -34040,7 +34046,12 @@ function lockable(path) {
 async function lockFolder(directory, create) {
   if (!directory) return null;
   if (create && await directory.queryPermission?.({ mode: 'readwrite' }) !== 'granted') return null;
-  try { return await directory.getDirectoryHandle(lockFolderName, { create }); } catch { return null; }
+  // Scrittura concessa ma .itaca-locks non si crea (permessi diversi sulla cartella di rete):
+  // l'errore arriva ad acquireLock, che lo dice. Senza questo il blocco mancava in silenzio.
+  try { return await directory.getDirectoryHandle(lockFolderName, { create }); } catch (error) {
+    if (create) throw error;
+    return null;
+  }
 }
 
 async function readLock(path, directory = root) {
@@ -39044,6 +39055,7 @@ function checkpointDraft(force = false) {
     sequence: ++draftSequence, path: current, text: dirty ? getMarkdown() : original, original, clean: !dirty,
     editing: editingEnabled, source: sourceMode, importedFolderName, pendingNewDocument,
     tabs, textDrafts: checkpointTextDrafts(tabs), textFiles: [...(textDraftsByDoc.get(current) || [])],
+    order: Array.isArray(docTabs) ? docTabs.map(tab => tab.path) : [],
   };
   try {
     if (!draftId) {
@@ -39153,7 +39165,15 @@ async function restoreDraft() {
     record.draft = { ...tab.draft, images: extra?.images || [], textFiles: Array.isArray(tab.draft.textFiles) ? tab.draft.textFiles : [] };
     docTabs.push(record);
   }
-  if (tabs.length) renderDocTabs();
+  if (tabs.length) {
+    // Le schede nell'ordine di prima (quella attiva compresa).
+    const order = Array.isArray(latest.order) ? latest.order : [];
+    const rank = tab => order.includes(tab.path) ? order.indexOf(tab.path) : order.length;
+    const active = docTabs[activeTab];
+    docTabs.sort((a, b) => rank(a) - rank(b));
+    activeTab = docTabs.indexOf(active);
+    renderDocTabs();
+  }
   renderTree();
   toast(tabs.length ? 'Bozze recuperate (' + (tabs.length + (latest.clean ? 0 : 1)) + ' documenti). Premi Salva in ognuno per conservare le modifiche.'
     : 'Bozza recuperata. Premi Salva per conservare le modifiche nel documento.');
@@ -40107,16 +40127,18 @@ async function refreshDraftsState() {
   if (same) $('saveFolder').hidden = true;
   // Bozze scelte prima che si controllasse anche l'altro verso: una cartella che contiene una
   // cartella condivisa non è «solo tua». Una volta per cartella.
-  if (same && !draftsSharedChecked.has(folder)) {
-    draftsSharedChecked.add(folder);
-    const shared = await sharedFolderContaining(folder).catch(() => null);
+  if (same) {
+    let check = draftsSharedChecked.get(folder);
+    const first = !check;
+    if (first) draftsSharedChecked.set(folder, check = sharedFolderContaining(folder).catch(() => null));
+    const shared = await check;
     if (shared && root === folder && token === draftsCheck) {
       $('draftsBadge').hidden = true;
-      toast('Le bozze sono nella cartella «' + folder.name + '», che contiene «' + shared.name + '»: quella parte la vedono anche gli altri. Scegli in Impostazioni › File una cartella solo tua.', 'warning');
+      if (first) toast('Le bozze sono nella cartella «' + folder.name + '», che contiene «' + shared.name + '»: quella parte la vedono anche gli altri. Scegli in Impostazioni › File una cartella solo tua.', 'warning');
     }
   }
 }
-var draftsSharedChecked = new WeakSet();
+var draftsSharedChecked = new WeakMap();   // cartella delle bozze → Promise(cartella condivisa che contiene, o null)
 function syncDraftsSetting() {
   const box = $('setDrafts');
   if (!box) return;
