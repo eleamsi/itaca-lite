@@ -307,6 +307,8 @@
 .cmp-menu-item.active { background: var(--hover); }
 .cmp-menu-item[aria-selected='true'] { background: var(--tint); }
 .cmp-menu-item > .icon { width: 16px; height: 16px; color: var(--muted); }
+.cmp-menu-paste { margin-bottom: 4px; border: 1px dashed color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.cmp-menu-paste > .icon { color: var(--accent-text); }
 .cmp-menu-text { display: grid; min-width: 0; line-height: 1.35; }
 .cmp-menu-text b { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; font: 600 13px/1.35 var(--sans); white-space: nowrap; text-overflow: ellipsis; }
 .cmp-menu-text small { overflow: hidden; color: var(--muted); font-size: 11.5px; white-space: nowrap; text-overflow: ellipsis; }
@@ -345,6 +347,9 @@
 .cmp-code { min-width: 0; padding: 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; color: var(--ink); }
 .cmp-view.nowrap .cmp-code { overflow: hidden; white-space: pre; overflow-wrap: normal; }
 .cmp-view.nowrap .cmp-text { display: inline-block; transform: translateX(calc(var(--cmp-x, 0px) * -1)); }
+/* Migliaia di righe: senza a capo ogni riga è alta una riga, quindi il browser può saltare
+   stile e disegno di quelle fuori vista (spostare --cmp-x ricalcola solo le righe visibili). */
+.cmp-view.nowrap .cmp-row { content-visibility: auto; contain-intrinsic-size: auto 1lh; }
 .cmp-probe { position: absolute; visibility: hidden; white-space: pre; }
 .cmp-row.change > .cmp-code { background: color-mix(in srgb, var(--cmp-change) 10%, transparent); }
 .cmp-row.del > .cmp-code:nth-child(2) { background: color-mix(in srgb, var(--cmp-del) 10%, transparent); }
@@ -2683,6 +2688,22 @@ body:has(.radio-panel.attached.below) .audio-dock.radio-open { border-radius: 14
 .code-title ~ .code-actions { margin-left: 0; }
 /* Controllo ortografico: tratteggio rosso sotto le parole sbagliate. */
 :is(.editor, .editor *, .source)::spelling-error { text-decoration: underline dotted #e5484d; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+/* Password: `testo`{ .password }. In Modifica si vedono (con il lucchetto); in Lettura, nelle
+   colonne affiancate e in presentazione, con «Oscura password», diventano puntini di larghezza
+   fissa (la lunghezza non si indovina). Clic = mostra quella sola. Non in stampa: il PDF
+   sostituisce già il testo, se scelto nelle opzioni. */
+code[data-ext-secret] { border-style: dashed !important; border-color: color-mix(in srgb, var(--accent) 45%, var(--line)) !important; }
+code[data-ext-secret]::before { content: ''; display: inline-block; width: .95em; height: .95em; margin-right: .3em; vertical-align: -.12em; background: var(--accent-text); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='10.5' width='15' height='10' rx='2.5'/%3E%3Cpath d='M8 10.5V7.5a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='10.5' width='15' height='10' rx='2.5'/%3E%3Cpath d='M8 10.5V7.5a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center / contain no-repeat; opacity: .75; }
+@media screen {
+  :root[data-secrets='hidden'] code[data-ext-secret]:not([data-revealed]):not([contenteditable='true'] code) { position: relative; display: inline-block; width: 7.8em; overflow: hidden; line-height: 1.2; vertical-align: middle; white-space: nowrap; color: transparent !important; user-select: none; cursor: pointer; }
+  :root[data-secrets='hidden'] code[data-ext-secret]:not([data-revealed]):not([contenteditable='true'] code) * { color: transparent !important; }
+  :root[data-secrets='hidden'] code[data-ext-secret]:not([data-revealed]):not([contenteditable='true'] code)::after { content: '••••••••'; position: absolute; inset: 0 0 0 1.6em; display: flex; align-items: center; color: var(--copy); letter-spacing: .1em; }
+  :root[data-secrets='hidden'] code[data-ext-secret]:not([data-revealed]):not([contenteditable='true'] code):hover { background: var(--hover); }
+  code[data-ext-secret][data-revealed] { cursor: pointer; }
+}
+.status-bar #secretsToggle[aria-pressed='true'] .icon, #secretsToggle[aria-pressed='true'] .icon { color: var(--accent-text); }
+.editor :is(code, kbd, pre, [data-ext='netpath'], [data-ext='math'], [data-ext-raw]) ::spelling-error,
+.editor :is(code, kbd, pre, [data-ext='netpath'], [data-ext='math'], [data-ext-raw])::spelling-error { text-decoration: none; }
 .code-actions { display: inline-flex; flex: none; align-items: center; gap: 6px; margin-left: auto; }
 .code-actions > [hidden] { display: none; }
 .code-actions > button { flex: none; white-space: nowrap; }
@@ -4175,6 +4196,7 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
               <button type="button" data-cmd="insertOrderedList" title="Elenco numerato" aria-label="Elenco numerato"><i class="icon i-numbered" aria-hidden="true"></i></button>
               <button type="button" id="check" title="Casella da spuntare" aria-label="Casella da spuntare" aria-pressed="false"><i class="icon i-checklist" aria-hidden="true"></i></button>
               <button type="button" id="code" title="Codice in linea" aria-label="Codice in linea" aria-pressed="false"><i class="icon i-code" aria-hidden="true"></i></button>
+              <button type="button" id="secret" title="Password: il testo selezionato si oscura in Lettura, in presentazione e nelle esportazioni (Alt + O mostra o nasconde)" aria-label="Segna come password" aria-pressed="false"><i class="icon i-lock" aria-hidden="true"></i></button>
               <button type="button" id="codeBlock" title="Blocco di codice" aria-label="Blocco di codice"><i class="icon i-code-block" aria-hidden="true"><i class="icon i-code"></i></i></button>
             </div>
             <div class="tools" role="group" aria-label="Inserisci nel documento">
@@ -4263,6 +4285,7 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
           <button type="button" class="icon-button sd-toggle" id="statusMore" aria-expanded="false" aria-controls="statusDrawerItems" aria-label="Altri comandi" title="Radio, cestino, segnalazioni, glossario e impostazioni"><i class="icon i-chevron" aria-hidden="true"></i></button>
         </div>
         <button type="button" class="events-chip" id="eventsButton" aria-label="Conto alla rovescia" aria-haspopup="dialog" aria-expanded="false" aria-controls="eventsPanel"><i class="icon i-calendar" aria-hidden="true"></i></button>
+        <button type="button" class="icon-button" id="secretsToggle" aria-label="Oscura le password" aria-pressed="true" title="Password oscurate (Alt + O)"><i class="icon i-eye-off" aria-hidden="true"></i></button>
         <button type="button" class="icon-button theme-toggle" id="themeToggle" aria-label="Tema scuro" aria-pressed="false" title="Tema scuro"><i class="icon i-theme" aria-hidden="true"></i></button>
       </footer>
     </main>
@@ -4528,7 +4551,7 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
             <input type="checkbox" class="switch" id="setAutoPair" name="autoPair">
           </div>
           <div class="set-row" data-keywords="ortografia correttore controllo ortografico errori parole sbagliate sottolineate dizionario">
-            <label class="set-label" for="setSpellcheck"><b>Controllo ortografico</b><small>Sottolinea in rosso, con un tratteggio, le parole sbagliate mentre scrivi (in Modifica e nel Markdown). Usa il dizionario del browser: clic destro su una parola per le correzioni</small></label>
+            <label class="set-label" for="setSpellcheck"><b>Controllo ortografico</b><small>Sottolinea in rosso, con un tratteggio, le parole sbagliate mentre scrivi (in Modifica e nel Markdown). Usa il dizionario del browser: clic destro su una parola per le correzioni. Se segna come sbagliate le parole italiane, aggiungi l'italiano nel browser (Chrome ed Edge: Impostazioni › Lingue › Controllo ortografico)</small></label>
             <input type="checkbox" class="switch" id="setSpellcheck" name="spellcheck">
           </div>
         </div>
@@ -4537,6 +4560,10 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
           <div class="set-row">
             <label class="set-label" for="setTableTools"><b>Ordina e filtra le tabelle</b><small>In Lettura un clic sull’intestazione ordina la colonna e le tabelle lunghe hanno una casella per filtrare le righe. Il documento non cambia</small></label>
             <input type="checkbox" class="switch" id="setTableTools" name="tableTools">
+          </div>
+          <div class="set-row" data-keywords="password segreto segreti oscura nascondi puntini chiavi credenziali condivisione schermo">
+            <label class="set-label" for="setHideSecrets"><b>Oscura le password</b><small>Il testo segnato come password (pulsante col lucchetto in Modifica) in Lettura e in presentazione si vede come ••••••••: un clic mostra quella sola. <span class="mod-key">Alt</span> + O le mostra o le nasconde tutte</small></label>
+            <input type="checkbox" class="switch" id="setHideSecrets" name="hideSecrets">
           </div>
         </div>
       </section>
@@ -15858,7 +15885,7 @@ function mdText(text) {
 }
 function dest(s){return String(s||'').replace(/ /g,'%20').replace(/\(/g,'%28').replace(/\)/g,'%29').replace(/[\r\n]/g,'')}
 function styleWrap(n,s){const styles=[];if(n.style.color)styles.push('color:'+n.style.color);if(n.style.backgroundColor)styles.push('background-color:'+n.style.backgroundColor);if(n.style.fontSize)styles.push('font-size:'+n.style.fontSize);if(n.tagName==='FONT'){if(n.getAttribute('color')&&!n.style.color)styles.push('color:'+n.getAttribute('color'));const size=n.getAttribute('size');if(size)styles.push('font-size:'+([0,10,13,16,18,24,32,48][+size]||16)+'px')}if(n.style.fontWeight==='bold'||n.style.fontWeight==='700')s='**'+s+'**';if(n.style.fontStyle==='italic')s='*'+s+'*';if(n.style.textDecoration==='underline')s='<u>'+s+'</u>';if(n.style.textDecoration==='line-through')s='~~'+s+'~~';return styles.length?'<span style="'+escapeHtml(styles.join(';'))+'">'+s+'</span>':s}
-function inline(n){if(n.nodeType===3){const t=mdText(n.data);return /!$/.test(t)&&n.nextSibling?.nodeType===1&&n.nextSibling.tagName==='A'&&!n.nextSibling.dataset.wiki?t.slice(0,-1)+'\\!':t}if(n.nodeType!==1||n.hasAttribute('data-code-chrome'))return '';if(n.hasAttribute('data-ext-raw'))return n.dataset.extRaw;const tag=n.tagName;let s=[...n.childNodes].map(inline).join('');const extended=extendedInlineMarkdown(n,s);if(extended!==undefined)return extended;const wrap=(a,b=a)=>s.trim()?s.replace(/^(\s*)([\s\S]*?)(\s*)$/,(m,x,y,z)=>x+a+y+b+z):s;switch(tag){case 'BR':return '<br>';case 'B':case 'STRONG':return styleWrap(n,wrap('**'));case 'EM':case 'I':return styleWrap(n,wrap('*'));case 'S':case 'STRIKE':case 'DEL':return wrap('~~');case 'U':return wrap('<u>','</u>');case 'SUP':case 'SUB':case 'SMALL':case 'SAMP':case 'VAR':return '<'+tag.toLowerCase()+'>'+s+'</'+tag.toLowerCase()+'>';case 'CODE':{const t=n.textContent;if(!t)return '';const fence='`'.repeat(Math.max(1,...(t.match(/`+/g)||[]).map(x=>x.length+1)));return fence+(/(^`|`$|^ | $)/.test(t)?' '+t+' ':t)+fence}case 'A':if(n.dataset.extAnchor!==undefined&&!n.dataset.href&&!n.getAttribute('href'))return '<a id="'+escapeHtml(n.dataset.extAnchor)+'">'+s+'</a>';if(n.dataset.wiki){const alias=n.textContent;return '[['+n.dataset.wiki+(alias!==n.dataset.wiki?'|'+alias:'')+']]'}return '['+s+']('+dest(n.dataset.href||n.getAttribute('href'))+(n.dataset.extTitle?' "'+n.dataset.extTitle.replace(/["\\]/g,'\\$&')+'"':'')+')';case 'IMG':return imageMarkdown(n);case 'INPUT':return n.hasAttribute('data-task-checkbox')?(n.checked?'[x]':'[ ]'):'<input type="checkbox"'+(n.checked?' checked':'')+'>';case 'DIV':case 'P':return styleWrap(n,s);default:return styleWrap(n,s)}}
+function inline(n){if(n.nodeType===3){const t=mdText(n.data);return /!$/.test(t)&&n.nextSibling?.nodeType===1&&n.nextSibling.tagName==='A'&&!n.nextSibling.dataset.wiki?t.slice(0,-1)+'\\!':t}if(n.nodeType!==1||n.hasAttribute('data-code-chrome'))return '';if(n.hasAttribute('data-ext-raw'))return n.dataset.extRaw;const tag=n.tagName;let s=[...n.childNodes].map(inline).join('');const extended=extendedInlineMarkdown(n,s);if(extended!==undefined)return extended;const wrap=(a,b=a)=>s.trim()?s.replace(/^(\s*)([\s\S]*?)(\s*)$/,(m,x,y,z)=>x+a+y+b+z):s;switch(tag){case 'BR':return '<br>';case 'B':case 'STRONG':return styleWrap(n,wrap('**'));case 'EM':case 'I':return styleWrap(n,wrap('*'));case 'S':case 'STRIKE':case 'DEL':return wrap('~~');case 'U':return wrap('<u>','</u>');case 'SUP':case 'SUB':case 'SMALL':case 'SAMP':case 'VAR':return '<'+tag.toLowerCase()+'>'+s+'</'+tag.toLowerCase()+'>';case 'CODE':{const t=n.textContent;if(!t)return '';const fence='`'.repeat(Math.max(1,...(t.match(/`+/g)||[]).map(x=>x.length+1)));return fence+(/(^`|`$|^ | $)/.test(t)?' '+t+' ':t)+fence+(n.dataset.extSecret||'')}case 'A':if(n.dataset.extAnchor!==undefined&&!n.dataset.href&&!n.getAttribute('href'))return '<a id="'+escapeHtml(n.dataset.extAnchor)+'">'+s+'</a>';if(n.dataset.wiki){const alias=n.textContent;return '[['+n.dataset.wiki+(alias!==n.dataset.wiki?'|'+alias:'')+']]'}return '['+s+']('+dest(n.dataset.href||n.getAttribute('href'))+(n.dataset.extTitle?' "'+n.dataset.extTitle.replace(/["\\]/g,'\\$&')+'"':'')+')';case 'IMG':return imageMarkdown(n);case 'INPUT':return n.hasAttribute('data-task-checkbox')?(n.checked?'[x]':'[ ]'):'<input type="checkbox"'+(n.checked?' checked':'')+'>';case 'DIV':case 'P':return styleWrap(n,s);default:return styleWrap(n,s)}}
 function listMD(n){let k=n.hasAttribute('start')?n.start:1,spread=false;const items=[...n.children].filter(x=>x.tagName==='LI').map(li=>{const lead=n.tagName==='OL'?(k++)+'. ':'- ';const loose=looseListItem(li);if(loose!==undefined){spread=true;return lead+loose.replace(/^\[([x ])\]\s*/,'[$1] ').split('\n').map((x,i)=>i&&x?' '.repeat(Math.max(4,lead.length))+x:x).join('\n')}let s='',nested=[];for(const c of li.childNodes){if(c.nodeType===1&&['UL','OL'].includes(c.tagName))nested.push(listMD(c));else if(c.nodeType===1&&c.tagName==='PRE')s+=(s?'\n\n':'')+block(c);else if(c.nodeType===1&&['P','DIV'].includes(c.tagName))s+=(s?'\n':'')+inline(c);else s+=inline(c)}s=s.replace(/^\[([x ])\]\s*/, '[$1] ');return lead+s.trim().replace(/\n/g,'\n'+' '.repeat(lead.length))+(nested.length?'\n'+nested.join('\n').split('\n').map(x=>x?' '.repeat(Math.max(4,lead.length))+x:x).join('\n'):'')});return items.join(spread?'\n\n':'\n')}
 function tableMD(n){const rows=readTableRows(n);if(!rows.length)return '';if(rows.some(r=>[...r.cells].some(c=>c.colSpan>1||c.rowSpan>1)))return tableHtmlMarkdown(rows);const width=Math.max(...rows.map(r=>r.cells.length));const v=rows.map(r=>Array.from({length:width},(_,i)=>r.cells[i]?inline(r.cells[i]).trim().replace(/^(?:<br>)+$/,'').replace(/\|/g,'\\|').replace(/\n/g,'<br>'):''));const line=a=>'| '+a.join(' | ')+' |';return [line(v[0]),line(Array.from({length:width},(_,i)=>{const a=rows[0].cells[i]?.style.textAlign;return a==='center'?':---:':a==='right'?'---:':a==='left'?':---':'---'})),...v.slice(1).map(line)].join('\n')}
 function block(n){if(n.nodeType===3)return mdText(n.data).trim();if(n.nodeType!==1)return '';const tag=n.tagName;if(n.hasAttribute('data-code-chrome'))return '';if(n.hasAttribute('data-ext-raw'))return n.dataset.extRaw;if(n.dataset.ext||tag==='DL'){const extended=extendedBlockMarkdown(n);if(extended!==undefined)return extended}if(tag==='BLOCKQUOTE'&&n.dataset.callout)return calloutMarkdown(n);if(tag==='DETAILS')return detailsMarkdown(n);if(/^H[1-6]$/.test(tag))return '#'.repeat(+tag[1])+' '+inline(n).trim();if(tag==='UL'||tag==='OL')return listMD(n);if(tag==='TABLE')return tableMD(n);if(tag==='HR')return '---';if(tag==='PRE'){const code=n.querySelector('code')||n,t=codeBlockText(n);const fence='`'.repeat(Math.max(3,...(t.match(/`+/g)||[]).map(x=>x.length+1)));return fence+codeLanguage(code)+(code.dataset?.extInfo?' '+code.dataset.extInfo:'')+'\n'+t+'\n'+fence}if(tag==='BLOCKQUOTE')return blocks(n).split('\n').map(x=>'> '+x).join('\n');if((tag==='DIV'||tag==='P')&&[...n.children].some(x=>/^(P|DIV|H[1-6]|UL|OL|TABLE|PRE|BLOCKQUOTE|DETAILS)$/.test(x.tagName)))return blocks(n);return inline(n).trim().replace(/^(?:<br>)+$/,'')}
@@ -19525,6 +19552,7 @@ const settingChoices = {
   tableTools: [true, false],
   autoPair: [false, true],
   spellcheck: [false, true],
+  hideSecrets: [true, false],
   openDocs: ['single', 'tabs', 'stack'],
   updateCheck: ['startup', 'manual'],
   diagramTheme: ['simple', 'min', 'sketch', 'kennedy', 'atlas', 'auto'],
@@ -19535,7 +19563,7 @@ const paperWidths = { narrow: '700px', medium: '860px', wide: '1100px', full: '1
 // documento, sta nel loro stesso angolo. panelOrder = ordine tra quelli nello stesso posto.
 const panelKeys = ['outline', 'backlinks', 'graph'];
 const panelPlaceNames = ['sidebar', 'top-right', 'bottom-right', 'top-left', 'bottom-left'];
-const defaultSettings = { docFont: 'serif', paperWidth: 'medium', openMode: 'read', autosave: 0, deleteConfirm: 'double', attachmentTrash: true, deleteToTrash: true, showDeadlines: true, showEvents: true, showTimer: true, updateLinks: true, quickInsert: false, treeLabels: 'name', treeOrder: 'title', liveMarkdown: true, tableTools: true, autoPair: false, spellcheck: false, openDocs: 'single', updateCheck: 'startup', pdfAsk: true, showOutline: true, showBacklinks: false, sidebarSide: 'left', showGraph: true, graphScope: 'local', graphTags: false, showSimilar: true, critters: 'off', crittersSize: 'normal', audioPlayer: 'docked', radio: true, diagramTheme: 'simple',
+const defaultSettings = { docFont: 'serif', paperWidth: 'medium', openMode: 'read', autosave: 0, deleteConfirm: 'double', attachmentTrash: true, deleteToTrash: true, showDeadlines: true, showEvents: true, showTimer: true, updateLinks: true, quickInsert: false, treeLabels: 'name', treeOrder: 'title', liveMarkdown: true, tableTools: true, autoPair: false, spellcheck: false, hideSecrets: true, openDocs: 'single', updateCheck: 'startup', pdfAsk: true, showOutline: true, showBacklinks: false, sidebarSide: 'left', showGraph: true, graphScope: 'local', graphTags: false, showSimilar: true, critters: 'off', crittersSize: 'normal', audioPlayer: 'docked', radio: true, diagramTheme: 'simple',
   brandSize: 'normal', brandTarget: 'both', versionPlacement: 'below', logoMotion: true, welcomePage: true, dashboard: true, startView: 'document',
   navPlacement: 'sidebar', navCorner: 'top-right', graphPlacement: 'document', graphCorner: 'top-right', panelOrder: [...panelKeys] };
 const settings = structuredClone(defaultSettings);
@@ -19569,6 +19597,7 @@ function storeSetting(key, value) {
 
 function applyAppearance() {
   applySpellcheck();
+  applySecretsState();
   if (preferredPalette === 'laguna') delete document.documentElement.dataset.palette;
   else document.documentElement.dataset.palette = preferredPalette;
   applyTheme();
@@ -19647,6 +19676,7 @@ function syncSettings() {
   settingsForm.tableTools.checked = settings.tableTools;
   settingsForm.autoPair.checked = settings.autoPair;
   settingsForm.spellcheck.checked = settings.spellcheck;
+  settingsForm.hideSecrets.checked = settings.hideSecrets;
   settingsForm.pdfAsk.checked = settings.pdfAsk;
   settingsForm.pdfTitle.checked = pdfOptions.title;
   settingsForm.pdfDate.value = pdfOptions.date;
@@ -19943,7 +19973,7 @@ $('settingsReset').onclick = async () => {
   preferredPalette = 'laguna';
   preferredTheme = null;
   textScale = 100;
-  pdfOptions = { title: true, date: 'none', path: false, pageNumbers: true };
+  pdfOptions = { title: true, date: 'none', path: false, pageNumbers: true, tags: false, secrets: true };
   applyTheme();
   applyAppearance();
   setCritters(settings.critters, settings.crittersSize);
@@ -20682,6 +20712,7 @@ settingsForm.addEventListener('change', event => {
     }
     if (name === 'quickInsert' && !settings.quickInsert) closeTreeWarp(false);
     if (name === 'spellcheck') applySpellcheck();
+    if (name === 'hideSecrets') applySecretsState();
     if (name === 'treeLabels' || name === 'treeOrder') renderTree();
     if (name === 'deleteToTrash') $('deleteConfirmRow').hidden = settings.deleteToTrash;
     if (name === 'treeLabels') syncTitleViews();
@@ -20714,6 +20745,7 @@ settingsForm.addEventListener('change', event => {
     if (heldLock) beatLock();
   } else if (name.startsWith('pdf')) {
     pdfOptions = {
+      ...pdfOptions,
       title: settingsForm.pdfTitle.checked,
       date: settingsForm.pdfDate.value,
       path: settingsForm.pdfPath.checked,
@@ -21144,6 +21176,7 @@ const shortcutGroups = [
     ['Passa da Lettura a Modifica e viceversa', 'Mod E'],
     ['Panoramica della cartella / di nuovo per tornare ai documenti', 'Alt P'],
     ['Presenta il documento (a schermo intero, una sezione alla volta)', 'Mod Enter'],
+    ['Mostra o nascondi le password (Lettura e presentazione)', 'Alt O'],
     ['Chiudi il documento (la scheda o la colonna attiva)', 'Alt W'],
     ['Chiudi tutti i documenti', 'Alt Shift W'],
     ['Cambia l’ordine di schede e colonne (scheda o dorso)', 'trascina'],
@@ -21178,6 +21211,7 @@ const shortcutGroups = [
     ['Schermo nero (un tasto qualsiasi per tornare)', 'B'],
     ['Puntatore laser sì / no', 'L'],
     ['Tema della presentazione: come Itaca, chiaro, scuro', 'T'],
+    ['Mostra o nascondi le password', 'O'],
     ['Esci dalla presentazione', 'Esc'],
   ]],
   ['Confronto affiancato', [
@@ -21302,6 +21336,7 @@ const glossaryMarkdown = [
     ['Paragrafi e a capo', 'Una riga vuota separa i paragrafi. Per andare a capo nello stesso paragrafo termina la riga con \\ oppure con due spazi.', 'Primo paragrafo.\n\nSecondo paragrafo,\\\nsulla riga successiva.'],
     ['Grassetto, corsivo, barrato', 'Asterischi singoli o doppi intorno al testo; due tilde per barrarlo.', '**grassetto**, *corsivo*, ***entrambi***, ~~barrato~~'],
     ['Codice in linea', 'Tra accenti gravi: il testo resta com’è, in carattere a spaziatura fissa.', 'Apri il file `mkdocs.yml`.'],
+    ['Password', 'Codice in linea seguito da { .password }: in Lettura, in presentazione e nelle esportazioni (se scelto) si vede come ••••••••; un clic la mostra, Alt/⌥ + O le mostra o nasconde tutte. In Modifica: pulsante col lucchetto. In MkDocs resta codice con la classe password (serve attr_list).', 'Utente `admin`, password `Pa$$w0rd!`{ .password }'],
     ['Caratteri speciali', 'Una barra rovesciata davanti a un simbolo lo mostra così com’è invece di formattare.', '\\*non corsivo\\*, \\# non è un titolo'],
   ]],
   ['Elenchi e citazioni', [
@@ -23238,7 +23273,15 @@ function searchResultLabel(label, path, match, terms) {
     label.append(folder);
   }
   if (Number.isFinite(match.first)) {
-    const { text, folded, headings = [] } = match.content;
+    const { headings = [] } = match.content;
+    let { text, folded } = match.content;
+    if (settings.hideSecrets && /\.(?:password|segreto)/.test(text)) {
+      const masked = maskSecretText(text);
+      if (masked !== text && folded.length === text.length) {
+        folded = [...folded].map((character, index) => masked[index] === '•' && text[index] !== '•' ? '•' : character).join('');
+        text = masked;
+      }
+    }
     const section = headings.filter(([at]) => at <= match.first).pop()?.[1];
     const details = [];
     if (section && foldSearch(section) !== foldSearch(path.split('/').pop().replace(/\.(md|markdown)$/i, '')) && foldSearch(section) !== foldSearch(title)) details.push('§ ' + section);
@@ -25224,8 +25267,8 @@ setTimeout(renderEventsChip);
 // cassetto, che si apre da solo, e dal cassetto verso la barra. Ordine in localStorage
 // itaca-statusbar-layout {inside, outside}; Ripristina le impostazioni lo rimette com'era.
 const statusLayoutKey = 'itaca-statusbar-layout';
-const statusMovable = ['radioButton', 'trashButton', 'feedbackButton', 'glossaryButton', 'settingsButton', 'timerChip', 'eventsButton', 'themeToggle'];
-const statusDefaultLayout = { inside: ['radioButton', 'trashButton', 'feedbackButton', 'glossaryButton', 'settingsButton'], outside: ['timerChip', 'eventsButton', 'themeToggle'] };
+const statusMovable = ['radioButton', 'trashButton', 'feedbackButton', 'glossaryButton', 'settingsButton', 'timerChip', 'eventsButton', 'secretsToggle', 'themeToggle'];
+const statusDefaultLayout = { inside: ['radioButton', 'trashButton', 'feedbackButton', 'glossaryButton', 'settingsButton'], outside: ['timerChip', 'eventsButton', 'secretsToggle', 'themeToggle'] };
 var applyStatusLayout = () => {};
 $('trashButton')?.addEventListener('click', () => showTrash({ tab: 'trash', from: null }));
 (() => {
@@ -25330,7 +25373,15 @@ $('trashButton')?.addEventListener('click', () => showTrash({ tab: 'trash', from
     const known = new Set([...saved.inside, ...saved.outside]);
     // Icone nuove (versioni future) al loro posto predefinito.
     const inside = [...saved.inside], outside = [...saved.outside];
-    for (const id of statusMovable) if (!known.has(id)) (statusDefaultLayout.inside.includes(id) ? inside : outside).push(id);
+    for (const id of statusMovable) {
+      if (known.has(id)) continue;
+      if (statusDefaultLayout.inside.includes(id)) inside.push(id);
+      else {
+        // Prima dell'icona che la segue nella disposizione predefinita (es. il tema), se c'è.
+        const next = statusDefaultLayout.outside.slice(statusDefaultLayout.outside.indexOf(id) + 1).find(other => outside.includes(other));
+        outside.splice(next ? outside.indexOf(next) : outside.length, 0, id);
+      }
+    }
     for (const id of inside) { const element = $(id); if (element) items.append(element); }
     let after = drawer;
     for (const id of outside) {
@@ -30654,6 +30705,7 @@ function updateFormatButtons() {
   for (const id of ['rowAdd', 'colAdd', 'rowDelete', 'colDelete', 'tableDelete', 'tableAlign']) $(id).disabled = !cell || !canEditVisual();
   updateAlignControl(inside ? target : element, codeBlock);
   if (inside || !selected) $('code').setAttribute('aria-pressed', Boolean(target?.closest('code:not(pre code)') && inside));
+  if (inside || !selected) $('secret').setAttribute('aria-pressed', Boolean(target?.closest('code[data-ext-secret]') && inside));
   if (inside || !selected) {
     for (const button of formatButtons) {
       button.setAttribute('aria-pressed', inside && document.queryCommandState(button.dataset.cmd));
@@ -34065,12 +34117,40 @@ function renderEditorAccess() {
 
 // Controllo ortografico del browser (impostazione): sull'editor e sul Markdown, mai su codice,
 // tasti e percorsi. Il browser rilegge il testo quando l'attributo cambia.
-function applySpellcheck() {
+// Parti del testo che non sono parole da controllare: codice, tasti, percorsi, formule,
+// indirizzi scritti per intero e i pezzi che Itaca disegna da sé (contenteditable=false).
+var spellcheckSkip = 'code, kbd, pre, [data-ext="netpath"], [data-ext="math"], [data-ext-raw], [contenteditable="false"], [data-code-chrome], abbr';
+function applySpellcheck(recheck = false) {
   const on = Boolean(settings.spellcheck);
+  const changed = ed.spellcheck !== on;
   ed.spellcheck = on;
   src.spellcheck = on;
-  if (on) for (const node of ed.querySelectorAll('code:not([spellcheck]), kbd:not([spellcheck]), [data-ext="netpath"]:not([spellcheck])')) node.spellcheck = false;
+  // La lingua è un suggerimento per il dizionario del browser (Chrome lo usa se l'italiano è tra le sue lingue).
+  ed.lang = src.lang = document.documentElement.lang || 'it';
+  if (on) for (const node of ed.querySelectorAll(spellcheckSkip)) if (!node.hasAttribute('spellcheck')) node.spellcheck = false;
+  // Il browser controlla il testo già scritto solo quando l'editor riceve il fuoco: accendendo
+  // l'opzione (o cambiando documento) lo si «rimette a fuoco» senza spostare il cursore.
+  if ((changed || recheck) && on) {
+    const active = document.activeElement;
+    if (active === ed || active === src) {
+      const selection = getSelection();
+      const range = active === ed && selection.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
+      const [start, end] = active === src ? [src.selectionStart, src.selectionEnd] : [];
+      active.blur();
+      active.focus({ preventScroll: true });
+      if (range) { selection.removeAllRanges(); selection.addRange(range); }
+      else if (active === src) src.setSelectionRange(start, end);
+    }
+  }
 }
+// Codice e tasti nati mentre si scrive (`…`, ++…++, blocchi): niente sottolineature anche lì.
+ed.addEventListener('input', () => {
+  if (!settings.spellcheck) return;
+  const node = getSelection().anchorNode;
+  const element = node?.nodeType === 1 ? node : node?.parentElement;
+  const block = element?.closest('p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, div') || null;
+  if (block && ed.contains(block)) for (const item of block.querySelectorAll(spellcheckSkip)) if (!item.hasAttribute('spellcheck')) item.spellcheck = false;
+});
 
 function configureVisualContent() {
   if (settings.spellcheck) applySpellcheck();
@@ -34813,10 +34893,10 @@ function renderHighlightedCode(code, text, language) {
 const exportPdfButton = $('exportPdf');
 const pdfDateFormats = [['none', 'Nascosta'], ['date', 'Solo data'], ['date-time', 'Data e ora']];
 const pdfOptionsKey = 'itaca-pdf-options';
-let pdfOptions = { title: true, date: 'none', path: false, pageNumbers: true, tags: false };
+let pdfOptions = { title: true, date: 'none', path: false, pageNumbers: true, tags: false, secrets: true };
 try {
   const saved = JSON.parse(localStorage.getItem(pdfOptionsKey));
-  for (const key of ['title', 'path', 'pageNumbers', 'tags']) {
+  for (const key of ['title', 'path', 'pageNumbers', 'tags', 'secrets']) {
     if (typeof saved?.[key] === 'boolean') pdfOptions[key] = saved[key];
   }
   if (pdfDateFormats.some(([value]) => value === saved?.date)) pdfOptions.date = saved.date;
@@ -34857,13 +34937,14 @@ async function choosePdfOptions() {
       <fieldset>
         <legend>Documento</legend>
         <label><input name="tags" type="checkbox" ${pdfOptions.tags ? 'checked' : ''}> Tag sotto il titolo <small>(anche in Word)</small></label>
+        <label><input name="secrets" type="checkbox" ${pdfOptions.secrets ? 'checked' : ''}> Oscura le password <small>(••••••••, anche in Word)</small></label>
       </fieldset>
       ${instructions}
     </div>`, 'Apri anteprima');
   $('dialog').dataset.backdrop = 'close';
   const options = await asked;
   if (!options) return null;
-  pdfOptions = { title: Boolean(options.title), date: options.date, path: Boolean(options.path), pageNumbers: Boolean(options.pageNumbers), tags: Boolean(options.tags) };
+  pdfOptions = { title: Boolean(options.title), date: options.date, path: Boolean(options.path), pageNumbers: Boolean(options.pageNumbers), tags: Boolean(options.tags), secrets: Boolean(options.secrets) };
   try { localStorage.setItem(pdfOptionsKey, JSON.stringify(pdfOptions)); } catch {}
   return pdfOptions;
 }
@@ -34981,6 +35062,7 @@ exportPdfButton.onclick = async () => {
     article.className = 'editor print-document';
     applyLightThemeVariables(article);
     article.append(pdfContent());
+    if (pdfOptions.secrets) obscureSecrets(article);
     addExportTags(article);
     decorateCheckboxes(article);
     for (const code of article.querySelectorAll('pre code')) {
@@ -37260,6 +37342,107 @@ $('code').onclick = () => {
   }
   const text = range.toString();
   insertSpecialInline('<code>' + escapeHtml(text || 'codice') + '</code>', !text);
+};
+
+// ── Password oscurate ────────────────────────────────────────────────────────
+// Formato: codice in linea seguito da { .password } (attr_list di MkDocs, dove resta un <code
+// class="password">): i caratteri speciali delle password non vanno protetti e nelle tabelle
+// non serve altro. Nel DOM = <code data-ext-secret="{ .password }"> (il serializzatore rimette
+// l'attributo così com'era). «Oscura le password» (impostazione, Alt/⌥ + O, icona nella barra
+// in basso) vale in Lettura, nelle colonne affiancate, nelle anteprime e in presentazione: puntini
+// di larghezza fissa, solo con CSS (in Modifica si vedono sempre, servono per scrivere). PDF,
+// Word e HTML sostituiscono davvero il testo, se scelto nelle opzioni dell'esportazione.
+const secretMask = '••••••••';
+function altKeyLabel() { return /Mac|iPhone|iPad/i.test(navigator.platform) ? '⌥' : 'Alt'; }
+function applySecretsState() {
+  const hidden = Boolean(settings.hideSecrets);
+  document.documentElement.dataset.secrets = hidden ? 'hidden' : 'shown';
+  for (const code of document.querySelectorAll('code[data-revealed]')) code.removeAttribute('data-revealed');
+  const button = $('secretsToggle');
+  if (!button) return;
+  button.setAttribute('aria-pressed', String(hidden));
+  button.querySelector('.icon').className = 'icon ' + (hidden ? 'i-eye-off' : 'i-eye');
+  button.title = (hidden ? 'Password oscurate: clic per mostrarle' : 'Password visibili: clic per oscurarle') + ' (' + altKeyLabel() + ' + O)';
+  button.setAttribute('aria-label', hidden ? 'Mostra le password' : 'Oscura le password');
+}
+function toggleSecrets(quiet = false) {
+  settings.hideSecrets = !settings.hideSecrets;
+  storeSettings();
+  if (settingsForm.hideSecrets) settingsForm.hideSecrets.checked = settings.hideSecrets;
+  applySecretsState();
+  if (!quiet) toast(settings.hideSecrets ? 'Password oscurate' : 'Password visibili', 'info');
+}
+// Esportazioni: il testo vero non esce dal file.
+function obscureSecrets(container) {
+  for (const code of container.querySelectorAll('code[data-ext-secret]')) {
+    code.textContent = secretMask;
+    code.removeAttribute('data-revealed');
+  }
+}
+// Spezzoni dei risultati della ricerca: stessa lunghezza (le posizioni restano giuste).
+function maskSecretText(text) {
+  // Nel testo dell'indice gli accenti gravi non ci sono più: resta «Pa$$w0rd{ .password }».
+  return text.replace(/(`+)([^`\n]+?)\1(\s*\{\s*:?\s*\.(?:password|segreto)\s*\})/g, (all, fence, body, attrs) => fence + '•'.repeat(body.length) + fence + attrs)
+    .replace(/[^\s`{}•]+(?=\{\s*:?\s*\.(?:password|segreto)\s*\})/g, body => '•'.repeat(body.length));
+}
+$('secretsToggle')?.addEventListener('click', () => toggleSecrets(true));
+window.addEventListener('keydown', event => {
+  if (event.code !== 'KeyO' || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return;
+  if (document.querySelector('dialog[open]:not(#presentation)')) return;
+  event.preventDefault();
+  event.stopPropagation();
+  toggleSecrets();
+}, true);
+// Clic su una password oscurata: mostra solo quella (di nuovo = la nasconde).
+function secretHidden(code) {
+  return settings.hideSecrets && !code.closest('[contenteditable="true"]');
+}
+document.addEventListener('click', event => {
+  const code = event.target.closest?.('code[data-ext-secret]');
+  if (!code || !secretHidden(code)) return;
+  event.preventDefault();
+  event.stopPropagation();
+  code.toggleAttribute('data-revealed');
+}, true);
+document.addEventListener('pointerover', event => {
+  const code = event.target.closest?.('code[data-ext-secret]');
+  if (!code) return;
+  code.title = !secretHidden(code) ? 'Password (in Lettura si oscura con ' + altKeyLabel() + ' + O)'
+    : code.hasAttribute('data-revealed') ? 'Clic per nasconderla' : 'Password nascosta: clic per mostrarla';
+}, true);
+
+// Pulsante col lucchetto: segna come password il testo selezionato (o il codice in linea sotto il
+// cursore); su una password già segnata la toglie (torna testo normale).
+$('secret').onclick = () => {
+  if (!canEditVisual()) return;
+  restore();
+  const selection = getSelection();
+  if (!selection.rangeCount) return;
+  const range = selection.getRangeAt(0);
+  const node = range.commonAncestorContainer;
+  const inside = (node.nodeType === 1 ? node : node.parentElement)?.closest('code');
+  if (inside && ed.contains(inside) && !inside.closest('pre')) {
+    const before = { html: ed.innerHTML, caret: liveCaretPath() };
+    if (inside.dataset.extSecret) {
+      const text = document.createTextNode(inside.textContent);
+      inside.replaceWith(text);
+      const caret = document.createRange();
+      caret.setStart(text, text.length);
+      selection.removeAllRanges();
+      selection.addRange(caret);
+    } else inside.dataset.extSecret = '{ .password }';
+    pushLiveUndo(before);
+    mark();
+    updateFormatButtons();
+    return;
+  }
+  const text = range.toString().trim();
+  if (!text) {
+    insertSpecialInline('<code data-ext-secret="{ .password }">password</code>', true);
+    return;
+  }
+  if (/\n/.test(text)) return toast('Una password sta su una riga sola: seleziona solo quella.', 'warning');
+  insertSpecialInline('<code data-ext-secret="{ .password }">' + escapeHtml(text) + '</code>', false);
 };
 
 function breakAfterInline(event) {
@@ -41643,6 +41826,10 @@ function presentKey(event) {
   if (key === 't' || key === 'T') {
     event.preventDefault();
     return presentCycleTheme();
+  }
+  if (key === 'o' || key === 'O') {
+    event.preventDefault();
+    return toggleSecrets();
   }
   const slide = dialog.querySelector('.pr-stage .pr-slide');
   const scrolls = slide && slide.scrollHeight > slide.clientHeight + 2;
@@ -48199,7 +48386,9 @@ function goToCompareHunk(index) {
 function compareChoices(query) {
   const terms = foldSearch(query || '').split(/\s+/).filter(Boolean);
   const matches = text => terms.every(term => foldSearch(text).includes(term));
+  // «Incolla un testo…» sta in cima, sempre in vista (non in fondo dopo centinaia di file).
   const items = [];
+  if (matches('incolla testo scritto')) items.push({ key: 'paste', group: '', icon: 'edit', title: 'Incolla un testo…', preview: 'Scrivi o incolla il testo da confrontare', paste: true });
   compareBlocks().forEach((block, index) => {
     const code = block.querySelector('code');
     const info = parseCodeInfo(code?.dataset.extInfo || '');
@@ -48215,7 +48404,6 @@ function compareChoices(query) {
     items.push({ key: 'f:' + path, group: 'File di testo della cartella', icon: fileIconName(path), title: path.split('/').pop(), preview: folder });
   }
   if (list.length > 150) items.push({ key: '', group: 'File di testo della cartella', more: 'Altri ' + (list.length - 150) + ' file: scrivi qualche lettera del nome' });
-  if (matches('incolla testo scritto')) items.push({ key: 'paste', group: 'Altro', icon: 'edit', title: 'Incolla un testo…', preview: 'Scrivi o incolla il testo da confrontare' });
   return items;
 }
 
@@ -48253,7 +48441,7 @@ function renderCompareMenu() {
   const side = menu.dataset.side, other = side === 'left' ? 'right' : 'left';
   const items = compareChoices(menu.querySelector('.cmp-menu-search').value);
   list.replaceChildren();
-  let group = '', active = null;
+  let group = '', active = null, firstRow = null, pasteRow = null;
   for (const item of items) {
     if (item.group !== group) {
       group = item.group;
@@ -48264,7 +48452,7 @@ function renderCompareMenu() {
       continue;
     }
     const row = document.createElement('li');
-    row.className = 'cmp-menu-item';
+    row.className = 'cmp-menu-item' + (item.paste ? ' cmp-menu-paste' : '');
     row.setAttribute('role', 'option');
     row.dataset.key = item.key;
     const chosen = compareState[side]?.key === item.key;
@@ -48281,8 +48469,12 @@ function renderCompareMenu() {
     row.append(Object.assign(document.createElement('i'), { className: 'icon i-' + item.icon, ariaHidden: 'true' }), text);
     if (chosen) row.append(Object.assign(document.createElement('i'), { className: 'icon i-check cmp-menu-check', ariaHidden: 'true' }));
     list.append(row);
-    if (chosen || !active) active = chosen ? row : active || row;
+    // Evidenziata: la scelta attuale, altrimenti il primo blocco o file (Invio non apre «Incolla»).
+    if (chosen) active = row;
+    else if (item.paste) pasteRow = row;
+    else firstRow ||= row;
   }
+  active ||= firstRow || pasteRow;
   if (!list.querySelector('.cmp-menu-item')) list.append(Object.assign(document.createElement('li'), { className: 'cmp-menu-more', textContent: 'Niente da confrontare con questo nome.' }));
   setCompareMenuActive(active);
 }
@@ -48501,7 +48693,12 @@ function buildCompareDialog() {
   });
   map.addEventListener('pointermove', event => { if (map.classList.contains('dragging')) mapTo(event, 'auto'); });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) map.addEventListener(type, () => map.classList.remove('dragging'));
-  bar.addEventListener('scroll', () => view.style.setProperty('--cmp-x', bar.scrollLeft + 'px'), { passive: true });
+  // Un aggiornamento per fotogramma, anche se rotella e barra mandano più eventi.
+  let hFrame = 0;
+  bar.addEventListener('scroll', () => {
+    if (hFrame) return;
+    hFrame = requestAnimationFrame(() => { hFrame = 0; view.style.setProperty('--cmp-x', bar.scrollLeft + 'px'); });
+  }, { passive: true });
   view.addEventListener('wheel', event => {
     if (compareState.wrap || bar.hidden || event.ctrlKey) return;
     const dx = event.deltaX || (event.shiftKey ? event.deltaY : 0);
@@ -49585,6 +49782,7 @@ function exportTree(docs, href, active = '') {
 async function renderExportPage(path, text, context) {
   const holder = document.createElement('div');
   holder.append(enhanceRendered(sanitize(parseDocumentMarkdown(frontSplit(text)[1]))));
+  if (context.hideSecrets) obscureSecrets(holder);
   for (const select of holder.querySelectorAll('.callout-head select')) select.remove();
   const used = new Set();
   for (const heading of holder.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
@@ -50357,6 +50555,7 @@ async function buildWordDocument(content, { title, path, index, keywords = [] })
 function wordContent() {
   const holder = document.createElement('div');
   holder.append(pdfContent());
+  if (pdfOptions.secrets) obscureSecrets(holder);
   addExportTags(holder);
   decorateCheckboxes(holder);
   return holder;
@@ -50431,12 +50630,13 @@ function exportSiteDialog() {
     '<label><input type="radio" name="exportKind" value="single" checked><span><strong>File HTML unico</strong><span>Tutti i documenti e le immagini in un solo file, da inviare per email o caricare su un drive.</span></span></label>' +
     '<label><input type="radio" name="exportKind" value="folder"' + (canWriteFolder ? '' : ' disabled') + '><span><strong>Cartella di pagine HTML</strong><span>Una pagina per documento con le immagini copiate accanto, adatta a un sito o a una cartella condivisa. ' +
     (canWriteFolder ? 'Scegli dove creare la cartella.' : 'Richiede Chrome o Edge su computer.') + '</span></span></label>' +
+    '<label class="export-secrets"><input type="checkbox" name="exportSecrets"' + (pdfOptions.secrets ? ' checked' : '') + '><span><strong>Oscura le password</strong><span>Il testo segnato come password diventa ••••••••.</span></span></label>' +
     (dirty ? '<p>Il documento aperto ha modifiche non salvate: viene esportata la versione nell’editor.</p>' : '') +
     '<div class="export-actions"><button type="button" class="primary" id="exportStart">Esporta</button></div></div>';
-  $('exportStart').onclick = () => exportSite(body.querySelector('input[name=exportKind]:checked').value);
+  $('exportStart').onclick = () => exportSite(body.querySelector('input[name=exportKind]:checked').value, body.querySelector('input[name=exportSecrets]').checked);
 }
 
-async function exportSite(kind) {
+async function exportSite(kind, hideSecrets = true) {
   const button = $('exportStart');
   const status = text => { $('panelStatus').textContent = text; };
   button.disabled = true;
@@ -50466,7 +50666,7 @@ async function exportSite(kind) {
     const single = kind === 'single';
     let assetBytes = 0;
     const context = {
-      all, pages,
+      all, pages, hideSecrets,
       anchorId: (path, slug) => single ? pages.get(path).id + '--' + slug : slug,
       pageHref: (from, to, anchor) => {
         const slug = anchor ? headingSlug(decodeSafe(anchor)) : '';
@@ -51904,6 +52104,16 @@ function enhanceMaterial(container) {
       previous.append(...list.children);
       list.remove();
     }
+  }
+  // Password: `testo`{ .password } (codice in linea con la classe, come in MkDocs con attr_list).
+  for (const code of [...container.querySelectorAll('code')]) {
+    if (code.closest('pre') || code.dataset.extSecret) continue;
+    const text = code.nextSibling;
+    if (text?.nodeType !== Node.TEXT_NODE) continue;
+    const match = /^\{\s*:?\s*\.(?:password|segreto)\s*\}/.exec(text.data);
+    if (!match) continue;
+    text.deleteData(0, match[0].length);
+    code.dataset.extSecret = match[0];
   }
   // Attribute lists: right after a link or an image, or at the end of a block.
   for (const element of [...container.querySelectorAll('a, img')]) {
