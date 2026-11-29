@@ -9,6 +9,12 @@ Itaca Lite è un editor Markdown locale in un unico file HTML. Offre una modalit
    Agli avvii successivi Itaca riapre da sola l’ultima cartella, sul **documento iniziale**: `index.md` se esiste (altrimenti `README.md` o il primo documento), oppure quello che hai scelto in **Impostazioni › File › Documento iniziale** (scrivi il nome e scegli tra i suggerimenti; casella vuota = predefinito) o con **⋯ › Apri all’avvio** su un documento. La scelta vale per quella cartella e segue il documento se lo rinomini o lo sposti. Se il browser ha dimenticato il permesso, basta un clic o un tasto qualsiasi per concederlo di nuovo; scegli **Consenti a ogni visita**, se il browser lo propone, per non doverlo più ripetere.
 3. Seleziona un documento dalla barra laterale. Le cartelle hanno l’icona piena colorata e il nome in grassetto; i documenti l’icona del foglio, con l’estensione `.md` attenuata. Linee sottili mostrano a quale cartella appartiene ogni voce.
 
+## Pagina di benvenuto
+
+All’apertura Itaca ti accoglie con la galea sul mare, di giorno o di notte: **Riprendi il viaggio** riapre l’ultima cartella, sotto ci sono le cartelle salvate e le bozze, e una riga avvisa di aggiornamenti e novità. Scelta la cartella, la nave vola al suo posto nella barra laterale. Compare una volta per scheda del browser; si spegne con **Non mostrare all’avvio** o in **Impostazioni › Documenti › Apertura**.
+
+Dopo un aggiornamento importante un breve **tour illustrato** mostra le novità principali; si rivede da **Impostazioni › Aggiornamenti**.
+
 ## File della cartella
 
 La barra laterale mostra **tutti i file** della cartella, non solo i documenti Markdown. Ogni tipo ha un’icona e un colore propri per riconoscerlo a colpo d’occhio: immagini, PDF, documenti di testo (Word, ODT, RTF), fogli di calcolo (Excel, CSV), presentazioni, archivi (ZIP, RAR, 7z), audio, video, codice e configurazioni (JS, Python, HTML, JSON, YAML…) e testo semplice; gli altri hanno un’icona generica.
@@ -269,6 +275,14 @@ I **video** (`.mp4`, `.mov`, `.m4v`, `.webm`, `.mkv`, `.ogv`) si guardano dentro
 
 I tasti multimediali della tastiera (play/pausa) comandano il lettore. Il lettore distingue a colpo d’occhio un **file** (forma d’onda, tempi, velocità) da una **radio in diretta** (logo della stazione, etichetta rossa **LIVE**, da quanto ascolti).
 
+### Appunti a tempo e memo vocali
+
+**Appunti a tempo.** Un elenco subito sotto un video o un audio, con il minuto all’inizio di ogni voce (`- 1:23 Punto chiave`): in Itaca il minuto si clicca e il video va lì; mentre scorre, l’appunto del momento è evidenziato e compare in una scheda sotto il video, e una **linea del tempo** mostra dove stanno gli appunti (passaci sopra per leggerli, clic per andarci). In **Modifica** il pulsante **Appunto** scrive il minuto attuale e mette in pausa; **Invio** in fondo a un appunto ne crea uno nuovo con il minuto. A **schermo intero** (doppio clic sul video) gli appunti stanno a lato oppure come **post-it** sopra il video, e si scrivono senza uscire (`N`). Nel file resta un normale elenco: MkDocs lo mostra come tale.
+
+**Memo vocali.** In Modifica il microfono nella barra (`Ctrl/⌘ + Maiusc + M`) registra un memo con la forma d’onda dal vivo; puoi continuare a scrivere, mettere in pausa, riascoltare e dargli un nome. **Inserisci** lo mette nel documento come audio incorporato (il file va in `_allegati` al salvataggio). La prima volta il browser chiede il permesso del microfono.
+
+**Volume.** L’altoparlante in fondo al lettore apre il volume di Itaca (indipendente da quello del computer, con passi più fini in basso; rotella del mouse, `M` = muto). Per le radio il volume è ricordato **stazione per stazione**; **Impostazioni › Audio e radio** permette di dimenticarli. Per le stazioni che lo trasmettono, il lettore mostra anche il **brano in onda**.
+
 ### Radio online
 
 Il pulsante **Radio** nella barra in basso apre l’elenco delle stazioni in diretta di tutto il mondo, da [radio-browser.info](https://www.radio-browser.info/): un archivio libero, senza registrazione. Serve la connessione a internet; funziona anche con Itaca aperta come file.
@@ -383,6 +397,12 @@ Oltre ai tag, un documento può avere **uno stato**, che dice a che punto è il 
 - Si cerca con `stato:` (vedi **Ricerca nei documenti**).
 - Sta nell’intestazione come `status: da-revisionare`, la stessa chiave che usa Material per MkDocs: `new` e `deprecated` (Nuovo e Obsoleto) il sito li mostra già con un’icona; per gli altri stati basta aggiungerli in `extra.status` di `mkdocs.yml`.
 
+### Scadenza e conto alla rovescia
+
+Un documento può avere una **scadenza** (solo la data), visibile a tutti quelli che usano la cartella. In **Modifica** si sceglie con **+ Scadenza** sopra il documento (scelte rapide o calendario); sopra il documento compare «Scade tra 12 giorni» con i **giorni lavorativi** che restano (senza sabati, domeniche e feste italiane). Nell’elenco un segno avvisa quando mancano 7 giorni o meno, e in cima all’elenco il riquadro **In scadenza** raccoglie quelli vicini. Si cerca con `scadenza:` (tutte), `scadenza:7` (entro 7 giorni) e `scadenza:scadute`. Sta nell’intestazione come `scadenza: 2026-12-15`; MkDocs la ignora.
+
+Il **conto alla rovescia** nella barra in basso è invece personale: i giorni che mancano ai tuoi eventi (ferie, compleanni…, anche ogni anno), con Natale già pronto. Mostra il più vicino oppure quello con la stella; un clic apre l’elenco per aggiungerli e cambiarli.
+
 ## Grafo dei collegamenti
 
 Il riquadro **Grafo dei collegamenti** mostra come i documenti della cartella si collegano tra loro: ogni nodo è un documento, ogni linea un collegamento (in un verso o nell’altro). Il documento aperto ha il colore d’accento del tema, gli altri il colore della loro cartella principale.
@@ -406,6 +426,18 @@ Come gli altri pannelli, si accende e si sposta da **Impostazioni › Pannelli**
 - Nelle finestre strette gli angoli non sono disponibili e i pannelli tornano nella barra laterale.
 
 Al primo avvio l’indice è nella barra laterale, «Citato da» è spento e il grafo è nel documento in alto a destra.
+
+## Password oscurate
+
+Scrivi una password come codice con `{ .password }` dopo, oppure selezionala e premi il pulsante col lucchetto: `` `la-mia-password`{ .password } ``. In Lettura, in presentazione e nelle esportazioni (se scelto nelle opzioni) si vede a puntini; un clic la mostra, un altro la nasconde. `Alt/⌥ + O` o l’icona nella barra in basso le mostrano e nascondono tutte (**Impostazioni › Documenti › Lettura**). In Modifica si vedono, con il lucchetto. Finché sono oscurate la ricerca non le trova. In MkDocs diventa `<code class="password">`.
+
+## Confronto affiancato
+
+Due testi uno accanto all’altro, come in WinMerge: righe uguali, cambiate (in giallo, con le parole diverse evidenziate), solo a sinistra (rosso) o solo a destra (verde). Si apre dal pulsante **±** di un blocco di codice, dal menu ⋯ di un file di testo (**Confronta con…**), selezionando due file nell’elenco o dal menu ⋯ del documento (**Confronta testi…**, anche con un testo incollato). In alto si sceglie cosa mettere da ogni lato con un elenco che si può cercare; si possono ignorare spazi e maiuscole, vedere solo le differenze, mandare a capo le righe lunghe; `Alt + ↓/↑` passa da una differenza all’altra.
+
+## Cestino di Itaca
+
+Documenti, file e cartelle eliminati da Itaca vanno nella cartella nascosta `.itaca-trash` e si recuperano per **30 giorni** (icona del cestino nella barra in basso, o **Impostazioni › File › Cestino di Itaca**): **Ripristina** li rimette al loro posto (con un nome nuovo se nel frattempo lì c’è un altro file). Con il cestino basta una conferma per eliminare. Anche gli **allegati che nessun documento usa più** (tolti da un documento, o di un documento eliminato) vanno nel cestino, nella scheda **Allegati non usati**, e tornano da soli appena un documento li cita di nuovo. Prima di salvare, Itaca controlla anche che nessuno abbia cambiato il file nel frattempo.
 
 ## Modifiche non salvate
 
@@ -437,13 +469,17 @@ Come si aprono i documenti con le schede o affiancati:
 In alto a destra, da sinistra a destra:
 
 - **Lettura · Modifica · Markdown**: come vedi il documento. In **Lettura** non si può modificare; **Modifica** apre l’editor visuale con la barra di formattazione; **Markdown** modifica il sorgente e compare solo quando sei in **Modifica**. Nelle finestre strette restano solo le icone. `Ctrl/⌘ + E` passa da **Lettura** a **Modifica** e viceversa (dal **Markdown** torna a **Modifica**).
-- **Cerca** (`Ctrl/⌘ + F`, o `Ctrl/⌘ + H` con la sostituzione): trova e sostituisci nel documento. La stessa scorciatoia la chiude (se intanto hai selezionato un altro testo nel documento, cerca quello).
+- **Cerca** (`Ctrl/⌘ + F`; il pulsante della barra apre anche la sostituzione): trova e sostituisci nel documento. La stessa scorciatoia la chiude (se intanto hai selezionato un altro testo nel documento, cerca quello).
 - **⋯ Altre azioni**: **Esporta PDF…**, **Esporta in Word…** (vedi [Esportare in Word](#esportare-in-word)), **Presenta** (`Ctrl/⌘ + Invio`, vedi [Presentazione](#presentazione)), se la cartella è un repository git **Versioni e confronto…** e **Chi ha modificato questo punto…** (vedi [Versioni e confronto con git](#versioni-e-confronto-con-git)), **Chiudi documento** (`Alt + W`, `⌥W` sul Mac) e, con più documenti aperti, **Chiudi tutti** (`Alt + Maiusc + W`, `⌥⇧W` sul Mac). Chiuso l’ultimo documento resta la schermata della cartella: scegline un altro dalla barra laterale.
 - **Salva** (`Ctrl/⌘ + S`): compare quando modifichi o quando ci sono modifiche non salvate.
 
 Nella barra in basso il percorso del documento è modificabile: un clic sul **nome del documento** o su una delle sue **cartelle** lo trasforma in una casella (con un percorso lungo ogni cartella si accorcia ma resta cliccabile; il nome completo è nel suggerimento); **Invio** rinomina e aggiorna i collegamenti (come indicato in **Impostazioni › File › Aggiorna i collegamenti**), **Esc** o un clic altrove annullano. L’estensione `.md` resta da sola.
 
 A destra della barra in basso ci sono il timer, il conto alla rovescia e il tema; **radio**, **cestino di Itaca**, **segnalazioni**, **glossario** e **impostazioni** stanno dietro la freccia **‹**, che si apre passandoci sopra. Le icone si **spostano trascinandole**, come nell’area di notifica di Windows: tra di loro, da fuori dentro la freccia (che si apre da sola mentre trascini) e da dentro verso la barra. L’ordine resta salvato in questo browser; **Impostazioni › Ripristina** lo rimette com’era.
+
+## Panoramica della cartella
+
+Quando nessun documento è aperto (oppure all’apertura, se in **Impostazioni › Documenti › Apertura** scegli **Panoramica**), Itaca mostra una griglia di riquadri: **La cartella** (scadenze e stati), **Calendario** (settimane, feste italiane e santo patrono, ponti, scadenze, eventi e cose da fare), **Da fare**, **Timer e pomodoro**, **Orologio** (digitale, analogico o i quadranti Cifra, Orbita, Duna, Paletta e Atlante), **Preferiti** (anche file fuori dalla cartella), **Siti**, **Recenti**, **Al lavoro adesso**, **Radio**, **Fusi orari**, **Alba e tramonto**, **Tag**. I riquadri si spostano trascinandone l’intestazione, si allargano dal bordo destro e si nascondono dal menu ⋯; **Personalizza** mostra la disposizione in miniatura e i riquadri da aggiungere. `Alt/⌥ + P` (o il pulsante nella barra in basso) va alla panoramica e torna ai documenti dove eri arrivato. Riquadri, cose da fare e preferiti restano in questo browser; **Impostazioni › Su un altro PC** li porta su un altro computer, insieme a tema e impostazioni.
 
 ## Presentazione
 
@@ -517,6 +553,8 @@ Itaca usa l’editor ufficiale di **draw.io** (diagrams.net) per disegnare schem
 
 Al primo avvio: nessuna animazione, tema automatico, barra laterale a sinistra, documenti aperti in lettura, pannelli come descritto in **Spostare i pannelli**.
 
+La casella **Cerca…** in alto a sinistra (o `Ctrl/⌘ + F` con le Impostazioni aperte) trova un’impostazione in tutte le schede insieme; la cambi direttamente nel risultato.
+
 **Ripristina predefinite**, in basso a sinistra nella finestra, riporta tutte le impostazioni (aspetto, pannelli, documenti, file, PDF, diagrammi) a quelle del primo avvio, dopo una conferma. Restano la cartella di lavoro, le cartelle salvate, i percorsi delle cartelle, il tuo nome e i documenti.
 
 Apri **Impostazioni** dall’icona in basso a destra, accanto al pulsante del tema, oppure con `Ctrl+,` (`Cmd+,` su Mac). Si chiude con **Esc**, con la **×** o con un clic fuori dalla finestra. Le sezioni sono a sinistra; ogni riga ha a destra il suo comando (interruttore, scelta o menu) e le opzioni compaiono solo quando servono, per esempio l’angolo solo se il riquadro sta nel documento. Le scelte restano salvate nel browser.
@@ -531,7 +569,7 @@ Apri **Impostazioni** dall’icona in basso a destra, accanto al pulsante del te
 
 I menu a tendina (stile del paragrafo, Blocchi, Stili, scelte nelle finestre) usano la grafica di Itaca nei colori del tema invece del menu di sistema; sui dispositivi touch resta il selettore di sistema.
 
-La versione di Itaca compare in una piccola etichetta accanto al nome, in alto nella barra laterale (oppure sotto il nome, in basso nella barra di stato o da nessuna parte, a scelta in **Impostazioni › Aspetto › Marchio**), e nella finestra Impostazioni. Il marchio è una colonna ionica che prende il colore della tavolozza e del tema; nella scheda del browser l’icona è la stessa colonna, bianca con il contorno nero, leggibile su qualsiasi sfondo.
+La versione di Itaca compare in una piccola etichetta accanto al nome, in alto nella barra laterale (oppure sotto il nome, in basso nella barra di stato o da nessuna parte, a scelta in **Impostazioni › Aspetto › Logo**), e nella finestra Impostazioni. Il logo è la galea di Itaca, con i suoi colori (uguali con ogni tavolozza, notturni con il tema scuro); nella scheda del browser l’icona è la stessa nave.
 
 ## Glossario
 
@@ -541,7 +579,7 @@ L’icona del libro in basso a destra, accanto a **Impostazioni**, apre il **Glo
 - **Markdown**: come scrivere titoli, enfasi, elenchi, liste di controllo, citazioni, collegamenti (anche wiki), immagini, allegati, tabelle e codice.
 - **Material per MkDocs**: le estensioni che Itaca mostra e conserva, come ammonimenti, riquadri espandibili, schede, griglie, didascalie, opzioni dei blocchi di codice, diagrammi Mermaid, formule, evidenziato e tasti, icone ed emoji, CriticMarkup, note a piè di pagina, annotazioni, abbreviazioni, elenchi di definizioni e attributi.
 
-Ogni voce ha un esempio da copiare con un clic.
+Ogni voce ha un esempio da copiare con un clic. La casella **Cerca…** (o `Ctrl/⌘ + F`) cerca in tutte le schede del Glossario insieme.
 
 ## Finestre di conferma
 
@@ -549,7 +587,7 @@ Nelle finestre con un campo da compilare (rinomina, nuovo documento, collegament
 
 ## Icona di Itaca
 
-Il marchio di Itaca è una colonna ionica. In **Impostazioni › File › Icona di Itaca** puoi scaricarla per dare un’icona al file `Itaca Lite.html`; dopo il download compaiono le istruzioni.
+Il logo di Itaca è una galea (disegno di Erevs26), che nella barra laterale ondeggia sul mare (si ferma in **Impostazioni › Aspetto › Logo**). In **Impostazioni › File › Icona di Itaca** puoi scaricarla per dare un’icona al file `Itaca Lite.html`; dopo il download compaiono le istruzioni.
 
 - **Mac · PNG**: seleziona `Itaca Lite.html` nel Finder e premi `Cmd+I`; apri l’immagine scaricata, copiala (`Cmd+A`, `Cmd+C`), clicca l’icona piccola in alto nella finestra Informazioni e incolla (`Cmd+V`).
 - **Windows · ICO**: Windows non permette di dare un’icona a un singolo file `.html`, quindi si usa un collegamento: tasto destro su `Itaca Lite.html` › *Mostra altre opzioni* › *Crea collegamento*, poi tasto destro sul collegamento › *Proprietà* › *Cambia icona…* › *Sfoglia* e scegli il file `.ico`.
