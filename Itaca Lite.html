@@ -9360,8 +9360,27 @@ function applyDirtyState(changed, complete = true) {
   if (!complete) return;
   const countWords = text => text.replaceAll(caretBoundary, '').trim().split(/\s+/).filter(Boolean).length;
   const labels = sourceMode ? 0 : [...ed.querySelectorAll('[data-code-chrome]')].reduce((total, node) => total + countWords(node.innerText), 0);
-  const words = countWords(sourceMode ? src.value : ed.innerText) - labels;
+  const words = countWords(sourceMode ? markdownReaderText(src.value) : ed.innerText) - labels;
   $('words').textContent = current ? words + (words === 1 ? ' parola' : ' parole') : '';
+}
+// Il testo che legge chi apre il documento, dal Markdown (senza intestazione YAML, segni e indirizzi
+// dei collegamenti): il conteggio delle parole in Markdown torna uguale a quello di Modifica.
+function markdownReaderText(markdown) {
+  return frontSplit(markdown)[1]
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/^ {0,3}(?:`{3,}|~{3,}).*$/gm, ' ')
+    .replace(/^ {0,3}\[\^?[^\]\n]+\]:[ \t]*\S+.*$/gm, ' ')
+    .replace(/^ {0,3}\*\[[^\]\n]+\]:.*$/gm, ' ')
+    .replace(/<[^>\n]+>/g, ' ')
+    .replace(/!?\[\[([^\]|\n]*)\|?([^\]\n]*)\]\]/g, (_, target, alias) => ' ' + (alias || target) + ' ')
+    .replace(/!?\[([^\]\n]*)\]\([^)\n]*\)/g, ' $1 ')
+    .replace(/\{:?[ \t]*[.#][^}\n]*\}/g, ' ')
+    .replace(/^(?:[ \t]*(?:>[ \t]?|[-*+][ \t]+(?:\[[ xX]\][ \t]+)?|\d{1,9}[.)][ \t]+|#{1,6}[ \t]+|(?:!!!|\?\?\?\+?|===)[+!]?[ \t]*[\w-]*))+/gm, ' ')
+    .replace(/^[ \t]*(?:[-*_=][ \t]*){3,}$/gm, ' ')
+    .replace(/^[ \t]*\|?(?:[ \t]*:?-+:?[ \t]*\|)+[ \t]*(?::?-+:?)?[ \t]*$/gm, ' ')
+    .replace(/\\(.)/g, '$1')
+    .replace(/(?:^|\s)[|*_~`=^+:#]+(?=\s|$)/g, ' ')
+    .replace(/[*_~`=^|]+/g, '');
 }
 function warning(s){$('hint').textContent=s;$('hint').style.display=s?'block':'none'}
 function frontSplit(t){const m=t.match(/^---[ \t]*\r?\n[\s\S]*?\r?\n(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/);return m?[m[0],t.slice(m[0].length)]:['',t]}
@@ -9389,7 +9408,7 @@ marked.use({
     return '<pre><code' + attribute + '>' + escapeHtml(text) + '\n</code></pre>\n';
   },
 } });
-const allowed=new Set('P DIV BR H1 H2 H3 H4 H5 H6 STRONG B EM I U S DEL STRIKE A IMG UL OL LI BLOCKQUOTE PRE CODE TABLE THEAD TBODY TFOOT TR TH TD HR SPAN FONT INPUT SUP SUB DETAILS SUMMARY MARK INS KBD DL DT DD ABBR'.split(' '));
+const allowed=new Set('P DIV BR H1 H2 H3 H4 H5 H6 STRONG B EM I U S DEL STRIKE A IMG UL OL LI BLOCKQUOTE PRE CODE TABLE THEAD TBODY TFOOT TR TH TD HR SPAN FONT INPUT SUP SUB DETAILS SUMMARY MARK INS KBD DL DT DD ABBR SMALL SAMP VAR'.split(' '));
 
 // ── PDF incorporati ──
 // Una riga con solo «![Titolo](file.pdf)» (o «![[file.pdf]]») mostra il PDF nel documento,
@@ -15413,7 +15432,7 @@ function linksToEmbeds(links) {
   mark();
   return true;
 }
-function sanitize(html){const t=document.createElement('template');t.innerHTML=html;function copy(n){if(n.nodeType===3)return document.createTextNode(n.data);if(n.nodeType!==1)return null;const tag=n.tagName;if(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','VIDEO','AUDIO','SVG','MATH','FORM','LINK','META','NOSCRIPT'].includes(tag))return null;if(!allowed.has(tag)){const f=document.createDocumentFragment();for(const c of n.childNodes){const x=copy(c);if(x)f.append(x)}return f}const o=document.createElement(tag);for(const a of n.attributes)if(a.name.startsWith('data-ext'))o.setAttribute(a.name,a.value);for(const c of n.childNodes){const x=copy(c);if(x)o.append(x)}if(tag==='A'){if(n.getAttribute('title')&&!n.hasAttribute('data-ext-title'))o.dataset.extTitle=n.getAttribute('title');for(const key of ['data-wiki','data-href'])if(n.hasAttribute(key))o.setAttribute(key,n.getAttribute(key));const h=n.getAttribute('href');if(h)o.dataset.href=h;o.contentEditable='inherit';o.title='Ctrl/⌘ + clic per aprire'}if(tag==='IMG'){o.alt=n.getAttribute('alt')||'';o.dataset.src=n.getAttribute('data-src')||n.getAttribute('src')||'';if(n.hasAttribute('data-wiki-img'))o.dataset.wikiImg=n.getAttribute('data-wiki-img');o.title=o.alt;const width=imagePixelWidth(n);if(width)o.setAttribute('width',width);const side=n.dataset.mdAlign||n.getAttribute('align');if(/^(left|right)$/.test(side||''))o.dataset.mdAlign=side}if(tag==='INPUT'){if(n.type!=='checkbox')return null;o.type='checkbox';o.checked=n.checked;o.contentEditable='false';if(n.hasAttribute('data-task-checkbox'))o.dataset.taskCheckbox=''}if(tag==='OL'&&n.hasAttribute('start'))o.start=n.start;if(tag==='DETAILS'&&(n.hasAttribute('open')||n.hasAttribute('data-open'))){o.dataset.open='';o.open=true}if(tag==='CODE'&&/^language-[\w+.#-]+$/.test(n.className))o.className=n.className;for(const key of ['color','backgroundColor']){const v=n.style[key];if(v&&safeColors.test(v))o.style[key]=v}if(n.style.fontSize&&/^[\d.]+(px|em|rem|pt|%)$|^(small|medium|large|x-large|xx-large)$/.test(n.style.fontSize))o.style.fontSize=n.style.fontSize;if(tag!=='IMG'&&['left','right','center','justify'].includes(n.style.textAlign||n.getAttribute('align')))o.style.textAlign=n.style.textAlign||n.getAttribute('align');if(n.style.fontWeight==='bold'||n.style.fontWeight==='700')o.style.fontWeight='bold';if(n.style.fontStyle==='italic')o.style.fontStyle='italic';if(['underline','line-through'].includes(n.style.textDecoration))o.style.textDecoration=n.style.textDecoration;if(tag==='FONT'){if(safeColors.test(n.getAttribute('color')||''))o.setAttribute('color',n.getAttribute('color'));if(/^[1-7]$/.test(n.getAttribute('size')||''))o.setAttribute('size',n.getAttribute('size'))}return o}const frag=document.createDocumentFragment();for(const n of t.content.childNodes){const x=copy(n);if(x)frag.append(x)}return frag}
+function sanitize(html){const t=document.createElement('template');t.innerHTML=html;function copy(n){if(n.nodeType===3)return document.createTextNode(n.data);if(n.nodeType!==1)return null;const tag=n.tagName;if(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','VIDEO','AUDIO','SVG','MATH','FORM','LINK','META','NOSCRIPT'].includes(tag))return null;if(!allowed.has(tag)){const f=document.createDocumentFragment();for(const c of n.childNodes){const x=copy(c);if(x)f.append(x)}return f}const o=document.createElement(tag);for(const a of n.attributes)if(a.name.startsWith('data-ext'))o.setAttribute(a.name,a.value);for(const c of n.childNodes){const x=copy(c);if(x)o.append(x)}if(tag==='A'){if(n.getAttribute('title')&&!n.hasAttribute('data-ext-title'))o.dataset.extTitle=n.getAttribute('title');for(const key of ['data-wiki','data-href'])if(n.hasAttribute(key))o.setAttribute(key,n.getAttribute(key));const h=n.getAttribute('href');if(h)o.dataset.href=h;else if(!n.hasAttribute('data-wiki')&&!n.hasAttribute('data-href')&&(n.id||n.getAttribute('name')))o.dataset.extAnchor=n.id||n.getAttribute('name');o.contentEditable='inherit';if(h||n.hasAttribute('data-wiki')||n.hasAttribute('data-href'))o.title='Ctrl/⌘ + clic per aprire'}if(tag==='IMG'){o.alt=n.getAttribute('alt')||'';o.dataset.src=n.getAttribute('data-src')||n.getAttribute('src')||'';if(n.hasAttribute('data-wiki-img'))o.dataset.wikiImg=n.getAttribute('data-wiki-img');if(n.getAttribute('title')&&!n.hasAttribute('data-ext-title'))o.dataset.extTitle=n.getAttribute('title');o.title=o.dataset.extTitle||o.alt;const width=imagePixelWidth(n);if(width)o.setAttribute('width',width);const side=n.dataset.mdAlign||n.getAttribute('align');if(/^(left|right)$/.test(side||''))o.dataset.mdAlign=side}if(tag==='INPUT'){if(n.type!=='checkbox')return null;o.type='checkbox';o.checked=n.checked;o.contentEditable='false';if(n.hasAttribute('data-task-checkbox'))o.dataset.taskCheckbox=''}if(tag==='OL'&&n.hasAttribute('start'))o.start=n.start;if(tag==='TD'||tag==='TH'){const cs=+n.getAttribute('colspan'),rs=+n.getAttribute('rowspan');if(cs>1&&cs<100)o.colSpan=cs;if(rs>1&&rs<1000)o.rowSpan=rs}if(tag==='DETAILS'&&(n.hasAttribute('open')||n.hasAttribute('data-open'))){o.dataset.open='';o.open=true}if(tag==='CODE'&&/^language-[\w+.#-]+$/.test(n.className))o.className=n.className;for(const key of ['color','backgroundColor']){const v=n.style[key];if(v&&safeColors.test(v))o.style[key]=v}if(n.style.fontSize&&/^[\d.]+(px|em|rem|pt|%)$|^(small|medium|large|x-large|xx-large)$/.test(n.style.fontSize))o.style.fontSize=n.style.fontSize;if(tag!=='IMG'&&['left','right','center','justify'].includes(n.style.textAlign||n.getAttribute('align')))o.style.textAlign=n.style.textAlign||n.getAttribute('align');if(n.style.fontWeight==='bold'||n.style.fontWeight==='700')o.style.fontWeight='bold';if(n.style.fontStyle==='italic')o.style.fontStyle='italic';if(['underline','line-through'].includes(n.style.textDecoration))o.style.textDecoration=n.style.textDecoration;if(tag==='FONT'){if(safeColors.test(n.getAttribute('color')||''))o.setAttribute('color',n.getAttribute('color'));if(/^[1-7]$/.test(n.getAttribute('size')||''))o.setAttribute('size',n.getAttribute('size'))}return o}const frag=document.createDocumentFragment();for(const n of t.content.childNodes){if(n.nodeType===8&&sourceChunkMarker&&n.data.startsWith(sourceChunkMarker)){frag.append(document.createComment(n.data));continue}const x=copy(n);if(x)frag.append(x)}return frag}
 function normalize(p){const parts=[];for(let s of p.replace(/\\/g,'/').split('/')){try{s=decodeURIComponent(s)}catch{}if(!s||s==='.')continue;if(s==='..'){if(!parts.length)return null;parts.pop()}else parts.push(s)}return parts.join('/')}
 function parent(p){return p.includes('/')?p.slice(0,p.lastIndexOf('/')):''}
 function expandParentFolders(path) {
@@ -15515,17 +15534,37 @@ async function loadEditorImage(image) {
     image.title = 'Immagine non disponibile offline: ' + image.dataset.src;
   }
 }
+// Ogni nuovo disegno dell'editor (altro documento, scheda, ritorno dal Markdown) ha il suo numero:
+// i passi di Annulla di Itaca valgono solo per il disegno in cui sono nati (prima un annulla fatto
+// in A poteva applicarsi a B, se i due avevano lo stesso aspetto).
+var editorGeneration = 0;
 function showVisual(markdown) {
   closeLinkPreview();
   clearSearchLocation();
   selected = null;
   version++;
+  editorGeneration++;
+  if (typeof liveUndoStack !== 'undefined') { liveUndoStack.length = 0; liveRedoStack.length = 0; }
   revoke();
   const [metadata, text] = frontSplit(markdown);
   front = metadata;
-  ed.replaceChildren(enhanceRendered(sanitize(parseDocumentMarkdown(text)), true));
+  let parsed = null, fragment = null, groups = [];
+  try {
+    parsed = parseDocumentSource(text);
+    sourceChunkMarker = parsed.marker;
+    fragment = sanitize(parsed.html);
+    groups = takeSourceGroups(fragment, parsed);
+  } catch (error) {
+    console.warn('Itaca: lettura a blocchi non riuscita', error);
+    parsed = null;
+    fragment = null;
+  } finally {
+    sourceChunkMarker = '';
+  }
+  ed.replaceChildren(enhanceRendered(fragment || sanitize(parseDocumentMarkdown(text)), true));
   if (!ed.innerHTML) ed.innerHTML = '<p><br></p>';
   applyTextDraftAttributes();
+  recordVisualSource(text, parsed, groups);
   visualSnapshot = { markdown, canonical: serializeVisualMarkdown() };
   renderDocTags();
   loadImages();
@@ -15535,26 +15574,41 @@ function showVisual(markdown) {
     ? 'Sintassi avanzata rilevata: prima di salvare, verifica il sorgente Markdown per evitare perdite di formattazione.' : '');
 }
 function mdText(text) {
-  return text.replace(/([\\`*_[\]<>~#])/g, '\\$1')
+  // Anche i segni delle estensioni (==evidenziato==, ++tasti++, $formule$, ^apice^, {++revisioni++},
+  // :emoji:): scritti come testo devono restare testo alla riapertura.
+  return text.replace(/([\\`*_[\]<>~#^])/g, '\\$1')
     .replace(/&(?=#?\w+;)/g, '\\&')
+    .replace(/==(?=[^\s=])/g, '\\=\\=')
+    .replace(/\+\+(?=[\w"'])/g, '\\+\\+')
+    .replace(/\$(?=[^\s$])/g, '\\$')
+    .replace(/\{(?=\+\+|--|==|>>)/g, '\\{')
+    .replace(/:([a-z0-9_+-]+):/g, (all, name) => { try { return emojiFor(name) || isIconName(name) ? '\\:' + name + ':' : all; } catch { return all; } })
     .replace(/(^|\n)([ \t]*)([-+])(?=[ \t])/g, '$1$2\\$3')
     .replace(/(^|\n)([ \t]*\d+)([.)])(?=[ \t])/g, '$1$2\\$3');
 }
 function dest(s){return String(s||'').replace(/ /g,'%20').replace(/\(/g,'%28').replace(/\)/g,'%29').replace(/[\r\n]/g,'')}
 function styleWrap(n,s){const styles=[];if(n.style.color)styles.push('color:'+n.style.color);if(n.style.backgroundColor)styles.push('background-color:'+n.style.backgroundColor);if(n.style.fontSize)styles.push('font-size:'+n.style.fontSize);if(n.tagName==='FONT'){if(n.getAttribute('color')&&!n.style.color)styles.push('color:'+n.getAttribute('color'));const size=n.getAttribute('size');if(size)styles.push('font-size:'+([0,10,13,16,18,24,32,48][+size]||16)+'px')}if(n.style.fontWeight==='bold'||n.style.fontWeight==='700')s='**'+s+'**';if(n.style.fontStyle==='italic')s='*'+s+'*';if(n.style.textDecoration==='underline')s='<u>'+s+'</u>';if(n.style.textDecoration==='line-through')s='~~'+s+'~~';return styles.length?'<span style="'+escapeHtml(styles.join(';'))+'">'+s+'</span>':s}
-function inline(n){if(n.nodeType===3)return mdText(n.data);if(n.nodeType!==1||n.hasAttribute('data-code-chrome'))return '';if(n.hasAttribute('data-ext-raw'))return n.dataset.extRaw;const tag=n.tagName;let s=[...n.childNodes].map(inline).join('');const extended=extendedInlineMarkdown(n,s);if(extended!==undefined)return extended;const wrap=(a,b=a)=>s.trim()?s.replace(/^(\s*)([\s\S]*?)(\s*)$/,(m,x,y,z)=>x+a+y+b+z):s;switch(tag){case 'BR':return '<br>';case 'B':case 'STRONG':return styleWrap(n,wrap('**'));case 'EM':case 'I':return styleWrap(n,wrap('*'));case 'S':case 'STRIKE':case 'DEL':return wrap('~~');case 'U':return wrap('<u>','</u>');case 'SUP':case 'SUB':return '<'+tag.toLowerCase()+'>'+s+'</'+tag.toLowerCase()+'>';case 'CODE':{const t=n.textContent;if(!t)return '';const fence='`'.repeat(Math.max(1,...(t.match(/`+/g)||[]).map(x=>x.length+1)));return fence+(/(^`|`$|^ | $)/.test(t)?' '+t+' ':t)+fence}case 'A':if(n.dataset.wiki){const alias=n.textContent;return '[['+n.dataset.wiki+(alias!==n.dataset.wiki?'|'+alias:'')+']]'}return '['+s+']('+dest(n.dataset.href||n.getAttribute('href'))+(n.dataset.extTitle?' "'+n.dataset.extTitle.replace(/["\\]/g,'\\$&')+'"':'')+')';case 'IMG':return imageMarkdown(n);case 'INPUT':return n.hasAttribute('data-task-checkbox')?(n.checked?'[x]':'[ ]'):'<input type="checkbox"'+(n.checked?' checked':'')+'>';case 'DIV':case 'P':return styleWrap(n,s);default:return styleWrap(n,s)}}
-function listMD(n){let k=n.start||1,spread=false;const items=[...n.children].filter(x=>x.tagName==='LI').map(li=>{const lead=n.tagName==='OL'?(k++)+'. ':'- ';const loose=looseListItem(li);if(loose!==undefined){spread=true;return lead+loose.replace(/^\[([x ])\]\s*/,'[$1] ').split('\n').map((x,i)=>i&&x?' '.repeat(Math.max(4,lead.length))+x:x).join('\n')}let s='',nested=[];for(const c of li.childNodes){if(c.nodeType===1&&['UL','OL'].includes(c.tagName))nested.push(listMD(c));else if(c.nodeType===1&&c.tagName==='PRE')s+=(s?'\n\n':'')+block(c);else if(c.nodeType===1&&['P','DIV'].includes(c.tagName))s+=(s?'\n':'')+inline(c);else s+=inline(c)}s=s.replace(/^\[([x ])\]\s*/, '[$1] ');return lead+s.trim().replace(/\n/g,'\n'+' '.repeat(lead.length))+(nested.length?'\n'+nested.join('\n').split('\n').map(x=>x?' '.repeat(Math.max(4,lead.length))+x:x).join('\n'):'')});return items.join(spread?'\n\n':'\n')}
-function tableMD(n){const rows=readTableRows(n);if(!rows.length)return '';const width=Math.max(...rows.map(r=>r.cells.length));const v=rows.map(r=>Array.from({length:width},(_,i)=>r.cells[i]?inline(r.cells[i]).trim().replace(/^(?:<br>)+$/,'').replace(/\|/g,'\\|').replace(/\n/g,'<br>'):''));const line=a=>'| '+a.join(' | ')+' |';return [line(v[0]),line(Array.from({length:width},(_,i)=>{const a=rows[0].cells[i]?.style.textAlign;return a==='center'?':---:':a==='right'?'---:':a==='left'?':---':'---'})),...v.slice(1).map(line)].join('\n')}
+function inline(n){if(n.nodeType===3){const t=mdText(n.data);return /!$/.test(t)&&n.nextSibling?.nodeType===1&&n.nextSibling.tagName==='A'&&!n.nextSibling.dataset.wiki?t.slice(0,-1)+'\\!':t}if(n.nodeType!==1||n.hasAttribute('data-code-chrome'))return '';if(n.hasAttribute('data-ext-raw'))return n.dataset.extRaw;const tag=n.tagName;let s=[...n.childNodes].map(inline).join('');const extended=extendedInlineMarkdown(n,s);if(extended!==undefined)return extended;const wrap=(a,b=a)=>s.trim()?s.replace(/^(\s*)([\s\S]*?)(\s*)$/,(m,x,y,z)=>x+a+y+b+z):s;switch(tag){case 'BR':return '<br>';case 'B':case 'STRONG':return styleWrap(n,wrap('**'));case 'EM':case 'I':return styleWrap(n,wrap('*'));case 'S':case 'STRIKE':case 'DEL':return wrap('~~');case 'U':return wrap('<u>','</u>');case 'SUP':case 'SUB':case 'SMALL':case 'SAMP':case 'VAR':return '<'+tag.toLowerCase()+'>'+s+'</'+tag.toLowerCase()+'>';case 'CODE':{const t=n.textContent;if(!t)return '';const fence='`'.repeat(Math.max(1,...(t.match(/`+/g)||[]).map(x=>x.length+1)));return fence+(/(^`|`$|^ | $)/.test(t)?' '+t+' ':t)+fence}case 'A':if(n.dataset.extAnchor!==undefined&&!n.dataset.href&&!n.getAttribute('href'))return '<a id="'+escapeHtml(n.dataset.extAnchor)+'">'+s+'</a>';if(n.dataset.wiki){const alias=n.textContent;return '[['+n.dataset.wiki+(alias!==n.dataset.wiki?'|'+alias:'')+']]'}return '['+s+']('+dest(n.dataset.href||n.getAttribute('href'))+(n.dataset.extTitle?' "'+n.dataset.extTitle.replace(/["\\]/g,'\\$&')+'"':'')+')';case 'IMG':return imageMarkdown(n);case 'INPUT':return n.hasAttribute('data-task-checkbox')?(n.checked?'[x]':'[ ]'):'<input type="checkbox"'+(n.checked?' checked':'')+'>';case 'DIV':case 'P':return styleWrap(n,s);default:return styleWrap(n,s)}}
+function listMD(n){let k=n.hasAttribute('start')?n.start:1,spread=false;const items=[...n.children].filter(x=>x.tagName==='LI').map(li=>{const lead=n.tagName==='OL'?(k++)+'. ':'- ';const loose=looseListItem(li);if(loose!==undefined){spread=true;return lead+loose.replace(/^\[([x ])\]\s*/,'[$1] ').split('\n').map((x,i)=>i&&x?' '.repeat(Math.max(4,lead.length))+x:x).join('\n')}let s='',nested=[];for(const c of li.childNodes){if(c.nodeType===1&&['UL','OL'].includes(c.tagName))nested.push(listMD(c));else if(c.nodeType===1&&c.tagName==='PRE')s+=(s?'\n\n':'')+block(c);else if(c.nodeType===1&&['P','DIV'].includes(c.tagName))s+=(s?'\n':'')+inline(c);else s+=inline(c)}s=s.replace(/^\[([x ])\]\s*/, '[$1] ');return lead+s.trim().replace(/\n/g,'\n'+' '.repeat(lead.length))+(nested.length?'\n'+nested.join('\n').split('\n').map(x=>x?' '.repeat(Math.max(4,lead.length))+x:x).join('\n'):'')});return items.join(spread?'\n\n':'\n')}
+function tableMD(n){const rows=readTableRows(n);if(!rows.length)return '';if(rows.some(r=>[...r.cells].some(c=>c.colSpan>1||c.rowSpan>1)))return tableHtmlMarkdown(rows);const width=Math.max(...rows.map(r=>r.cells.length));const v=rows.map(r=>Array.from({length:width},(_,i)=>r.cells[i]?inline(r.cells[i]).trim().replace(/^(?:<br>)+$/,'').replace(/\|/g,'\\|').replace(/\n/g,'<br>'):''));const line=a=>'| '+a.join(' | ')+' |';return [line(v[0]),line(Array.from({length:width},(_,i)=>{const a=rows[0].cells[i]?.style.textAlign;return a==='center'?':---:':a==='right'?'---:':a==='left'?':---':'---'})),...v.slice(1).map(line)].join('\n')}
 function block(n){if(n.nodeType===3)return mdText(n.data).trim();if(n.nodeType!==1)return '';const tag=n.tagName;if(n.hasAttribute('data-code-chrome'))return '';if(n.hasAttribute('data-ext-raw'))return n.dataset.extRaw;if(n.dataset.ext||tag==='DL'){const extended=extendedBlockMarkdown(n);if(extended!==undefined)return extended}if(tag==='BLOCKQUOTE'&&n.dataset.callout)return calloutMarkdown(n);if(tag==='DETAILS')return detailsMarkdown(n);if(/^H[1-6]$/.test(tag))return '#'.repeat(+tag[1])+' '+inline(n).trim();if(tag==='UL'||tag==='OL')return listMD(n);if(tag==='TABLE')return tableMD(n);if(tag==='HR')return '---';if(tag==='PRE'){const code=n.querySelector('code')||n,t=codeBlockText(n);const fence='`'.repeat(Math.max(3,...(t.match(/`+/g)||[]).map(x=>x.length+1)));return fence+codeLanguage(code)+(code.dataset?.extInfo?' '+code.dataset.extInfo:'')+'\n'+t+'\n'+fence}if(tag==='BLOCKQUOTE')return blocks(n).split('\n').map(x=>'> '+x).join('\n');if((tag==='DIV'||tag==='P')&&[...n.children].some(x=>/^(P|DIV|H[1-6]|UL|OL|TABLE|PRE|BLOCKQUOTE|DETAILS)$/.test(x.tagName)))return blocks(n);return inline(n).trim().replace(/^(?:<br>)+$/,'')}
 function blockAlignment(c){return c.nodeType===1&&/^(P|DIV|H[1-6])$/.test(c.tagName)&&!c.dataset.ext&&!c.hasAttribute('data-ext-raw')&&['center','right','justify'].includes(c.style.textAlign)?c.style.textAlign:''}
 function blocks(n){const out=[];let pending='',group=null;const close=()=>{if(group)out.push('<div align="'+group.align+'" markdown>\n\n'+group.parts.join('\n\n')+'\n\n</div>');group=null};const push=(s,align)=>{if(!s)return;if(!align){close();out.push(s);return}if(group?.align!==align){close();group={align,parts:[]}}group.parts.push(s)};const flush=()=>{if(pending.trim())push(pending.trim(),'');pending=''};for(const c of n.childNodes){if(c.nodeType===1&&/^(P|DIV|H[1-6]|UL|OL|TABLE|PRE|BLOCKQUOTE|HR|DETAILS|DL)$/.test(c.tagName)){flush();push(block(c),blockAlignment(c))}else if(c.nodeType===1||c.nodeType===3)pending+=inline(c)}flush();close();return out.join('\n\n')}
 function serializeVisualMarkdown() {
-  return front + (front && !front.endsWith('\n') ? '\n' : '') + blocks(editorForMarkdown()).trimEnd() + '\n';
+  return front + (front && !front.endsWith('\n') ? '\n' : '') + leadingRuleSafe(blocks(editorForMarkdown()).trimEnd()) + '\n';
+}
+// Una linea di separazione in cima al documento e un'altra più sotto: alla riapertura tutto quello
+// che sta tra i due «---» sarebbe letto come intestazione YAML (e sparirebbe dalla vista). In cima
+// la linea si scrive «***», che è la stessa linea.
+function leadingRuleSafe(body) {
+  if (front || !/^ {0,3}---[ \t]*(?:\r?\n|$)/.test(body) || !frontSplit(body)[0]) return body;
+  return body.replace(/^ {0,3}---[ \t]*/, '***');
 }
 function visualDocumentMarkdown() {
   const canonical = serializeVisualMarkdown();
   if (canonical === visualSnapshot.canonical) return visualSnapshot.markdown;
-  return canonical === savedVisualMarkdown ? original : canonical;
+  if (canonical === savedVisualMarkdown) return original;
+  return sourcePreservingMarkdown(canonical) ?? canonical;
 }
 function getMarkdown() {
   return sourceMode ? src.value : dirty ? visualDocumentMarkdown() : original;
@@ -15954,14 +16008,26 @@ async function openPathHere(path, skip = false, anchor = '', historyTarget = nul
     updateHistoryButtons();
   }
 }
+// Titoli del documento disegnato, con le loro ancore (id scritto negli attributi o dal titolo).
+function editorHeadingEntries(container) {
+  const headings = [...container.querySelectorAll('h1,h2,h3,h4,h5,h6')];
+  const entries = headings.map(heading => {
+    const chip = [...heading.querySelectorAll('[data-ext="attrs"]')].pop();
+    return { text: headingPlainText(heading), id: chip ? parseAttributes(chip.dataset.extRaw || '').id : '', heading };
+  });
+  const anchors = headingAnchors(entries);
+  entries.forEach((entry, index) => { entry.anchor = anchors[index]; });
+  return entries;
+}
+
 function headingAtAnchor(container, anchor) {
   if (!anchor) return null;
-  let name = anchor;
-  try { name = decodeURIComponent(anchor); } catch {}
-  const slug = text => text.toLowerCase().trim().replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s+/g, '-');
-  const key = slug(name);
-  return [...container.querySelectorAll('h1,h2,h3,h4,h5,h6')]
-    .find(heading => heading.textContent === name || (key && slug(heading.textContent) === key));
+  const entries = editorHeadingEntries(container);
+  const index = anchorMatches(entries.map(entry => entry.anchor), entries.map(entry => entry.text), anchor);
+  if (index >= 0) return entries[index].heading;
+  // Un segnalibro HTML (<a id="passo"></a>).
+  const name = decodeSafe(anchor);
+  return [...container.querySelectorAll('[data-ext-anchor]')].find(element => element.dataset.extAnchor === name) || null;
 }
 
 function jump(anchor) {
@@ -17336,7 +17402,10 @@ src.addEventListener('input', () => { if (editingEnabled && sourceMode) mark(); 
 ed.addEventListener('change', event => {
   const checkbox = event.target;
   if (!checkbox.matches('input[type=checkbox]') || !current || sourceMode || loading || fileActionBusy) return;
+  // L'HTML ha ancora l'attributo di prima: è il punto a cui torna Ctrl/⌘+Z.
+  const before = canEditVisual() ? { html: ed.innerHTML, caret: liveCaretPath() } : null;
   checkbox.toggleAttribute('checked', checkbox.checked);
+  if (before) setTimeout(() => { if (ed.innerHTML !== before.html) pushLiveUndo(before); });
   mark();
 });
 for(const b of document.querySelectorAll('[data-cmd]'))b.onclick=()=>command(b.dataset.cmd);$('fontSize').onchange=e=>{if(e.target.value)command('fontSize',e.target.value);e.target.selectedIndex=0};$('link').onclick=insertLink;$('image').onclick=()=>openLinkEditor(null,'image');$('table').onclick=insertTable;$('hrule').onclick=insertRule;$('rowAdd').onclick=()=>tableChange('addRow');$('colAdd').onclick=()=>tableChange('addColumn');$('rowDelete').onclick=()=>tableChange('deleteRow');$('tableDelete').onclick=()=>deleteTableAtCaret();$('colDelete').onclick=()=>tableChange('deleteColumn');$('tableAlign').onchange=e=>{const v=e.target.value;e.target.selectedIndex=0;if(v)tableChange('align',v)};
@@ -17465,6 +17534,15 @@ document.addEventListener('pointerdown', event => {
 }, true);
 addEventListener('scroll', () => { if (!pasteChoice.hidden && Date.now() - pasteChoiceShown > 400) hidePasteChoice(); }, true);
 
+// Testo incollato così com'è: il «Markdown mentre si scrive» non lo trasforma (prima «**con cura**»
+// restava selezionato a metà conversione e il tasto dopo lo cancellava) né quando si lascia la riga.
+function insertPlainPaste(plain) {
+  const busy = liveMarkdownBusy;
+  liveMarkdownBusy = true;
+  try { document.execCommand('insertText', false, plain); } finally { liveMarkdownBusy = busy; }
+  liveForgetTyped();
+}
+
 ed.addEventListener('paste', async event => {
   event.preventDefault();
   const clipboard = event.clipboardData;
@@ -17489,7 +17567,7 @@ ed.addEventListener('paste', async event => {
   const pastedUrl = plain.trim();
   const pastedVideo = !clipboardFiles.length && /^https?:\/\/\S+$/i.test(pastedUrl) && videoInfo(pastedUrl);
   if (pastedVideo && !pastedVideo.provider && !plainPasteRequested && pasteWebLinkAlone(pastedUrl)) return;
-  if (pastedVideo && !document.activeElement?.matches('.code-editor') && !getSelection().anchorNode?.parentElement?.closest('pre, code')) {
+  if (pastedVideo && !plainPasteRequested && !document.activeElement?.matches('.code-editor') && !getSelection().anchorNode?.parentElement?.closest('pre, code')) {
     plainPasteRequested = false;
     remember();
     // Con del testo selezionato il collegamento resta su quel testo.
@@ -17510,10 +17588,11 @@ ed.addEventListener('paste', async event => {
   const plainWanted = plainPasteRequested;
   plainPasteRequested = false;
   // Testo Markdown (anche da un editor di codice): in Modifica diventa subito formattazione.
-  if (!plainWanted && !clipboardFiles.length && !rtf && pasteLiveMarkdown(plain, html)) return;
+  // Non con «Incolla con formattazione» spento: lì valgono i caratteri incollati.
+  if (!plainWanted && richPasteEnabled && !clipboardFiles.length && !rtf && pasteLiveMarkdown(plain, html)) return;
   if (!clipboardFiles.length && !rtf && !/<img\b/i.test(html)) {
     if (formatted && insertFormattedPaste(html)) return;
-    if (plain) document.execCommand('insertText', false, plain);
+    if (plain) insertPlainPaste(plain);
     return;
   }
 
@@ -17529,7 +17608,7 @@ ed.addEventListener('paste', async event => {
   const fallback = rtfImages.length > clipboardFiles.length ? rtfImages : clipboardFiles;
   if (!placeholders.length) {
     if (!fallback.length) {
-      if (plain) document.execCommand('insertText', false, plain);
+      if (plain) insertPlainPaste(plain);
       return;
     }
     if (!content.textContent.trim() && plain) {
@@ -22716,7 +22795,7 @@ function startIndexRead(index, path) {
           record.content = indexMarkdown(markdown);
           // Collegamenti e titoli per il grafo e «Citato da»: così non rileggono lo stesso file.
           if (files.get(path) === handle) linkInfoCache.set(path, { handle, modified: file.lastModified, size: file.size, checked: Date.now(),
-            links: scanMarkdownLinks(markdown), headings: markdownHeadings(markdown), tags: tagsFromFront(frontSplit(markdown)[0]) });
+            links: scanMarkdownLinks(markdown), ...headingInfo(markdown), tags: tagsFromFront(frontSplit(markdown)[0]) });
         }
         searchIndexRevision++;
       } catch {
@@ -22946,10 +23025,13 @@ function markTreeCurrent() {
 const tagAdviceLimit = 5;
 function yamlUnquote(value) {
   value = value.trim();
-  if (/^"(?:[^"\\]|\\.)*"$/.test(value)) {
-    try { return JSON.parse(value); } catch { return value.slice(1, -1); }
+  // Anche con un commento dopo («- 'sala motori' # area»): prima gli apici restavano nel nome.
+  const double = /^("(?:[^"\\]|\\.)*")[ \t]*(?:#.*)?$/.exec(value);
+  if (double) {
+    try { return JSON.parse(double[1]); } catch { return double[1].slice(1, -1); }
   }
-  if (/^'.*'$/.test(value)) return value.slice(1, -1).replace(/''/g, "'");
+  const single = /^'((?:[^']|'')*)'[ \t]*(?:#.*)?$/.exec(value);
+  if (single) return single[1].replace(/''/g, "'");
   return value.replace(/\s+#.*$/, '').trim();
 }
 function yamlFlowItems(value) {
@@ -22959,7 +23041,8 @@ function yamlFlowItems(value) {
     if (quote) {
       item += char;
       if (char === quote) quote = '';
-    } else if (char === '"' || char === "'") {
+    } else if ((char === '"' || char === "'") && !item.trim()) {
+      // Solo all'inizio di una voce: l'apostrofo di «l'impianto» non apre una stringa.
       quote = char;
       item += char;
     } else if (char === ',') {
@@ -26167,6 +26250,7 @@ function queueOutline() {
   outlineTimer = setTimeout(renderOutline, 160);
 }
 
+var sourceVisit = null;
 function setMode(wantSource, readOnlySource = false) {
   if (!current || (!editingEnabled && wantSource && !readOnlySource) || sourceMode === wantSource) return;
   closeLinkPreview();
@@ -26175,12 +26259,19 @@ function setMode(wantSource, readOnlySource = false) {
     syncTextDrafts();
     src.value = getMarkdown();
     visualScroll = workspace.scrollTop;
+    sourceVisit = { text: src.value, generation: editorGeneration, path: current };
   }
   sourceMode = wantSource;
   if (!wantSource) {
-    const markdown = dirty ? src.value : original;
-    showVisual(markdown);
-    if (markdown === original) savedVisualMarkdown = visualSnapshot.canonical;
+    // Se il Markdown non è cambiato, l'editor resta quello di prima: anche Annulla continua da dove era.
+    const untouched = sourceVisit && sourceVisit.text === src.value && sourceVisit.generation === editorGeneration && sourceVisit.path === current;
+    sourceVisit = null;
+    if (untouched && src.value === original) savedVisualMarkdown = serializeVisualMarkdown();
+    if (!untouched) {
+      const markdown = dirty ? src.value : original;
+      showVisual(markdown);
+      if (markdown === original) savedVisualMarkdown = visualSnapshot.canonical;
+    }
   }
   renderMode();
   workspace.scrollTop = wantSource ? 0 : visualScroll;
@@ -29754,7 +29845,8 @@ function alignSelection(value) {
   }
   command({ left: 'justifyLeft', center: 'justifyCenter', right: 'justifyRight', justify: 'justifyFull' }[value]);
   // «A sinistra» is the default: drop the explicit style so nothing extra is saved.
-  for (const block of ed.querySelectorAll('[style*="text-align"]')) {
+  // Le celle delle tabelle no: «:---» è un allineamento scelto (prima spariva centrando un paragrafo).
+  for (const block of ed.querySelectorAll('[style*="text-align"]:not(td):not(th)')) {
     if (block.style.textAlign === 'left' || block.style.textAlign === 'start') block.style.removeProperty('text-align');
     if (!block.getAttribute('style')) block.removeAttribute('style');
   }
@@ -33252,7 +33344,7 @@ registerSqlDialect('plsql', 'Oracle (PL/SQL)', ['oracle', 'pl-sql', 'oraclesql']
 });
 
 function codeLanguage(code) {
-  return code?.className.match(/(?:^|\s)language-([\w+-]+)/)?.[1] || '';
+  return code?.className.match(/(?:^|\s)language-([\w+.#-]+)/)?.[1] || '';
 }
 
 function codeBlockText(block) {
@@ -33262,7 +33354,13 @@ function codeBlockText(block) {
 
 function parseDocumentMarkdown(text) {
   text = prepareExtendedMarkdown(text);
-  if (!text.includes('\t')) return marked.parse(text);
+  const safe = protectLeadingTabs(text);
+  const html = marked.parse(safe.text);
+  return safe.marker ? html.replaceAll(safe.marker, '\t') : html;
+}
+
+function protectLeadingTabs(text) {
+  if (!text.includes('\t')) return { text, marker: '' };
 
   // Marked expands leading tabs before tokenizing, including inside fenced code.
   let markerIndex = 0;
@@ -33288,7 +33386,304 @@ function parseDocumentMarkdown(text) {
     }
     return line.replace(/^( *)(\t+)/, (_, spaces, tabs) => spaces + tabMarker.repeat(tabs.length));
   }).join('\n');
-  return marked.parse(protectedText).replaceAll(tabMarker, '\t');
+  return { text: protectedText, marker: tabMarker };
+}
+
+// ── Il Markdown originale dei blocchi non toccati ──
+// Dopo una modifica visuale Itaca riscriveva tutto il file dal suo editor: commenti, definizioni dei
+// collegamenti, «0.» degli elenchi, segni letterali (\=\=), titoli delle immagini… sparivano anche
+// lontano dal punto modificato. Ora il documento si legge blocco per blocco (i blocchi di primo
+// livello di marked, separati da un commento-segnaposto) e si ricorda da quali righe del file viene
+// ogni blocco dell'editor; salvando, i blocchi con lo stesso Markdown di quando sono stati aperti
+// riprendono le righe originali (con le righe vuote e i commenti tra l'uno e l'altro), gli altri si
+// riscrivono come prima. Una prova finale rilegge il risultato: se non dà lo stesso documento
+// dell'editor, vale la riscrittura completa di prima.
+var sourceChunkMarker = '';
+var visualSource = null;
+
+function parseDocumentSource(text) {
+  const inserted = [];
+  const prepared = prepareExtendedMarkdown(text, inserted);
+  const safe = protectLeadingTabs(prepared);
+  const options = Object.assign({}, marked.defaults);
+  const tokens = marked.Lexer.lex(safe.text, options);
+  if (options.walkTokens) marked.walkTokens(tokens, options.walkTokens);
+  const parser = new marked.Parser(options);
+  const marker = 'itaca-src-' + Math.random().toString(36).slice(2) + ':';
+  let html = '';
+  tokens.forEach((token, index) => { html += '<!--' + marker + index + '-->' + parser.parse([token]); });
+  if (safe.marker) html = html.replaceAll(safe.marker, '\t');
+  return { html, marker, count: tokens.length, ranges: sourceTokenRanges(text, safe.text, tokens, inserted) };
+}
+
+// Righe del file (prima e ultima, comprese) di ogni blocco; null se non si ritrovano con certezza.
+function sourceTokenRanges(original, lexed, tokens, inserted) {
+  const norm = lexed.replace(/\r\n|\r/g, '\n').replace(/^( *)(\t+)/gm, (_, spaces, tabs) => spaces + '    '.repeat(tabs.length));
+  const starts = [0];
+  for (let i = 0; i < norm.length; i++) if (norm.charCodeAt(i) === 10) starts.push(i + 1);
+  const lineAt = offset => {
+    let low = 0, high = starts.length - 1;
+    while (low < high) {
+      const middle = (low + high + 1) >> 1;
+      if (starts[middle] <= offset) low = middle; else high = middle - 1;
+    }
+    return low;
+  };
+  const added = new Set(inserted);
+  const map = [];
+  let line = 0;
+  for (let i = 0; i < starts.length; i++) map.push(added.has(i) ? -1 : line++);
+  const lines = original.split(/\r\n?|\n/);
+  if (line !== lines.length) return null;
+  const ranges = [];
+  let position = 0, last = -1;
+  for (const token of tokens) {
+    const raw = token.raw || '';
+    if (!raw) return null;
+    // Le definizioni dei collegamenti non diventano blocchi: restano nelle righe tra un blocco e l'altro.
+    const at = norm.startsWith(raw, position) ? position : norm.indexOf(raw, position);
+    if (at < 0) return null;
+    position = at + raw.length;
+    const first = raw.search(/\S/);
+    if (first < 0) { ranges.push(null); continue; }
+    const end = raw.length - raw.match(/\s*$/)[0].length - 1;
+    let from = lineAt(at + first), to = lineAt(at + end);
+    while (from <= to && map[from] < 0) from++;
+    while (to >= from && map[to] < 0) to--;
+    if (from > to) { ranges.push(null); continue; }
+    from = map[from];
+    to = map[to];
+    if (from <= last) return null;
+    last = to;
+    ranges.push({ from, to });
+  }
+  return { lines, ranges };
+}
+
+// Toglie i segnaposto dal frammento e restituisce i gruppi: gli elementi di primo livello di ogni
+// blocco. Un segnaposto che manca è finito dentro un elemento (per esempio un <details> scritto in
+// HTML con del Markdown dentro): quel blocco appartiene all'elemento del gruppo prima.
+function takeSourceGroups(fragment, parsed) {
+  const groups = [];
+  let group = null;
+  for (const node of [...fragment.childNodes]) {
+    if (node.nodeType === 8 && node.data.startsWith(parsed.marker)) {
+      group = { first: +node.data.slice(parsed.marker.length), elements: [], inline: false };
+      groups.push(group);
+      node.remove();
+      continue;
+    }
+    if (!group) continue;
+    if (node.nodeType === 1) group.elements.push(node);
+    else if (node.nodeType === 3 && node.data.trim()) group.inline = true;
+  }
+  groups.forEach((item, index) => { item.last = (groups[index + 1]?.first ?? parsed.count) - 1; });
+  return groups;
+}
+
+function sourceSignature(element) {
+  const markdown = /^(P|DIV|H[1-6]|UL|OL|TABLE|PRE|BLOCKQUOTE|HR|DETAILS|DL)$/.test(element.tagName) ? block(element) : inline(element);
+  // Anche la formattazione che il Markdown di Itaca non sa scrivere (per esempio il grassetto in un
+  // <summary>): toglierla è una modifica.
+  const counts = {};
+  if (element.matches('pre, [data-ext-raw]')) return markdown + '\u0001' + blockAlignment(element);
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_ELEMENT, {
+    acceptNode: node => node.matches('pre, [data-code-chrome], [data-ext-raw], [contenteditable="false"]') ? NodeFilter.FILTER_REJECT
+      : NodeFilter.FILTER_ACCEPT,
+  });
+  while (walker.nextNode()) {
+    const tag = walker.currentNode.tagName;
+    if (/^(B|STRONG|EM|I|U|S|DEL|STRIKE|MARK|INS|A|SUP|SUB|KBD|CODE|ABBR|IMG|FONT|SPAN)$/.test(tag)) counts[tag] = (counts[tag] || 0) + 1;
+  }
+  return markdown + '\u0001' + blockAlignment(element) + '\u0001' + Object.entries(counts).sort().join(',');
+}
+
+function recordVisualSource(text, parsed, groups) {
+  visualSource = null;
+  if (!parsed?.ranges) return;
+  const { lines, ranges } = parsed.ranges;
+  const source = { lines, eol: /\r\n/.test(text) ? '\r\n' : '\n', chunks: [], byElement: new WeakMap(), bySignature: new Map(), memo: null };
+  const nextOf = node => {
+    let next = node.nextSibling;
+    while (next && (next.nodeType === 8 || next.nodeType === 3 && !next.data.trim())) next = next.nextSibling;
+    return next;
+  };
+  const spans = [];
+  for (const group of groups) {
+    let from = Infinity, to = -1;
+    for (let i = group.first; i <= group.last; i++) {
+      const range = ranges[i];
+      if (range) { from = Math.min(from, range.from); to = Math.max(to, range.to); }
+    }
+    if (to >= 0) spans.push({ from, to, group });
+  }
+  // Le righe che marked non trasforma in blocchi (definizioni dei collegamenti) restano come blocchi invisibili.
+  const filled = [];
+  const gap = (from, to) => {
+    while (from <= to && !lines[from].trim()) from++;
+    while (to >= from && !lines[to].trim()) to--;
+    if (from <= to) filled.push({ from, to, group: null });
+  };
+  let after = 0;
+  for (const span of spans) {
+    if (span.from < after) return;
+    gap(after, span.from - 1);
+    filled.push(span);
+    after = span.to + 1;
+  }
+  gap(after, lines.length - 1);
+  for (const { from, to, group: found } of filled) {
+    const group = found || { elements: [], inline: false };
+    const chunk = { from, to, invisible: !group.elements.length && !group.inline, signature: null, elements: group.elements };
+    const index = source.chunks.push(chunk) - 1;
+    const elements = group.elements;
+    if (group.inline || !elements.length || elements.some(element => element.parentNode !== ed)) continue;
+    if (elements.some((element, n) => n && nextOf(elements[n - 1]) !== element)) continue;
+    chunk.signature = elements.map(sourceSignature).join('\u0002');
+    elements.forEach((element, n) => source.byElement.set(element, { chunk: index, n }));
+    if (elements.length === 1) {
+      const list = source.bySignature.get(chunk.signature) || [];
+      list.push(index);
+      source.bySignature.set(chunk.signature, list);
+    }
+  }
+  visualSource = source.chunks.some(chunk => chunk.signature !== null) ? source : null;
+}
+
+function verificationMarkdown(markdown) {
+  const fragment = sanitize(parseDocumentMarkdown(markdown));
+  markCallouts(fragment);
+  enhanceMaterial(fragment);
+  return blocks(fragment).trimEnd();
+}
+
+function sourcePreservingMarkdown(canonical) {
+  const source = visualSource;
+  if (!source) return null;
+  if (source.memo?.canonical === canonical) return source.memo.result;
+  let result = null;
+  try {
+    result = mergeVisualSource(source);
+    if (result !== null) {
+      const body = frontSplit(result)[1];
+      const canonicalBody = frontSplit(canonical)[1];
+      if (body.replace(/\r\n/g, '\n') === canonicalBody) result = canonical;
+      else if (body.length < 300000 && verificationMarkdown(body) !== verificationMarkdown(canonicalBody)) result = null;
+    }
+  } catch (error) {
+    console.warn('Itaca: Markdown originale non riutilizzato', error);
+    result = null;
+  }
+  source.memo = { canonical, result };
+  return result;
+}
+
+function mergeVisualSource(source) {
+  const origins = new Map();
+  const root = editorForMarkdown(origins);
+  const originOf = node => root === ed ? node : origins.get(node);
+  const chunks = source.chunks;
+  const used = new Set();
+  const pieces = [];
+  let pending = '', group = null, lastPosition = -1;
+  const close = () => {
+    if (group) pieces.push({ text: '<div align="' + group.align + '" markdown>\n\n' + group.parts.join('\n\n') + '\n\n</div>', chunk: group.chunk, raw: false });
+    group = null;
+  };
+  const push = (text, align, chunk) => {
+    if (!text) return;
+    if (!align) { close(); pieces.push({ text, chunk, raw: false }); return; }
+    if (group?.align !== align) { close(); group = { align, parts: [], chunk }; }
+    group.parts.push(text);
+  };
+  const flush = () => { if (pending.trim()) push(pending.trim(), '', null); pending = ''; };
+  const kids = [...root.childNodes];
+  const nextElementAt = from => {
+    for (let i = from; i < kids.length; i++) {
+      if (kids[i].nodeType === 1) return i;
+      if (kids[i].nodeType === 3 && kids[i].data.trim()) return -1;
+    }
+    return -1;
+  };
+  // Il blocco originale che comincia con questo elemento, se è rimasto com'era.
+  const intactAt = index => {
+    const element = kids[index];
+    const info = source.byElement.get(originOf(element));
+    let chunk = null;
+    if (info) {
+      if (info.n || used.has(info.chunk)) return null;
+      chunk = info.chunk;
+    } else {
+      // Annulla di Itaca e schede rimettono l'HTML: gli elementi sono nuovi, il contenuto no.
+      const candidates = (source.bySignature.get(sourceSignature(element)) || []).filter(item => !used.has(item) && !chunks[item].elements.some(other => other.parentNode === ed));
+      chunk = candidates.find(item => item > lastPosition) ?? candidates[0] ?? null;
+      if (chunk === null) return null;
+      return { chunk, end: index };
+    }
+    const wanted = chunks[chunk];
+    if (wanted.signature === null) return null;
+    const found = [element];
+    let at = index;
+    for (let n = 1; n < wanted.elements.length; n++) {
+      at = nextElementAt(at + 1);
+      if (at < 0 || originOf(kids[at]) !== wanted.elements[n]) return null;
+      found.push(kids[at]);
+    }
+    if (found.map(sourceSignature).join('\u0002') !== wanted.signature) return null;
+    return { chunk, end: at };
+  };
+  for (let i = 0; i < kids.length; i++) {
+    const node = kids[i];
+    if (node.nodeType === 1) {
+      const intact = intactAt(i);
+      if (intact) {
+        flush();
+        close();
+        used.add(intact.chunk);
+        pieces.push({ chunk: intact.chunk, raw: true });
+        lastPosition = Math.max(lastPosition, intact.chunk);
+        i = intact.end;
+        continue;
+      }
+    }
+    if (node.nodeType === 1 && /^(P|DIV|H[1-6]|UL|OL|TABLE|PRE|BLOCKQUOTE|HR|DETAILS|DL)$/.test(node.tagName)) {
+      flush();
+      push(block(node), blockAlignment(node), source.byElement.get(originOf(node))?.chunk ?? null);
+    } else if (node.nodeType === 1 || node.nodeType === 3) pending += inline(node);
+  }
+  flush();
+  close();
+  if (!used.size) return null;
+  // Montaggio: tra due blocchi originali consecutivi restano le righe del file (righe vuote,
+  // definizioni dei collegamenti); i commenti HTML restano al loro posto.
+  const lines = source.lines;
+  const textOf = index => lines.slice(chunks[index].from, chunks[index].to + 1).join('\n');
+  const emitted = new Set();
+  let out = '', previous = null, position = -1;
+  const append = (text, chunk) => {
+    if (!out) out = chunk === 0 && chunks[0].from ? lines.slice(0, chunks[0].from).join('\n') + '\n' + text : text;
+    else if (chunk !== null && previous !== null && chunk === previous + 1) {
+      const gap = lines.slice(chunks[previous].to + 1, chunks[chunk].from);
+      out += '\n' + (gap.length ? gap.join('\n') + '\n' : '') + text;
+    } else out = out.replace(/\n+$/, '') + '\n\n' + text;
+    previous = chunk;
+  };
+  const invisibleUpTo = limit => {
+    for (let index = position + 1; index < limit; index++) {
+      if (chunks[index].invisible && !emitted.has(index)) { emitted.add(index); append(textOf(index), index); }
+    }
+    position = Math.max(position, limit - 1);
+  };
+  for (const piece of pieces) {
+    if (piece.chunk !== null) invisibleUpTo(piece.chunk);
+    if (piece.raw) append(textOf(piece.chunk), piece.chunk);
+    else append(piece.text, null);
+    if (piece.chunk !== null) position = Math.max(position, piece.chunk);
+  }
+  invisibleUpTo(chunks.length);
+  let body = leadingRuleSafe(out.trimEnd());
+  if (source.eol === '\r\n') body = body.replace(/\r?\n/g, '\r\n');
+  return front + (front && !front.endsWith('\n') ? (front.includes('\r\n') ? '\r\n' : '\n') : '') + body + source.eol;
 }
 
 const initializedCodeBlocks = new WeakSet();
@@ -33462,7 +33857,12 @@ function decorateCodeBlock(block) {
     event.stopPropagation();
     changeCode();
   });
-  language.addEventListener('change', () => changeCode());
+  // Cambiare il linguaggio si annulla con Ctrl/⌘+Z come il resto.
+  language.addEventListener('change', () => {
+    const before = !codeBlockRefreshing && ed.contains(block) && canEditVisual() ? { html: ed.innerHTML, caret: liveCaretPath() } : null;
+    changeCode();
+    if (before && ed.innerHTML !== before.html) pushLiveUndo(before);
+  });
   renderCode(true);
 }
 
@@ -33741,9 +34141,10 @@ function imageMarkdown(image) {
   const wiki = image.dataset.wikiImg;
   const path = image.dataset.src || '';
   const side = /^(left|right)$/.test(image.dataset.mdAlign || '') && image.nextSibling?.dataset?.ext !== 'attrs' ? image.dataset.mdAlign : '';
-  if (!width) return (wiki ? '![[' + wiki + ']]' : '![' + mdText(image.alt) + '](' + dest(path) + ')') + (side ? '{ align=' + side + ' }' : '');
+  const title = image.dataset.extTitle || '';
+  if (!width) return (wiki ? '![[' + wiki + ']]' : '![' + mdText(image.alt) + '](' + dest(path) + (title ? ' "' + title.replace(/["\\]/g, '\\$&') + '"' : '') + ')') + (side ? '{ align=' + side + ' }' : '');
   const wikiSource = wiki ? ' data-wiki-img="' + escapeHtml(wiki) + '"' : '';
-  return '<img src="' + escapeHtml(path) + '" alt="' + escapeHtml(image.alt) + '" width="' + width + '"' + (side ? ' align="' + side + '"' : '') + wikiSource + '>';
+  return '<img src="' + escapeHtml(path) + '" alt="' + escapeHtml(image.alt) + '"' + (title ? ' title="' + escapeHtml(title) + '"' : '') + ' width="' + width + '"' + (side ? ' align="' + side + '"' : '') + wikiSource + '>';
 }
 
 function configureEditorImage(image) {
@@ -34946,6 +35347,7 @@ function openLinkEditor(link = null, mode = 'link') {
       path && !/^(?:[a-z][\w+.-]*:|\/\/)/i.test(target) ? (path === current && anchor ? '' : path) + (anchor ? '#' + anchor : '') : state.original;
   } else {
     state.label = range.toString().replaceAll(caretBoundary, '');
+    state.labelHtml = selectionInlineHtml(range);
   }
   linkEditorState = state;
   linkTargetInput.value = state.display;
@@ -34991,9 +35393,12 @@ function closeLinkEditor(restoreCaret = true) {
 
 // Titoli del documento (quello aperto: dall'editor; gli altri: dal disco).
 function linkHeadingsOf(path) {
-  if (path === current) return [...ed.querySelectorAll('h1,h2,h3,h4,h5,h6')].map(heading => heading.textContent.trim()).filter(Boolean);
+  if (path === current) return editorHeadingEntries(ed).filter(entry => entry.text).map(({ text, anchor }) => ({ text, anchor }));
   const cached = linkInfoCache.get(path);
-  if (cached) return cached.headings;
+  if (cached) {
+    const anchors = cached.anchors || headingAnchors(cached.headings);
+    return cached.headings.map((text, index) => ({ text, anchor: anchors[index] })).filter(entry => entry.text);
+  }
   const state = linkEditorState;
   documentInfo(path).then(() => { if (state && state === linkEditorState) renderLinkSuggestions(true); }).catch(() => {});
   return null;
@@ -35092,7 +35497,7 @@ function linkSuggestionItems(query) {
     if (isMD(text)) {
       const headings = linkHeadingsOf(text);
       if (headings === null) items.push({ kind: 'loading' });
-      for (const heading of (headings || []).slice(0, 40)) items.push({ kind: 'heading', path: text, heading });
+      for (const heading of (headings || []).slice(0, 40)) items.push({ kind: 'heading', path: text, heading: heading.text, anchor: heading.anchor });
     }
     return items;
   }
@@ -35105,8 +35510,8 @@ function linkSuggestionItems(query) {
       const headings = linkHeadingsOf(path);
       if (headings === null) items.push({ kind: 'loading' });
       for (const heading of headings || []) {
-        if (wanted && !foldSearch(heading).includes(wanted)) continue;
-        items.push({ kind: 'heading', path, heading });
+        if (wanted && !foldSearch(heading.text).includes(wanted)) continue;
+        items.push({ kind: 'heading', path, heading: heading.text, anchor: heading.anchor });
         if (items.length >= 30) break;
       }
     }
@@ -35223,7 +35628,7 @@ function setLinkSuggestion(index, scroll = true) {
 function linkItemTarget(item) {
   if (item.kind === 'file') return { target: relative(current, item.path), label: linkDefaultLabel(item.path), path: item.path };
   if (item.kind === 'heading') {
-    return { target: (item.path === current ? '' : relative(current, item.path)) + '#' + headingSlug(item.heading), label: item.heading, path: item.path };
+    return { target: (item.path === current ? '' : relative(current, item.path)) + '#' + (item.anchor || headingSlug(item.heading)), label: item.heading, path: item.path };
   }
   if (item.kind === 'raw') return { target: item.target, label: item.label || item.target };
   return { target: item.target, label: item.target.replace(/^mailto:/i, '') };
@@ -35244,7 +35649,9 @@ function typedLinkTarget(text) {
     [...files.keys()].filter(key => isMD(key) && foldSearch(documentTitle(key)) === foldSearch(base)).sort((a, b) => a.length - b.length)[0];
   if (path) {
     if (!anchor) return linkItemTarget({ kind: 'file', path });
-    return { target: (path === current ? '' : relative(current, path)) + '#' + headingSlug(decodeSafe(anchor)), label: anchor, path };
+    const known = (linkHeadingsOf(path) || []).find(entry => entry.anchor === decodeSafe(anchor)) ||
+      (linkHeadingsOf(path) || []).find(entry => entry.text === decodeSafe(anchor));
+    return { target: (path === current ? '' : relative(current, path)) + '#' + (known?.anchor || headingSlug(decodeSafe(anchor))), label: known?.text || anchor, path };
   }
   return { target: value, label: value };
 }
@@ -35253,7 +35660,8 @@ function typedLinkTarget(text) {
 function linkCompletion(item) {
   pickTrashed(item);
   if (item.kind === 'file') return item.path;
-  if (item.kind === 'heading') return (item.path === current ? '' : item.path) + '#' + item.heading;
+  // Il secondo di due titoli uguali si riconosce solo dall'ancora («uso_1»).
+  if (item.kind === 'heading') return (item.path === current ? '' : item.path) + '#' + (item.anchor && item.anchor !== headingSlug(item.heading) ? item.anchor : item.heading);
   return item.target;
 }
 
@@ -35336,7 +35744,8 @@ function applyLinkEditor(choice = null) {
     range.selectNode(link);
     selected = range;
   } else selected = state.range;
-  const inner = link && text && text === state.label.trim() ? link.innerHTML : escapeHtml(text || fallback || target);
+  const inner = link && text && text === state.label.trim() ? link.innerHTML
+    : !link && text && text === state.label.trim() && state.labelHtml ? state.labelHtml : escapeHtml(text || fallback || target);
   if (link && target === state.original && inner === link.innerHTML) {
     const after = document.createRange();
     after.setStartAfter(link);
@@ -35665,9 +36074,10 @@ function makeCaretBoundary() {
   return boundary;
 }
 
-function editorForMarkdown() {
+function editorForMarkdown(origins = null) {
   if (!ed.querySelector('[data-caret-boundary], [data-code-gap], [data-checkbox-text]')) return ed;
   const copy = ed.cloneNode(true);
+  if (origins) [...copy.childNodes].forEach((node, index) => origins.set(node, ed.childNodes[index]));
   for (const boundary of [...copy.querySelectorAll('[data-caret-boundary]')].reverse()) {
     const content = document.createTreeWalker(boundary, NodeFilter.SHOW_TEXT);
     while (content.nextNode()) {
@@ -37712,12 +38122,26 @@ async function chooseFolder(reopen = false, requestedPath = '', saved = null) {
 // showDirectoryPicker (Firefox, Safari) si scarica un archivio ZIP.
 async function importedFolderEntries() {
   const entries = [];
-  const unsaved = dirty && current ? getMarkdown() : null;
+  // Le modifiche non salvate del documento aperto e delle altre schede (prima restava fuori ogni
+  // scheda con il pallino tranne quella aperta), con le loro immagini non ancora salvate.
+  const unsavedTexts = new Map(), unsavedFiles = new Map();
+  if (typeof docTabs !== 'undefined' && Array.isArray(docTabs)) {
+    for (const tab of docTabs) {
+      if (!tab?.draft || tab.path === current) continue;
+      unsavedTexts.set(tab.path, tab.draft.text);
+      for (const [path, file] of tab.draft.images || []) unsavedFiles.set(path, file);
+    }
+  }
+  if (dirty && current) {
+    unsavedTexts.set(current, getMarkdown());
+    for (const [path, file] of draftImages) unsavedFiles.set(path, file);
+  }
   for (const [path, handle] of files) {
-    if (path === current && unsaved !== null) continue;
+    if (unsavedTexts.has(path) || unsavedFiles.has(path)) continue;
     entries.push({ path, file: await handle.getFile() });
   }
-  if (unsaved !== null) entries.push({ path: current, file: new File([unsaved], current.split('/').pop(), { type: 'text/markdown' }) });
+  for (const [path, text] of unsavedTexts) entries.push({ path, file: new File([text], path.split('/').pop(), { type: 'text/markdown' }) });
+  for (const [path, file] of unsavedFiles) if (!unsavedTexts.has(path)) entries.push({ path, file });
   const folders = [...folderHandles.keys()].filter(folder => folder && !entries.some(entry => inFolder(entry.path, folder)));
   return { entries, folders };
 }
@@ -37809,7 +38233,7 @@ async function saveImportedFolder() {
         link.click();
         link.remove();
         setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-        toast('Scaricato «' + name + '.zip»: ' + entries.length + ' file' + (dirty ? ', comprese le modifiche del documento aperto' : ''));
+        toast('Scaricato «' + name + '.zip»: ' + entries.length + ' file' + (dirty || docTabs.some(tab => tab.draft) ? ', comprese le modifiche non salvate' : ''));
       } finally {
         stopLoading();
       }
@@ -41338,7 +41762,7 @@ function calloutLabel(type) {
 
 // Marked would merge the «[!TYPE]» line with the text below it, and would not parse
 // Markdown inside <details> without blank lines: prepare the text before parsing.
-function prepareExtendedMarkdown(text) {
+function prepareExtendedMarkdown(text, inserted = null) {
   if (!/\[!|<\/?(?:details|summary)\b/i.test(text)) return text;
   const lines = text.split(/\r\n?|\n/);
   const out = [];
@@ -41364,15 +41788,15 @@ function prepareExtendedMarkdown(text) {
     if (callout) {
       out.push(line);
       const prefix = callout[1].replace(/[ \t]+$/, '');
-      if (next !== undefined && next.startsWith(prefix) && next.slice(prefix.length).trim()) out.push(prefix);
+      if (next !== undefined && next.startsWith(prefix) && next.slice(prefix.length).trim()) { inserted?.push(out.length); out.push(prefix); }
       continue;
     }
     if (tag.test(line)) {
-      if (/^\s*<\/details>/i.test(line) && out.length && !blank(out[out.length - 1]) && !tag.test(out[out.length - 1])) out.push('');
+      if (/^\s*<\/details>/i.test(line) && out.length && !blank(out[out.length - 1]) && !tag.test(out[out.length - 1])) { inserted?.push(out.length); out.push(''); }
       out.push(line);
       const opensBody = /<\/summary>\s*$/i.test(line) || /^\s*<\/details>\s*$/i.test(line) ||
         (/^\s*<details\b[^>]*>\s*$/i.test(line) && !/^\s*<summary\b/i.test(next || ''));
-      if (opensBody && !blank(next) && !tag.test(next)) out.push('');
+      if (opensBody && !blank(next) && !tag.test(next)) { inserted?.push(out.length); out.push(''); }
       continue;
     }
     out.push(line);
@@ -41399,6 +41823,13 @@ function markBigTables(container = ed) {
 
 function enhanceRendered(container, editable = false) {
   markBigTables(container);
+  markCallouts(container);
+  enhanceMaterial(container);
+  decorateExtendedBlocks(container, editable);
+  return container;
+}
+
+function markCallouts(container) {
   for (const quote of container.querySelectorAll('blockquote:not([data-callout])')) {
     const first = quote.firstElementChild;
     const text = first?.firstChild;
@@ -41421,9 +41852,6 @@ function enhanceRendered(container, editable = false) {
     if (!first.textContent.trim() && !first.querySelector('img')) first.remove();
     else first.dataset.calloutTitle = '';
   }
-  enhanceMaterial(container);
-  decorateExtendedBlocks(container, editable);
-  return container;
 }
 
 function decorateExtendedBlocks(container, editable) {
@@ -41438,6 +41866,10 @@ function decorateExtendedBlocks(container, editable) {
       const select = document.createElement('select');
       select.setAttribute('aria-label', 'Tipo di riquadro');
       select.addEventListener('change', () => {
+        if (ed.contains(quote) && canEditVisual()) {
+          const before = { html: ed.innerHTML, caret: liveCaretPath() };
+          setTimeout(() => { if (ed.innerHTML !== before.html) pushLiveUndo(before); });
+        }
         quote.dataset.callout = select.value;
         decorateExtendedBlocks(quote.parentElement || quote, editingEnabled);
         if (ed.contains(quote)) mark();
@@ -41483,12 +41915,48 @@ function calloutMarkdown(quote) {
   return [heading, ...(content ? content.split('\n') : [])].map(line => line ? '> ' + line : '>').join('\n');
 }
 
+// HTML in linea dove il Markdown non vale (titolo di un <details>, celle di una tabella con celle unite).
+function inlineHtml(node) {
+  let out = '';
+  for (const child of node.childNodes) {
+    if (child.nodeType === 3) { out += escapeHtml(child.data.replaceAll(caretBoundary, '')); continue; }
+    if (child.nodeType !== 1 || child.hasAttribute('data-code-chrome') || child.matches('select, button')) continue;
+    if (child.hasAttribute('data-ext-raw')) { out += child.dataset.extRaw; continue; }
+    const tag = child.tagName.toLowerCase();
+    const inner = inlineHtml(child);
+    if (tag === 'br') out += '<br>';
+    else if (tag === 'b' || tag === 'strong') out += '<strong>' + inner + '</strong>';
+    else if (tag === 'i' || tag === 'em') out += '<em>' + inner + '</em>';
+    else if (/^(code|u|s|del|mark|ins|sup|sub|kbd|small|samp|var)$/.test(tag)) out += '<' + tag + '>' + inner + '</' + tag + '>';
+    else if (tag === 'a') {
+      const href = child.dataset.wiki ? child.dataset.wiki : child.dataset.href || child.getAttribute('href');
+      out += href ? '<a href="' + escapeHtml(href) + '">' + inner + '</a>'
+        : child.dataset.extAnchor !== undefined ? '<a id="' + escapeHtml(child.dataset.extAnchor) + '">' + inner + '</a>' : inner;
+    } else if (tag === 'img') out += '<img src="' + escapeHtml(child.dataset.src || '') + '" alt="' + escapeHtml(child.alt || '') + '">';
+    else out += inner;
+  }
+  return out;
+}
+
+function tableHtmlMarkdown(rows) {
+  const row = r => '<tr>' + [...r.cells].map(cell => {
+    const tag = cell.tagName.toLowerCase();
+    const align = ['left', 'center', 'right'].includes(cell.style.textAlign) ? ' align="' + cell.style.textAlign + '"' : '';
+    return '<' + tag + (cell.colSpan > 1 ? ' colspan="' + cell.colSpan + '"' : '') + (cell.rowSpan > 1 ? ' rowspan="' + cell.rowSpan + '"' : '') + align + '>' +
+      inlineHtml(cell).trim() + '</' + tag + '>';
+  }).join('') + '</tr>';
+  const head = rows.filter(r => r.parentElement?.tagName === 'THEAD');
+  const body = rows.filter(r => r.parentElement?.tagName !== 'THEAD');
+  return '<table>\n' + (head.length ? '<thead>\n' + head.map(row).join('\n') + '\n</thead>\n' : '') +
+    '<tbody>\n' + body.map(row).join('\n') + '\n</tbody>\n</table>';
+}
+
 function detailsMarkdown(details) {
   const summary = [...details.children].find(child => child.tagName === 'SUMMARY');
   const body = document.createElement('div');
   for (const child of details.childNodes) if (child !== summary) body.append(child.cloneNode(true));
   const content = blocks(body);
-  const title = summary ? escapeHtml(summary.textContent.replaceAll(caretBoundary, '').replace(/\s+/g, ' ').trim()) : '';
+  const title = summary ? inlineHtml(summary).replace(/\s+/g, ' ').trim() : '';
   return '<details' + (details.hasAttribute('data-open') ? ' open' : '') + '>\n' +
     (summary ? '<summary>' + title + '</summary>\n' : '') + '\n' + (content ? content + '\n\n' : '') + '</details>';
 }
@@ -41515,11 +41983,53 @@ function prepareBlockInsertion() {
   remember();
 }
 
+// La selezione com'è (grassetto, collegamenti…), divisa in paragrafi, per metterla in un riquadro:
+// prima ci finiva solo il testo e si perdevano formattazione e destinazioni dei collegamenti.
+function selectionBlocksHtml(range = selected) {
+  if (!range || range.collapsed || !ed.contains(range.commonAncestorContainer) || !range.toString().replaceAll(caretBoundary, '').trim()) return '';
+  const holder = document.createElement('div');
+  holder.append(range.cloneContents());
+  for (const chrome of holder.querySelectorAll('[data-code-chrome], .attr-chip')) chrome.remove();
+  const parts = [];
+  let run = document.createElement('p');
+  const flush = () => {
+    if (run.textContent.replaceAll(caretBoundary, '').trim() || run.querySelector('img')) parts.push(run.outerHTML);
+    run = document.createElement('p');
+  };
+  const take = node => {
+    if (node.nodeType === 1 && /^(P|DIV|H[1-6]|LI|DT|DD|SUMMARY)$/.test(node.tagName) && !node.dataset.ext) {
+      flush();
+      if (node.querySelector(':scope > :is(p, div, ul, ol, table, pre, blockquote)')) { [...node.childNodes].forEach(take); flush(); return; }
+      const paragraph = document.createElement('p');
+      paragraph.append(...node.childNodes);
+      if (node.style.textAlign) paragraph.style.textAlign = node.style.textAlign;
+      if (paragraph.textContent.replaceAll(caretBoundary, '').trim() || paragraph.querySelector('img')) parts.push(paragraph.outerHTML);
+    } else if (node.nodeType === 1 && /^(UL|OL|TABLE|PRE|BLOCKQUOTE|DL|DETAILS|HR)$/.test(node.tagName) || node.nodeType === 1 && node.dataset.ext && !/^(SPAN|SUP|SUB|KBD|A)$/.test(node.tagName)) {
+      flush();
+      parts.push(node.outerHTML);
+    } else run.append(node);
+  };
+  [...holder.childNodes].forEach(take);
+  flush();
+  return parts.join('').replaceAll(caretBoundary, '');
+}
+
+// Lo stesso in una riga sola (testo di un collegamento nuovo): '' se la selezione prende più blocchi.
+function selectionInlineHtml(range) {
+  if (!range || range.collapsed) return '';
+  const holder = document.createElement('div');
+  holder.append(range.cloneContents());
+  if (holder.querySelector('p, div, li, h1, h2, h3, h4, h5, h6, ul, ol, table, pre, blockquote, details, dl, img, input, [data-ext-raw]')) return '';
+  for (const chrome of holder.querySelectorAll('[data-code-chrome]')) chrome.remove();
+  for (const link of holder.querySelectorAll('a')) link.replaceWith(...link.childNodes);
+  return holder.innerHTML.replaceAll(caretBoundary, '');
+}
+
 function insertCallout() {
   if (!canEditVisual()) return;
   remember();
-  const text = selected?.toString().trim();
-  insertEditorBlock('<blockquote data-callout="NOTE"><p>' + (text ? escapeHtml(text) : '<br>') + '</p></blockquote>', 'p');
+  const body = selectionBlocksHtml();
+  insertEditorBlock('<blockquote data-callout="NOTE">' + (body || '<p><br></p>') + '</blockquote>', 'p');
 }
 
 // Linea di separazione (---) dove si trova il cursore.
@@ -41533,8 +42043,8 @@ function insertRule() {
 function insertDetails() {
   if (!canEditVisual()) return;
   remember();
-  const text = selected?.toString().trim();
-  insertEditorBlock('<details open><summary>Dettagli</summary><p>' + (text ? escapeHtml(text) : '<br>') + '</p></details>', 'select:summary');
+  const body = selectionBlocksHtml();
+  insertEditorBlock('<details open><summary>Dettagli</summary>' + (body || '<p><br></p>') + '</details>', 'select:summary');
 }
 
 function focusNewBlock(selector) {
@@ -41596,8 +42106,8 @@ const liveInlinePatterns = [
   /(?<![+\\])\+\+[\w-]+(?:\+[\w-]+)*\+\+$/,
   /(?<![~\\])~(?![\s~])[^~\s]+~$/,
   /(?<![\^\\])\^(?![\s^])[^^\s]+\^$/,
-  /!\[[^\]\n]*\]\([^()\n]*[^()\s][^()\n]*\)$/,
-  /(?<![!\\\]])\[[^\]\n]+\]\([^()\n]*[^()\s][^()\n]*\)$/,
+  /!\[[^\]\n]*\]\((?=[^)\s])(?:[^()\n]|\([^()\n]*\))+\)$/,
+  /(?<![!\\\]])\[[^\]\n]+\]\((?=[^)\s])(?:[^()\n]|\([^()\n]*\))+\)$/,
   /(?<!\\)!?\[\[[^\[\]\n]+\]\]$/,
   /<\\\\[^\\\s<>]+(?:\\[^\\<>\n]+)+\\?>$/,
   /(?<![\\\w<])\\\\[^\\\s<>"|*?/]+(?:\\[^\\\s<>"|*?]+)+$/,
@@ -41806,6 +42316,8 @@ function liveLineStart(block, node, offset) {
   const inList = Boolean(block.closest('li'));
   const isHeading = /^H[1-6]$/.test(block.tagName);
   const plain = /^(P|DIV|H[1-6])$/.test(block.tagName);
+  // Un solo Ctrl/⌘+Z riporta il segno scritto («## », «- », «1. »…): prima ne servivano due.
+  const typed = { html: ed.innerHTML, caret: liveCaretPath() };
   let match;
   if ((match = /^(#{1,6}) $/.exec(text)) && plain && !inList) {
     liveDeletePrefix(block, node, offset);
@@ -41847,7 +42359,11 @@ function liveLineStart(block, node, offset) {
     const first = block.firstChild;
     placeCaret(first?.nodeType === Node.TEXT_NODE ? first : block, 0);
     pushLiveUndo(before);
+    mark();
+    queueOutline();
+    return true;
   } else return false;
+  pushLiveUndo(typed);
   mark();
   queueOutline();
   return true;
@@ -42034,7 +42550,7 @@ ed.addEventListener('input', event => {
   else if (event.inputType?.startsWith('insert')) {
     const place = liveCaretPlace();
     const block = place && liveBlockOf(place.element);
-    if (block) liveTypedBlocks.add(block);
+    if (block && !liveTypedBlocks.has(block)) liveTypedBlocks.set(block, '');
   }
   queueMdSuggest();
 });
@@ -42080,9 +42596,26 @@ let liveCaretBlock = null;
 const liveLiteralBlocks = new WeakSet();
 // Solo le righe in cui si è scritto: spostarsi con il cursore su un testo con asterischi
 // letterali (\* nel file) non deve trasformarlo.
-const liveTypedBlocks = new WeakSet();
+// Per ogni riga in cui si scrive, il testo che c'era prima: uscendo dalla riga si converte solo il
+// Markdown scritto ora (prima anche «\*voce\*» già presente diventava corsivo correggendo la riga).
+const liveTypedBlocks = new WeakMap();
+function liveBlockText(block) {
+  return block.textContent.replaceAll(caretBoundary, '');
+}
+function liveForgetTyped() {
+  const place = liveCaretPlace();
+  const block = place && liveBlockOf(place.element);
+  if (block) liveTypedBlocks.set(block, liveBlockText(block));
+}
+ed.addEventListener('beforeinput', event => {
+  if (!event.inputType?.startsWith('insert') || !liveMarkdownOn()) return;
+  const place = liveCaretPlace();
+  const block = place && liveBlockOf(place.element);
+  if (block && !liveTypedBlocks.has(block)) liveTypedBlocks.set(block, liveBlockText(block));
+}, true);
 
-function liveScanBlock(block) {
+function liveScanBlock(block, existing = '') {
+  const occurrences = (text, part) => { let count = 0; for (let at = text.indexOf(part); at >= 0; at = text.indexOf(part, at + 1)) count++; return count; };
   if (!block?.isConnected || !ed.contains(block) || !liveMarkdownOn() || liveLiteralBlocks.has(block)) return false;
   const selection = getSelection();
   const saved = selection.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
@@ -42102,6 +42635,8 @@ function liveScanBlock(block) {
         pattern.lastIndex = 0;
         let match;
         while (!found && (match = pattern.exec(run.text))) {
+          // Era già nella riga prima di scrivere: è testo voluto, non Markdown da convertire.
+          if (existing && occurrences(existing, match[0]) >= occurrences(liveBlockText(block), match[0])) continue;
           const holder = liveRendered(liveLinkMarkdown(match[0]));
           const paragraph = holder.children.length === 1 && holder.firstElementChild.matches('p') ? holder.firstElementChild : null;
           if (!paragraph?.firstElementChild || paragraph.textContent === match[0] && !paragraph.querySelector('[data-ext="netpath"]')) continue;
@@ -42143,9 +42678,10 @@ document.addEventListener('selectionchange', () => {
   const left = liveCaretBlock;
   liveCaretBlock = block;
   if (left && left !== block && !left.contains(block) && liveTypedBlocks.has(left) && liveMarkdownOn()) {
+    const existing = liveTypedBlocks.get(left);
     liveTypedBlocks.delete(left);
     liveMarkdownBusy = true;
-    try { liveScanBlock(left); } finally { liveMarkdownBusy = false; }
+    try { liveScanBlock(left, existing); } finally { liveMarkdownBusy = false; }
     liveCaretBlock = block;
   }
   queueMdSuggest();
@@ -42199,8 +42735,8 @@ function mdSuggestItems(context) {
         items.push({ kind: 'loading' });
       }
       for (const heading of headings || []) {
-        if (wanted && !foldSearch(heading).includes(wanted)) continue;
-        items.push({ kind: 'heading', path, heading });
+        if (wanted && !foldSearch(heading.text).includes(wanted)) continue;
+        items.push({ kind: 'heading', path, heading: heading.text, anchor: heading.anchor });
         if (items.length >= 30) break;
       }
     }
@@ -42326,7 +42862,7 @@ function chooseMdSuggestion(index = mdSuggestState?.active) {
     markdown = (state.image ? '!' : '') + '[[' + name + ']]';
   } else {
     let target = item.kind === 'create' ? item.name.replace(/\s+$/, '') : item.kind === 'file' ? relative(current, item.path)
-      : (item.path === current ? '' : relative(current, item.path)) + '#' + headingSlug(item.heading);
+      : (item.path === current ? '' : relative(current, item.path)) + '#' + (item.anchor || headingSlug(item.heading));
     if (item.kind === 'create' && !/\.[\w-]{1,8}$/.test(target)) target += '.md';
     const label = state.text.trim() || (item.kind === 'heading' ? item.heading : item.kind === 'create' ? item.name
       : state.image ? linkDisplayName(item.path).replace(/\.[^.]+$/, '') : linkDefaultLabel(item.path));
@@ -42430,7 +42966,7 @@ ed.addEventListener('input', () => markBigTables());
 function pushLiveUndo(before) {
   markBigTables();
   liveRedoStack.length = 0;
-  liveUndoStack.push({ ...before, after: ed.innerHTML });
+  liveUndoStack.push({ ...before, after: ed.innerHTML, generation: editorGeneration });
   if (liveUndoStack.length > 50) liveUndoStack.shift();
 }
 function liveCaretPath() {
@@ -42444,7 +42980,7 @@ function liveUndoSnapshot() {
   const record = liveUndoStack.at(-1);
   // Se nel frattempo si è scritto, decide il browser; quando il testo torna a questo punto
   // il passo successivo è di nuovo il nostro.
-  if (!record || ed.innerHTML !== record.after || !canEditVisual()) return false;
+  if (!record || record.generation !== editorGeneration || ed.innerHTML !== record.after || !canEditVisual()) return false;
   liveUndoStack.pop();
   ed.innerHTML = record.html;
   configureVisualContent();
@@ -42462,7 +42998,7 @@ function liveUndoSnapshot() {
 }
 function liveRedoSnapshot() {
   const step = liveRedoStack.at(-1);
-  if (!step || ed.innerHTML !== step.at || !canEditVisual()) return false;
+  if (!step || step.record.generation !== editorGeneration || ed.innerHTML !== step.at || !canEditVisual()) return false;
   liveRedoStack.pop();
   ed.innerHTML = step.record.after;
   configureVisualContent();
@@ -42981,6 +43517,53 @@ function liveEmptySymmetric(text, offset, char) {
   return start < offset && (start === 0 || /\s/.test(text[start - 1]));
 }
 
+// La selezione prende più pezzi di testo (per esempio «Una **parola**»): i segni vanno ai due capi e
+// la formattazione resta. Prima il browser sostituiva tutta la selezione con «(».
+function liveWrapAcross(range, char, closer, event) {
+  const inner = range.toString().replaceAll(caretBoundary, '');
+  if (!inner.trim() || inner.includes('\n')) return false;
+  const blockOf = node => liveBlockOf(node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement);
+  const startBlock = blockOf(range.startContainer);
+  if (!startBlock || startBlock !== blockOf(range.endContainer) || !ed.contains(startBlock)) return false;
+  if (range.cloneContents().querySelector?.('p, div, li, h1, h2, h3, h4, h5, h6, pre, table, [contenteditable="false"]')) return false;
+  event.preventDefault();
+  const before = { html: ed.innerHTML, caret: liveCaretPath() };
+  // Un capo in fondo (o in testa) a un grassetto, corsivo…: il segno va fuori, non dentro.
+  const formatting = 'strong, b, em, i, u, s, del, mark, ins, sup, sub, span, font';
+  for (let guard = 0; guard < 6; guard++) {
+    const node = range.endContainer;
+    const atEnd = range.endOffset === (node.nodeType === Node.TEXT_NODE ? node.length : node.childNodes.length);
+    const parent = node.parentElement;
+    if (!atEnd || node.nextSibling || node === startBlock || !parent || parent === startBlock || !parent.matches(formatting)) break;
+    range.setEndAfter(parent);
+  }
+  for (let guard = 0; guard < 6; guard++) {
+    const node = range.startContainer;
+    const parent = node.parentElement;
+    if (range.startOffset !== 0 || node.previousSibling || node === startBlock || !parent || parent === startBlock || !parent.matches(formatting)) break;
+    range.setStartBefore(parent);
+  }
+  const closing = document.createTextNode(closer);
+  const end = range.cloneRange();
+  end.collapse(false);
+  end.insertNode(closing);
+  const opening = document.createTextNode(char);
+  const start = range.cloneRange();
+  start.collapse(true);
+  start.insertNode(opening);
+  const inside = document.createRange();
+  inside.setStartAfter(opening);
+  inside.setEndBefore(closing);
+  const selection = getSelection();
+  selection.removeAllRanges();
+  selection.addRange(inside);
+  pushLiveUndo(before);
+  remember();
+  mark();
+  liveWrapPending = startBlock;
+  return true;
+}
+
 function liveAutoPair(event) {
   const char = event.data;
   const place = liveCaretText();
@@ -42988,7 +43571,8 @@ function liveAutoPair(event) {
   const { selection, range, node } = place;
   if (!range.collapsed) {
     const closer = liveWrapPairs[char];
-    if (!closer || range.startContainer !== range.endContainer || node.nodeType !== Node.TEXT_NODE) return false;
+    if (!closer) return false;
+    if (range.startContainer !== range.endContainer || node.nodeType !== Node.TEXT_NODE) return liveWrapAcross(range, char, closer, event);
     const inner = range.toString();
     if (!inner || inner.includes('\n')) return false;
     event.preventDefault();
@@ -43215,12 +43799,64 @@ function linkPath(from, to) {
   return [...a.map(() => '..'), ...b.map(encode)].join('/');
 }
 
-const headingSlug = text => text.toLowerCase().trim().replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s+/g, '-');
+// Come lo «slugify» di MkDocs: minuscole, niente segni (il trattino basso resta), spazi e trattini → «-».
+const headingSlug = text => text.toLowerCase().trim().replace(/[^\p{L}\p{N}_\s-]/gu, '').replace(/[-\s]+/g, '-');
+// La forma usata da Itaca fino alla 2.0 (spazi → un trattino ciascuno): i collegamenti già scritti valgono ancora.
+const legacyHeadingSlug = text => text.toLowerCase().trim().replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s+/g, '-');
+
+// Ancore dei titoli come quelle del sito: l'id scritto ({ #avvio }) oppure il titolo in forma di
+// ancora; due titoli uguali danno «uso», «uso_1», «uso_2».
+function headingAnchors(entries) {
+  const used = new Set();
+  return entries.map(entry => {
+    const text = typeof entry === 'string' ? entry : entry.text;
+    const id = typeof entry === 'string' ? '' : entry.id;
+    if (id) { used.add(id); return id; }
+    const base = headingSlug(text);
+    let anchor = base;
+    for (let n = 1; used.has(anchor); n++) anchor = base + '_' + n;
+    used.add(anchor);
+    return anchor;
+  });
+}
+function anchorMatches(anchors, texts, wanted) {
+  const name = decodeSafe(wanted);
+  let index = anchors.indexOf(name);
+  if (index < 0) index = texts.indexOf(name);
+  if (index < 0) { const key = headingSlug(name); index = key ? anchors.indexOf(key) : -1; }
+  if (index < 0) { const key = legacyHeadingSlug(name); index = key ? texts.findIndex(text => legacyHeadingSlug(text) === key) : -1; }
+  return index;
+}
+function headingInfo(text) {
+  const entries = markdownHeadingEntries(text);
+  // Anche i segnalibri HTML (<a id="passo"></a>) sono destinazioni valide.
+  const html = [...text.matchAll(/<a\s+(?:[^>]*\s)?(?:id|name)\s*=\s*["']([^"']+)["'][^>]*>/gi)].map(match => match[1]);
+  return { headings: entries.map(entry => entry.text), anchors: [...headingAnchors(entries), ...html] };
+}
 
 function markdownHeadings(text) {
-  const headings = [];
+  return markdownHeadingEntries(text).map(entry => entry.text);
+}
+
+// Titoli del Markdown senza disegnarlo: «# …» e quelli sottolineati con «===» o «---», con l'id
+// scritto negli attributi ({ #avvio }). Prima i sottolineati mancavano nei suggerimenti.
+function markdownHeadingEntries(text) {
+  const entries = [];
   let fence = null;
-  for (const line of text.split(/\r\n?|\n/)) {
+  let paragraph = [];
+  const clean = raw => {
+    let title = raw.trim(), id = '';
+    const attrs = /\s*(\{:?[^{}\n]*\})\s*$/.exec(title);
+    if (attrs && attributeListPattern.test(attrs[1]) && attributeListPattern.exec(attrs[1])[0] === attrs[1]) {
+      id = parseAttributes(attrs[1]).id;
+      title = title.slice(0, attrs.index);
+    }
+    title = title.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/\[\[([^\]|]*)\|?([^\]]*)\]\]/g, (_, target, alias) => alias || target)
+      .replace(/<[^>]+>/g, '').replace(/\\([\\`*_{}[\]()#+\-.!|=^~$])/g, '$1').replace(/[*_`~]/g, '').trim();
+    return { text: title, id };
+  };
+  for (const line of frontSplit(text)[1].split(/\r\n?|\n/)) {
     const fenceMatch = /^\s*(`{3,}|~{3,})(.*)$/.exec(line);
     if (fence) {
       if (fenceMatch && fenceMatch[1][0] === fence[0] && fenceMatch[1].length >= fence.length && !fenceMatch[2].trim()) fence = null;
@@ -43228,21 +43864,28 @@ function markdownHeadings(text) {
     }
     if (fenceMatch) {
       fence = fenceMatch[1];
+      paragraph = [];
       continue;
     }
     const match = /^ {0,3}#{1,6}[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/.exec(line);
-    if (!match) continue;
-    headings.push(match[1].replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-      .replace(/\[\[([^\]|]*)\|?([^\]]*)\]\]/g, (_, target, alias) => alias || target)
-      .replace(/<[^>]+>/g, '').replace(/[*_`~]/g, '').trim());
+    if (match) {
+      entries.push(clean(match[1]));
+      paragraph = [];
+      continue;
+    }
+    if (paragraph.length && /^ {0,3}(?:=+|-+)[ \t]*$/.test(line)) {
+      entries.push(clean(paragraph.join(' ')));
+      paragraph = [];
+      continue;
+    }
+    if (!line.trim() || /^ {0,3}(?:[>|<]|[-*+][ \t]|\d{1,9}[.)][ \t]|!!!|\?\?\?|===|\[\^?[^\]]*\]:)/.test(line) || /^(?: {4}|\t)/.test(line) && !paragraph.length) paragraph = [];
+    else paragraph.push(line.trim());
   }
-  return headings;
+  return entries;
 }
 
-function hasHeading(headings, anchor) {
-  const name = decodeSafe(anchor);
-  const key = headingSlug(name);
-  return headings.some(heading => heading === name || (key && headingSlug(heading) === key));
+function hasHeading(headings, anchor, anchors = headingAnchors(headings)) {
+  return anchorMatches(anchors, headings, anchor) >= 0;
 }
 
 // Every file of the workspace, not only Markdown and images.
@@ -43414,7 +44057,7 @@ async function documentInfo(path, maxAge = 5000) {
   if (path === current) maxAge = Math.min(maxAge, 5000);
   if (path === current && (dirty || !files.has(path))) {
     const text = getMarkdown();
-    return { links: scanMarkdownLinks(text), headings: markdownHeadings(text), tags: tagsFromFront(frontSplit(text)[0]) };
+    return { links: scanMarkdownLinks(text), ...headingInfo(text), tags: tagsFromFront(frontSplit(text)[0]) };
   }
   const handle = files.get(path);
   if (!handle) return { links: [], headings: [], tags: [] };
@@ -43447,7 +44090,7 @@ async function readDocumentInfo(path, handle, cached) {
     return cached;
   }
   const text = await file.text();
-  const info = { handle, modified: file.lastModified, size: file.size, checked: Date.now(), links: scanMarkdownLinks(text), headings: markdownHeadings(text), tags: tagsFromFront(frontSplit(text)[0]) };
+  const info = { handle, modified: file.lastModified, size: file.size, checked: Date.now(), links: scanMarkdownLinks(text), ...headingInfo(text), tags: tagsFromFront(frontSplit(text)[0]) };
   linkInfoCache.set(path, info);
   return info;
 }
@@ -43709,7 +44352,7 @@ async function checkFolderLinks() {
         continue;
       }
       if (target.self) {
-        if (target.anchor && !hasHeading(info.headings, target.anchor)) problems.push({ link, reason: 'Sezione «' + decodeSafe(target.anchor) + '» non trovata nel documento' });
+        if (target.anchor && !hasHeading(info.headings, target.anchor, info.anchors)) problems.push({ link, reason: 'Sezione «' + decodeSafe(target.anchor) + '» non trovata nel documento' });
         continue;
       }
       if (target.missing) {
@@ -43719,7 +44362,7 @@ async function checkFolderLinks() {
         continue;
       }
       const targetInfo = target.anchor && isMD(target.path) ? infos.get(target.path) : null;
-      if (targetInfo && !hasHeading(targetInfo.headings, target.anchor)) {
+      if (targetInfo && !hasHeading(targetInfo.headings, target.anchor, targetInfo.anchors)) {
         problems.push({ link, reason: 'Sezione «' + decodeSafe(target.anchor) + '» non trovata in ' + target.path.split('/').pop() });
       }
     }
@@ -45073,7 +45716,7 @@ function replaceMatch(match, segments) {
     return text;
   }
   const range = findRange(segments, match);
-  if (!range) return null;
+  if (!range || findMatchLocked(range)) return null;
   ed.focus({ preventScroll: true });
   const selection = getSelection();
   selection.removeAllRanges();
@@ -45081,6 +45724,16 @@ function replaceMatch(match, segments) {
   insertAtSelection(text);
   return text;
 }
+
+// Formule, tasti, titoli dei PDF incorporati…: nel file c'è il loro Markdown (data-ext-raw), non il
+// testo mostrato. Cambiare il testo mostrato non cambiava niente (Itaca diceva «1 sostituzione»).
+function findMatchLocked(range) {
+  const node = range.startContainer.nodeType === Node.ELEMENT_NODE ? range.startContainer : range.startContainer.parentElement;
+  const end = range.endContainer.nodeType === Node.ELEMENT_NODE ? range.endContainer : range.endContainer.parentElement;
+  const locked = element => element?.closest('[data-ext-raw], [contenteditable="false"]');
+  return Boolean(locked(node) && ed.contains(locked(node)) || locked(end) && ed.contains(locked(end)));
+}
+const lockedReplaceMessage = 'Qui il testo viene da una formula, da dei tasti o da un riquadro: per cambiarlo passa a Markdown';
 
 function replaceCurrent() {
   if (!canReplace()) return;
@@ -45090,7 +45743,10 @@ function replaceCurrent() {
   const text = replaceMatch(match, findState.segments);
   workspace.scrollTop = scroll;
   replaceInput.focus();
-  if (text === null) return;
+  if (text === null) {
+    if (!sourceMode) toast(lockedReplaceMessage + '.');
+    return;
+  }
   refreshFind({ reveal: true, anchor: { segment: match.segment, start: match.start + text.length } });
 }
 
@@ -45099,6 +45755,9 @@ function replaceAllMatches() {
   const matches = [...findState.matches];
   const limited = findState.limited;
   const scroll = workspace.scrollTop;
+  let done = matches.length, skipped = 0;
+  // Un solo Ctrl/⌘+Z annulla tutte le sostituzioni (prima ne serviva uno per occorrenza).
+  const before = sourceMode ? null : { html: ed.innerHTML, caret: liveCaretPath() };
   if (sourceMode) {
     const value = src.value;
     let output = '';
@@ -45136,13 +45795,22 @@ function replaceAllMatches() {
         insertAtSelection(output);
         continue;
       }
-      replaceMatch(match, segments);
+      if (replaceMatch(match, segments) === null) { done--; skipped++; }
+    }
+    if (before && ed.innerHTML !== before.html) {
+      pushLiveUndo(before);
+      mark();
     }
   }
   workspace.scrollTop = scroll;
   findInput.focus();
   refreshFind();
-  toast((matches.length === 1 ? '1 sostituzione' : matches.length + ' sostituzioni') +
+  if (!done) {
+    toast(lockedReplaceMessage + '.');
+    return;
+  }
+  toast((done === 1 ? '1 sostituzione' : done + ' sostituzioni') +
+    (skipped ? ' · ' + (skipped === 1 ? '1 lasciata' : skipped + ' lasciate') + ' com’era: formule, tasti e riquadri si cambiano in Markdown' : '') +
     (limited ? ' (limite raggiunto: ripeti per le altre)' : '') + ' · Ctrl/⌘ + Z per annullare');
 }
 
@@ -49156,9 +49824,11 @@ marked.use({ extensions: [
 // Excel, LibreOffice, Numbers e Fogli Google mettono negli appunti anche il testo separato
 // da tabulazioni: è la fonte più pulita (i valori come appaiono nelle celle, senza stili).
 function spreadsheetRows(plain, html) {
-  if (!plain || !plain.includes('\t')) return null;
+  if (!plain) return null;
   const sheet = /<table[\s>]/i.test(html || '') &&
     /urn:schemas-microsoft-com:office:(?:excel|spreadsheet)|ProgId\s+content=["']?Excel|google-sheets-html-origin|LibreOffice|Numbers|<td[\s>]/i.test(html);
+  // Una sola colonna di celle non ha tabulazioni: vale se gli appunti dicono che è un foglio di calcolo.
+  if (!plain.includes('\t') && !sheet) return null;
   const rows = parseSpreadsheetText(plain);
   if (rows.length < 1 || rows[0].length < 2 && rows.length < 2) return null;
   // Senza HTML (testo da un editor) solo se tutte le righe hanno lo stesso numero di colonne.
@@ -49187,10 +49857,21 @@ function parseSpreadsheetText(text) {
   }
   if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
   const clean = rows.map(cells => cells.map(value => value.replace(/\u00a0/g, ' ').trim()));
+  // Le celle vuote copiate contano quando si incolla dentro una tabella (svuotano quelle sotto):
+  // restano in «full»; per una tabella nuova righe e colonne vuote in fondo si tolgono.
+  const fullWidth = Math.max(0, ...clean.map(cells => cells.length));
+  const full = clean.map(cells => Array.from({ length: fullWidth }, (_, index) => cells[index] || ''));
   while (clean.length && clean.at(-1).every(value => !value)) clean.pop();
   let width = Math.max(0, ...clean.map(cells => cells.length));
   while (width > 0 && clean.every(cells => !cells[width - 1])) width--;
-  return clean.map(cells => Array.from({ length: width }, (_, index) => cells[index] || ''));
+  const result = clean.map(cells => Array.from({ length: width }, (_, index) => cells[index] || ''));
+  result.full = full;
+  return result;
+}
+
+// Il valore intero è un numero (con unità o percentuale): «1° turno» non lo è.
+function numericText(value) {
+  return cellNumber(value) !== null && /^[-+−]?\s*[€$£]?\s*[\d.,' ]+\s*(?:%|[a-zA-Z°µ/²³]{1,6}\.?)?$/.test(value);
 }
 
 // Un numero come si scrive in Italia o in inglese, con unità o percentuale dopo (12,5 °C · 1.234 · 3.5 bar).
@@ -49209,13 +49890,13 @@ function cellNumber(text) {
 
 function numericColumn(rows, column) {
   const values = rows.map(cells => cells[column]).filter(Boolean);
-  return values.length > 0 && values.every(value => cellNumber(value) !== null && /^[-+−]?\s*[€$£]?\s*[\d.,' ]+\s*(?:%|[a-zA-Z°µ/²³]{1,6}\.?)?$/.test(value));
+  return values.length > 0 && values.every(numericText);
 }
 
 function spreadsheetTableHtml(rows) {
   let head = rows[0], body = rows.slice(1);
   // Prima riga fatta solo di numeri: non è un'intestazione.
-  if (head.every(value => !value || cellNumber(value) !== null) && head.some(Boolean)) {
+  if (head.every(value => !value || numericText(value)) && head.some(Boolean)) {
     head = head.map((_, index) => 'Colonna ' + (index + 1));
     body = rows;
   }
@@ -49232,6 +49913,7 @@ function spreadsheetTableHtml(rows) {
 function pasteIntoTable(cell, rows) {
   const table = cell.closest('table');
   if (!table || !ed.contains(table)) return false;
+  if (rows.full?.length && rows.full[0].length) rows = rows.full;
   const before = { html: ed.innerHTML, caret: liveCaretPath() };
   const startRow = [...table.rows].indexOf(cell.parentElement);
   const startColumn = [...cell.parentElement.cells].indexOf(cell);
@@ -49776,7 +50458,9 @@ function codeLineSpec(lines) {
 function setCodeInfo(code, changes) {
   let info = code.dataset.extInfo || '';
   for (const [key, value] of Object.entries(changes)) {
-    const quoted = value === '' || value == null ? '' : key + '=' + (value.includes('"') ? "'" + value.replace(/'/g, '') + "'" : '"' + value + '"');
+    // «L'esempio» resta con l'apostrofo (prima titolo diventava «Lesempio»).
+    const quoted = value === '' || value == null ? '' : key + '=' + (!value.includes('"') ? '"' + value + '"'
+      : !value.includes("'") ? "'" + value + "'" : '"' + value.replace(/"/g, '') + '"');
     const pattern = new RegExp('(^|\\s)' + key + '=(?:"[^"]*"|\'[^\']*\'|\\S+)');
     if (pattern.test(info)) info = info.replace(pattern, (_, space) => quoted ? space + quoted : '');
     else if (quoted) info += ' ' + quoted;
@@ -49786,8 +50470,10 @@ function setCodeInfo(code, changes) {
   else delete code.dataset.extInfo;
 }
 
+var codeBlockRefreshing = false;
 function refreshCodeBlock(block) {
-  block.querySelector('.code-language')?.dispatchEvent(new Event('change'));
+  codeBlockRefreshing = true;
+  try { block.querySelector('.code-language')?.dispatchEvent(new Event('change')); } finally { codeBlockRefreshing = false; }
 }
 
 async function editCodeOptions(block) {
@@ -49804,14 +50490,16 @@ async function editCodeOptions(block) {
     <label>Numerazione da</label>
     <input name="start" type="number" min="0" step="1" value="${escapeHtml(info.linenums || '')}" placeholder="1">`, 'Applica');
   if (!answer || !block.isConnected) return;
+  const before = { html: ed.innerHTML, caret: liveCaretPath() };
   const spec = codeLineSpec(codeLineSet(answer.lines));
   const start = String(answer.start || '').trim();
   setCodeInfo(code, {
-    title: answer.title.trim().replace(/["']/g, ''),
+    title: answer.title.trim(),
     hl_lines: spec,
     linenums: /^\d+$/.test(start) && (start !== '1' || info.linenums) ? String(Number(start)) : '',
   });
   refreshCodeBlock(block);
+  if (ed.innerHTML !== before.html) pushLiveUndo(before);
 }
 
 // Come la selezione del testo: il clic semplice fissa il punto di partenza; ogni Maiusc + clic
@@ -49830,8 +50518,10 @@ function toggleCodeLine(block, line, extend) {
     else lines.add(line);
     codeGutterAnchor = { block, line, on: lines.has(line), base: new Set(lines) };
   }
+  const before = { html: ed.innerHTML, caret: liveCaretPath() };
   setCodeInfo(code, { hl_lines: codeLineSpec(lines) });
   refreshCodeBlock(block);
+  if (ed.contains(block) && ed.innerHTML !== before.html) pushLiveUndo(before);
 }
 
 ed.addEventListener('mousedown', event => {
@@ -50545,8 +51235,8 @@ async function insertMaterialInline(kind) {
 async function insertMaterialBlock(kind) {
   if (!canEditVisual()) return;
   remember();
-  const text = selected?.toString().trim();
-  const body = text ? '<p>' + escapeHtml(text) + '</p>' : '<p><br></p>';
+  const text = selected?.toString().replaceAll(caretBoundary, '').trim();
+  const body = selectionBlocksHtml() || '<p><br></p>';
   const blocksHtml = {
     admonition: '<div data-ext="admonition" data-ext-marker="!!!" data-ext-type="note" data-new-block><p data-ext-part="title">Note</p>' + body + '</div>',
     collapsible: '<details data-ext="admonition" data-ext-marker="???" data-ext-type="info" open data-new-block><summary data-ext-part="title">Info</summary>' + body + '</details>',
