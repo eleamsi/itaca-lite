@@ -9516,6 +9516,20 @@ const draftImages = new Map();
 const expandedFolders = new Set();
 let root=null, files=new Map(), folderHandles=new Map(), standalone=null, current='', original='', front='', dirty=false, sourceMode=false, selected=null, objectUrls=[], version=0, loading=false, toastTimer;
 const safeColors=/^(#[\da-f]{3,8}|[a-z]{1,20}|rgba?\([\d., %]+\))$/i;
+// Documenti Markdown salvati in Windows-1252 (vecchi file di Blocco note): file.text() li legge
+// come UTF-8 e ogni «è» diventa «�», che al primo salvataggio finiva nel file al posto della
+// lettera. Per i .md si prova UTF-8 rigoroso e, se non è UTF-8, Windows-1252: tutte le letture
+// (apertura, ricerca, confronti prima di salvare) vedono lo stesso testo e il salvataggio
+// riscrive il documento in UTF-8 con le lettere giuste (come vuole anche MkDocs).
+{
+  const nativeText = Blob.prototype.text;
+  const utf8 = new TextDecoder('utf-8', { fatal: true });
+  Blob.prototype.text = async function text() {
+    if (!(this instanceof File) || !/\.(?:md|markdown)$/i.test(this.name)) return nativeText.call(this);
+    const bytes = await this.arrayBuffer();
+    try { return utf8.decode(bytes); } catch { return new TextDecoder('windows-1252').decode(bytes); }
+  };
+}
 const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isMD=p=>/\.(md|markdown)$/i.test(p), isImage=p=>/\.(png|jpe?g|gif|webp|bmp|avif|ico)$|\.drawio\.svg$/i.test(p);
 // Icona dell'elenco secondo l'estensione (i tipi meno comuni hanno quella generica).
@@ -9647,7 +9661,8 @@ function applyDirtyState(changed, complete = true) {
   if (!changed) clearTimeout(autosaveTimer);
   else if (complete) scheduleAutosave();
   if (changed && complete) queueDraftCheckpoint();
-  else if (!changed && wasDirty) clearDraftCheckpoint();
+  // Il documento attivo è tornato pulito, ma altre schede hanno ancora modifiche: la bozza resta.
+  else if (!changed && wasDirty) typeof otherTabDrafts === 'function' && otherTabDrafts().length ? queueDraftCheckpoint(true) : clearDraftCheckpoint();
   if (wasDirty !== changed) updateTabMarks();
   $('dot').classList.toggle('dirty', changed);
   $('dot').hidden = !current && !hasWorkspaceFolder();
@@ -9894,10 +9909,21 @@ function pdfEmbedTarget(box, from = current) {
   const hash = hashAt < 0 ? '' : source.slice(hashAt);
   if (/^https?:\/\//i.test(target)) return { url: source, external: true, name: decodeSafe(target.split('?')[0].split('/').pop()) || 'documento.pdf', hash: '' };
   let path = resolvePath(target.split('?')[0], from);
-  if (box.hasAttribute('data-ext-wiki') && path && !files.has(path) && !(from === current && draftImages.has(path))) {
-    const name = target.split('/').pop().toLowerCase();
-    const matches = [...files.keys(), ...(from === current ? draftImages.keys() : [])].filter(item => item.split('/').pop().toLowerCase() === name);
-    if (matches.length === 1) path = matches[0];
+  const drafts = from === current ? draftImages : null;
+  if (box.hasAttribute('data-ext-wiki') && path && !files.has(path) && !drafts?.has(path)) {
+    // Come le immagini ![[…]]: percorso dalla cartella principale, poi un file che finisce con quel
+    // percorso, poi il solo nome (se è unico). Prima c'era solo il nome: ![[Manuali/x.txt]] con un
+    // altro x.txt in Storico risultava «non trovato».
+    const clean = target.split('?')[0];
+    const fromRoot = normalize(clean);
+    const all = [...files.keys(), ...(drafts?.keys() || [])];
+    const lower = clean.toLowerCase();
+    const tail = all.filter(item => ('/' + item.toLowerCase()).endsWith('/' + lower));
+    const name = lower.split('/').pop();
+    const matches = all.filter(item => item.split('/').pop().toLowerCase() === name);
+    if (fromRoot && (files.has(fromRoot) || drafts?.has(fromRoot))) path = fromRoot;
+    else if (tail.length === 1) path = tail[0];
+    else if (matches.length === 1) path = matches[0];
   }
   return { path, name: path ? path.split('/').pop() : target, hash };
 }
@@ -13271,6 +13297,7 @@ document.addEventListener('click', event => {
 // salvataggio). Il Markdown non cambia (data-ext-raw). Codifica, BOM e fine riga del file restano.
 var textFileDrafts = new Map();   // id → { path, text, eol, bom, encoding }
 var textFileSaved = new Map();    // percorso → versione sul disco (stessa forma)
+var textFileWrites = new Map();   // percorso → { doc, version }: l'ultima scrittura fatta da Itaca e da quale documento
 var textDraftsByDoc = new Map();  // documento → Map(percorso → id): vale anche in Markdown e nelle schede
 var textDraftSeq = 0;
 
@@ -13331,9 +13358,12 @@ function textDraftFile(box, name) {
   return draft ? new File([draft.text], name || draft.path.split('/').pop(), { type: 'text/plain' }) : null;
 }
 
-function newTextDraft(version, path) {
+// base = versione del disco da cui parte la modifica (per accorgersi di chi scrive nel frattempo).
+function newTextDraft(version, path, base = version) {
   const id = 't' + ++textDraftSeq;
-  textFileDrafts.set(id, { path, text: version.text, eol: version.eol, bom: version.bom, encoding: version.encoding });
+  const from = base?.base || base;
+  textFileDrafts.set(id, { path, text: version.text, eol: version.eol, bom: version.bom, encoding: version.encoding,
+    base: from ? { text: from.text, eol: from.eol, bom: from.bom, encoding: from.encoding } : null });
   return id;
 }
 
@@ -13371,27 +13401,61 @@ function applyTextDraftAttributes() {
 }
 
 // Al salvataggio del documento: i file modificati (solo quelli ancora incorporati nel testo salvato).
+// Restituisce la funzione che rimette i file scritti come erano (→ nomi di quelli non riusciti).
+// Il controllo vale sulla versione da cui è partita la bozza (draft.base): prima valeva l'ultima
+// versione scritta da Itaca, anche da un'altra scheda, e due documenti che modificavano lo stesso
+// file si sovrascrivevano senza avviso.
 async function writeTextDrafts(markdown) {
+  const done = [];
+  const undo = async () => {
+    const kept = [];
+    for (const item of done.reverse()) {
+      try {
+        await writeSavedFile(item.handle, item.before);
+        if (item.known) textFileSaved.set(item.path, item.known);
+        else textFileSaved.delete(item.path);
+        textFileWrites.set(item.path, item.write);
+        invalidateSearchPath(item.path);
+      } catch { kept.push(item.path.split('/').pop()); }
+    }
+    return kept;
+  };
   const pending = pendingTextDrafts();
-  if (!pending.length) return;
+  if (!pending.length) return undo;
   if (!root) throw new Error('Per salvare le modifiche ai file serve la cartella di lavoro, aperta con il permesso di scrittura.');
   const fragment = sanitize(parseDocumentMarkdown(frontSplit(markdown)[1]));
   const referenced = new Set([...fragment.querySelectorAll('[data-ext="pdf"]')].map(box => pdfEmbedTarget(box).path));
-  for (const draft of pending) {
-    if (!referenced.has(draft.path)) continue;
-    const name = draft.path.split('/').pop();
-    const handle = files.get(draft.path);
-    if (!handle?.createWritable) throw new Error('Impossibile scrivere «' + name + '»: il file non è più nella cartella.');
-    const disk = await readTextFile(await handle.getFile());
-    const known = textFileSaved.get(draft.path);
-    if (known && !sameTextVersion(disk, known) &&
-        !confirm('Il file «' + name + '» è stato cambiato da un altro programma dopo che hai iniziato a modificarlo in Itaca. Sovrascriverlo con la versione di Itaca?')) {
-      throw new Error('«' + name + '» non è stato sovrascritto: il documento non è stato salvato.');
+  try {
+    for (const draft of pending) {
+      if (!referenced.has(draft.path)) continue;
+      const name = draft.path.split('/').pop();
+      const handle = files.get(draft.path);
+      if (!handle?.createWritable) throw new Error('Impossibile scrivere «' + name + '»: il file non è più nella cartella.');
+      const before = await handle.getFile();
+      const disk = await readTextFile(before);
+      const known = textFileSaved.get(draft.path);
+      const base = draft.base || known;
+      const ownWrite = textFileWrites.get(draft.path);
+      const expectedDisk = sameTextVersion(disk, base) || ownWrite?.doc === current && sameTextVersion(disk, ownWrite.version);
+      if (base && !expectedDisk &&
+          !confirm('Il file «' + name + '» è stato cambiato (da un altro programma o da un altro documento aperto) dopo che hai iniziato a modificarlo qui. Sovrascriverlo con questa versione?')) {
+        throw new Error('«' + name + '» non è stato sovrascritto: il documento non è stato salvato.');
+      }
+      const entry = { handle, before, path: draft.path, known, write: ownWrite };
+      await writeSavedFile(handle, textVersionBytes(draft));
+      done.push(entry);
+      const saved = { ...draft };
+      delete saved.base;
+      textFileSaved.set(draft.path, saved);
+      textFileWrites.set(draft.path, { doc: current, version: saved });
+      invalidateSearchPath(draft.path);
     }
-    await writeSavedFile(handle, textVersionBytes(draft));
-    textFileSaved.set(draft.path, { ...draft });
-    invalidateSearchPath(draft.path);
+  } catch (error) {
+    const kept = await undo();
+    if (kept.length) error.message += ' Non sono tornati come prima: ' + kept.join(', ') + '.';
+    throw error;
   }
+  return undo;
 }
 
 // ── Finestra di modifica del file ──
@@ -13528,7 +13592,7 @@ function applyTextVersion(box, path, version, disk) {
     if (record && record.after === htmlBefore) record.after = ed.innerHTML;
   }
   const before = { html: ed.innerHTML, caret: liveCaretPath() };
-  const id = newTextDraft(version, path);
+  const id = newTextDraft(version, path, textDraftOf(box) || disk);
   for (const item of boxes) {
     item.dataset.extDraft = id;
     delete item.dataset.pdfState;
@@ -16353,18 +16417,11 @@ async function autosave() {
   }
   try {
     if (await (root || handle).queryPermission(writeAccess) !== 'granted') return;
-    if (await (await handle.getFile()).text() !== original) {
-      $('status').textContent = 'File cambiato sul disco: usa Salva';
-      if (autosaveConflictTold !== path) {
-        autosaveConflictTold = path;
-        toast('Il file è stato cambiato da qualcun altro: il salvataggio automatico è sospeso. Con Salva scegli se sovrascriverlo.', 'warning');
-      }
-      return;
-    }
     if (path !== current || handle !== standalone || loading) return;
     const data = getMarkdown();
     const previous = original;
-    await writeSavedFile(handle, data);
+    // Di nuovo con il file aperto in scrittura: un salvataggio di un collega arrivato adesso resta.
+    await writeSavedFile(handle, data, diskMatches(handle, original));
     if (path !== current || handle !== standalone) return;
     original = data;
     attachmentsAfterSave(path, previous, data);
@@ -16376,8 +16433,26 @@ async function autosave() {
     mark(false);
     $('status').textContent = 'Salvato automaticamente';
   } catch (error) {
-    if (path === current) $('status').textContent = 'Salvataggio automatico non riuscito: usa Salva';
+    if (path !== current) return;
+    if (error.name !== 'ItacaConflict') {
+      $('status').textContent = 'Salvataggio automatico non riuscito: usa Salva';
+      return;
+    }
+    $('status').textContent = 'File cambiato sul disco: usa Salva';
+    if (autosaveConflictTold !== path) {
+      autosaveConflictTold = path;
+      toast('Il file è stato cambiato da qualcun altro: il salvataggio automatico è sospeso. Con Salva scegli se sovrascriverlo.', 'warning');
+    }
   }
+}
+
+// Da passare a writeSavedFile: con il file già aperto in scrittura (modo esclusivo, nessun altro
+// salvataggio del browser può entrare) il testo sul disco deve essere ancora quello atteso.
+function diskMatches(handle, expected) {
+  return async () => {
+    const text = await withTimeout((await handle.getFile()).text(), fileReadTimeoutMs);
+    if (text !== expected) throw Object.assign(new Error('Il file è stato modificato da un altro programma mentre salvavi.'), { name: 'ItacaConflict', diskText: text });
+  };
 }
 
 async function save() {
@@ -16397,6 +16472,15 @@ async function save() {
   loading = true;
   updateSaveButton();
   workspace.inert = true;
+  // Cartella di rete lenta: dopo qualche secondo si può tornare a scrivere (il testo salvato è
+  // quello di adesso; ciò che si scrive dopo resta «non salvato»). Un secondo Salva aspetta.
+  let waiting = false, created = null;
+  const waitTimer = setTimeout(() => {
+    if (!loading) return;
+    waiting = true;
+    workspace.inert = false;
+    $('status').textContent = 'In attesa della cartella… puoi continuare a scrivere';
+  }, 4000);
   try {
     if (!await allowFolderWrite(root || standalone)) return false;
     if (revision !== editRevision) {
@@ -16422,6 +16506,7 @@ async function save() {
         return false;
       }
       handle = await directory.getFileHandle(filename, { create: true });
+      created = { directory, name: filename, handle };
     }
     if (!handle && !importedFolderName && window.showSaveFilePicker) {
       handle = await showSaveFilePicker({ suggestedName: filename, types: [
@@ -16429,9 +16514,27 @@ async function save() {
       ] });
     }
     if (handle) {
-      if (standalone && await (await handle.getFile()).text() !== original &&
-          !confirm('Il file è stato modificato da un altro programma. Sovrascrivere?')) return false;
-      await saveDocumentFile(handle, data);
+      // Il controllo si ripete con il file già aperto in scrittura (diskMatches): prima un altro
+      // salvataggio arrivato tra il controllo e la scrittura veniva sovrascritto senza avviso.
+      let expected = standalone ? original : null;
+      if (expected !== null) {
+        const disk = await withTimeout((await handle.getFile()).text(), fileReadTimeoutMs, filename);
+        if (disk !== expected) {
+          if (!confirm('Il file è stato modificato da un altro programma. Sovrascrivere?')) return false;
+          expected = disk;
+        }
+      }
+      for (let attempt = 0; ; attempt++) {
+        try {
+          await saveDocumentFile(handle, data, expected === null ? null : diskMatches(handle, expected));
+          break;
+        } catch (error) {
+          if (error.name !== 'ItacaConflict' || attempt) throw error;
+          if (!confirm('Il file è stato modificato da un altro programma proprio mentre salvavi. Sovrascriverlo?')) return false;
+          expected = error.diskText;
+        }
+      }
+      created = null;
       standalone = handle;
       current = root ? current : handle.name;
       if (root) {
@@ -16451,19 +16554,26 @@ async function save() {
     original = data;
     if (handle && root) attachmentsAfterSave(current, pendingNewDocument ? '' : savedBefore, data);
     pendingNewDocument = false;
-    savedVisualMarkdown = sourceMode ? undefined : serializeVisualMarkdown();
-    if (!sourceMode) visualSnapshot = { markdown: data, canonical: savedVisualMarkdown };
+    const typedMeanwhile = revision !== editRevision;
+    savedVisualMarkdown = sourceMode || typedMeanwhile ? undefined : serializeVisualMarkdown();
+    if (!sourceMode && !typedMeanwhile) visualSnapshot = { markdown: data, canonical: savedVisualMarkdown };
     updateSavedVisit();
     invalidateSearchPath(current);
-    mark(false);
+    // Scritto altro durante l'attesa: resta da salvare (il confronto con il testo salvato lo dice).
+    if (typedMeanwhile) mark();
+    else mark(false);
     renderTree();
-    if (handle) $('status').textContent = 'Salvato sul disco';
-    toast(handle ? 'Documento salvato' : 'Copia Markdown esportata');
+    if (handle && !typedMeanwhile) $('status').textContent = 'Salvato sul disco';
+    toast(handle ? (typedMeanwhile ? 'Documento salvato · le ultime modifiche sono ancora da salvare' : 'Documento salvato') : 'Copia Markdown esportata');
     return true;
   } catch (error) {
+    // Documento nuovo: il file vuoto creato per scriverlo non resta (bloccherebbe il secondo tentativo).
+    if (created) try { if ((await created.handle.getFile()).size === 0) await created.directory.removeEntry(created.name); } catch {}
     if (error.name !== 'AbortError') toast('Salvataggio non riuscito: ' + error.message);
+    if (waiting && dirty) $('status').textContent = 'Modifiche non salvate';
     return false;
   } finally {
+    clearTimeout(waitTimer);
     workspace.inert = false;
     loading = false;
     updateSaveButton();
@@ -16748,9 +16858,14 @@ async function createDocument(path, tags = []) {
         if (e.name !== 'NotFoundError') throw e;
       }
       const h = await dir.getFileHandle(name, { create: true });
-      const w = await h.createWritable();
-      await w.write(text);
-      await w.close();
+      try {
+        await writeHandleData(h, text);
+      } catch (error) {
+        // getFileHandle ha già creato il file vuoto: se resta, il secondo tentativo trova
+        // «Esiste già un documento con questo nome». Si toglie (solo se è ancora vuoto).
+        try { if ((await h.getFile()).size === 0) await dir.removeEntry(name); } catch {}
+        throw error;
+      }
       expandParentFolders(path);
       await scan();
       const previous = newTab ? beginNewTab() : null;
@@ -16914,8 +17029,21 @@ async function writeSavedFile(handle, data, prepare) {
   recordEdit(handle);
 }
 
-async function saveDocumentFile(handle, data) {
-  await writeTextDrafts(data);
+// prepare = controllo fatto con il Markdown già aperto in scrittura (diskMatches). Se il salvataggio
+// non riesce, i file di testo incorporati già scritti tornano come erano: prima restavano nuovi
+// accanto al documento vecchio e i due file raccontavano versioni diverse.
+async function saveDocumentFile(handle, data, prepare = null) {
+  const undoTexts = await writeTextDrafts(data);
+  try {
+    await saveDocumentFiles(handle, data, prepare);
+  } catch (error) {
+    const kept = await undoTexts();
+    if (kept.length) error.message += ' Non sono tornati come prima: ' + kept.join(', ') + '.';
+    throw error;
+  }
+}
+
+async function saveDocumentFiles(handle, data, prepare) {
   const folder = root;
   const referenced = new Set();
   if (folder && draftImages.size) {
@@ -16933,7 +17061,7 @@ async function saveDocumentFile(handle, data) {
       if (draftImages.has(path)) referenced.add(path);
     }
   }
-  if (!referenced.size) return writeSavedFile(handle, data);
+  if (!referenced.size) return writeSavedFile(handle, data, prepare);
 
   // Le cartelle che servono (la _allegati della cartella del documento, le sottocartelle delle immagini
   // di un Word); quelle create ora si tolgono di nuovo se il salvataggio non riesce.
@@ -16967,7 +17095,7 @@ async function saveDocumentFile(handle, data) {
       written.set(path, image);
       await writeSavedFile(image, draftImages.get(path));
     }
-    await writeSavedFile(handle, data);
+    await writeSavedFile(handle, data, prepare);
   } catch (error) {
     let cleanupFailed = false;
     for (const [path, image] of written) {
@@ -23109,6 +23237,7 @@ function startIndexRead(index, path) {
         searchIndexRevision++;
       } catch {
         record.content = null;
+        record.failedAt = Date.now();
       } finally {
         index.active--;
         finished();
@@ -23133,6 +23262,13 @@ async function revalidateSearchIndex() {
   const index = searchIndex;
   let changed = false;
   await forEachLimited([...index.entries], 8, async ([path, record]) => {
+    // Lettura fallita (rete assente, file occupato): dopo 10 s si riprova con la prossima ricerca.
+    if (record.content === null && Date.now() - (record.failedAt || 0) > 10000 && index.entries.get(path) === record) {
+      index.entries.delete(path);
+      searchIndexRevision++;
+      changed = true;
+      return;
+    }
     if (!record.content || record.modified === undefined) return;
     let same = false;
     try {
@@ -31120,7 +31256,7 @@ async function guardAll() {
 
 function restoreTabDraft(tab) {
   const draft = tab.draft;
-  resetDoc(draft.original, tab.path, tab.handle, tab.mode !== 'read', null, false);
+  resetDoc(draft.original, tab.path, tab.handle || files.get(tab.path) || null, tab.mode !== 'read', null, false);
   pendingNewDocument = Boolean(draft.pendingNewDocument);
   for (const [path, image] of draft.images) draftImages.set(path, image);
   if (draft.textFiles?.length) textDraftsByDoc.set(tab.path, new Map(draft.textFiles));
@@ -33057,8 +33193,17 @@ async function usedAttachments(paths) {
     if (failed || used.size >= paths.length) return;
     try {
       const file = await withTimeout(handle.getFile(), 30000);
-      if (file.size > 8_000_000) return;
-      check(await withTimeout(file.text(), 30000));
+      if (file.size <= 8_000_000) return check(await withTimeout(file.text(), 30000));
+      // File grandi (un catalogo HTML, un log): letti a pezzi con un margine, così un nome a cavallo
+      // tra due pezzi si trova lo stesso. Prima si saltavano e l'allegato sembrava non usato.
+      if (file.size > 256_000_000) throw new Error('troppo grande');
+      const decoder = new TextDecoder();
+      let tail = '';
+      for (let at = 0; at < file.size && !failed && used.size < paths.length; at += 4_000_000) {
+        const piece = decoder.decode(await withTimeout(file.slice(at, at + 4_000_000).arrayBuffer(), 30000), { stream: at + 4_000_000 < file.size });
+        check(tail + piece);
+        tail = piece.slice(-2000);
+      }
     } catch { failed = true; }
   });
   return { used, failed };
@@ -33130,7 +33275,7 @@ async function trashEntries(directory = root, maxAge = 0) {
       const text = name => typeof record?.[name] === 'string' ? record[name] : '';
       entries.push({ key, handle, path: text('path') || pathFromTrashKey(key), time: Number(record?.time) || file?.lastModified || 0,
         size: file?.size ?? record?.size ?? 0, reason: text('reason') || 'unused', from: text('from'), by: text('by'),
-        group: text('group'), groupPath: text('groupPath'), with: text('with') });
+        group: text('group'), groupPath: text('groupPath'), with: text('with'), kind: text('kind') === 'folder' ? 'folder' : 'file' });
     });
   }
   entries.sort((a, b) => b.time - a.time || a.path.localeCompare(b.path, 'it', { numeric: true }));
@@ -33149,11 +33294,44 @@ async function writeHandleData(handle, data) {
   }
 }
 
+// Tutto ciò che c'è DAVVERO in una cartella, sul disco: anche i file nascosti (.itaca-backup,
+// .DS_Store), quelli arrivati dopo l'ultima lettura dell'elenco e le cartelle vuote. Cestino e
+// trasferimenti lavoravano sull'elenco di Itaca e poi toglievano la cartella intera: ciò che
+// Itaca non elencava spariva senza essere stato copiato.
+async function walkTree(top, path) {
+  const tree = { files: [], folders: [], handles: new Map([[path, { handle: top, parent: null }]]) };
+  const walk = async (directory, at) => {
+    for await (const [name, handle] of directory.entries()) {
+      const key = at + '/' + name;
+      if (handle.kind === 'directory') {
+        tree.folders.push(key);
+        tree.handles.set(key, { handle, parent: directory });
+        await walk(handle, key);
+      } else tree.files.push({ path: key, handle, folder: directory });
+    }
+  };
+  await withTimeout(walk(top, path), 120000, '«' + path.split('/').pop() + '»');
+  return tree;
+}
+const hiddenPath = path => path.split('/').some(name => name.startsWith('.'));
+
+// Toglie una cartella già svuotata, dal basso, una cartella alla volta e solo se vuota: un file
+// arrivato nel frattempo resta al suo posto (con la sua cartella). true = tolta tutta.
+async function removeEmptyTree(holder, path, tree) {
+  const folders = [...tree.folders].sort((a, b) => b.split('/').length - a.split('/').length);
+  let complete = true;
+  for (const folder of folders) {
+    const info = tree.handles.get(folder);
+    try { await info.parent.removeEntry(folder.split('/').pop()); } catch { complete = false; }
+  }
+  try { await holder.removeEntry(path.split('/').pop()); } catch { complete = false; }
+  return complete;
+}
+
 // Sposta un file della cartella nel cestino: copia, controllo, poi tolto dal suo posto (solo se
 // nel frattempo non è cambiato). Restituisce la dimensione (almeno 1), oppure 0 se è rimasto lì.
-async function trashFile(directory, path, record) {
-  const handle = files.get(path);
-  const folder = folderHandles.get(parent(path));
+// handle e folder si passano per i file che Itaca non elenca (nascosti, appena arrivati).
+async function trashFile(directory, path, record, handle = files.get(path), folder = folderHandles.get(parent(path))) {
   if (!handle || !folder) return 0;
   const file = await withTimeout(handle.getFile(), 30000);
   const trash = await trashFolder(directory, true);
@@ -33194,28 +33372,65 @@ async function trashEntry(directory, path, isFolder) {
     return;
   }
   const group = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  const inside = [...files.keys()].filter(item => inFolder(item, path));
+  const holder = folderHandles.get(parent(path)), name = path.split('/').pop();
+  const top = folderHandles.get(path) || await holder.getDirectoryHandle(name);
+  // Il contenuto vero della cartella (anche nascosti e cartelle vuote), non l'elenco di Itaca.
+  const tree = await walkTree(top, path);
   let moved = 0;
-  for (const item of inside) {
-    if (!await trashFile(directory, item, { reason: 'deleted', group, groupPath: path })) {
-      throw new Error((moved ? moved + ' file sono già nel cestino, ma ' : '') + '«' + item + '» è cambiato mentre lo si eliminava: la cartella resta. Riprova.');
+  for (const item of tree.files) {
+    if (!await trashFile(directory, item.path, { reason: 'deleted', group, groupPath: path }, item.handle, item.folder)) {
+      throw new Error((moved ? moved + ' file sono già nel cestino, ma ' : '') + '«' + item.path + '» è cambiato mentre lo si eliminava: la cartella resta. Riprova.');
     }
     moved++;
   }
-  await folderHandles.get(parent(path)).removeEntry(path.split('/').pop(), { recursive: true });
+  // Le cartelle senza file dentro tornano anche loro con Ripristina: un segno nel cestino.
+  const withFiles = new Set();
+  for (const item of tree.files) for (let at = parent(item.path); at && inFolder(at, path); at = parent(at)) withFiles.add(at);
+  const empty = [path, ...tree.folders].filter(folder => !withFiles.has(folder));
+  for (const folder of empty.filter(folder => !empty.some(other => other !== folder && inFolder(other, folder)))) {
+    await trashFolderMark(directory, folder, { reason: 'deleted', group, groupPath: path });
+  }
+  if (!await removeEmptyTree(holder, path, tree)) {
+    throw Object.assign(new Error((moved ? fileCount(moved) + ' nel cestino, ma n' : 'N') + 'ella cartella sono arrivati altri file mentre la eliminavo: la cartella resta con quelli.'), { partial: true });
+  }
+}
+
+// Segno di una cartella vuota nel cestino (file vuoto con la scheda kind: 'folder').
+async function trashFolderMark(directory, path, record) {
+  const trash = await trashFolder(directory, true);
+  if (!trash) throw new Error('Impossibile creare la cartella del cestino (' + trashFolderName + ').');
+  const info = await trash.getDirectoryHandle(trashInfoName, { create: true });
+  const key = trashKeyFor(path);
+  await writeHandleData(await trash.getFileHandle(key, { create: true }), '');
+  await writeHandleData(await info.getFileHandle(key + '.json', { create: true }),
+    JSON.stringify({ path, time: Date.now(), size: 0, kind: 'folder', by: userName || '', ...record }));
+  queueTrashList();
 }
 
 // Rimette al suo posto un elemento del cestino. Se al suo posto c'è un file diverso:
 // rename = con un nome libero («Nome (2).md»), altrimenti resta nel cestino (null).
 async function restoreFromTrash(directory, entry, rename = false) {
+  // Cartelle (vuote) e file nascosti tornano sul disco, ma non nell'elenco di Itaca.
+  const known = path => {
+    let partial = '';
+    return (async () => {
+      for (const name of path.split('/').filter(Boolean)) {
+        partial = partial ? partial + '/' + name : name;
+        if (name.startsWith('.')) return;
+        if (!folderHandles.has(partial)) folderHandles.set(partial, await directoryAt(directory, partial));
+      }
+    })();
+  };
+  if (entry.kind === 'folder') {
+    await ensureDirectory(directory, entry.path);
+    await known(entry.path);
+    await forgetTrashEntry(directory, entry.key);
+    return entry.path;
+  }
   const file = await withTimeout(entry.handle.getFile(), 30000);
   const folderPath = parent(entry.path);
   const folder = await ensureDirectory(directory, folderPath);
-  let partial = '';
-  for (const name of folderPath.split('/').filter(Boolean)) {
-    partial = partial ? partial + '/' + name : name;
-    if (!folderHandles.has(partial)) folderHandles.set(partial, await directoryAt(directory, partial));
-  }
+  await known(folderPath);
   let name = entry.path.split('/').pop();
   let handle = await existingFile(folder, name);
   if (handle && !await sameFileBytes(await handle.getFile(), file)) {
@@ -33230,9 +33445,11 @@ async function restoreFromTrash(directory, entry, rename = false) {
   }
   await forgetTrashEntry(directory, entry.key);
   const path = [folderPath, name].filter(Boolean).join('/');
-  files = new Map(files);
-  files.set(path, handle);
-  invalidateSearchPath(path);
+  if (!hiddenPath(path)) {
+    files = new Map(files);
+    files.set(path, handle);
+    invalidateSearchPath(path);
+  }
   return path;
 }
 
@@ -33309,7 +33526,7 @@ function trashSuggestions(folded, only) {
   }
   const seen = new Set();
   return trashListCache.entries.filter(entry => {
-    if (files.has(entry.path) || seen.has(entry.path) || (only && !only(entry.path))) return false;
+    if (entry.kind === 'folder' || hiddenPath(entry.path) || files.has(entry.path) || seen.has(entry.path) || (only && !only(entry.path))) return false;
     seen.add(entry.path);
     return foldSearch(entry.path).includes(folded);
   }).slice(0, 5).map(entry => ({ kind: 'file', path: entry.path, trashed: true }));
@@ -33427,15 +33644,23 @@ async function cleanAttachmentTrash(directory, removed) {
     removed.trash = (removed.trash || 0) + 1;
     removed.bytes += entry.size || 0;
   }
+  // Schede senza il loro file. Si guarda il disco adesso, non l'elenco letto all'inizio: un file
+  // messo nel cestino durante la pulizia ha già la sua scheda (o la sta per avere).
   const keys = new Set(entries.map(entry => entry.key));
   const info = await trash.getDirectoryHandle(trashInfoName).catch(() => null);
   if (info) {
     const orphans = [];
     for await (const [name] of info.entries()) if (name.endsWith('.json') && !keys.has(name.slice(0, -5))) orphans.push(name);
-    for (const name of orphans) try { await info.removeEntry(name); } catch {}
+    for (const name of orphans) {
+      if (await existingFile(trash, name.slice(0, -5)).catch(() => true)) continue;
+      try { await info.removeEntry(name); } catch {}
+    }
   }
+  // Cestino rimasto vuoto: si toglie solo se è vuoto davvero (senza recursive, che toglieva anche
+  // ciò che vi era arrivato nel frattempo).
   if (entries.every(entry => now - entry.time >= trashKeepMs)) {
-    try { await directory.removeEntry(trashFolderName, { recursive: true }); } catch {}
+    try { await trash.removeEntry(trashInfoName); } catch {}
+    try { await directory.removeEntry(trashFolderName); } catch {}
   }
   trashListCache = null;
 }
@@ -33609,7 +33834,7 @@ function renderTrashView() {
     view.append(make('p', 'trash-empty', 'Il cestino è vuoto.'));
   } else {
     const days = Math.max(0, trashKeepDays - Math.floor((Date.now() - Math.min(...data.trash.map(entry => entry.time))) / 86400000));
-    bar.append(make('span', 'trash-bar-text', fileCount(data.trash.length) + ' · ' + formatBytes(trashSize) +
+    bar.append(make('span', 'trash-bar-text', fileCount(data.trash.filter(entry => entry.kind !== 'folder').length) + ' · ' + formatBytes(trashSize) +
       (days <= 7 ? ' · il più vecchio va via tra ' + (days === 1 ? '1 giorno' : days + ' giorni') : '')));
     const empty = make('button', 'outline danger-text', 'Svuota…');
     empty.type = 'button';
@@ -33656,7 +33881,7 @@ function renderTrashView() {
       name.append(tag);
       const extra = item.companions.length ? (item.companions.length === 1 ? 'con 1 allegato' : 'con ' + item.companions.length + ' allegati') : '';
       if (extra) row.title = 'Torna insieme a: ' + item.companions.map(entry => entry.path.split('/').pop()).join(', ');
-      text.append(name, make('small', '', [parent(item.path) || root.name, item.group ? fileCount(item.entries.length) : '', extra, formatBytes(size),
+      text.append(name, make('small', '', [parent(item.path) || root.name, item.group ? fileCount(item.entries.filter(entry => entry.kind !== 'folder' && !hiddenPath(entry.path)).length) : '', extra, formatBytes(size),
         when + (item.by ? ' · ' + item.by : '') + (item.from && !item.group ? ' · era in «' + item.from.split('/').pop() + '»' : '')].filter(Boolean).join(' · ')));
       const thumb = item.group ? Object.assign(make('span', 'trash-thumb'), {}) : trashThumb(item.path, () => item.entries[0].handle.getFile());
       if (item.group) thumb.append(icon('folder'));
@@ -33707,7 +33932,8 @@ async function restoreTrashRow(item, button) {
     renderTree();
     refreshDocumentImages();
     const renamed = restored.filter(([from, to]) => from !== to);
-    const what = item.group ? 'La cartella «' + item.path.split('/').pop() + '» è tornata (' + fileCount(restored.length) + ')'
+    const back = restored.filter(([from]) => !hiddenPath(from) && item.entries.find(entry => entry.path === from)?.kind !== 'folder').length;
+    const what = item.group ? 'La cartella «' + item.path.split('/').pop() + '» è tornata (' + fileCount(back) + ')'
       : '«' + restored[0][1].split('/').pop() + '» è tornato in ' + (parent(restored[0][1]) || root.name);
     const withAttachments = companionsBack ? ' insieme a ' + attachmentCount(companionsBack) : '';
     toast(what + withAttachments + (renamed.length ? ' · al suo posto c’era un altro file: ' + (renamed.length === 1 ? 'nuovo nome «' + renamed[0][1].split('/').pop() + '»' : renamed.length + ' file con un nuovo nome') : '') + '.', 'success');
@@ -33723,12 +33949,21 @@ async function emptyTrash(entries, size) {
   const ok = await modal('Svuotare il cestino di Itaca?', '<p>' + escapeHtml(entries.length === 1 ? 'Il file nel cestino verrà eliminato' : 'I ' + entries.length + ' file nel cestino verranno eliminati') +
     ' definitivamente (' + escapeHtml(formatBytes(size)) + '). Non si potranno più ripristinare.</p>', 'Svuota', true);
   if (ok && root === directory && await allowFolderWrite(directory)) {
+    // Solo ciò che si vedeva: un file messo nel cestino da un collega in questo momento resta.
     try {
-      await directory.removeEntry(trashFolderName, { recursive: true });
+      startLoading('Svuotamento del cestino…', 300);
+      await forEachLimited(entries, 8, entry => forgetTrashEntry(directory, entry.key));
+      const trash = await trashFolder(directory);
+      if (trash) {
+        try { await trash.removeEntry(trashInfoName); } catch {}
+        try { await directory.removeEntry(trashFolderName); } catch {}
+      }
       trashListCache = null;
       toast('Cestino di Itaca svuotato.', 'success');
     } catch (error) {
       toast('Impossibile svuotare il cestino: ' + error.message);
+    } finally {
+      stopLoading();
     }
   }
   trashView.data = null;
@@ -33792,6 +34027,7 @@ try {
 let heldLock = null;     // { path, root, since, timer }
 let foreignLock = null;  // { path, name, since }
 let lockPollTimer, lockQueued = false, lockChain = Promise.resolve();
+var lockWarned = null;   // documento per cui il segnale non si è potuto scrivere (avviso già dato)
 
 const lockFileName = path => encodeURIComponent(path) + '.json';
 const lockOwnerName = data => data?.name || 'Un altro utente';
@@ -33887,7 +34123,17 @@ async function acquireLock(path, force = false) {
   const since = heldLock?.path === path ? heldLock.since : Date.now();
   try {
     if (!await writeLock(path, directory, since)) return null;
-  } catch { return null; }
+  } catch (error) {
+    // Scrittura permessa ma non il segnale in .itaca-locks (permessi diversi sulla cartella di
+    // rete): si può modificare, ma gli altri non lo vedono. Va detto, una volta per documento.
+    if (lockWarned !== directory.name + '/' + path && current === path) {
+      lockWarned = directory.name + '/' + path;
+      toast('Non riesco a scrivere il segnale «in modifica» nella cartella (' + lockFolderName + '): gli altri non vedranno che stai modificando questo documento.', 'warning');
+      $('status').textContent = 'In modifica senza avviso agli altri';
+    }
+    return null;
+  }
+  if (lockWarned === directory.name + '/' + path) lockWarned = null;
   if (!force) {
     // Due aperture quasi simultanee: vince l'ultima scrittura, l'altra se ne accorge.
     await new Promise(resolve => setTimeout(resolve, 250));
@@ -38756,14 +39002,19 @@ function withDraftStore(mode, operation) {
   }));
 }
 
-function queueDraftCheckpoint() {
+function queueDraftCheckpoint(force = false) {
+  draftForced ||= force;
   if (draftQueued) return;
   draftQueued = true;
   queueMicrotask(() => {
     draftQueued = false;
-    checkpointDraft();
+    const forced = draftForced;
+    draftForced = false;
+    if (!forced || dirty || otherTabDrafts().length) checkpointDraft(forced);
+    else clearDraftCheckpoint();
   });
 }
+var draftForced = false;
 
 function warnDraftStorage(message) {
   if (draftStorageWarning) return;
@@ -38771,12 +39022,28 @@ function warnDraftStorage(message) {
   toast(message);
 }
 
-function checkpointDraft() {
+// Bozze delle altre schede e versioni dei file di testo incorporati: entrano nella stessa bozza di
+// recupero. Prima si conservava solo il documento attivo: le modifiche delle altre schede e quelle
+// fatte a un .txt incorporato andavano perse ricaricando la pagina.
+function checkpointTabs() {
+  const tabs = (Array.isArray(docTabs) ? docTabs : []).filter(tab => tab.draft && tab.path !== current);
+  return tabs.map(tab => ({ path: tab.path, mode: tab.mode, draft: { text: tab.draft.text, original: tab.draft.original,
+    pendingNewDocument: Boolean(tab.draft.pendingNewDocument), textFiles: tab.draft.textFiles || [] } }));
+}
+function checkpointTextDrafts(tabs) {
+  syncTextDrafts();
+  const ids = new Set([...(textDraftsByDoc.get(current)?.values() || []), ...tabs.flatMap(tab => tab.draft.textFiles.map(([, id]) => id))]);
+  return [...ids].filter(id => textFileDrafts.has(id)).map(id => [id, textFileDrafts.get(id)]);
+}
+
+function checkpointDraft(force = false) {
   flushMark();
-  if (!dirty || !current || reloadApproved || checkpointRevision === editRevision) return;
+  const tabs = checkpointTabs();
+  if (!dirty && !tabs.length || !current || reloadApproved || !force && checkpointRevision === editRevision) return;
   const snapshot = {
-    sequence: ++draftSequence, path: current, text: getMarkdown(), original,
+    sequence: ++draftSequence, path: current, text: dirty ? getMarkdown() : original, original, clean: !dirty,
     editing: editingEnabled, source: sourceMode, importedFolderName, pendingNewDocument,
+    tabs, textDrafts: checkpointTextDrafts(tabs), textFiles: [...(textDraftsByDoc.get(current) || [])],
   };
   try {
     if (!draftId) {
@@ -38795,7 +39062,8 @@ function checkpointDraft() {
     storedInSession = true;
   } catch {}
   checkpointRevision = editRevision;
-  const record = { ...snapshot, folder: root, handle: standalone, images: [...draftImages] };
+  const record = { ...snapshot, folder: root, handle: standalone, images: [...draftImages],
+    tabImages: (Array.isArray(docTabs) ? docTabs : []).filter(tab => tab.draft && tab.path !== current).map(tab => [tab.path, tab.draft.images || [], tab.handle || null]) };
   withDraftStore('readwrite', store => store.put(record, id)).catch(() => {
     if (draftId !== id || draftSequence !== snapshot.sequence) return;
     if (!storedInSession || record.images.length) {
@@ -38859,15 +39127,36 @@ async function restoreDraft() {
     $('rootName').textContent = importedFolderName;
     setFolderNote('Cartella importata. Scarica copia esporta le modifiche.');
   }
+  // Versioni dei file di testo incorporati (prima della resetDoc, che toglie quelle del documento).
+  for (const [id, draft] of Array.isArray(latest.textDrafts) ? latest.textDrafts : []) {
+    if (typeof id !== 'string' || !draft || typeof draft.text !== 'string') continue;
+    textFileDrafts.set(id, draft);
+    textDraftSeq = Math.max(textDraftSeq, Number(id.slice(1)) || 0);
+  }
   resetDoc(latest.original, latest.path, handle, latest.editing, null, false);
   pendingNewDocument = Boolean(latest.pendingNewDocument);
   if (sameFile) for (const [path, image] of stored.images || []) draftImages.set(path, image);
+  if (Array.isArray(latest.textFiles) && latest.textFiles.length) textDraftsByDoc.set(latest.path, new Map(latest.textFiles));
   showVisual(latest.text);
   renderMode();
-  mark();
+  if (latest.clean) mark(false);
+  else mark();
   if (latest.source) setMode(true, true);
+  // Le altre schede con modifiche tornano come schede con la loro bozza (si caricano quando servono).
+  const tabs = Array.isArray(latest.tabs) && multiDocs() ? latest.tabs.filter(tab => tab && typeof tab.path === 'string' && isMD(tab.path) && tab.draft &&
+    typeof tab.draft.text === 'string' && typeof tab.draft.original === 'string' && tab.path !== latest.path) : [];
+  const tabImages = new Map((sameFile && Array.isArray(stored.tabImages) ? stored.tabImages : []).map(([path, images, tabHandle]) => [path, { images, handle: tabHandle }]));
+  for (const tab of tabs) {
+    const extra = tabImages.get(tab.path);
+    const record = tabRecord(tab.path, extra?.handle || null);
+    record.mode = tab.mode || null;
+    record.draft = { ...tab.draft, images: extra?.images || [], textFiles: Array.isArray(tab.draft.textFiles) ? tab.draft.textFiles : [] };
+    docTabs.push(record);
+  }
+  if (tabs.length) renderDocTabs();
   renderTree();
-  toast('Bozza recuperata. Premi Salva per conservare le modifiche nel documento.');
+  toast(tabs.length ? 'Bozze recuperate (' + (tabs.length + (latest.clean ? 0 : 1)) + ' documenti). Premi Salva in ognuno per conservare le modifiche.'
+    : 'Bozza recuperata. Premi Salva per conservare le modifiche nel documento.');
 
   if (folder) {
     folder.queryPermission(readAccess).then(async permission => {
@@ -39816,7 +40105,18 @@ async function refreshDraftsState() {
   $('draftsBadge').hidden = !same;
   document.querySelector('nav.files')?.classList.toggle('drafts-root', same);
   if (same) $('saveFolder').hidden = true;
+  // Bozze scelte prima che si controllasse anche l'altro verso: una cartella che contiene una
+  // cartella condivisa non è «solo tua». Una volta per cartella.
+  if (same && !draftsSharedChecked.has(folder)) {
+    draftsSharedChecked.add(folder);
+    const shared = await sharedFolderContaining(folder).catch(() => null);
+    if (shared && root === folder && token === draftsCheck) {
+      $('draftsBadge').hidden = true;
+      toast('Le bozze sono nella cartella «' + folder.name + '», che contiene «' + shared.name + '»: quella parte la vedono anche gli altri. Scegli in Impostazioni › File una cartella solo tua.', 'warning');
+    }
+  }
 }
+var draftsSharedChecked = new WeakSet();
 function syncDraftsSetting() {
   const box = $('setDrafts');
   if (!box) return;
@@ -39825,7 +40125,8 @@ function syncDraftsSetting() {
   $('draftsFolderRow').hidden = !draftsFolder;
   $('draftsFolderName').textContent = draftsFolder ? 'Cartella «' + draftsFolder.name + '» · la apri da Cartelle e file › Le mie bozze' : '';
 }
-// La cartella delle bozze non può essere (o stare dentro) una cartella condivisa.
+// La cartella delle bozze non può essere, stare dentro o contenere una cartella condivisa:
+// una cartella sopra quella di lavoro la vedono anche gli altri nel ramo condiviso.
 async function sharedFolderContaining(handle) {
   await loadSavedFolders();
   const shared = [...savedFolders.map(item => ({ name: item.name, handle: item.handle }))];
@@ -39834,6 +40135,7 @@ async function sharedFolderContaining(handle) {
     try {
       if (await withTimeout(item.handle.isSameEntry(handle), 4000)) return item;
       if (await withTimeout(item.handle.resolve(handle), 4000)) return item;
+      if (await withTimeout(handle.resolve(item.handle), 4000)) return item;
     } catch {}
   }
   return null;
@@ -39848,7 +40150,7 @@ async function chooseDraftsFolder() {
   }
   const shared = await sharedFolderContaining(handle);
   if (shared) {
-    toast('«' + handle.name + '» è (o sta dentro) «' + shared.name + '», che vedono anche gli altri. Per le bozze scegli una cartella solo tua, sul tuo computer.', 'warning');
+    toast('«' + handle.name + '» è, contiene o sta dentro «' + shared.name + '», che vedono anche gli altri. Per le bozze scegli una cartella solo tua, sul tuo computer.', 'warning');
     return false;
   }
   await storeDraftsFolder(handle);
@@ -39902,21 +40204,43 @@ async function destinationTaken(directory, name) {
   }
   return false;
 }
-async function freeDestinationName(directory, name, isFolder) {
+// reserved = nomi (in minuscolo) già dati ad altri elementi della stessa operazione: due file con lo
+// stesso nome da cartelle diverse si contendevano lo stesso nome libero.
+async function freeDestinationName(directory, name, isFolder, reserved = null) {
   const dot = isFolder ? -1 : name.lastIndexOf('.');
   const base = dot > 0 ? name.slice(0, dot) : name, extension = dot > 0 ? name.slice(dot) : '';
   for (let index = 1; index < 1000; index++) {
     const candidate = index > 1 ? base + ' (' + index + ')' + extension : name;
-    if (!await destinationTaken(directory, candidate)) return candidate;
+    if (reserved?.has(candidate.toLowerCase())) continue;
+    if (!await destinationTaken(directory, candidate)) {
+      reserved?.add(candidate.toLowerCase());
+      return candidate;
+    }
   }
   throw new Error('Troppi elementi con il nome «' + name + '».');
 }
+// A pezzi da 1 MB, fermandosi alla prima differenza: prima due allegati da 4 MB si leggevano
+// interi in memoria (8 MB richiesti alla cartella di rete) solo per dire «uguali».
 async function sameFileBytes(a, b) {
   if (a.size !== b.size) return false;
-  const [x, y] = await Promise.all([a.arrayBuffer(), b.arrayBuffer()]);
-  const left = new Uint8Array(x), right = new Uint8Array(y);
-  for (let i = 0; i < left.length; i++) if (left[i] !== right[i]) return false;
+  const step = 1 << 20;
+  for (let at = 0; at < a.size; at += step) {
+    const [x, y] = await Promise.all([a.slice(at, at + step).arrayBuffer(), b.slice(at, at + step).arrayBuffer()]);
+    const left = new Uint8Array(x), right = new Uint8Array(y);
+    for (let i = 0; i < left.length; i++) if (left[i] !== right[i]) return false;
+  }
   return true;
+}
+// Percorso della destinazione dentro la cartella aperta, '' se è la cartella stessa, null se è
+// fuori. Due cartelle salvate diverse possono essere una dentro l'altra. Lancia se il browser
+// non sa rispondere.
+async function destinationPathHere(directory, targetHandle, folder) {
+  const sub = folder.split('/').filter(Boolean);
+  const inside = await withTimeout(directory.resolve(targetHandle), 6000);
+  if (inside) return [...inside, ...sub].join('/');
+  const above = await withTimeout(targetHandle.resolve(directory), 6000);   // la cartella aperta sta dentro la destinazione
+  if (above && above.every((name, index) => sub[index] === name)) return sub.slice(above.length).join('/');
+  return null;
 }
 async function writeNewFile(directory, name, data) {
   if (await destinationTaken(directory, name)) throw new Error('Esiste già «' + name + '» nella destinazione.');
@@ -40023,14 +40347,29 @@ async function transferEntries(items, target, folder, move) {
   let written = false;
   try {
     if (move && !await allowFolderWrite(directory)) return;
-    // 1. File da portare, con il percorso relativo alla cartella da cui partono.
-    const sources = [], folders = [];
+    // 0. Spostare una cartella dentro sé stessa (cartelle salvate una dentro l'altra): la copia
+    // finiva nella cartella che poi veniva tolta, e non restava niente.
+    if (move && items.some(item => item.isFolder)) {
+      let here;
+      try { here = await destinationPathHere(directory, target.handle, folder); }
+      catch { throw new Error('Non riesco a capire se «' + target.name + '» sta dentro la cartella da spostare. Puoi copiarla, oppure riprova.'); }
+      const loop = here !== null && items.find(item => item.isFolder && inFolder(here, item.path));
+      if (loop) throw new Error('La destinazione è dentro «' + loop.path.split('/').pop() + '»: una cartella non si può spostare dentro sé stessa.');
+    }
+    // 1. File da portare, con il percorso relativo alla cartella da cui partono. Per le cartelle
+    // il contenuto vero del disco (anche nascosti, appena arrivati e cartelle vuote).
+    const sources = [], folders = [], trees = new Map();
     for (const item of items) {
       const cut = parent(item.path) ? parent(item.path).length + 1 : 0;
       if (item.isFolder) {
-        for (const path of files.keys()) if (inFolder(path, item.path)) sources.push({ path, rel: path.slice(cut), item });
-        for (const path of folderHandles.keys()) if (path && inFolder(path, item.path)) folders.push({ rel: path.slice(cut), item });
-      } else sources.push({ path: item.path, rel: item.path.slice(cut), item });
+        const top = folderHandles.get(item.path);
+        if (!top) throw new Error('La cartella «' + item.path + '» non è più nell’elenco: aggiorna e riprova.');
+        const tree = await walkTree(top, item.path);
+        trees.set(item.path, tree);
+        folders.push({ rel: item.path.slice(cut), item });
+        for (const path of tree.folders) folders.push({ rel: path.slice(cut), item });
+        for (const entry of tree.files) sources.push({ path: entry.path, rel: entry.path.slice(cut), item, handle: entry.handle, folder: entry.folder });
+      } else sources.push({ path: item.path, rel: item.path.slice(cut), item, handle: files.get(item.path), folder: folderHandles.get(parent(item.path)) });
     }
     // Un documento che un altro sta modificando non si sposta: la sua copia aperta lo ricreerebbe.
     if (move) {
@@ -40042,10 +40381,10 @@ async function transferEntries(items, target, folder, move) {
     }
     // 2. Nomi liberi nella destinazione (solo il primo livello: il resto è nuovo).
     const base = await ensureDirectory(target.handle, folder);
-    const tops = new Map();
+    const tops = new Map(), reserved = new Set();
     for (const item of items) {
       const name = item.path.split('/').pop();
-      const free = await freeDestinationName(base, name, item.isFolder);
+      const free = await freeDestinationName(base, name, item.isFolder, reserved);
       if (free !== name) report.renamed++;
       tops.set(item.path, free);
     }
@@ -40060,26 +40399,33 @@ async function transferEntries(items, target, folder, move) {
     const texts = new Map(), snapshots = new Map();
     const assets = new Map(); // percorso qui → { path là, reuse }
     for (const source of sources) {
-      const file = await files.get(source.path).getFile();
+      const file = await source.handle.getFile();
       snapshots.set(source.path, file);
-      if (!isMD(source.path)) continue;
+      if (!isMD(source.path) || hiddenPath(source.path)) continue;
       const text = await file.text();
       texts.set(source.path, text);
       for (const link of scanMarkdownLinks(text)) {
         const found = resolveLink(link, source.path, before).path;
         if (!found || isMD(found) || moves.has(found) || assets.has(found) || !files.has(found)) continue;
-        const asset = await files.get(found).getFile();
+        const assetHandle = files.get(found);
+        const asset = await assetHandle.getFile();
         let path = found;
         let reuse = false;
-        if (there.has(found)) {
+        const taken = [...moves.values()].some(to => to.toLowerCase() === found.toLowerCase());
+        if (there.has(found) || taken) {
           try {
-            const existing = await (await (await ensureDirectory(target.handle, parent(found))).getFileHandle(found.split('/').pop())).getFile();
-            reuse = await sameFileBytes(asset, existing);
+            if (!taken) {
+              const existing = await (await (await ensureDirectory(target.handle, parent(found))).getFileHandle(found.split('/').pop())).getFile();
+              reuse = await sameFileBytes(asset, existing);
+            }
           } catch {}
-          if (!reuse) path = [parent(found), await freeDestinationName(await ensureDirectory(target.handle, parent(found)), found.split('/').pop(), false)].filter(Boolean).join('/');
+          if (!reuse) {
+            const names = new Set([...there, ...moves.values()].filter(item => parent(item) === parent(found)).map(item => item.split('/').pop().toLowerCase()));
+            path = [parent(found), await freeDestinationName(await ensureDirectory(target.handle, parent(found)), found.split('/').pop(), false, names)].filter(Boolean).join('/');
+          }
         }
         there.add(path);
-        assets.set(found, { path, reuse, file: asset });
+        assets.set(found, { path, reuse, file: asset, handle: assetHandle });
       }
     }
     const after = new Set([...there, ...moves.values()]);
@@ -40094,7 +40440,7 @@ async function transferEntries(items, target, folder, move) {
         ? rewriteMovedLinks(texts.get(source.path), source.path, to, allMoves, before, after).text
         : snapshots.get(source.path);
       const handle = await writeNewFile(folderHandle, to.split('/').pop(), data);
-      if (isMD(to)) await recordEdit(handle, to, target.handle);
+      if (isMD(to) && !hiddenPath(to)) await recordEdit(handle, to, target.handle);
       report.files++;
     }
     for (const [, asset] of assets) {
@@ -40106,20 +40452,39 @@ async function transferEntries(items, target, folder, move) {
       report.assets++;
     }
     // 5. Spostare: si toglie dall'origine solo ciò che non è cambiato nel frattempo.
+    // Anche gli allegati: uno aggiornato dopo la copia arriverebbe vecchio di là e qui sparirebbe.
     const changed = [];
+    let leftovers = 0;
     if (move) {
+      const sameFile = (now, was) => now && now.lastModified === was.lastModified && now.size === was.size;
       for (const source of sources) {
-        const now = await files.get(source.path)?.getFile().catch(() => null);
-        const was = snapshots.get(source.path);
-        if (!now || now.lastModified !== was.lastModified || now.size !== was.size) changed.push(source.path);
+        const now = await source.handle.getFile().catch(() => null);
+        if (!sameFile(now, snapshots.get(source.path))) changed.push(source.path);
+      }
+      for (const [from, asset] of assets) {
+        const now = await asset.handle.getFile().catch(() => null);
+        if (!sameFile(now, asset.file)) changed.push(from);
+      }
+      // Una cartella non si toglie intera: i suoi file uno per uno, poi le cartelle rimaste vuote.
+      for (const [path, tree] of trees) {
+        const again = await walkTree(tree.handles.get(path).handle, path).catch(() => null);
+        const known = new Set(tree.files.map(entry => entry.path));
+        if (!again) changed.push(path);
+        else for (const entry of again.files) if (!known.has(entry.path)) leftovers++;
       }
       if (changed.length) throw new Error('«' + changed[0].split('/').pop() + '» è cambiato mentre lo copiavo: la copia è nella destinazione, ma qui non ho tolto nulla.');
       for (const item of items) {
         const holder = folderHandles.get(parent(item.path));
         const name = item.path.split('/').pop();
-        await holder.removeEntry(name, { recursive: item.isFolder });
-        if (item.isFolder) removeFolderFromIndex(item.path);
-        else files.delete(item.path);
+        if (item.isFolder) {
+          const tree = trees.get(item.path);
+          for (const entry of tree.files) await entry.folder.removeEntry(entry.path.split('/').pop());
+          if (!await removeEmptyTree(holder, item.path, tree)) leftovers ||= 1;
+          removeFolderFromIndex(item.path);
+        } else {
+          await holder.removeEntry(name);
+          files.delete(item.path);
+        }
         invalidateSearchPath(item.path);
       }
       // Allegati che qui non usa più nessuno: si tolgono anche loro.
@@ -40139,6 +40504,8 @@ async function transferEntries(items, target, folder, move) {
           files.delete(from);
         } catch {}
       }
+      // File arrivati nella cartella durante lo spostamento: restano qui, con le loro cartelle.
+      if (leftovers) await scan().catch(() => {});
       if (touchesCurrent) await selectAfterDeletion();
       removeMissingHistory();
     }
@@ -40149,7 +40516,8 @@ async function transferEntries(items, target, folder, move) {
     let message = (move ? (draftsOpen() ? 'Pubblicato in ' : 'Spostato in ') : 'Copiato in ') + place;
     if (report.assets) message += ' · ' + (report.assets === 1 ? '1 allegato copiato' : report.assets + ' allegati copiati');
     if (report.renamed) message += ' · ' + (report.renamed === 1 ? 'il nome c’era già ed è stato cambiato' : report.renamed + ' nomi c’erano già e sono stati cambiati');
-    toast(message, 'success');
+    if (leftovers) message += ' · nella cartella di partenza restano i file arrivati mentre la spostavo';
+    toast(message, leftovers ? 'warning' : 'success');
     if (!current) renderWorkStart();
     await Promise.resolve(rememberFolderIndex()).catch(() => {});
   } catch (error) {
@@ -45107,13 +45475,22 @@ async function updateLinksAfterMove(moves, before) {
   const after = new Set([...before].map(path => moves.get(path) || path));
   const inverse = new Map([...moves].map(([from, to]) => [to, from]));
   const result = { links: 0, documents: 0, failed: [] };
-  for (const path of [...files.keys()].filter(isMD)) {
+  // Le letture vanno 8 alla volta: su una cartella di rete una dopo l'altra costavano secondi
+  // anche senza nessun collegamento da cambiare (il browser serve le letture in parallelo).
+  await forEachLimited([...files.keys()].filter(isMD), 8, async path => {
     const oldPath = inverse.get(path) || path;
     const handle = files.get(path);
     try {
-      const file = await handle.getFile();
-      const { text, count } = rewriteMovedLinks(await file.text(), oldPath, path, moves, before, after);
+      const file = await withTimeout(handle.getFile(), fileReadTimeoutMs);
+      const { text, count } = rewriteMovedLinks(await withTimeout(file.text(), fileReadTimeoutMs), oldPath, path, moves, before, after);
       if (count) {
+        // Un documento che un collega sta modificando non si riscrive: la sua copia aperta
+        // tornerebbe indietro al suo salvataggio. Resta tra quelli da aggiornare.
+        const lock = path === current ? null : await readLock(path);
+        if (lockLiveFor(lock)) {
+          result.failed.push(path.split('/').pop() + ' (lo sta modificando ' + lockOwnerName(lock) + ')');
+          return;
+        }
         const latest = await handle.getFile();
         if (latest.lastModified !== file.lastModified || latest.size !== file.size) throw new Error('Documento modificato');
         await writeSavedFile(handle, text);
@@ -45125,7 +45502,7 @@ async function updateLinksAfterMove(moves, before) {
     } catch {
       result.failed.push(path.split('/').pop());
     }
-  }
+  });
   return result;
 }
 
