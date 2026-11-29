@@ -259,62 +259,129 @@
 .i-chevron-up { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 15 6-6 6 6'/%3E%3C/svg%3E"); }
 .i-chevron-down { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
 /* Confronto affiancato */
-.compare-dialog { width: min(1400px, calc(100vw - 32px)); max-width: none; height: min(900px, calc(100vh - 32px)); max-height: none; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); box-shadow: var(--floating-shadow); }
+.compare-dialog { --cmp-del: #d1453b; --cmp-add: #2e8b57; --cmp-change: #d39b1f; width: min(1400px, calc(100vw - 32px)); max-width: none; height: min(900px, calc(100vh - 32px)); max-height: none; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); box-shadow: var(--floating-shadow); }
+:root[data-theme='dark'] .compare-dialog { --cmp-del: #ff7b72; --cmp-add: #56d364; --cmp-change: #e3b341; }
 .compare-dialog[open] { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); }
 .compare-dialog::backdrop { background: var(--overlay); }
-.cmp-head { display: flex; align-items: center; gap: 10px; padding: 12px 10px 8px 18px; }
-.cmp-head > .icon { width: 18px; height: 18px; color: var(--accent-text); }
+.cmp-head { display: flex; align-items: center; gap: 10px; padding: 12px 10px 6px 16px; }
+.cmp-head-icon { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 9px; background: var(--tint); color: var(--accent-text); }
+.cmp-head-icon .icon { width: 16px; height: 16px; }
 .cmp-head h2 { margin: 0; font: 650 16px/1.2 var(--display); white-space: nowrap; }
-.cmp-stats { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; margin-left: 8px; }
-.cmp-pill { padding: 2px 9px; border-radius: 999px; background: var(--tint); color: var(--accent-text); font: 600 11.5px/1.5 var(--sans); white-space: nowrap; }
-.cmp-pill.same { background: color-mix(in srgb, var(--success, #2f855a) 14%, transparent); color: var(--success-text, var(--success, #2f855a)); }
-.cmp-pill.change { background: color-mix(in srgb, var(--cmp-change) 22%, transparent); color: var(--copy); }
-.cmp-pill.del { background: color-mix(in srgb, var(--cmp-del) 18%, transparent); color: var(--copy); }
-.cmp-pill.add { background: color-mix(in srgb, var(--cmp-add) 18%, transparent); color: var(--copy); }
-.compare-dialog { --cmp-del: #d1453b; --cmp-add: #2e8b57; --cmp-change: #d39b1f; }
-:root[data-theme='dark'] .compare-dialog { --cmp-del: #ff7b72; --cmp-add: #56d364; --cmp-change: #e3b341; }
-.cmp-sources { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 8px; padding: 2px 18px 10px; }
-.cmp-side { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; }
-.cmp-tag { color: var(--muted); font: 650 10.5px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; }
-.cmp-side select { width: 100%; height: 32px; padding: 0 28px 0 10px; border: 1px solid var(--line); border-radius: var(--radius); background-color: var(--paper); color: var(--ink); font: 550 13px var(--sans); text-overflow: ellipsis; cursor: pointer; }
+.cmp-stats { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; margin-left: 6px; }
+.cmp-pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; background: var(--tint); color: var(--accent-text); font: 600 11.5px/1.6 var(--sans); white-space: nowrap; }
+.cmp-pill:is(.change, .del, .add)::before { content: ''; width: 7px; height: 7px; border-radius: 2px; background: var(--dot); }
+.cmp-pill.same { background: color-mix(in srgb, var(--cmp-add) 14%, transparent); color: var(--copy); }
+.cmp-pill.change { --dot: var(--cmp-change); background: color-mix(in srgb, var(--cmp-change) 14%, transparent); color: var(--copy); }
+.cmp-pill.del { --dot: var(--cmp-del); background: color-mix(in srgb, var(--cmp-del) 12%, transparent); color: var(--copy); }
+.cmp-pill.add { --dot: var(--cmp-add); background: color-mix(in srgb, var(--cmp-add) 12%, transparent); color: var(--copy); }
+
+/* Le due sorgenti: schede con il colore del loro lato (rosso a sinistra, verde a destra). */
+.cmp-sources { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; padding: 6px 16px 12px; }
+.cmp-side { --side: var(--cmp-del); display: flex; align-items: center; gap: 6px; min-width: 0; }
+.cmp-side[data-side='right'] { --side: var(--cmp-add); }
+.cmp-pick { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; flex: 1; min-width: 0; padding: 7px 10px 7px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); text-align: left; cursor: pointer; box-shadow: inset 3px 0 0 color-mix(in srgb, var(--side) 75%, transparent); transition: border-color .15s ease, background-color .15s ease; }
+.cmp-pick:hover { border-color: color-mix(in srgb, var(--side) 45%, var(--line)); }
+.cmp-pick[aria-expanded='true'] { border-color: var(--accent); box-shadow: inset 3px 0 0 color-mix(in srgb, var(--side) 75%, transparent), 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.cmp-side.empty .cmp-pick { border-style: dashed; background: color-mix(in srgb, var(--muted) 4%, var(--panel)); }
+.cmp-badge { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: color-mix(in srgb, var(--side) 13%, transparent); color: color-mix(in srgb, var(--side) 80%, var(--ink)); }
+.cmp-badge .icon { width: 16px; height: 16px; }
+.cmp-pick-text { display: grid; min-width: 0; line-height: 1.3; }
+.cmp-tag { color: color-mix(in srgb, var(--side) 75%, var(--ink)); font: 700 10px/1.3 var(--sans); letter-spacing: .07em; text-transform: uppercase; }
+.cmp-label { overflow: hidden; font: 600 13px/1.35 var(--sans); white-space: nowrap; text-overflow: ellipsis; }
+.cmp-side.empty .cmp-label { color: var(--muted); font-weight: 550; }
+.cmp-detail { overflow: hidden; color: var(--muted); font-size: 11.5px; white-space: nowrap; text-overflow: ellipsis; }
+.cmp-pick-arrow { width: 14px; height: 14px; color: var(--muted); transition: transform .15s ease; }
+.cmp-pick[aria-expanded='true'] .cmp-pick-arrow { transform: rotate(180deg); }
 .cmp-side .cmp-edit[hidden] { display: none; }
-.cmp-detail { grid-column: 2 / -1; overflow: hidden; color: var(--muted); font-size: 11.5px; text-overflow: ellipsis; white-space: nowrap; }
-.cmp-swap { margin-top: 2px; }
-.cmp-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 8px 18px; border-block: 1px solid var(--line-soft); background: color-mix(in srgb, var(--muted) 5%, var(--panel)); }
-.cmp-nav { display: inline-flex; align-items: center; gap: 2px; }
-.cmp-position { min-width: 4.5em; color: var(--copy); font: 600 12px var(--sans); font-variant-numeric: tabular-nums; text-align: center; }
-.cmp-toggle { display: inline-flex; align-items: center; gap: 8px; color: var(--copy); font-size: 12.5px; cursor: pointer; }
-.cmp-body { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 14px; min-height: 0; }
-.cmp-view { position: relative; overflow: auto; overscroll-behavior: contain; background: var(--paper); font: 12.5px/1.55 var(--mono); scrollbar-width: thin; }
+.cmp-swap { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); }
+
+/* Elenco di scelta (con ricerca). */
+.cmp-menu { position: absolute; z-index: 5; display: flex; flex-direction: column; min-height: 0; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: var(--floating-shadow), 0 18px 40px -18px color-mix(in srgb, var(--dash-shade) 35%, transparent); }
+.cmp-menu[hidden] { display: none; }
+.cmp-menu-field { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+.cmp-menu-field .icon { flex: none; width: 14px; height: 14px; color: var(--muted); }
+.compare-dialog .cmp-menu-search { flex: 1; min-width: 0; height: 32px; padding: 0; border: 0; outline: none; background: none; color: var(--ink); font: 13px var(--sans); }
+.cmp-menu-list { flex: 1; min-height: 0; margin: 0; padding: 0; overflow: auto; list-style: none; scrollbar-width: thin; }
+.cmp-menu-group { padding: 10px 8px 4px; color: var(--muted); font: 700 10.5px/1.2 var(--sans); letter-spacing: .05em; text-transform: uppercase; }
+.cmp-menu-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 8px; cursor: pointer; }
+.cmp-menu-item.active { background: var(--hover); }
+.cmp-menu-item[aria-selected='true'] { background: var(--tint); }
+.cmp-menu-item > .icon { width: 16px; height: 16px; color: var(--muted); }
+.cmp-menu-text { display: grid; min-width: 0; line-height: 1.35; }
+.cmp-menu-text b { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; font: 600 13px/1.35 var(--sans); white-space: nowrap; text-overflow: ellipsis; }
+.cmp-menu-text small { overflow: hidden; color: var(--muted); font-size: 11.5px; white-space: nowrap; text-overflow: ellipsis; }
+.cmp-menu-text small.mono { font: 11.5px var(--mono); }
+.cmp-menu-pill { flex: none; padding: 0 7px; border-radius: 999px; background: color-mix(in srgb, var(--muted) 13%, transparent); color: var(--copy); font: 600 10.5px/1.6 var(--sans); }
+.cmp-menu-pill.other { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent-text); }
+.cmp-menu-check { width: 14px; height: 14px; color: var(--accent-text); }
+.cmp-menu-more { padding: 8px; color: var(--muted); font-size: 12px; }
+
+/* Comandi: navigazione, regole e vista come pillole accese/spente. */
+.cmp-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 16px; border-block: 1px solid var(--line-soft); background: color-mix(in srgb, var(--muted) 5%, var(--panel)); }
+.cmp-nav { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); }
+.cmp-nav .icon-button { width: 28px; height: 28px; border-radius: 7px; }
+.cmp-position { min-width: 4.5em; color: var(--copy); font: 650 12px var(--sans); font-variant-numeric: tabular-nums; text-align: center; }
+.cmp-position:empty::before { content: '–'; color: var(--muted); }
+.cmp-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cmp-group-label { margin-right: 2px; color: var(--muted); font: 650 11px var(--sans); }
+.cmp-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--copy); font: 550 12.5px var(--sans); white-space: nowrap; cursor: pointer; transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+.cmp-chip:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); color: var(--ink); }
+.cmp-chip .icon { width: 13px; height: 13px; }
+.cmp-chip::before { content: ''; width: 13px; height: 13px; margin-left: -2px; border: 1.5px solid color-mix(in srgb, var(--muted) 70%, transparent); border-radius: 4px; box-sizing: border-box; }
+.cmp-chip:has(.icon)::before { display: none; }
+.cmp-chip[aria-pressed='true'] { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: var(--tint); color: var(--accent-text); }
+.cmp-chip[aria-pressed='true']::before { border-color: var(--accent); background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6 9.5 3.6' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 11px no-repeat; }
+.cmp-seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; background: color-mix(in srgb, var(--muted) 13%, transparent); }
+.cmp-seg button { height: 24px; padding: 0 11px; border: 0; border-radius: 999px; background: none; color: var(--copy); font: 550 12px var(--sans); cursor: pointer; }
+.cmp-seg button[aria-pressed='true'] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px color-mix(in srgb, var(--dash-shade) 18%, transparent); }
+
+/* Le righe. */
+.cmp-body { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 16px; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+.cmp-view { position: relative; overflow: auto; overscroll-behavior: contain; background: var(--paper); font: 12.5px/1.6 var(--mono); scrollbar-width: thin; }
 .cmp-view:focus { outline: none; }
-.cmp-row { display: grid; grid-template-columns: 3.6em minmax(0, 1fr) 3.6em minmax(0, 1fr); }
-.cmp-num { padding: 0 8px 0 4px; border-right: 1px solid var(--line-soft); color: var(--muted); text-align: right; user-select: none; font-variant-numeric: tabular-nums; opacity: .8; }
+.cmp-row { display: grid; grid-template-columns: 3.8em minmax(0, 1fr) 3.8em minmax(0, 1fr); }
+.cmp-num { padding: 0 9px 0 4px; color: color-mix(in srgb, var(--muted) 80%, transparent); text-align: right; user-select: none; font-variant-numeric: tabular-nums; background: color-mix(in srgb, var(--muted) 5%, var(--paper)); }
 .cmp-num:nth-of-type(2) { border-left: 1px solid var(--line); }
-.cmp-code { min-width: 0; padding: 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; color: var(--ink); }
-.cmp-row.change > .cmp-code { background: color-mix(in srgb, var(--cmp-change) 12%, transparent); }
-.cmp-row.del > .cmp-code:nth-child(2), .cmp-row.change > .cmp-code:nth-child(2) { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--cmp-del) 70%, transparent); }
-.cmp-row.add > .cmp-code:nth-child(4), .cmp-row.change > .cmp-code:nth-child(4) { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--cmp-add) 70%, transparent); }
-.cmp-row.del > .cmp-code:nth-child(2) { background: color-mix(in srgb, var(--cmp-del) 12%, transparent); }
-.cmp-row.add > .cmp-code:nth-child(4) { background: color-mix(in srgb, var(--cmp-add) 12%, transparent); }
-.cmp-row:not(.same) > .cmp-num { background: color-mix(in srgb, var(--muted) 7%, transparent); }
-.cmp-blank { background: repeating-linear-gradient(-45deg, transparent 0 5px, color-mix(in srgb, var(--muted) 12%, transparent) 5px 6px) !important; box-shadow: none !important; }
-.cmp-code mark { border-radius: 3px; color: inherit; }
-.cmp-code mark.cmp-del { background: color-mix(in srgb, var(--cmp-del) 32%, transparent); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--cmp-del) 70%, transparent); }
-.cmp-code mark.cmp-add { background: color-mix(in srgb, var(--cmp-add) 32%, transparent); }
-.cmp-row.current > .cmp-num:first-child { box-shadow: inset 3px 0 0 var(--accent); color: var(--accent-text); opacity: 1; font-weight: 700; }
-.cmp-gap { display: block; width: 100%; padding: 3px 12px; border: 0; border-block: 1px dashed var(--line); background: color-mix(in srgb, var(--muted) 6%, var(--paper)); color: var(--muted); font: 550 11.5px var(--sans); text-align: center; cursor: pointer; }
+.cmp-code { min-width: 0; padding: 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; color: var(--ink); }
+.cmp-view.nowrap .cmp-code { overflow: hidden; white-space: pre; overflow-wrap: normal; }
+.cmp-view.nowrap .cmp-text { display: inline-block; transform: translateX(calc(var(--cmp-x, 0px) * -1)); }
+.cmp-probe { position: absolute; visibility: hidden; white-space: pre; }
+.cmp-row.change > .cmp-code { background: color-mix(in srgb, var(--cmp-change) 10%, transparent); }
+.cmp-row.del > .cmp-code:nth-child(2) { background: color-mix(in srgb, var(--cmp-del) 10%, transparent); }
+.cmp-row.add > .cmp-code:nth-child(4) { background: color-mix(in srgb, var(--cmp-add) 10%, transparent); }
+.cmp-row.change > .cmp-num { background: color-mix(in srgb, var(--cmp-change) 16%, var(--paper)); color: var(--copy); }
+.cmp-row.del > .cmp-num:nth-child(1) { background: color-mix(in srgb, var(--cmp-del) 14%, var(--paper)); color: var(--copy); }
+.cmp-row.add > .cmp-num:nth-child(3) { background: color-mix(in srgb, var(--cmp-add) 14%, var(--paper)); color: var(--copy); }
+.cmp-blank { background: repeating-linear-gradient(-45deg, transparent 0 6px, color-mix(in srgb, var(--muted) 10%, transparent) 6px 7px) !important; }
+.cmp-code mark { padding: 1px 0; border-radius: 3px; color: inherit; }
+.cmp-code mark.cmp-del { background: color-mix(in srgb, var(--cmp-del) 30%, transparent); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--cmp-del) 70%, transparent); }
+.cmp-code mark.cmp-add { background: color-mix(in srgb, var(--cmp-add) 30%, transparent); }
+/* Differenza corrente: una cornice d'accento attorno al gruppo di righe. */
+.cmp-row.current > .cmp-num:first-child { box-shadow: inset 3px 0 0 var(--accent); color: var(--accent-text); font-weight: 700; }
+.cmp-row.current > .cmp-code:last-child { box-shadow: inset -3px 0 0 var(--accent); }
+.cmp-row.current > .cmp-code:not(.cmp-blank) { background-image: linear-gradient(color-mix(in srgb, var(--accent) 7%, transparent), color-mix(in srgb, var(--accent) 7%, transparent)); }
+.cmp-gap { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 4px 12px; border: 0; border-block: 1px dashed var(--line); background: color-mix(in srgb, var(--muted) 5%, var(--paper)); color: var(--muted); font: 550 11.5px var(--sans); cursor: pointer; }
 .cmp-gap:hover { color: var(--accent-text); background: var(--hover); }
-.cmp-empty { margin: 48px auto; max-width: 420px; color: var(--muted); font: 13px/1.5 var(--sans); text-align: center; }
-.cmp-map { position: relative; border-left: 1px solid var(--line-soft); background: color-mix(in srgb, var(--muted) 5%, var(--panel)); cursor: pointer; }
-.cmp-map i { position: absolute; left: 3px; right: 3px; border-radius: 1px; }
+.cmp-empty { display: grid; justify-items: center; gap: 8px; max-width: 440px; margin: 72px auto; color: var(--muted); font: 13px/1.5 var(--sans); text-align: center; }
+.cmp-empty b { color: var(--ink); font-size: 15px; }
+.cmp-empty p { margin: 0; }
+.cmp-empty-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--tint); color: var(--accent-text); }
+.cmp-empty-icon .icon { width: 22px; height: 22px; }
+.cmp-empty-pick { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 7px 14px; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-contrast, #fff); font: 600 13px var(--sans); cursor: pointer; }
+.cmp-empty-pick .icon { width: 14px; height: 14px; }
+.cmp-map { position: relative; border-left: 1px solid var(--line-soft); background: color-mix(in srgb, var(--muted) 5%, var(--panel)); cursor: pointer; touch-action: none; }
+.cmp-map i { position: absolute; left: 4px; right: 4px; border-radius: 2px; }
 .cmp-map i.change { background: var(--cmp-change); }
 .cmp-map i.del { background: var(--cmp-del); }
 .cmp-map i.add { background: var(--cmp-add); }
-.cmp-thumb { position: absolute; left: 0; right: 0; border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); border-radius: 3px; background: color-mix(in srgb, var(--accent) 10%, transparent); pointer-events: none; }
+.cmp-thumb { position: absolute; left: 1px; right: 1px; border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); border-radius: 4px; background: color-mix(in srgb, var(--accent) 10%, transparent); pointer-events: none; }
+.cmp-hscroll { grid-column: 1; height: 14px; overflow-x: auto; overflow-y: hidden; border-top: 1px solid var(--line-soft); background: var(--paper); scrollbar-width: thin; }
+.cmp-hscroll[hidden] { display: none; }
+.cmp-hscroll > div { height: 1px; }
 textarea.cmp-paste { width: 100%; min-height: 260px; font: 12.5px/1.5 var(--mono); resize: vertical; }
-.code-compare { display: inline-grid; place-items: center; width: 26px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--copy); cursor: pointer; }
-.code-compare:hover { color: var(--ink); background: var(--hover); }
-.code-compare .icon { width: 14px; height: 14px; }
+:is(.code-compare, .code-download) { display: inline-grid; place-items: center; width: 26px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--copy); cursor: pointer; }
+:is(.code-compare, .code-download):hover { color: var(--ink); background: var(--hover); }
+:is(.code-compare, .code-download) .icon { width: 14px; height: 14px; }
 @media (max-width: 760px) {
   .cmp-sources { grid-template-columns: minmax(0, 1fr); }
   .cmp-swap { justify-self: center; transform: rotate(90deg); }
@@ -323,7 +390,13 @@ textarea.cmp-paste { width: 100%; min-height: 260px; font: 12.5px/1.5 var(--mono
   .cmp-head h2 { font-size: 14px; }
   .cmp-head { flex-wrap: wrap; }
   .cmp-stats { order: 3; flex-basis: 100%; margin-left: 0; }
-  .cmp-tools { gap: 8px 12px; }
+  .cmp-tools { gap: 6px 8px; padding: 6px 12px; }
+  .cmp-sources { gap: 6px; padding: 4px 12px 8px; }
+  .cmp-pick { padding: 5px 8px 5px 6px; gap: 8px; }
+  .cmp-badge { width: 28px; height: 28px; }
+  .cmp-group-label { display: none; }
+  .cmp-chip { height: 26px; padding: 0 9px; font-size: 12px; }
+  .cmp-swap { width: 28px; height: 28px; }
 }
 .si-transfer { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3.5' width='18' height='12' rx='2'/%3E%3Cpath d='M8 20h8M12 15.5V20'/%3E%3Cpath d='M7.5 8h8l-2-2M16.5 11h-8l2 2'/%3E%3C/svg%3E"); }
 .si-update { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v8.5M8.5 12.5 12 16l3.5-3.5'/%3E%3C/svg%3E"); }
@@ -1389,6 +1462,58 @@ input.tm-time-edit { width: 5.2em; padding: 2px 4px; border: 1px solid var(--tm-
 .timer-panel .switch::before { content: ''; position: absolute; top: 2.5px; left: 2.5px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px #0000003d; transition: transform .15s ease; }
 .timer-panel .switch:checked { background: var(--accent); }
 .timer-panel .switch:checked::before { transform: translateX(15px); }
+
+/* Siti */
+:is(.dw, .dc-tile, .dc-card, .dash-pop)[data-id='sites'] { --w-hue: var(--st-new); }
+.st-list { display: grid; gap: 4px; margin: 0; padding: 2px 0 0; list-style: none; max-height: 260px; }
+.st-list.look-tiles { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px 4px; }
+.st-site { position: relative; min-width: 0; border-radius: 10px; }
+.st-link { display: grid; justify-items: center; gap: 6px; min-width: 0; padding: 8px 4px 7px; border-radius: 10px; color: var(--ink); text-decoration: none; transition: background-color .15s ease; }
+.st-site:hover .st-link, .st-link:focus-visible { background: var(--hover); }
+.st-icon { position: relative; display: grid; place-items: center; width: 44px; height: 44px; overflow: hidden; border-radius: 12px; background: hsl(var(--site-hue, 200) 52% 46%); color: #fff; font: 650 19px/1 var(--display); cursor: grab; box-shadow: 0 1px 2px color-mix(in srgb, var(--dash-shade) 14%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent); transition: transform .15s ease; }
+.st-icon::before { content: attr(data-letter); }
+.st-icon:has(img)::before { display: none; }
+.st-icon img { width: 100%; height: 100%; object-fit: cover; }
+.st-icon[data-kind='small'] { background: var(--paper); }
+.st-icon[data-kind='small'] img { width: 24px; height: 24px; object-fit: contain; }
+.st-site:hover .st-icon { transform: translateY(-1px); }
+.st-site.dw-sorting .st-icon { cursor: grabbing; transform: scale(1.06); }
+.st-text { display: grid; justify-items: center; min-width: 0; max-width: 100%; }
+.st-name { max-width: 100%; overflow: hidden; font-size: 12px; font-weight: 550; white-space: nowrap; text-overflow: ellipsis; }
+.st-address-text { display: none; overflow: hidden; color: var(--muted); font-size: 11.5px; white-space: nowrap; text-overflow: ellipsis; }
+.st-list.no-names.look-tiles .st-text { display: none; }
+.st-list.no-names.look-tiles { grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); }
+.st-list.look-list .st-link { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; gap: 10px; padding: 5px 64px 5px 6px; }
+.st-list.look-list .st-icon { width: 30px; height: 30px; border-radius: 8px; font-size: 14px; }
+.st-list.look-list .st-icon[data-kind='small'] img { width: 18px; height: 18px; }
+.st-list.look-list .st-text { justify-items: start; }
+.st-list.look-list .st-address-text { display: block; max-width: 100%; }
+.st-list.look-list .st-name { font-size: 13px; }
+.st-tools { position: absolute; top: 2px; right: 2px; display: flex; gap: 2px; opacity: 0; transition: opacity .15s ease; }
+.st-list.look-list .st-tools { top: 50%; right: 6px; translate: 0 -50%; }
+.st-site:is(:hover, :focus-within) .st-tools { opacity: 1; }
+.st-tool { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--panel); color: var(--copy); cursor: pointer; box-shadow: 0 1px 3px color-mix(in srgb, var(--dash-shade) 14%, transparent); }
+.st-tool:hover { color: var(--ink); background: var(--hover); }
+.st-tool .icon { width: 11px; height: 11px; }
+.st-add-row { display: grid; }
+.st-add { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 8px 4px 7px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: 550 12px var(--sans); cursor: pointer; }
+.st-add-icon { display: grid; place-items: center; box-sizing: border-box; width: 44px; height: 44px; border: 1.5px dashed color-mix(in srgb, var(--muted) 55%, transparent); border-radius: 12px; }
+.st-add .icon { width: 16px; height: 16px; }
+.st-add:hover { color: var(--accent-text); background: var(--hover); }
+.st-add:hover .st-add-icon { border-color: var(--accent); }
+.st-list.look-list .st-add { grid-template-columns: auto 1fr; justify-items: start; align-items: center; padding: 5px 6px; }
+.st-list.look-list .st-add-icon { width: 30px; height: 30px; border-radius: 8px; }
+.st-list.no-names .st-add-label { display: none; }
+.st-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--muted) 5%, var(--panel)); }
+.st-form input { width: 100%; height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: 13px var(--sans); }
+.st-form input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+.st-form-buttons { display: flex; justify-content: flex-end; gap: 6px; }
+.st-form-buttons button { height: 28px; padding: 0 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--copy); font: 600 12.5px var(--sans); cursor: pointer; }
+.st-form-buttons .st-submit { border-color: var(--accent); background: var(--accent); color: var(--accent-contrast, #fff); }
+.st-empty { margin: 2px 2px 6px; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+.st-undo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; padding: 5px 6px 5px 10px; border-radius: 8px; background: color-mix(in srgb, var(--muted) 9%, transparent); color: var(--copy); font-size: 12px; }
+.st-undo[hidden] { display: none; }
+.st-undo-button { padding: 3px 9px; border: 0; border-radius: 6px; background: var(--panel); color: var(--accent-text); font: 600 12px var(--sans); cursor: pointer; }
 
 /* Orologio */
 .ck { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px 32px; flex: 1; padding: 4px 0 6px; text-align: center; }
@@ -2552,10 +2677,15 @@ body:has(.radio-panel.attached.below) .audio-dock.radio-open { border-radius: 14
 }
 .code-copy { min-width: 66px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 6px; color: var(--copy); background: var(--paper); font: 550 12px/1.45 var(--sans); cursor: pointer; }
 .code-copy:hover:not(:disabled) { color: var(--ink); background: var(--hover); }
-.code-options { padding: 3px 9px; border: 1px solid var(--line); border-radius: 6px; color: var(--copy); background: var(--paper); margin-left: auto; padding: 3px 9px; font: 550 12px/1.45 var(--sans); cursor: pointer; }
+.code-options { padding: 3px 9px; border: 1px solid var(--line); border-radius: 6px; color: var(--copy); background: var(--paper); padding: 3px 9px; font: 550 12px/1.45 var(--sans); cursor: pointer; }
 .code-options:hover:not(:disabled) { color: var(--ink); background: var(--hover); }
 .code-title ~ .code-language { margin-left: auto; }
-.code-title ~ .code-options { margin-left: 0; }
+.code-title ~ .code-actions { margin-left: 0; }
+/* Controllo ortografico: tratteggio rosso sotto le parole sbagliate. */
+:is(.editor, .editor *, .source)::spelling-error { text-decoration: underline dotted #e5484d; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.code-actions { display: inline-flex; flex: none; align-items: center; gap: 6px; margin-left: auto; }
+.code-actions > [hidden] { display: none; }
+.code-actions > button { flex: none; white-space: nowrap; }
 .code-title { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .code-block-header > :is(.code-language, .code-language-label, .code-options, .code-compare, .code-copy) { flex: none; white-space: nowrap; }
 /* Tabelle in Lettura: ordinamento e filtro */
@@ -4396,6 +4526,10 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
           <div class="set-row">
             <label class="set-label" for="setAutoPair"><b>Chiudi automaticamente</b><small>Scrivendo <code>*</code> <code>_</code> <code>`</code> <code>[</code> <code>(</code> aggiunge subito la chiusura; con del testo selezionato lo racchiude</small></label>
             <input type="checkbox" class="switch" id="setAutoPair" name="autoPair">
+          </div>
+          <div class="set-row" data-keywords="ortografia correttore controllo ortografico errori parole sbagliate sottolineate dizionario">
+            <label class="set-label" for="setSpellcheck"><b>Controllo ortografico</b><small>Sottolinea in rosso, con un tratteggio, le parole sbagliate mentre scrivi (in Modifica e nel Markdown). Usa il dizionario del browser: clic destro su una parola per le correzioni</small></label>
+            <input type="checkbox" class="switch" id="setSpellcheck" name="spellcheck">
           </div>
         </div>
         <h4>Lettura</h4>
@@ -13466,7 +13600,8 @@ async function inlineEmbeddedText(box) {
   pushLiveUndo(before);
   mark();
   queueOutline();
-  toast('Il contenuto di «' + name + '» è ora nel documento; il file resta nella cartella. Ctrl/⌘ + Z per tornare al riquadro.', 'success');
+  toast('Il contenuto di «' + name + '» è ora nel documento. ' + (settings.attachmentTrash && isAttachmentPath(target.path)
+    ? 'Salvando, il file va nel cestino di Itaca se nessun altro documento lo usa.' : 'Il file resta nella cartella.') + ' Ctrl/⌘ + Z per tornare al riquadro.', 'success');
 }
 
 // ── Da Word a Markdown ──────────────────────────────────────────────────────
@@ -19389,6 +19524,7 @@ const settingChoices = {
   liveMarkdown: [true, false],
   tableTools: [true, false],
   autoPair: [false, true],
+  spellcheck: [false, true],
   openDocs: ['single', 'tabs', 'stack'],
   updateCheck: ['startup', 'manual'],
   diagramTheme: ['simple', 'min', 'sketch', 'kennedy', 'atlas', 'auto'],
@@ -19399,7 +19535,7 @@ const paperWidths = { narrow: '700px', medium: '860px', wide: '1100px', full: '1
 // documento, sta nel loro stesso angolo. panelOrder = ordine tra quelli nello stesso posto.
 const panelKeys = ['outline', 'backlinks', 'graph'];
 const panelPlaceNames = ['sidebar', 'top-right', 'bottom-right', 'top-left', 'bottom-left'];
-const defaultSettings = { docFont: 'serif', paperWidth: 'medium', openMode: 'read', autosave: 0, deleteConfirm: 'double', attachmentTrash: true, deleteToTrash: true, showDeadlines: true, showEvents: true, showTimer: true, updateLinks: true, quickInsert: false, treeLabels: 'name', treeOrder: 'title', liveMarkdown: true, tableTools: true, autoPair: false, openDocs: 'single', updateCheck: 'startup', pdfAsk: true, showOutline: true, showBacklinks: false, sidebarSide: 'left', showGraph: true, graphScope: 'local', graphTags: false, showSimilar: true, critters: 'off', crittersSize: 'normal', audioPlayer: 'docked', radio: true, diagramTheme: 'simple',
+const defaultSettings = { docFont: 'serif', paperWidth: 'medium', openMode: 'read', autosave: 0, deleteConfirm: 'double', attachmentTrash: true, deleteToTrash: true, showDeadlines: true, showEvents: true, showTimer: true, updateLinks: true, quickInsert: false, treeLabels: 'name', treeOrder: 'title', liveMarkdown: true, tableTools: true, autoPair: false, spellcheck: false, openDocs: 'single', updateCheck: 'startup', pdfAsk: true, showOutline: true, showBacklinks: false, sidebarSide: 'left', showGraph: true, graphScope: 'local', graphTags: false, showSimilar: true, critters: 'off', crittersSize: 'normal', audioPlayer: 'docked', radio: true, diagramTheme: 'simple',
   brandSize: 'normal', brandTarget: 'both', versionPlacement: 'below', logoMotion: true, welcomePage: true, dashboard: true, startView: 'document',
   navPlacement: 'sidebar', navCorner: 'top-right', graphPlacement: 'document', graphCorner: 'top-right', panelOrder: [...panelKeys] };
 const settings = structuredClone(defaultSettings);
@@ -19432,6 +19568,7 @@ function storeSetting(key, value) {
 }
 
 function applyAppearance() {
+  applySpellcheck();
   if (preferredPalette === 'laguna') delete document.documentElement.dataset.palette;
   else document.documentElement.dataset.palette = preferredPalette;
   applyTheme();
@@ -19509,6 +19646,7 @@ function syncSettings() {
   settingsForm.liveMarkdown.checked = settings.liveMarkdown;
   settingsForm.tableTools.checked = settings.tableTools;
   settingsForm.autoPair.checked = settings.autoPair;
+  settingsForm.spellcheck.checked = settings.spellcheck;
   settingsForm.pdfAsk.checked = settings.pdfAsk;
   settingsForm.pdfTitle.checked = pdfOptions.title;
   settingsForm.pdfDate.value = pdfOptions.date;
@@ -19783,7 +19921,7 @@ function openSettings(section = '') {
 // Ripristina le impostazioni del primo avvio. Non tocca ciò che è «critico» o
 // personale: cartella di lavoro e cartelle salvate (IndexedDB), percorsi delle
 // cartelle, nome utente, blocchi di modifica, documenti e bozze.
-const resettableKeys = [settingsKey, 'itaca-palette', 'itaca-text-scale', 'quaderno-theme', 'itaca-pdf-options', 'itaca-critters-before-xmas', 'itaca-drawio-config', 'itaca-sidebar-width', 'itaca-statusbar-layout'];
+const resettableKeys = [settingsKey, 'itaca-compare-options', 'itaca-palette', 'itaca-text-scale', 'quaderno-theme', 'itaca-pdf-options', 'itaca-critters-before-xmas', 'itaca-drawio-config', 'itaca-sidebar-width', 'itaca-statusbar-layout'];
 $('settingsReset').onclick = async () => {
   const ok = await modal('Ripristinare le impostazioni predefinite?',
     '<p>Aspetto, documenti, barra e pannelli, file, audio, PDF e diagrammi tornano come al primo avvio.</p>' +
@@ -20543,6 +20681,7 @@ settingsForm.addEventListener('change', event => {
       syncCrittersSize();
     }
     if (name === 'quickInsert' && !settings.quickInsert) closeTreeWarp(false);
+    if (name === 'spellcheck') applySpellcheck();
     if (name === 'treeLabels' || name === 'treeOrder') renderTree();
     if (name === 'deleteToTrash') $('deleteConfirmRow').hidden = settings.deleteToTrash;
     if (name === 'treeLabels') syncTitleViews();
@@ -21194,7 +21333,7 @@ const glossaryMarkdown = [
   ]],
   ['Tabelle e codice', [
     ['Tabella', 'Barre verticali tra le colonne, una riga di trattini sotto l’intestazione. I due punti allineano: :--- a sinistra, :---: al centro, ---: a destra.', '| Nome   | Valore | Note |\n| :----- | :----: | ---: |\n| Alfa   | 10     | ok   |\n| Beta   | 20     | da rivedere |'],
-    ['Blocco di codice', 'Tre accenti gravi prima e dopo; accanto a quelli iniziali il linguaggio per i colori. Per gli impianti: vba (anche gli script di iFix, con le sue subroutine e i tag Fix32.NODO.TAG.F_CV), sql, tsql (SQL Server), postgresql, mysql, plsql (Oracle).', '```python\ndef saluta(nome):\n    print(f"Ciao {nome}")\n```'],
+    ['Blocco di codice', 'Tre accenti gravi prima e dopo; accanto a quelli iniziali il linguaggio per i colori. Per gli impianti: vba (anche gli script di iFix, con le sue subroutine e i tag Fix32.NODO.TAG.F_CV), sql, tsql (SQL Server), postgresql, mysql, plsql (Oracle). In alto a destra: Opzioni (in Modifica), ± per confrontarlo, ⤓ per scaricarlo come file (con il nome del titolo, se ha un’estensione; altrimenti .txt) e Copia.', '```python\ndef saluta(nome):\n    print(f"Ciao {nome}")\n```'],
     ['Tabella da Excel', 'Copia le celle in Excel (o LibreOffice, Numbers, Fogli Google) e incollale: diventano una tabella Markdown, con le colonne di numeri allineate a destra. Incollate dentro una tabella riempiono le celle a partire dal cursore. In Lettura un clic sull’intestazione ordina la colonna e le tabelle lunghe si possono filtrare (il documento non cambia).', '| Tag       | Descrizione        | Valore |\n| :-------- | :----------------- | -----: |\n| TT101     | Temperatura forno  |  182,5 |\n| PT204     | Pressione linea    |    3,2 |'],
     ['HTML', 'Dove il Markdown non basta si può scrivere HTML.', '<kbd>Ctrl</kbd> + <kbd>S</kbd>'],
   ]],
@@ -21207,7 +21346,7 @@ const glossaryMarkdown = [
     ['Presenta il documento', 'Menu ⋯ › Presenta, oppure Ctrl/⌘ + Invio: il documento a schermo intero, una diapositiva alla volta, a partire dalla sezione che stai leggendo. Le diapositive sono le sezioni (titoli 1 e 2), oppure i pezzi separati da righe --- se il documento ne ha. Una sezione troppo lunga prima si rimpicciolisce un poco, poi si divide ai sottotitoli e poi tra i paragrafi («segue»); elenchi e tabelle lunghi continuano nella diapositiva dopo. Frecce, Spazio o clic per andare avanti e indietro, G per vederle tutte, B per lo schermo nero, Esc per uscire: il documento torna alla sezione dove eri arrivato.', '# Titolo della presentazione\n\nSottotitolo\n\n## Prima diapositiva\n\n- Un punto\n- Un altro punto\n\n## Seconda diapositiva\n\nTesto.'],
   ]],
   ['Strumenti', [
-    ['Confronto affiancato', 'Due testi uno accanto all’altro, come in WinMerge: righe uguali bianche, cambiate in giallo con le parole diverse evidenziate, solo a sinistra in rosso, solo a destra in verde. Si apre dal pulsante ± di un blocco di codice (con due soli blocchi li confronta subito), dal menu ⋯ di un file di testo («Confronta con…»), selezionando due file nell’elenco (Ctrl/⌘ + clic) o dal menu ⋯ del documento («Confronta testi…», anche con un testo incollato). Si possono ignorare spazi e maiuscole e mostrare solo le differenze; Alt + ↓/↑ passa da una all’altra, la striscia a destra mostra dove sono.'],
+    ['Confronto affiancato', 'Due testi uno accanto all’altro, come in WinMerge: righe uguali bianche, cambiate in giallo con le parole diverse evidenziate, solo a sinistra in rosso, solo a destra in verde. Si apre dal pulsante ± di un blocco di codice (con due soli blocchi li confronta subito), dal menu ⋯ di un file di testo («Confronta con…»), selezionando due file nell’elenco (Ctrl/⌘ + clic) o dal menu ⋯ del documento («Confronta testi…», anche con un testo incollato). In alto si sceglie cosa mettere a sinistra e a destra da un elenco con la ricerca. Si possono ignorare spazi e maiuscole, mostrare solo le differenze, decidere se le righe lunghe vanno a capo (altrimenti una barra in basso scorre insieme i due lati) e se, passando da una differenza all’altra, lo scorrimento è naturale o istantaneo; Alt + ↓/↑ passa da una all’altra, la striscia a destra mostra dove sono.'],
     ['Impostazioni su un altro PC', 'Impostazioni › Su un altro PC › Esporta crea un file con tema, impostazioni, barra in basso e panoramica, preferiti e le tue cose da fare. Sull’altro computer: Importa. I preferiti si aggiungono ai tuoi, il resto prende il posto di quello di prima. Le cartelle vanno riaperte (il browser le dà solo a chi le sceglie).'],
   ]],
   ['Panoramica', [
@@ -21218,7 +21357,7 @@ const glossaryMarkdown = [
     ['Da fare', 'Le tue cose da fare, con una data se serve: Invio per aggiungerle, clic sul testo per cambiarle, il pallino per segnarle fatte. Il cestino in alto le toglie tutte in una volta («Annulla» le rimette, per qualche secondo). Sono solo tue, salvate in questo browser.'],
     ['Timer e pomodoro', 'Pomodoro: 25 minuti di lavoro e 5 di pausa, una pausa lunga ogni 4 (si cambia dal menu ⋯). Timer: un conto alla rovescia semplice. È sempre nella barra in basso (icona del cronometro, o il tempo che resta mentre conta): il clic apre gli stessi comandi, con durate e suono. Alla fine un suono e un avviso.'],
     ['Barra in basso', 'A destra restano il tema chiaro/scuro, il conto alla rovescia e il timer. Radio, cestino di Itaca, segnalazioni, glossario e impostazioni sono dietro la freccia ‹: si aprono passandoci sopra con il mouse (o con un clic) e si richiudono da sole. Un pallino sulla freccia avvisa di una radio in onda o di una novità. Le icone si spostano trascinandole: tra loro, dalla barra dentro la freccia ‹ (che si apre da sola) e viceversa. Ripristina nelle Impostazioni rimette l’ordine iniziale.'],
-    ['Preferiti, orologio, fusi orari, alba e tramonto, radio', 'Preferiti: i documenti più usati (anche dal menu ⋯ dell’elenco o trascinandoli), anche file che stanno altrove sul computer: trascinali dal Finder o da Esplora file, oppure scegli 📎. Un documento Markdown di fuori si apre da solo in Itaca (la cartella si chiude), gli altri file in una scheda del browser. Orologio: digitale, con le lancette o uno dei quadranti (Cifra, Orbita, Duna, Paletta, Atlante) scelti dal menu ⋯ con la loro miniatura; da Medio ogni quadrante si dispone in largo, con i colori propri (chiari o scuri come il tema) o quelli di Itaca. Atlante mostra le città del riquadro Fusi orari. Fusi orari: l’ora di clienti e sedi, se sono in ufficio e un cursore per confrontare un orario. Alba e tramonto della tua città. Radio: la stazione in onda con il brano, la stella, un’altra dello stesso genere e il volume; sotto le preferite, le recenti e la ricerca per nome o per genere, tutto dentro il riquadro.'],
+    ['Preferiti, orologio, fusi orari, alba e tramonto, radio', 'Preferiti: i documenti più usati (anche dal menu ⋯ dell’elenco o trascinandoli), anche file che stanno altrove sul computer: trascinali dal Finder o da Esplora file, oppure scegli 📎. Un documento Markdown di fuori si apre da solo in Itaca (la cartella si chiude), gli altri file in una scheda del browser. Siti: i siti che apri ogni giorno con la loro icona (presa dal sito stesso); si aggiungono scrivendo l’indirizzo o trascinando un collegamento dal browser, si riordinano trascinando l’icona. Orologio: digitale, con le lancette o uno dei quadranti (Cifra, Orbita, Duna, Paletta, Atlante) scelti dal menu ⋯ con la loro miniatura; da Medio ogni quadrante si dispone in largo, con i colori propri (chiari o scuri come il tema) o quelli di Itaca. Atlante mostra le città del riquadro Fusi orari. Fusi orari: l’ora di clienti e sedi, se sono in ufficio e un cursore per confrontare un orario. Alba e tramonto della tua città. Radio: la stazione in onda con il brano, la stella, un’altra dello stesso genere e il volume; sotto le preferite, le recenti e la ricerca per nome o per genere, tutto dentro il riquadro.'],
   ]],
 ];
 
@@ -27688,19 +27827,18 @@ function dashDragKey(event) {
 // Righe da riordinare dentro un riquadro (cose da fare, preferiti): si afferra la maniglia .dw-grip.
 function dashSortable(list, onDone) {
   list.addEventListener('pointerdown', event => {
-    const grip = event.target.closest('.dw-grip');
+    const grip = event.target.closest('.dw-grip, [data-grip]');
     if (!grip || event.button !== 0) return;
     const row = grip.closest('li');
     if (!row) return;
     event.preventDefault();
     event.stopPropagation();
-    const startY = event.clientY;
+    const startX = event.clientX, startY = event.clientY;
     let started = false;
     row.setPointerCapture?.(event.pointerId);
     const move = moveEvent => {
-      const dy = moveEvent.clientY - startY;
       if (!started) {
-        if (Math.abs(dy) < 4) return;
+        if (Math.max(Math.abs(moveEvent.clientX - startX), Math.abs(moveEvent.clientY - startY)) < 4) return;
         started = true;
         row.classList.add('dw-sorting');
         list.classList.add('sorting');
@@ -27711,24 +27849,26 @@ function dashSortable(list, onDone) {
         const rect = other.getBoundingClientRect();
         // Anche negli elenchi a più colonne (riquadri larghi): conta la riga sotto il puntatore.
         if (y > rect.top && y < rect.bottom && x >= rect.left && x <= rect.right) {
-          const ahead = y < rect.top + rect.height / 2;
+          // Elementi affiancati (griglia): conta la metà sinistra o destra; uno per riga: sopra o sotto.
+          const ahead = rect.width < list.clientWidth * .75 ? x < rect.left + rect.width / 2 : y < rect.top + rect.height / 2;
           const reference = ahead ? other : other.nextElementSibling;
           if (reference !== row && reference !== row.nextElementSibling) dashFlip(list, () => list.insertBefore(row, reference));
           break;
         }
       }
     };
+    // Sulla finestra, non sulla riga: spostandola nel DOM il browser le toglie la cattura del puntatore.
     const up = () => {
-      row.removeEventListener('pointermove', move);
-      row.removeEventListener('pointerup', up);
-      row.removeEventListener('pointercancel', up);
+      removeEventListener('pointermove', move);
+      removeEventListener('pointerup', up);
+      removeEventListener('pointercancel', up);
       row.classList.remove('dw-sorting');
       list.classList.remove('sorting');
       if (started) onDone([...list.children].filter(item => item.tagName === 'LI').map(item => item.dataset.key));
     };
-    row.addEventListener('pointermove', move);
-    row.addEventListener('pointerup', up);
-    row.addEventListener('pointercancel', up);
+    addEventListener('pointermove', move);
+    addEventListener('pointerup', up);
+    addEventListener('pointercancel', up);
   });
 }
 
@@ -30145,7 +30285,260 @@ function dashRadioChanged() {
 // La cartella | Calendario  ·  Da fare, Timer, Orologio, Preferiti  ·  Recenti, Al lavoro adesso, Radio
 // ·  Fusi orari, Alba e tramonto, Tag. Scelta provando molti ordini a 4 e a 2 colonne: è quella che
 // lascia meno spazio da riempire. «Riempi gli spazi» allunga poi i riquadri fino a quelli sotto.
-const dashWidgetDefs = [dashFolderWidget(), dashCalendarWidget(), dashTodoWidget(), dashTimerWidget(), dashClockWidget(), dashFavoritesWidget(), dashRecentWidget(),
+// ── Siti: i siti di ogni giorno, a un clic, con l'icona presa dal sito stesso ──
+// Elenco personale in ctx.opt.items [{id, url, name, icon}] (uguale per tutte le cartelle).
+// Icona: /apple-touch-icon.png del sito (grande e nitida), altrimenti /favicon.ico come le schede
+// delle pagine web; se nessuna arriva resta l'iniziale su un colore ricavato dall'indirizzo.
+// Nessun servizio esterno: le richieste vanno solo al sito stesso.
+const siteIconResults = new Map();
+function siteOrigin(url) {
+  try { return new URL(url).origin; } catch { return ''; }
+}
+function siteDefaultName(url) {
+  try {
+    const labels = new URL(url).hostname.replace(/^www\./, '').split('.');
+    const main = labels.length > 1 ? labels[labels.length - 2].length <= 3 && labels.length > 2 ? labels[labels.length - 3] : labels[labels.length - 2] : labels[0];
+    return capitalize(main || url);
+  } catch { return url; }
+}
+function siteNormalize(text) {
+  let value = String(text || '').trim();
+  if (!value) return '';
+  if (!/^[a-z][\w+.-]*:/i.test(value)) value = 'https://' + value.replace(/^\/+/, '');
+  try {
+    const url = new URL(value);
+    if (!/^https?:$/.test(url.protocol) || !url.hostname.includes('.') && url.hostname !== 'localhost') return '';
+    return url.href;
+  } catch { return ''; }
+}
+function siteHue(url) {
+  let hash = 0;
+  for (const character of siteOrigin(url) || url) hash = (hash * 31 + character.codePointAt(0)) >>> 0;
+  return hash % 360;
+}
+// Prova le icone una alla volta; il risultato (indirizzo o '') resta in memoria e nell'elemento.
+function siteIcon(ctx, item, box) {
+  const origin = siteOrigin(item.url);
+  box.dataset.letter = (item.name || siteDefaultName(item.url)).trim().charAt(0).toUpperCase() || '?';
+  box.style.setProperty('--site-hue', siteHue(item.url));
+  const show = (src, kind) => {
+    box.replaceChildren(Object.assign(document.createElement('img'), { src, alt: '', referrerPolicy: 'no-referrer', draggable: false }));
+    box.dataset.kind = kind;
+  };
+  if (!origin) return;
+  const known = item.icon ?? siteIconResults.get(origin);
+  if (known) return show(known, /favicon\.ico$/.test(known) ? 'small' : 'large');
+  if (known === '') return;
+  const candidates = [origin + '/apple-touch-icon.png', origin + '/favicon.ico'];
+  const next = index => {
+    if (index >= candidates.length) {
+      siteIconResults.set(origin, '');
+      return;
+    }
+    const probe = new Image();
+    probe.referrerPolicy = 'no-referrer';
+    probe.onload = () => {
+      if (!probe.naturalWidth) return next(index + 1);
+      siteIconResults.set(origin, candidates[index]);
+      const stored = sitesOf(ctx).find(entry => entry.id === item.id);
+      if (stored && stored.icon !== candidates[index]) {
+        stored.icon = candidates[index];
+        storeDashLayout();
+      }
+      if (box.isConnected) show(candidates[index], index ? 'small' : 'large');
+    };
+    probe.onerror = () => next(index + 1);
+    probe.src = candidates[index];
+  };
+  next(0);
+}
+function sitesOf(ctx) {
+  if (!Array.isArray(ctx.opt.items)) ctx.opt.items = [];
+  ctx.opt.items = ctx.opt.items.filter(item => item && typeof item.url === 'string' && siteNormalize(item.url));
+  return ctx.opt.items;
+}
+function addSite(ctx, url, name = '') {
+  const href = siteNormalize(url);
+  if (!href) return toast('Questo non sembra l’indirizzo di un sito (per esempio www.esempio.it).', 'warning'), false;
+  const items = sitesOf(ctx);
+  if (items.some(item => item.url === href)) return toast('È già tra i siti.', 'info'), false;
+  items.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), url: href, name: String(name).trim().slice(0, 60) });
+  storeDashLayout();
+  return true;
+}
+
+function dashSitesWidget() {
+  return {
+    id: 'sites', title: 'Siti', icon: 'link', size: 2, sizes: [1, 2, 4], keepsInputs: true,
+    desc: 'I siti che apri ogni giorno, con la loro icona',
+    options: ctx => [
+      dashOptChoice(ctx, 'look', 'Aspetto', [['tiles', 'Icone'], ['list', 'Elenco']], 'tiles'),
+      dashOptSwitch(ctx, 'names', 'Nomi sotto le icone', true),
+    ],
+    mount(ctx) {
+      ctx.list = dashScroller(dashEl('ul', 'st-list ' + (ctx.opt.look === 'list' ? 'look-list' : 'look-tiles') + (ctx.opt.names === false ? ' no-names' : '')));
+      dashSortable(ctx.list, keys => {
+        const order = new Map(keys.filter(Boolean).map((key, index) => [key, index]));
+        ctx.opt.items = sitesOf(ctx).sort((a, b) => (order.get(a.id) ?? 1e9) - (order.get(b.id) ?? 1e9));
+        ctx.s.sortedAt = Date.now();
+        storeDashLayout();
+      });
+      ctx.undo = dashEl('div', 'st-undo');
+      ctx.undo.hidden = true;
+      // Modulo per aggiungere o cambiare un sito.
+      ctx.form = dashEl('form', 'st-form');
+      ctx.form.hidden = true;
+      ctx.form.noValidate = true;
+      const address = dashEl('input', 'st-address');
+      Object.assign(address, { type: 'text', placeholder: 'Indirizzo, per esempio www.esempio.it', autocomplete: 'off', spellcheck: false, inputMode: 'url' });
+      address.setAttribute('aria-label', 'Indirizzo del sito');
+      const name = dashEl('input', 'st-name-input');
+      Object.assign(name, { type: 'text', placeholder: 'Nome (facoltativo)', autocomplete: 'off', maxLength: 60 });
+      name.setAttribute('aria-label', 'Nome del sito');
+      const cancel = dashButton('st-cancel', 'Annulla', '', () => closeForm());
+      const submit = dashEl('button', 'st-submit', 'Aggiungi');
+      submit.type = 'submit';
+      const buttons = dashEl('div', 'st-form-buttons');
+      buttons.append(cancel, submit);
+      ctx.form.append(address, name, buttons);
+      const closeForm = () => {
+        ctx.form.hidden = true;
+        ctx.s.editing = null;
+        paint();
+      };
+      const openForm = item => {
+        ctx.s.editing = item?.id || '';
+        address.value = item ? item.url.replace(/^https:\/\//, '').replace(/\/$/, '') : '';
+        name.value = item?.name || '';
+        name.placeholder = item ? siteDefaultName(item.url) + ' (nome automatico)' : 'Nome (facoltativo)';
+        submit.textContent = item ? 'Salva' : 'Aggiungi';
+        ctx.form.hidden = false;
+        paint();
+        address.focus();
+        address.select();
+      };
+      ctx.openForm = openForm;
+      address.oninput = () => { if (!ctx.s.editing) name.placeholder = siteNormalize(address.value) ? siteDefaultName(siteNormalize(address.value)) + ' (nome automatico)' : 'Nome (facoltativo)'; };
+      ctx.form.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        event.preventDefault();
+        event.stopPropagation();
+        closeForm();
+      });
+      ctx.form.onsubmit = event => {
+        event.preventDefault();
+        const editing = ctx.s.editing;
+        if (editing) {
+          const item = sitesOf(ctx).find(entry => entry.id === editing);
+          const href = siteNormalize(address.value);
+          if (!item || !href) return void toast('Questo non sembra l’indirizzo di un sito (per esempio www.esempio.it).', 'warning');
+          if (siteOrigin(href) !== siteOrigin(item.url)) delete item.icon;
+          item.url = href;
+          item.name = name.value.trim().slice(0, 60);
+          storeDashLayout();
+        } else if (!addSite(ctx, address.value, name.value)) return;
+        closeForm();
+      };
+      const paint = () => {
+        const items = sitesOf(ctx);
+        ctx.list.replaceChildren();
+        for (const item of items) {
+          const row = dashEl('li', 'st-site');
+          row.dataset.key = item.id;
+          const link = dashEl('a', 'st-link');
+          link.href = item.url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.draggable = false;
+          const label = item.name || siteDefaultName(item.url);
+          link.title = label + '\n' + webCardAddress(item.url) + '\nTrascina per cambiare l’ordine';
+          link.onclick = event => { if (Date.now() - (ctx.s.sortedAt || 0) < 400) event.preventDefault(); };
+          const icon = dashEl('span', 'st-icon');
+          icon.dataset.grip = '';
+          icon.setAttribute('aria-hidden', 'true');
+          siteIcon(ctx, item, icon);
+          const text = dashEl('span', 'st-text');
+          text.append(dashEl('span', 'st-name', label), dashEl('small', 'st-address-text', webCardAddress(item.url)));
+          link.append(icon, text);
+          const tools = dashEl('span', 'st-tools');
+          tools.append(dashButton('st-tool', '', 'Cambia indirizzo o nome', () => openForm(item), 'edit'),
+            dashButton('st-tool', '', 'Togli dai siti', () => {
+              const index = sitesOf(ctx).indexOf(item);
+              ctx.opt.items = sitesOf(ctx).filter(entry => entry !== item);
+              storeDashLayout();
+              showUndo(item, index);
+              paint();
+            }, 'close'));
+          row.append(link, tools);
+          // Il clic sull'icona (che serve anche a trascinare) arriva alla riga: si apre il sito da qui.
+          row.addEventListener('click', event => {
+            if (event.target.closest('.st-tools, .st-link') || Date.now() - (ctx.s.sortedAt || 0) < 400) return;
+            window.open(item.url, '_blank', 'noopener');
+          });
+          ctx.list.append(row);
+        }
+        if (!ctx.s.editing && ctx.form.hidden) {
+          const add = dashEl('li', 'st-add-row');
+          const button = dashButton('st-add', '', 'Aggiungi un sito (puoi anche trascinare qui un collegamento dal browser)', () => openForm(null));
+          const plus = dashEl('span', 'st-add-icon');
+          plus.append(dashIcon('plus'));
+          button.append(plus, dashEl('span', 'st-add-label', items.length ? 'Aggiungi' : 'Aggiungi un sito'));
+          add.append(button);
+          ctx.list.append(add);
+        }
+        ctx.empty.hidden = Boolean(items.length) || !ctx.form.hidden;
+      };
+      const showUndo = (item, index) => {
+        clearTimeout(ctx.s.undoTimer);
+        ctx.undo.replaceChildren(dashEl('span', '', 'Tolto «' + (item.name || siteDefaultName(item.url)) + '»'),
+          dashButton('st-undo-button', 'Annulla', '', () => {
+            const items = sitesOf(ctx);
+            items.splice(Math.min(index, items.length), 0, item);
+            storeDashLayout();
+            ctx.undo.hidden = true;
+            paint();
+          }));
+        ctx.undo.hidden = false;
+        ctx.s.undoTimer = setTimeout(() => { ctx.undo.hidden = true; }, 10000);
+      };
+      ctx.empty = dashEl('p', 'st-empty', 'Aggiungi i siti che apri ogni giorno: scrivi l’indirizzo o trascina qui un collegamento dal browser.');
+      ctx.body.append(ctx.empty, ctx.list, ctx.form, ctx.undo);
+      // Un collegamento trascinato dal browser (o da un documento) diventa un sito.
+      const linkFrom = data => {
+        const uri = (data.getData('text/uri-list') || '').split(/\r?\n/).find(line => line && !line.startsWith('#'));
+        const plain = data.getData('text/plain').trim();
+        const url = siteNormalize(uri || (looksLikeUrl(plain) ? normalizeUrl(plain) : ''));
+        let title = '';
+        const html = data.getData('text/html');
+        if (html) title = new DOMParser().parseFromString(html, 'text/html').querySelector('a')?.textContent.trim() || '';
+        return url ? { url, title: title && title !== uri && !looksLikeUrl(title) ? title : '' } : null;
+      };
+      ctx.el.addEventListener('dragover', event => {
+        const types = event.dataTransfer.types;
+        if (!types.includes('text/uri-list') && !types.includes('text/plain')) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = 'copy';
+        ctx.el.classList.add('dw-drop');
+      });
+      ctx.el.addEventListener('dragleave', event => { if (!ctx.el.contains(event.relatedTarget)) ctx.el.classList.remove('dw-drop'); });
+      ctx.el.addEventListener('drop', event => {
+        ctx.el.classList.remove('dw-drop');
+        const found = linkFrom(event.dataTransfer);
+        if (!found) return;
+        event.preventDefault();
+        if (addSite(ctx, found.url, found.title)) {
+          paint();
+          toast('Aggiunto «' + (found.title || siteDefaultName(found.url)) + '» ai siti', 'success');
+        }
+      });
+      ctx.tools.append(dashButton('icon-button', '', 'Aggiungi un sito', () => openForm(null), 'plus'));
+      paint();
+    },
+    destroy(ctx) { clearTimeout(ctx.s.undoTimer); },
+  };
+}
+
+const dashWidgetDefs = [dashFolderWidget(), dashCalendarWidget(), dashTodoWidget(), dashTimerWidget(), dashClockWidget(), dashFavoritesWidget(), dashSitesWidget(), dashRecentWidget(),
   dashPeopleWidget(), dashRadioWidget(), dashZonesWidget(), dashSunWidget(), dashTagsWidget()];
 const dashDefs = new Map(dashWidgetDefs.map(def => [def.id, def]));
 
@@ -32597,8 +32990,10 @@ function foldReference(text) {
 async function usedAttachments(paths) {
   const wanted = paths.map(path => [path, foldReference(path.split('/').pop())]).filter(([, name]) => name);
   const used = new Set(paths.filter(path => !foldReference(path.split('/').pop())));
+  // Il titolo di un blocco di codice (```py title="x.py") è solo un'etichetta: un file portato
+  // nel documento con «Nel documento» non è più citato e, salvando, può andare nel cestino.
   const check = text => {
-    const folded = foldReference(text);
+    const folded = foldReference(String(text).replace(/^([ \t]*(?:`{3,}|~{3,})[^\n]*?)\btitle=(?:"[^"\n]*"|'[^'\n]*')/gm, '$1'));
     for (const [path, name] of wanted) if (!used.has(path) && folded.includes(name)) used.add(path);
   };
   // Il documento aperto e le schede con modifiche non ancora salvate contano già.
@@ -33668,7 +34063,17 @@ function renderEditorAccess() {
   configureVisualContent();
 }
 
+// Controllo ortografico del browser (impostazione): sull'editor e sul Markdown, mai su codice,
+// tasti e percorsi. Il browser rilegge il testo quando l'attributo cambia.
+function applySpellcheck() {
+  const on = Boolean(settings.spellcheck);
+  ed.spellcheck = on;
+  src.spellcheck = on;
+  if (on) for (const node of ed.querySelectorAll('code:not([spellcheck]), kbd:not([spellcheck]), [data-ext="netpath"]:not([spellcheck])')) node.spellcheck = false;
+}
+
 function configureVisualContent() {
+  if (settings.spellcheck) applySpellcheck();
   markBigTables();
   if (editingEnabled) decorateReadTables();
   if (canEditVisual()) ensureCodeGaps();
@@ -34213,6 +34618,24 @@ function ensureCodeGaps() {
   }
 }
 
+// Nome del file da scaricare: il titolo del blocco se ha un'estensione, altrimenti .txt.
+function codeBlockFileName(block) {
+  const info = parseCodeInfo(block.querySelector('code')?.dataset.extInfo || '');
+  let name = String(info.title || '').trim().split(/[\\/]/).pop().replace(/[<>:"|?*\u0000-\u001f]/g, '').trim();
+  if (!name) name = 'codice';
+  return /\.[a-z0-9]{1,8}$/i.test(name) ? name : name + '.txt';
+}
+function downloadCodeBlock(block) {
+  const name = codeBlockFileName(block);
+  const url = URL.createObjectURL(new Blob([codeBlockText(block)], { type: 'text/plain;charset=utf-8' }));
+  const link = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  toast('Scaricato «' + name + '»', 'success');
+}
+
 function decorateCodeBlock(block) {
   if (initializedCodeBlocks.has(block)) return;
   initializedCodeBlocks.add(block);
@@ -34271,7 +34694,22 @@ function decorateCodeBlock(block) {
   compare.setAttribute('aria-label', compare.title);
   compare.innerHTML = '<i class="icon i-diff" aria-hidden="true"></i>';
   compare.onclick = () => compareCodeBlock(block);
-  header.append(label, language, options, compare, copy);
+  const download = document.createElement('button');
+  download.type = 'button';
+  download.className = 'code-download';
+  download.innerHTML = '<i class="icon i-download" aria-hidden="true"></i>';
+  download.onclick = () => downloadCodeBlock(block);
+  download.onpointerenter = download.onfocus = () => {
+    download.title = 'Scarica come «' + codeBlockFileName(block) + '»';
+    download.setAttribute('aria-label', download.title);
+  };
+  download.title = 'Scarica il codice come file';
+  download.setAttribute('aria-label', download.title);
+  // Comandi sempre a destra, anche quando «Opzioni» è nascosto (in Lettura).
+  const actions = document.createElement('span');
+  actions.className = 'code-actions';
+  actions.append(options, compare, download, copy);
+  header.append(label, language, actions);
 
   const body = document.createElement('span');
   body.className = 'code-block-body';
@@ -47475,7 +47913,12 @@ function linesDiffView(fromText, toText) {
 // e, nelle righe cambiate, parola per parola. Riusa il diff delle versioni git (sequenceDiff,
 // wordDiff). Le righe si confrontano con una «chiave» (spazi e maiuscole ignorabili) ma si
 // mostrano come sono. Solo lettura: niente si scrive.
-const compareState = { left: null, right: null, pasted: { left: '', right: '' }, hunk: -1, hunks: [], onlyDiff: false, ignoreSpace: false, ignoreCase: false };
+const compareState = { left: null, right: null, pasted: { left: '', right: '' }, hunk: -1, hunks: [], longest: 0, onlyDiff: false, ignoreSpace: false, ignoreCase: false, wrap: true, scroll: 'smooth' };
+try {
+  const saved = JSON.parse(localStorage.getItem('itaca-compare-options')) || {};
+  for (const key of ['onlyDiff', 'ignoreSpace', 'ignoreCase', 'wrap']) if (typeof saved[key] === 'boolean') compareState[key] = saved[key];
+  if (['smooth', 'instant'].includes(saved.scroll)) compareState.scroll = saved.scroll;
+} catch {}
 var compareDialog = null;
 
 function comparablePath(path) {
@@ -47583,12 +48026,16 @@ function compareCell(text, language, ranges, kind) {
     cell.classList.add('cmp-blank');
     return cell;
   }
+  // Il testo sta in uno span: senza a capo si sposta in orizzontale (--cmp-x) insieme all'altro lato.
+  const line = document.createElement('span');
+  line.className = 'cmp-text';
   if (language && compareState.highlight && text.length < 2000) {
-    try { cell.innerHTML = hljs.highlight(text, { language: highlightLanguage(language), ignoreIllegals: true }).value; }
-    catch { cell.textContent = text; }
-  } else cell.textContent = text;
-  if (!text) cell.append('​');
-  if (ranges) markCompareRanges(cell, ranges, kind);
+    try { line.innerHTML = hljs.highlight(text, { language: highlightLanguage(language), ignoreIllegals: true }).value; }
+    catch { line.textContent = text; }
+  } else line.textContent = text;
+  if (!text) line.append('​');
+  if (ranges) markCompareRanges(line, ranges, kind);
+  cell.append(line);
   return cell;
 }
 
@@ -47601,19 +48048,23 @@ function renderCompare() {
   map.replaceChildren();
   compareState.hunks = [];
   compareState.hunk = -1;
-  for (const side of ['left', 'right']) {
-    const source = compareState[side];
-    const box = compareDialog.querySelector('.cmp-side[data-side="' + side + '"]');
-    box.querySelector('.cmp-detail').textContent = source ? [source.detail, splitLines(source.text).length + ' righe', source.encoding === 'windows-1252' ? 'ANSI' : ''].filter(Boolean).join(' · ') : 'Scegli cosa confrontare';
-    box.querySelector('.cmp-edit').hidden = source?.key !== 'paste';
-  }
+  syncComparePicks();
+  syncCompareTools();
   if (!left || !right) {
     stats.textContent = '';
-    view.append(Object.assign(document.createElement('p'), { className: 'cmp-empty', textContent: 'Scegli a sinistra e a destra due blocchi di codice, due file di testo o un testo da incollare.' }));
+    const empty = document.createElement('div');
+    empty.className = 'cmp-empty';
+    empty.innerHTML = '<span class="cmp-empty-icon"><i class="icon i-diff" aria-hidden="true"></i></span><b>Scegli che cosa confrontare</b>' +
+      '<p>Due blocchi di codice di questo documento, due file di testo della cartella o un testo incollato: le differenze compaiono qui, riga per riga.</p>';
+    const missing = !left ? 'left' : 'right';
+    empty.append(dashButton('cmp-empty-pick', missing === 'left' ? 'Scegli a sinistra' : 'Scegli a destra', '', () => openCompareMenu(missing), 'plus'));
+    view.append(empty);
     syncCompareNav();
+    syncCompareHScroll();
     return;
   }
   const { rows, a, b } = compareLines(left, right);
+  compareState.longest = Math.max(0, ...[...a, ...b].map(line => line.replace(/\t/g, '    ').length));
   const language = left.language || right.language;
   compareState.highlight = a.length + b.length <= 12000;
   let added = 0, removed = 0, changed = 0;
@@ -47679,7 +48130,7 @@ function renderCompare() {
     gap.type = 'button';
     gap.className = 'cmp-gap';
     gap.textContent = '⋯ ' + list.length + (list.length === 1 ? ' riga uguale' : ' righe uguali') + ' · mostra';
-    gap.onclick = () => { gap.replaceWith(...list.map(rowElement)); drawCompareMap(); };
+    gap.onclick = () => { gap.replaceWith(...list.map(rowElement)); drawCompareMap(); syncCompareHScroll(); };
     fragment.append(gap);
   };
   rows.forEach((row, index) => {
@@ -47692,6 +48143,7 @@ function renderCompare() {
   view.scrollTop = 0;
   drawCompareMap();
   syncCompareNav();
+  syncCompareHScroll();
 }
 
 // Mappa a destra: dove sono le differenze nel testo intero (clic = vai lì).
@@ -47738,42 +48190,141 @@ function goToCompareHunk(index) {
   for (const row of view.querySelectorAll('.cmp-row.current')) row.classList.remove('current');
   const rows = view.querySelectorAll('.cmp-row[data-hunk="' + compareState.hunk + '"]');
   for (const row of rows) row.classList.add('current');
-  if (rows[0]) view.scrollTo({ top: Math.max(0, rows[0].offsetTop - view.clientHeight / 3), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  if (rows[0]) view.scrollTo({ top: Math.max(0, rows[0].offsetTop - view.clientHeight / 3), behavior: compareScrollBehavior() });
   syncCompareNav();
 }
 
-// Le voci delle due tendine: blocchi di codice del documento aperto, file di testo, testo incollato.
-function fillCompareSelect(select, side) {
-  const chosen = compareState[side]?.key || '';
-  select.replaceChildren(new Option('Scegli…', ''));
-  const blocks = compareBlocks();
-  if (blocks.length) {
-    const group = document.createElement('optgroup');
-    group.label = 'Blocchi di codice di questo documento';
-    blocks.forEach((block, index) => group.append(new Option(compareBlockLabel(block, index), 'b:' + index)));
-    select.append(group);
+// Scelta di cosa confrontare: un pulsante per lato apre un elenco con la ricerca (blocchi di
+// codice del documento, file di testo della cartella, testo incollato). Frecce, Invio, Esc.
+function compareChoices(query) {
+  const terms = foldSearch(query || '').split(/\s+/).filter(Boolean);
+  const matches = text => terms.every(term => foldSearch(text).includes(term));
+  const items = [];
+  compareBlocks().forEach((block, index) => {
+    const code = block.querySelector('code');
+    const info = parseCodeInfo(code?.dataset.extInfo || '');
+    const language = codeLanguage(code);
+    const name = codeLanguages.find(([value]) => value === language)?.[1] || language || 'Testo';
+    const first = codeBlockText(block).split('\n').find(line => line.trim())?.trim().slice(0, 70) || 'vuoto';
+    const title = 'Blocco ' + (index + 1) + (info.title ? ' · ' + info.title : '');
+    if (matches(title + ' ' + name + ' ' + first)) items.push({ key: 'b:' + index, group: 'Blocchi di codice di «' + docLabel(current) + '»', icon: 'code', title, pill: name, preview: first, mono: true });
+  });
+  const list = comparableFiles().filter(path => matches(path));
+  for (const path of list.slice(0, 150)) {
+    const folder = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : 'Cartella principale';
+    items.push({ key: 'f:' + path, group: 'File di testo della cartella', icon: fileIconName(path), title: path.split('/').pop(), preview: folder });
   }
-  const list = comparableFiles();
-  if (list.length) {
-    const group = document.createElement('optgroup');
-    group.label = 'File di testo della cartella';
-    for (const path of list) group.append(new Option(path, 'f:' + path));
-    select.append(group);
+  if (list.length > 150) items.push({ key: '', group: 'File di testo della cartella', more: 'Altri ' + (list.length - 150) + ' file: scrivi qualche lettera del nome' });
+  if (matches('incolla testo scritto')) items.push({ key: 'paste', group: 'Altro', icon: 'edit', title: 'Incolla un testo…', preview: 'Scrivi o incolla il testo da confrontare' });
+  return items;
+}
+
+function closeCompareMenu(focusPick = false) {
+  const menu = compareDialog?.querySelector('.cmp-menu');
+  if (!menu || menu.hidden) return;
+  menu.hidden = true;
+  const pick = compareDialog.querySelector('.cmp-side[data-side="' + menu.dataset.side + '"] .cmp-pick');
+  pick?.setAttribute('aria-expanded', 'false');
+  if (focusPick) pick?.focus();
+}
+
+function openCompareMenu(side) {
+  const menu = compareDialog.querySelector('.cmp-menu');
+  if (!menu.hidden && menu.dataset.side === side) return closeCompareMenu(true);
+  closeCompareMenu();
+  menu.dataset.side = side;
+  const pick = compareDialog.querySelector('.cmp-side[data-side="' + side + '"] .cmp-pick');
+  const input = menu.querySelector('.cmp-menu-search');
+  input.value = '';
+  menu.hidden = false;
+  pick.setAttribute('aria-expanded', 'true');
+  const box = compareDialog.getBoundingClientRect(), rect = pick.getBoundingClientRect();
+  menu.style.left = Math.max(12, Math.min(rect.left - box.left, box.width - menu.offsetWidth - 12)) + 'px';
+  menu.style.top = (rect.bottom - box.top + 6) + 'px';
+  menu.style.width = Math.max(rect.width, 340) + 'px';
+  menu.style.maxHeight = Math.max(200, box.bottom - rect.bottom - 24) + 'px';
+  renderCompareMenu();
+  input.focus();
+}
+
+function renderCompareMenu() {
+  const menu = compareDialog.querySelector('.cmp-menu');
+  const list = menu.querySelector('.cmp-menu-list');
+  const side = menu.dataset.side, other = side === 'left' ? 'right' : 'left';
+  const items = compareChoices(menu.querySelector('.cmp-menu-search').value);
+  list.replaceChildren();
+  let group = '', active = null;
+  for (const item of items) {
+    if (item.group !== group) {
+      group = item.group;
+      list.append(Object.assign(document.createElement('li'), { className: 'cmp-menu-group', textContent: group, role: 'presentation' }));
+    }
+    if (item.more) {
+      list.append(Object.assign(document.createElement('li'), { className: 'cmp-menu-more', textContent: item.more, role: 'presentation' }));
+      continue;
+    }
+    const row = document.createElement('li');
+    row.className = 'cmp-menu-item';
+    row.setAttribute('role', 'option');
+    row.dataset.key = item.key;
+    const chosen = compareState[side]?.key === item.key;
+    row.setAttribute('aria-selected', String(chosen));
+    const text = document.createElement('span');
+    text.className = 'cmp-menu-text';
+    const title = document.createElement('b');
+    title.textContent = item.title;
+    if (item.pill) title.append(Object.assign(document.createElement('span'), { className: 'cmp-menu-pill', textContent: item.pill }));
+    if (compareState[other]?.key === item.key) title.append(Object.assign(document.createElement('span'), { className: 'cmp-menu-pill other', textContent: other === 'left' ? 'a sinistra' : 'a destra' }));
+    const preview = Object.assign(document.createElement('small'), { textContent: item.preview });
+    if (item.mono) preview.className = 'mono';
+    text.append(title, preview);
+    row.append(Object.assign(document.createElement('i'), { className: 'icon i-' + item.icon, ariaHidden: 'true' }), text);
+    if (chosen) row.append(Object.assign(document.createElement('i'), { className: 'icon i-check cmp-menu-check', ariaHidden: 'true' }));
+    list.append(row);
+    if (chosen || !active) active = chosen ? row : active || row;
   }
-  const other = document.createElement('optgroup');
-  other.label = 'Altro';
-  other.append(new Option('Incolla un testo…', 'paste'));
-  select.append(other);
-  select.value = chosen;
+  if (!list.querySelector('.cmp-menu-item')) list.append(Object.assign(document.createElement('li'), { className: 'cmp-menu-more', textContent: 'Niente da confrontare con questo nome.' }));
+  setCompareMenuActive(active);
+}
+
+function setCompareMenuActive(row) {
+  const menu = compareDialog.querySelector('.cmp-menu');
+  for (const item of menu.querySelectorAll('.cmp-menu-item.active')) item.classList.remove('active');
+  if (!row) return;
+  row.classList.add('active');
+  scrollWithin(menu.querySelector('.cmp-menu-list'), row);
+}
+
+function chooseCompareMenu(row) {
+  const menu = compareDialog.querySelector('.cmp-menu');
+  const side = menu.dataset.side;
+  if (!row?.dataset.key) return;
+  closeCompareMenu(true);
+  setCompareSide(side, row.dataset.key);
+}
+
+// Etichetta e dettagli del pulsante di ogni lato.
+function syncComparePicks() {
+  for (const side of ['left', 'right']) {
+    const source = compareState[side];
+    const box = compareDialog.querySelector('.cmp-side[data-side="' + side + '"]');
+    const kind = source?.key.startsWith('b:') ? 'code' : source?.key.startsWith('f:') ? fileIconName(source.key.slice(2)) : source ? 'edit' : 'plus';
+    box.querySelector('.cmp-pick-icon').className = 'icon cmp-pick-icon i-' + kind;
+    box.querySelector('.cmp-label').textContent = source?.label || 'Scegli cosa confrontare';
+    box.querySelector('.cmp-detail').textContent = source
+      ? [source.detail, splitLines(source.text).length + ' righe', source.encoding === 'windows-1252' ? 'ANSI' : ''].filter(Boolean).join(' · ')
+      : 'Un blocco di codice, un file di testo o un testo da incollare';
+    box.classList.toggle('empty', !source);
+    box.querySelector('.cmp-edit').hidden = source?.key !== 'paste';
+  }
 }
 
 async function setCompareSide(side, key, render = true) {
-  if (key === 'paste' && !compareState.pasted[side]) {
-    if (!await askCompareText(side)) return void fillCompareSelect(compareDialog.querySelector('.cmp-side[data-side="' + side + '"] select'), side);
+  if (key === 'paste' && (!compareState.pasted[side] || compareState[side]?.key === 'paste')) {
+    if (!await askCompareText(side)) return;
   }
   try { compareState[side] = await compareSource(key, side); }
   catch { compareState[side] = null; toast('Non riesco a leggere il file', 'error'); }
-  fillCompareSelect(compareDialog.querySelector('.cmp-side[data-side="' + side + '"] select'), side);
   if (render) renderCompare();
 }
 
@@ -47786,16 +48337,61 @@ async function askCompareText(side) {
   return true;
 }
 
+// Regole e vista: pillole che si accendono (aria-pressed), ricordate tra un'apertura e l'altra.
+function syncCompareTools() {
+  for (const button of compareDialog.querySelectorAll('[data-option]')) button.setAttribute('aria-pressed', String(Boolean(compareState[button.dataset.option])));
+  for (const button of compareDialog.querySelectorAll('[data-scroll]')) button.setAttribute('aria-pressed', String(button.dataset.scroll === compareState.scroll));
+  compareDialog.querySelector('.cmp-view').classList.toggle('nowrap', !compareState.wrap);
+}
+
+// Righe lunghe senza a capo: una sola barra orizzontale sposta insieme i due lati (come WinMerge).
+function syncCompareHScroll() {
+  const view = compareDialog.querySelector('.cmp-view');
+  const bar = compareDialog.querySelector('.cmp-hscroll');
+  const cell = view.querySelector('.cmp-code');
+  if (compareState.wrap || !cell) {
+    bar.hidden = true;
+    view.style.removeProperty('--cmp-x');
+    return;
+  }
+  const probe = document.createElement('span');
+  probe.className = 'cmp-probe';
+  probe.textContent = '0'.repeat(100);
+  view.append(probe);
+  const charWidth = probe.getBoundingClientRect().width / 100;
+  probe.remove();
+  const style = getComputedStyle(cell);
+  const visible = cell.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  const range = Math.max(0, Math.ceil(compareState.longest * charWidth - visible + 12));
+  bar.hidden = !range;
+  bar.firstElementChild.style.width = (bar.clientWidth + range) + 'px';
+  if (bar.scrollLeft > range) bar.scrollLeft = range;
+  view.style.setProperty('--cmp-x', (range ? bar.scrollLeft : 0) + 'px');
+}
+
+function compareScrollBehavior() {
+  return compareState.scroll === 'smooth' && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto';
+}
+
+function storeCompareOptions() {
+  const { onlyDiff, ignoreSpace, ignoreCase, wrap, scroll } = compareState;
+  storeSetting('itaca-compare-options', JSON.stringify({ onlyDiff, ignoreSpace, ignoreCase, wrap, scroll }));
+}
+
 function buildCompareDialog() {
   compareDialog = document.createElement('dialog');
   compareDialog.id = 'compareDialog';
   compareDialog.className = 'compare-dialog';
   compareDialog.setAttribute('aria-labelledby', 'compareTitle');
-  const side = (name, label) => '<div class="cmp-side" data-side="' + name + '"><span class="cmp-tag">' + label + '</span>' +
-    '<select aria-label="Testo ' + label.toLowerCase() + '"></select>' +
-    '<button type="button" class="icon-button cmp-edit" title="Cambia il testo incollato" aria-label="Cambia il testo incollato" hidden><i class="icon i-edit" aria-hidden="true"></i></button>' +
-    '<small class="cmp-detail"></small></div>';
-  compareDialog.innerHTML = '<header class="cmp-head"><i class="icon i-diff" aria-hidden="true"></i><h2 id="compareTitle">Confronto affiancato</h2>' +
+  const side = (name, label) => '<div class="cmp-side empty" data-side="' + name + '">' +
+    '<button type="button" class="cmp-pick" aria-haspopup="listbox" aria-expanded="false" title="Scegli cosa mettere ' + (name === 'left' ? 'a sinistra' : 'a destra') + '">' +
+    '<span class="cmp-badge" aria-hidden="true"><i class="icon cmp-pick-icon i-plus"></i></span>' +
+    '<span class="cmp-pick-text"><small class="cmp-tag">' + label + '</small><b class="cmp-label"></b><small class="cmp-detail"></small></span>' +
+    '<i class="icon i-chevron-down cmp-pick-arrow" aria-hidden="true"></i></button>' +
+    '<button type="button" class="icon-button cmp-edit" title="Cambia il testo incollato" aria-label="Cambia il testo incollato" hidden><i class="icon i-edit" aria-hidden="true"></i></button></div>';
+  const chip = (option, label, title, icon) => '<button type="button" class="cmp-chip" data-option="' + option + '" aria-pressed="false" title="' + title + '">' +
+    (icon ? '<i class="icon i-' + icon + '" aria-hidden="true"></i>' : '') + '<span>' + label + '</span></button>';
+  compareDialog.innerHTML = '<header class="cmp-head"><span class="cmp-head-icon"><i class="icon i-diff" aria-hidden="true"></i></span><h2 id="compareTitle">Confronto affiancato</h2>' +
     '<span class="cmp-stats" role="status"></span>' +
     '<button type="button" class="icon-button cmp-close" title="Chiudi (Esc)" aria-label="Chiudi"><i class="icon i-close" aria-hidden="true"></i></button></header>' +
     '<div class="cmp-sources">' + side('left', 'Sinistra') +
@@ -47805,62 +48401,140 @@ function buildCompareDialog() {
     '<span class="cmp-nav"><button type="button" class="icon-button cmp-prev" title="Differenza precedente (Alt + ↑)" aria-label="Differenza precedente"><i class="icon i-chevron-up" aria-hidden="true"></i></button>' +
     '<span class="cmp-position"></span>' +
     '<button type="button" class="icon-button cmp-next" title="Differenza successiva (Alt + ↓)" aria-label="Differenza successiva"><i class="icon i-chevron-down" aria-hidden="true"></i></button></span>' +
-    '<label class="cmp-toggle" title="Nasconde le righe uguali lontane dalle differenze"><input type="checkbox" class="switch" data-option="onlyDiff"><span>Solo le differenze</span></label>' +
-    '<label class="cmp-toggle" title="Spazi e tabulazioni in più o in meno non contano"><input type="checkbox" class="switch" data-option="ignoreSpace"><span>Ignora gli spazi</span></label>' +
-    '<label class="cmp-toggle" title="«Dim» e «DIM» sono uguali (utile per VBA e SQL)"><input type="checkbox" class="switch" data-option="ignoreCase"><span>Ignora maiuscole</span></label>' +
+    '<span class="cmp-group" role="group" aria-label="Confronto"><span class="cmp-group-label">Confronto</span>' +
+    chip('onlyDiff', 'Solo le differenze', 'Nasconde le righe uguali lontane dalle differenze', 'filter') +
+    chip('ignoreSpace', 'Ignora spazi', 'Spazi e tabulazioni in più o in meno non contano') +
+    chip('ignoreCase', 'Ignora maiuscole', '«Dim» e «DIM» sono uguali (utile per VBA e SQL)') + '</span>' +
+    '<span class="cmp-group" role="group" aria-label="Vista"><span class="cmp-group-label">Vista</span>' +
+    chip('wrap', 'A capo', 'Le righe lunghe vanno a capo; spento restano su una riga e una barra in basso le scorre insieme') +
+    '<span class="cmp-seg" role="group" aria-label="Scorrimento tra le differenze">' +
+    '<button type="button" data-scroll="smooth" title="Passando da una differenza all’altra il testo scorre con un’animazione">Naturale</button>' +
+    '<button type="button" data-scroll="instant" title="Passando da una differenza all’altra si salta subito, senza animazione">Istantaneo</button></span></span>' +
     '</div>' +
-    '<div class="cmp-body"><div class="cmp-view" tabindex="0" aria-label="Differenze"></div><div class="cmp-map" aria-hidden="true"></div></div>';
+    '<div class="cmp-body"><div class="cmp-view" tabindex="0" aria-label="Differenze"></div><div class="cmp-map" aria-hidden="true" title="Dove sono le differenze: clic o trascina per andarci"></div>' +
+    '<div class="cmp-hscroll" hidden><div></div></div></div>' +
+    '<div class="cmp-menu" hidden><label class="cmp-menu-field"><i class="icon i-search" aria-hidden="true"></i>' +
+    '<input type="search" class="cmp-menu-search" placeholder="Cerca un blocco o un file" aria-label="Cerca" autocomplete="off" spellcheck="false"></label>' +
+    '<ul class="cmp-menu-list" role="listbox" aria-label="Cosa confrontare"></ul></div>';
   document.body.append(compareDialog);
   closeOnBackdrop(compareDialog);
   const q = selector => compareDialog.querySelector(selector);
+  const view = q('.cmp-view'), bar = q('.cmp-hscroll'), menu = q('.cmp-menu');
   q('.cmp-close').onclick = () => compareDialog.close();
   q('.cmp-prev').onclick = () => goToCompareHunk(compareState.hunk - 1);
   q('.cmp-next').onclick = () => goToCompareHunk(compareState.hunk + 1);
   q('.cmp-swap').onclick = () => {
     [compareState.left, compareState.right] = [compareState.right, compareState.left];
     [compareState.pasted.left, compareState.pasted.right] = [compareState.pasted.right, compareState.pasted.left];
-    for (const name of ['left', 'right']) fillCompareSelect(q('.cmp-side[data-side="' + name + '"] select'), name);
     renderCompare();
   };
   for (const name of ['left', 'right']) {
     const box = q('.cmp-side[data-side="' + name + '"]');
-    box.querySelector('select').addEventListener('change', event => setCompareSide(name, event.target.value));
+    box.querySelector('.cmp-pick').onclick = () => openCompareMenu(name);
     box.querySelector('.cmp-edit').onclick = async () => {
       if (await askCompareText(name)) await setCompareSide(name, 'paste');
     };
   }
-  for (const input of compareDialog.querySelectorAll('[data-option]')) {
-    input.addEventListener('change', () => {
-      compareState[input.dataset.option] = input.checked;
-      renderCompare();
-    });
+  for (const button of compareDialog.querySelectorAll('[data-option]')) {
+    button.onclick = () => {
+      const option = button.dataset.option;
+      compareState[option] = !compareState[option];
+      storeCompareOptions();
+      syncCompareTools();
+      if (option === 'wrap') {
+        const top = view.scrollTop / (view.scrollHeight || 1);
+        drawCompareMap();
+        view.scrollTop = top * view.scrollHeight;
+        syncCompareHScroll();
+      } else renderCompare();
+    };
   }
-  q('.cmp-view').addEventListener('scroll', syncCompareThumb, { passive: true });
-  q('.cmp-map').addEventListener('pointerdown', event => {
-    const view = q('.cmp-view');
-    const rect = event.currentTarget.getBoundingClientRect();
-    view.scrollTop = (event.clientY - rect.top) / rect.height * view.scrollHeight - view.clientHeight / 2;
+  for (const button of compareDialog.querySelectorAll('[data-scroll]')) {
+    button.onclick = () => {
+      compareState.scroll = button.dataset.scroll;
+      storeCompareOptions();
+      syncCompareTools();
+    };
+  }
+  // Elenco delle sorgenti.
+  const search = q('.cmp-menu-search');
+  search.addEventListener('input', renderCompareMenu);
+  search.addEventListener('keydown', event => {
+    const rows = [...menu.querySelectorAll('.cmp-menu-item')];
+    const index = rows.indexOf(menu.querySelector('.cmp-menu-item.active'));
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      setCompareMenuActive(rows[Math.max(0, Math.min(rows.length - 1, index + (event.key === 'ArrowDown' ? 1 : -1)))]);
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      chooseCompareMenu(rows[index]);
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      closeCompareMenu(true);
+    } else if (event.key === 'Tab') closeCompareMenu();
   });
+  menu.addEventListener('pointermove', event => {
+    const row = event.target.closest('.cmp-menu-item');
+    if (row && !row.classList.contains('active')) setCompareMenuActive(row);
+  });
+  menu.addEventListener('click', event => chooseCompareMenu(event.target.closest('.cmp-menu-item')));
+  compareDialog.addEventListener('pointerdown', event => {
+    if (!menu.hidden && !menu.contains(event.target) && !event.target.closest('.cmp-pick')) closeCompareMenu();
+  });
+  compareDialog.addEventListener('cancel', event => {
+    if (menu.hidden) return;
+    event.preventDefault();
+    closeCompareMenu(true);
+  });
+  // Scorrimento: mappa (clic o trascinamento), barra orizzontale e rotella orizzontale.
+  view.addEventListener('scroll', syncCompareThumb, { passive: true });
+  const map = q('.cmp-map');
+  const mapTo = (event, behavior) => {
+    const rect = map.getBoundingClientRect();
+    view.scrollTo({ top: (event.clientY - rect.top) / rect.height * view.scrollHeight - view.clientHeight / 2, behavior });
+  };
+  map.addEventListener('pointerdown', event => {
+    map.setPointerCapture(event.pointerId);
+    map.classList.add('dragging');
+    mapTo(event, compareScrollBehavior());
+  });
+  map.addEventListener('pointermove', event => { if (map.classList.contains('dragging')) mapTo(event, 'auto'); });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) map.addEventListener(type, () => map.classList.remove('dragging'));
+  bar.addEventListener('scroll', () => view.style.setProperty('--cmp-x', bar.scrollLeft + 'px'), { passive: true });
+  view.addEventListener('wheel', event => {
+    if (compareState.wrap || bar.hidden || event.ctrlKey) return;
+    const dx = event.deltaX || (event.shiftKey ? event.deltaY : 0);
+    if (!dx || (!event.shiftKey && Math.abs(event.deltaX) < Math.abs(event.deltaY))) return;
+    event.preventDefault();
+    bar.scrollLeft += dx;
+  }, { passive: false });
   compareDialog.addEventListener('keydown', event => {
     if (!event.altKey || event.ctrlKey || event.metaKey || !['ArrowDown', 'ArrowUp'].includes(event.key)) return;
     event.preventDefault();
     goToCompareHunk(compareState.hunk + (event.key === 'ArrowDown' ? 1 : -1));
   });
-  new ResizeObserver(() => compareDialog.open && drawCompareMap()).observe(q('.cmp-view'));
+  compareDialog.addEventListener('close', () => closeCompareMenu());
+  new ResizeObserver(() => {
+    if (!compareDialog.open) return;
+    drawCompareMap();
+    syncCompareHScroll();
+  }).observe(view);
 }
 
 // left/right: chiavi delle sorgenti ('b:N', 'f:percorso', 'paste') o null.
 async function openCompare(leftKey = null, rightKey = null) {
   if (!compareDialog) buildCompareDialog();
   compareState.left = compareState.right = null;
-  for (const input of compareDialog.querySelectorAll('[data-option]')) input.checked = compareState[input.dataset.option];
+  syncCompareTools();
   await setCompareSide('left', leftKey, false);
   await setCompareSide('right', rightKey, false);
   renderCompare();
   if (!compareDialog.open) compareDialog.showModal();
   drawCompareMap();
+  syncCompareHScroll();
   const empty = !compareState.left ? 'left' : !compareState.right ? 'right' : '';
-  if (empty) compareDialog.querySelector('.cmp-side[data-side="' + empty + '"] select').focus();
+  if (empty) openCompareMenu(empty);
   else {
     compareDialog.querySelector('.cmp-view').focus({ preventScroll: true });
     if (compareState.hunks.length) goToCompareHunk(0);
