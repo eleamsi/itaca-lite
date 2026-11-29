@@ -7,6 +7,7 @@
   <meta name="version" content="1.40.0">
   <title>Itaca Lite</title>
   <link id="appIcon" rel="icon" type="image/svg+xml" href="data:,">
+  <script>try { if (localStorage.getItem('itaca-panic') === '1') document.documentElement.dataset.panic = 'on'; } catch {}</script>
   <script>try { if (JSON.parse(localStorage.getItem('itaca-settings') || '{}').welcomePage !== false && !sessionStorage.getItem('itaca-welcome-seen')) document.documentElement.classList.add('welcome-pending'); } catch {}</script>
   <style>
 :root {
@@ -147,7 +148,7 @@
 .settings-tabs button[aria-selected='true'] { background: var(--paper); color: var(--ink); font-weight: 620; box-shadow: 0 0 0 1px var(--line-soft), 0 1px 2px #17212b14; }
 .settings-tabs button[aria-selected='true'] .icon { color: var(--accent-text); }
 .settings-search { margin: 0 0 12px; }
-#settings .settings-search input { height: 32px; padding: 0 34px 0 31px; font-size: 12.5px; }
+#settings .settings-search input, #glossary .settings-search input { height: 32px; padding: 0 34px 0 31px; font-size: 12.5px; }
 .settings-tabs .search-count { margin-left: auto; padding: 0 6px; border-radius: 9px; background: var(--tint); color: var(--accent-text); font-size: 11px; font-weight: 620; font-variant-numeric: tabular-nums; line-height: 18px; }
 .settings-dialog.searching .settings-tabs button[aria-selected] { background: none; box-shadow: none; font-weight: 500; }
 .settings-dialog.searching .settings-tabs button.search-none { opacity: .45; }
@@ -429,7 +430,7 @@ textarea.cmp-paste { width: 100%; min-height: 260px; font: 12.5px/1.5 var(--mono
 .shortcut-group dt, .shortcut-group dd { display: flex; align-items: center; min-height: 32px; margin: 0; padding: 5px 10px; border-top: 1px solid var(--line-soft); font-size: 12.5px; }
 .shortcut-group dt { color: var(--copy); }
 .shortcut-group dd { justify-content: flex-end; gap: 3px; flex-wrap: wrap; color: var(--muted); white-space: nowrap; }
-.shortcut-group dt:first-of-type, .shortcut-group dd:first-of-type { border-top: 0; }
+.shortcut-group dt:first-of-type, .shortcut-group dd:first-of-type, .shortcut-group .search-first { border-top: 0; }
 .shortcut-group kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--canvas); color: var(--ink); font: 600 11.5px/1.5 var(--sans); text-align: center; }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -2692,6 +2693,8 @@ body:has(.radio-panel.attached.below) .audio-dock.radio-open { border-radius: 14
    colonne affiancate e in presentazione, con «Oscura password», diventano puntini di larghezza
    fissa (la lunghezza non si indovina). Clic = mostra quella sola. Non in stampa: il PDF
    sostituisce già il testo, se scelto nelle opzioni. */
+/* Modalità discreta (Panic Key): niente animazioni né radio. */
+:root[data-panic] :is(.critters, .sidebar-snow, #radioButton, #radioPanel, .ad-radio) { display: none !important; }
 code[data-ext-secret] { border-style: dashed !important; border-color: color-mix(in srgb, var(--accent) 45%, var(--line)) !important; }
 code[data-ext-secret]::before { content: ''; display: inline-block; width: .95em; height: .95em; margin-right: .3em; vertical-align: -.12em; background: var(--accent-text); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='10.5' width='15' height='10' rx='2.5'/%3E%3Cpath d='M8 10.5V7.5a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='10.5' width='15' height='10' rx='2.5'/%3E%3Cpath d='M8 10.5V7.5a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center / contain no-repeat; opacity: .75; }
 @media screen {
@@ -3133,6 +3136,215 @@ dialog .check-option input { width: 16px; height: 16px; margin: 0; accent-color:
 .whatsnew-pager button:hover { border-color: var(--line); background: var(--canvas); }
 .whatsnew-pager .newer { grid-column: 2; text-align: right; }
 .whatsnew-pager small { color: var(--muted); font-size: 11px; }
+/* Tour delle novità: una finestra per versione con schede illustrate (#tour, #itacaTours) */
+#tour { width: 760px; max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); padding: 0; overflow: hidden; border-radius: 16px; }
+#tour[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+#tour .tour-stage { position: relative; height: 300px; overflow: hidden; border-bottom: 1px solid var(--line-soft); background: radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--accent) 15%, var(--panel)) 0%, color-mix(in srgb, var(--accent) 5%, var(--canvas)) 62%, var(--canvas) 100%); touch-action: pan-y; user-select: none; }
+#tour .tour-stage::before { position: absolute; inset: 0; background-image: radial-gradient(color-mix(in srgb, var(--accent) 22%, transparent) 1px, transparent 1.2px); background-size: 18px 18px; mask: radial-gradient(80% 70% at 50% 40%, #000 30%, transparent 85%); opacity: .7; content: ''; }
+#tour .tour-close { position: absolute; top: 10px; right: 10px; z-index: 3; width: 32px; height: 32px; padding: 0; border-radius: 50%; background: color-mix(in srgb, var(--panel) 70%, transparent); color: var(--muted); backdrop-filter: blur(6px); }
+#tour .tour-close:hover { background: var(--panel); color: var(--ink); }
+#tour .tour-close .icon { width: 14px; height: 14px; }
+#tour .tour-kicker { position: absolute; top: 14px; left: 16px; z-index: 3; display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px 3px 4px; border-radius: 999px; background: color-mix(in srgb, var(--panel) 72%, transparent); color: var(--accent-text); font: 650 11.5px/1.6 var(--sans); letter-spacing: .02em; backdrop-filter: blur(6px); }
+#tour .tour-kicker b { padding: 0 7px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 700; }
+#tour .ts-scene { position: absolute; left: 50%; top: 50%; width: 560px; height: 260px; margin: -130px 0 0 -280px; zoom: var(--ts-zoom, 1); animation: ts-in .5s cubic-bezier(.2, .8, .2, 1) both; }
+#tour .ts-scene.leaving { animation: ts-out .22s ease-in both; }
+@keyframes ts-in { from { opacity: 0; transform: translateX(calc(var(--ts-dir, 1) * 36px)) scale(.97); } }
+@keyframes ts-out { to { opacity: 0; transform: translateX(calc(var(--ts-dir, 1) * -28px)) scale(.98); } }
+#tour .tour-copy { display: grid; align-content: start; gap: 8px; min-height: 132px; padding: 20px 28px 6px; overflow: auto; }
+#tour .tour-copy > * { animation: ts-text .45s .08s ease-out both; }
+@keyframes ts-text { from { opacity: 0; transform: translateY(6px); } }
+#tour .tour-copy h2 { margin: 0; color: var(--ink); font: 650 23px/1.25 var(--display); letter-spacing: -.015em; }
+#tour .tour-copy p { margin: 0; max-width: 62ch; color: var(--copy); font: 15px/1.55 var(--sans); text-wrap: pretty; }
+#tour .tour-copy b { color: var(--ink); font-weight: 650; }
+#tour kbd { display: inline-block; min-width: 1.6em; padding: 0 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; background: var(--canvas); color: var(--ink); font: 600 12.5px/1.6 var(--sans); text-align: center; white-space: nowrap; }
+#tour .tour-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 8px; padding: 14px 20px 18px 28px; }
+#tour .tour-dots { display: flex; align-items: center; gap: 2px; margin-right: auto; }
+#tour .tour-dots button { width: 22px; height: 22px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+#tour .tour-dots button::before { width: 7px; height: 7px; border-radius: 999px; background: var(--line); content: ''; transition: width .3s ease, background-color .3s ease; }
+#tour .tour-dots button:hover::before { background: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+#tour .tour-dots button[aria-current='step'] { width: 30px; }
+#tour .tour-dots button[aria-current='step']::before { width: 22px; background: var(--accent); }
+#tour .tour-foot > button { min-height: 36px; padding: 7px 16px; border-radius: 9px; }
+#tour .tour-back[hidden] { display: none; }
+
+/* Mini finestre delle illustrazioni */
+#tour .ts-win { position: absolute; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: 0 1px 2px #17212b12, 0 14px 34px color-mix(in srgb, var(--accent) 14%, #17212b1f); }
+:root[data-theme='dark'] #tour .ts-win { box-shadow: 0 1px 2px #0006, 0 14px 34px #0008; }
+#tour .ts-line { display: block; height: 7px; border-radius: 4px; background: color-mix(in srgb, var(--muted) 24%, transparent); }
+#tour .ts-line.strong { height: 9px; background: color-mix(in srgb, var(--ink) 55%, transparent); }
+#tour .ts-line.accent { background: color-mix(in srgb, var(--accent) 55%, transparent); }
+#tour .ts-pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; background: var(--tint); color: var(--accent-text); font: 650 11px/1.6 var(--sans); white-space: nowrap; }
+#tour .ts-pop { animation: ts-pop .55s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(var(--i, 0) * 90ms + 150ms); }
+@keyframes ts-pop { from { opacity: 0; transform: translateY(10px) scale(.92); } }
+
+/* Copertina: la galea */
+#tour .ts-cover .ts-logo { position: absolute; left: 50%; top: -6px; width: 400px; height: auto; margin-left: -200px; overflow: visible; }
+#tour .ts-cover .ts-badge { position: absolute; right: 52px; top: 26px; padding: 6px 14px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font: 700 20px/1 var(--display); letter-spacing: -.01em; box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent); animation: ts-pop .6s .5s cubic-bezier(.3, 1.5, .5, 1) both, ts-float 4s 1.2s ease-in-out infinite; }
+@keyframes ts-float { 50% { transform: translateY(-5px); } }
+
+/* Panoramica */
+#tour .ts-dash { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; position: absolute; inset: 14px 30px; }
+#tour .ts-w { position: relative; display: grid; grid-template-rows: auto 1fr; gap: 6px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 9%, transparent); overflow: hidden; }
+#tour .ts-w > header { display: flex; align-items: center; gap: 6px; color: var(--ink); font: 650 10.5px/1.2 var(--sans); }
+#tour .ts-w > header i { width: 8px; height: 8px; border-radius: 3px; background: hsl(var(--h, 200) 60% 52%); }
+#tour .ts-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; align-content: center; }
+#tour .ts-cal i { aspect-ratio: 1; border-radius: 3px; background: color-mix(in srgb, var(--muted) 14%, transparent); }
+#tour .ts-cal i.today { background: var(--accent); animation: ts-beat 2s ease-in-out infinite; }
+#tour .ts-cal i.due { background: color-mix(in srgb, var(--dirty) 70%, transparent); }
+#tour .ts-cal i.off { background: color-mix(in srgb, var(--danger) 30%, transparent); }
+@keyframes ts-beat { 50% { transform: scale(1.25); } }
+#tour .ts-todo { display: grid; gap: 7px; align-content: center; }
+#tour .ts-todo div { display: grid; grid-template-columns: 11px 1fr; align-items: center; gap: 7px; }
+#tour .ts-todo b { width: 11px; height: 11px; border: 1.5px solid var(--muted); border-radius: 3px; }
+#tour .ts-todo .done b { border-color: var(--accent); background: var(--accent); animation: ts-check 3.6s ease-in-out infinite; }
+#tour .ts-todo .done .ts-line { animation: ts-strike 3.6s ease-in-out infinite; }
+@keyframes ts-check { 0%, 20% { background: transparent; border-color: var(--muted); } 30%, 100% { background: var(--accent); border-color: var(--accent); } }
+@keyframes ts-strike { 0%, 25% { opacity: 1; } 35%, 100% { opacity: .35; } }
+#tour .ts-ring { width: 64px; height: 64px; margin: auto; }
+#tour .ts-ring circle { fill: none; stroke-width: 7; }
+#tour .ts-ring .track { stroke: color-mix(in srgb, var(--muted) 16%, transparent); }
+#tour .ts-ring .run { stroke: #d35b45; stroke-linecap: round; stroke-dasharray: 176; transform: rotate(-90deg); transform-origin: 50% 50%; animation: ts-timer 8s linear infinite; }
+#tour .ts-ring text { fill: var(--ink); font: 700 13px var(--sans); text-anchor: middle; }
+@keyframes ts-timer { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 176; } }
+#tour .ts-clock { width: 64px; height: 64px; margin: auto; }
+#tour .ts-clock circle { fill: var(--canvas); stroke: var(--line); stroke-width: 2; }
+#tour .ts-clock line { stroke: var(--ink); stroke-linecap: round; transform-origin: 32px 32px; }
+#tour .ts-clock .h { stroke-width: 3.5; animation: ts-spin 48s linear infinite; }
+#tour .ts-clock .m { stroke-width: 2.5; animation: ts-spin 4s linear infinite; }
+#tour .ts-clock .s { stroke: var(--accent); stroke-width: 1.5; animation: ts-spin 1.5s steps(30) infinite; }
+@keyframes ts-spin { to { transform: rotate(360deg); } }
+#tour .ts-radio { display: grid; grid-template-columns: 28px 1fr; gap: 6px 8px; align-content: center; align-items: center; }
+#tour .ts-radio > b { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, hsl(330 65% 58%), hsl(268 60% 55%)); }
+#tour .ts-radio > div { display: grid; gap: 6px; }
+#tour .ts-live { justify-self: start; padding: 0 6px; border-radius: 4px; background: #d33a3a; color: #fff; font: 800 9px/1.6 var(--sans); letter-spacing: .06em; }
+#tour .ts-eq { display: flex; align-items: flex-end; gap: 3px; height: 16px; grid-column: 1 / -1; }
+#tour .ts-eq i { flex: 1; height: 100%; border-radius: 2px; background: color-mix(in srgb, var(--accent) 70%, transparent); transform-origin: bottom; animation: ts-eq .9s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.17s); }
+@keyframes ts-eq { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
+#tour .ts-sites { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; align-content: center; }
+#tour .ts-sites i { display: grid; place-items: center; aspect-ratio: 1; border-radius: 8px; background: hsl(var(--h) 55% 54%); color: #fff; font: 700 12px var(--sans); font-style: normal; }
+#tour .ts-key { position: absolute; right: 18px; bottom: -4px; z-index: 2; display: flex; gap: 4px; animation: ts-pop .5s 1s both, ts-float 3.5s 1.5s ease-in-out infinite; }
+#tour .ts-key kbd { box-shadow: 0 6px 14px color-mix(in srgb, var(--accent) 22%, transparent); background: var(--panel); }
+
+/* Scadenze */
+#tour .ts-deadline .ts-side { left: 26px; top: 18px; width: 200px; height: 222px; padding: 12px 10px; display: grid; align-content: start; gap: 8px; }
+#tour .ts-due-box { display: grid; gap: 7px; padding: 9px 9px 10px; border-radius: 9px; background: color-mix(in srgb, var(--dirty) 9%, var(--panel)); border: 1px solid color-mix(in srgb, var(--dirty) 30%, var(--line)); }
+#tour .ts-due-box > b { color: var(--ink); font: 650 10.5px var(--sans); }
+#tour .ts-row { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 7px; }
+#tour .ts-row > i { width: 10px; height: 12px; border-radius: 2px; background: color-mix(in srgb, var(--muted) 30%, transparent); }
+#tour .ts-row small { padding: 0 6px; border-radius: 999px; font: 700 9.5px/1.6 var(--sans); }
+#tour .ts-row small.late { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger-text); }
+#tour .ts-row small.soon { background: color-mix(in srgb, var(--dirty) 18%, transparent); color: var(--dirty); }
+#tour .ts-deadline .ts-doc { left: 244px; top: 18px; width: 290px; height: 170px; padding: 18px 18px; display: grid; align-content: start; gap: 10px; }
+#tour .ts-doc .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+#tour .ts-pill.due { background: color-mix(in srgb, var(--dirty) 16%, transparent); color: var(--dirty); animation: ts-glow 2.4s ease-in-out infinite; }
+#tour .ts-pill.state { background: color-mix(in srgb, #7c5cc4 15%, transparent); color: #7c5cc4; }
+:root[data-theme='dark'] #tour .ts-pill.state { color: #b9a4f0; }
+@keyframes ts-glow { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--dirty) 14%, transparent); } }
+#tour .ts-event { position: absolute; left: 330px; top: 204px; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); font: 650 12px var(--sans); box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 14%, transparent); }
+#tour .ts-event span { font-size: 16px; }
+#tour .ts-event b { min-width: 2ch; padding: 0 7px; border-radius: 999px; background: var(--tint); color: var(--accent-text); text-align: center; }
+
+/* Video, appunti e memo */
+#tour .ts-media .ts-video { left: 24px; top: 14px; width: 330px; height: 232px; padding: 10px; display: grid; grid-template-rows: 128px auto 1fr; gap: 9px; }
+#tour .ts-screen { position: relative; border-radius: 8px; background: linear-gradient(140deg, hsl(205 45% 28%), hsl(190 40% 18%)); overflow: hidden; }
+#tour .ts-screen::before { position: absolute; left: 50%; top: 50%; width: 0; height: 0; margin: -13px 0 0 -7px; border-style: solid; border-width: 13px 0 13px 22px; border-color: transparent transparent transparent #ffffffd0; content: ''; }
+#tour .ts-screen::after { position: absolute; inset: auto -10% -30% -10%; height: 70%; background: radial-gradient(closest-side, #ffffff1f, transparent); content: ''; }
+#tour .ts-track { position: relative; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--muted) 18%, transparent); }
+#tour .ts-track::before { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--accent); content: ''; animation: ts-play 9s linear infinite; }
+#tour .ts-track i { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border: 2px solid var(--accent); border-radius: 50%; background: var(--panel); }
+@keyframes ts-play { from { width: 0; } to { width: 100%; } }
+#tour .ts-notes { display: grid; gap: 4px; align-content: start; }
+#tour .ts-notes div { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 6px; animation: ts-note 9s linear infinite; animation-delay: calc(var(--at) * 1s); }
+#tour .ts-notes b { color: var(--accent-text); font: 700 10.5px var(--mono, monospace); }
+@keyframes ts-note { 0%, 30% { background: color-mix(in srgb, var(--accent) 14%, transparent); } 33%, 100% { background: transparent; } }
+#tour .ts-media .ts-memo { left: 372px; top: 64px; width: 164px; padding: 12px; display: grid; gap: 10px; }
+#tour .ts-memo header { display: flex; align-items: center; gap: 7px; color: var(--ink); font: 650 11.5px var(--sans); }
+#tour .ts-memo header i { width: 9px; height: 9px; border-radius: 50%; background: #d33a3a; animation: ts-rec 1.2s ease-in-out infinite; }
+#tour .ts-memo header small { margin-left: auto; color: var(--muted); font: 600 11px var(--mono, monospace); }
+@keyframes ts-rec { 50% { opacity: .3; } }
+#tour .ts-wave { display: flex; align-items: center; gap: 2px; height: 34px; }
+#tour .ts-wave i { flex: 1; height: 100%; border-radius: 2px; background: color-mix(in srgb, var(--accent) 65%, transparent); animation: ts-eq .7s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.13s); }
+
+/* Da Word e PDF a Markdown */
+#tour .ts-convert .ts-file { left: 46px; width: 112px; height: 82px; display: grid; place-items: center; gap: 2px; align-content: center; animation: ts-pop .5s cubic-bezier(.3, 1.4, .5, 1) both, ts-feed 4.5s 1s ease-in-out infinite; }
+#tour .ts-file.word { top: 34px; }
+#tour .ts-file.pdf { top: 140px; animation-delay: .1s, 1.4s; }
+#tour .ts-file b { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 9px; color: #fff; font: 800 15px var(--sans); }
+#tour .ts-file.word b { background: #2b65c0; }
+#tour .ts-file.pdf b { background: #c4372f; font-size: 12px; }
+#tour .ts-file small { color: var(--muted); font: 600 10.5px var(--sans); }
+@keyframes ts-feed { 0%, 60%, 100% { transform: none; } 30% { transform: translateX(10px); } }
+#tour .ts-flow { position: absolute; left: 172px; top: 118px; width: 100px; height: 24px; }
+#tour .ts-flow i { position: absolute; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); opacity: 0; animation: ts-dots 1.8s linear infinite; animation-delay: calc(var(--i) * .45s); }
+#tour .ts-flow::after { position: absolute; right: -4px; top: 3px; width: 12px; height: 12px; border: solid var(--accent); border-width: 3px 3px 0 0; transform: rotate(45deg); content: ''; }
+@keyframes ts-dots { 0% { left: 0; opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { left: 86px; opacity: 0; } }
+#tour .ts-convert .ts-md { left: 300px; top: 12px; width: 220px; height: 236px; padding: 16px; display: grid; align-content: start; gap: 9px; }
+#tour .ts-md > * { animation: ts-pop .45s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(var(--i) * 130ms + 500ms); }
+#tour .ts-md .hd { display: flex; align-items: center; gap: 6px; }
+#tour .ts-md .hd b { color: var(--accent-text); font: 800 14px var(--mono, monospace); }
+#tour .ts-md .li { display: grid; grid-template-columns: 6px 1fr; align-items: center; gap: 7px; }
+#tour .ts-md .li::before { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); content: ''; }
+#tour .ts-md .tb { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+#tour .ts-md .tb i { height: 14px; border: solid var(--line-soft); border-width: 0 1px 1px 0; }
+#tour .ts-md .tb i:nth-child(-n+3) { background: var(--tint); }
+#tour .ts-md .im { height: 40px; border-radius: 6px; background: linear-gradient(160deg, hsl(200 50% 70%), hsl(150 35% 60%)); }
+:root[data-theme='dark'] #tour .ts-md .im { background: linear-gradient(160deg, hsl(200 35% 38%), hsl(150 25% 32%)); }
+
+/* Presentazione */
+#tour .ts-present .ts-screen2 { left: 80px; top: 14px; width: 400px; height: 225px; padding: 0; overflow: hidden; border-radius: 10px; background: var(--paper); }
+#tour .ts-slide { position: absolute; inset: 0; padding: 30px 36px; display: grid; align-content: start; gap: 12px; animation: ts-slide 7s ease-in-out infinite; }
+#tour .ts-slide.two { animation-delay: -3.5s; }
+#tour .ts-slide .ts-line.strong { width: 62%; height: 14px; }
+#tour .ts-slide .li { display: grid; grid-template-columns: 7px 1fr; align-items: center; gap: 9px; }
+#tour .ts-slide .li::before { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); content: ''; }
+#tour .ts-slide .im { height: 92px; border-radius: 8px; background: linear-gradient(160deg, hsl(200 50% 70%), hsl(25 70% 72%)); }
+:root[data-theme='dark'] #tour .ts-slide .im { background: linear-gradient(160deg, hsl(200 35% 38%), hsl(25 40% 40%)); }
+@keyframes ts-slide { 0%, 44% { opacity: 1; transform: none; } 50%, 94% { opacity: 0; transform: translateX(-24px); } 100% { opacity: 1; transform: none; } }
+#tour .ts-laser { position: absolute; left: 0; top: 0; width: 12px; height: 12px; border-radius: 50%; background: #ff3b30; box-shadow: 0 0 10px 4px #ff3b3080; animation: ts-laser 7s ease-in-out infinite; }
+@keyframes ts-laser { 0% { transform: translate(120px, 90px); } 25% { transform: translate(250px, 120px); } 50% { transform: translate(180px, 160px); } 75% { transform: translate(300px, 80px); } 100% { transform: translate(120px, 90px); } }
+#tour .ts-present .ts-key { right: 46px; bottom: 6px; }
+#tour .ts-progress { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--accent); animation: ts-play 7s linear infinite; }
+
+/* Più al sicuro */
+#tour .ts-safe-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; position: absolute; inset: 26px 34px; }
+#tour .ts-card { display: grid; justify-items: center; align-content: center; gap: 12px; padding: 14px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); text-align: center; box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 10%, transparent); }
+#tour .ts-card small { color: var(--copy); font: 600 12px/1.35 var(--sans); }
+#tour .ts-bin { position: relative; width: 64px; height: 84px; }
+#tour .ts-bin .lid { position: absolute; left: 4px; top: 22px; width: 56px; height: 7px; border-radius: 3px; background: var(--muted); transform-origin: 6px 50%; animation: ts-lid 4s ease-in-out infinite; }
+#tour .ts-bin .can { position: absolute; left: 10px; top: 32px; width: 44px; height: 50px; border-radius: 0 0 8px 8px; background: color-mix(in srgb, var(--muted) 70%, transparent); }
+#tour .ts-bin .paper { position: absolute; left: 22px; top: 0; width: 20px; height: 24px; border-radius: 3px; background: var(--accent); animation: ts-drop 4s ease-in-out infinite; }
+@keyframes ts-lid { 0%, 8%, 50%, 58%, 100% { transform: none; } 18%, 40%, 68%, 90% { transform: rotate(-35deg); } }
+@keyframes ts-drop { 0%, 12% { transform: translateY(-8px); opacity: 1; } 30%, 60% { transform: translateY(36px); opacity: 0; } 78%, 100% { transform: translateY(-8px); opacity: 1; } }
+#tour .ts-secret { display: grid; gap: 8px; justify-items: center; }
+#tour .ts-secret code { padding: 4px 10px; border-radius: 7px; background: var(--canvas); border: 1px solid var(--line); color: var(--ink); font: 700 15px var(--mono, monospace); letter-spacing: .14em; }
+#tour .ts-lock { width: 34px; height: 30px; position: relative; margin-top: 12px; border-radius: 6px; background: var(--accent); }
+#tour .ts-lock::before { position: absolute; left: 7px; top: -14px; width: 20px; height: 20px; border: 4px solid var(--accent); border-bottom: 0; border-radius: 12px 12px 0 0; box-sizing: border-box; content: ''; animation: ts-shackle 3s ease-in-out infinite; }
+@keyframes ts-shackle { 0%, 60%, 100% { transform: none; } 75%, 90% { transform: translateY(-5px); } }
+#tour .ts-shield { width: 58px; height: 66px; display: grid; place-items: center; background: color-mix(in srgb, var(--edit-green) 85%, transparent); clip-path: polygon(50% 0, 100% 16%, 92% 66%, 50% 100%, 8% 66%, 0 16%); }
+#tour .ts-shield::after { width: 22px; height: 12px; margin-top: -8px; border: solid #fff; border-width: 0 0 4px 4px; transform: rotate(-45deg); content: ''; animation: ts-tick 3s ease-in-out infinite; }
+@keyframes ts-tick { 0%, 15% { clip-path: inset(0 100% 0 0); } 40%, 100% { clip-path: inset(0); } }
+
+/* E molto altro: etichette che galleggiano */
+#tour .ts-chip-cloud { position: absolute; inset: 18px 24px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 10px; }
+#tour .ts-chip-cloud span { padding: 7px 14px; border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--line)); border-radius: 999px; background: var(--panel); color: var(--ink); font: 600 13px var(--sans); box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 10%, transparent); animation: ts-pop .5s cubic-bezier(.3, 1.4, .5, 1) both, ts-float 4s ease-in-out infinite; animation-delay: calc(var(--i) * 70ms + 100ms), calc(var(--i) * -.6s); }
+#tour .ts-chip-cloud span:nth-child(3n + 1) { background: var(--tint); color: var(--accent-text); }
+
+@media (max-width: 640px) {
+  #tour .tour-stage { height: 220px; }
+  #tour .tour-copy { padding: 16px 18px 4px; min-height: 150px; }
+  #tour .tour-copy h2 { font-size: 20px; }
+  #tour .tour-copy p { font-size: 14.5px; }
+  #tour .tour-foot { padding: 12px 14px 14px 16px; }
+  #tour .tour-dots { flex-basis: 100%; justify-content: center; margin: 0; }
+  #tour .tour-foot > button { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #tour *, #tour *::before, #tour *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; }
+}
+
+/* Novità e Impostazioni: il pulsante del tour */
+.tour-link { display: inline-flex; align-items: center; gap: 7px; }
+.tour-link .icon { width: 14px; height: 14px; }
 .whatsnew-pager small::before { content: '← '; }
 .whatsnew-pager .newer small::before { content: ''; }
 .whatsnew-pager .newer small::after { content: ' →'; }
@@ -3505,9 +3717,15 @@ div[data-ext='admonition'] > [data-ext-part='title'] > .adm-tools { right: .6em;
 .word-warnings { margin: 8px 0 0; padding-left: 1.2em; }
 .word-warnings li { margin: 4px 0; }
 .report-warning { margin: 0; padding: 10px 12px; border-radius: 9px; background: var(--warning-bg); color: var(--warning) !important; }
-.panel-back { display: inline-flex; align-items: center; gap: 4px; flex: none; margin-left: -8px; padding: 5px 10px 5px 6px; border-radius: 7px; color: var(--accent-text); font-size: 13px; font-weight: 560; }
-.panel-back:hover { background: var(--tint); }
+.panel-back { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--panel); color: var(--muted); box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 8%, transparent); transition: color .15s, background-color .15s, border-color .15s, transform .15s; }
+.panel-back .icon { width: 15px; height: 15px; }
+.panel-back:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: var(--tint); color: var(--accent-text); }
+.panel-back:hover .icon { transform: translateX(-1px); }
+.panel-back:active { transform: scale(.94); }
 .panel-back[hidden] { display: none; }
+.settings-nav .nav-title { display: flex; align-items: center; gap: 10px; margin: -3px 0 11px; padding: 0 10px 0 4px; }
+.settings-nav .nav-title h2 { margin: 0; padding: 0; }
+.settings-nav .nav-title:has(> .panel-back[hidden]) { padding-left: 10px; }
 .panel-dialog.compact-panel { width: min(720px, 94vw); height: fit-content; max-height: min(720px, 90dvh); }
 .panel-dialog.compact-panel .panel-body { flex: 0 1 auto; min-height: 220px; }
 .trash-view { display: flex; flex-direction: column; gap: 10px; }
@@ -4116,7 +4334,7 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
             <button type="button" id="sourceToggle" aria-label="Markdown" data-mode="source" aria-pressed="false" title="Modifica il sorgente Markdown"><i class="icon i-code" aria-hidden="true"></i><span>Markdown</span></button>
           </div>
           <span class="actions-separator" aria-hidden="true"></span>
-          <button type="button" class="icon-button" id="findToggle" aria-label="Trova e sostituisci" title="Trova e sostituisci (Ctrl/⌘ + H, di nuovo per chiudere)" aria-controls="findBar" aria-expanded="false"><i class="icon i-search" aria-hidden="true"></i></button>
+          <button type="button" class="icon-button" id="findToggle" aria-label="Trova e sostituisci" title="Trova e sostituisci (Ctrl/⌘ + F, di nuovo per chiudere)" aria-controls="findBar" aria-expanded="false"><i class="icon i-search" aria-hidden="true"></i></button>
           <button type="button" class="icon-button" id="docMenuButton" aria-label="Altre azioni del documento" title="Altre azioni" aria-haspopup="menu" aria-controls="docMenu" aria-expanded="false"><i class="icon i-more" aria-hidden="true"></i></button>
           <button type="button" class="primary save" id="save" aria-label="Salva" title="Salva (Ctrl/⌘ + S)" disabled><i class="icon i-save" aria-hidden="true"></i><span>Salva</span></button>
         </div>
@@ -4480,6 +4698,13 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
             <div class="segmented" role="radiogroup" aria-labelledby="crittersSizeLabel"><label><input type="radio" name="crittersSize" value="normal"><span>Normale</span></label><label><input type="radio" name="crittersSize" value="double"><span>Doppia ×2</span></label></div>
           </div>
         </div>
+        <h4>Al lavoro</h4>
+        <div class="set-card">
+          <div class="set-row" data-keywords="panic key panico discreta ufficio capo nascondi radio animazioni natale">
+            <label class="set-label" for="setPanic"><b>Modalità discreta</b><small>Nasconde subito animazioni, tema Natale, radio e riquadro Siti, ferma audio e video e oscura le password. Resta attiva anche riaprendo Itaca. Scorciatoia: <span class="panic-keys"></span></small></label>
+            <input type="checkbox" class="switch" id="setPanic">
+          </div>
+        </div>
       </section>
       <section role="tabpanel" id="settingsPanel-documents" aria-labelledby="settingsTab-documents" hidden>
         <h3>Documenti</h3>
@@ -4807,6 +5032,12 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
             <div class="update-actions"><button type="button" class="outline" id="whatsNewOpen">Apri</button></div>
           </div>
         </div>
+        <div class="set-card" id="tourCard" hidden>
+          <div class="set-row" data-keywords="tour guida novità schede presentazione versione">
+            <span class="set-label"><b id="tourCardTitle">Tour delle novità</b><small>Le novità più importanti della versione, spiegate in poche schede</small></span>
+            <div class="update-actions"><button type="button" class="outline tour-link" id="tourOpen"><i class="icon i-play" aria-hidden="true"></i>Guarda</button></div>
+          </div>
+        </div>
         <div class="set-card" id="updateRollbackCard" hidden>
           <div class="set-row">
             <span class="set-label"><b id="updateRollbackTitle">Versione precedente</b><small>Salvata nel browser prima dell’ultimo aggiornamento</small></span>
@@ -4877,6 +5108,11 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
     <form method="dialog">
       <nav class="settings-nav">
         <h2 id="glossaryTitle">Glossario</h2>
+        <div class="search-box settings-search">
+          <i class="icon i-search" aria-hidden="true"></i>
+          <input type="search" id="glossarySearch" placeholder="Cerca…" autocomplete="off" spellcheck="false" aria-label="Cerca nel glossario" aria-controls="glossarySearchStatus" aria-keyshortcuts="Control+F Meta+F">
+          <button type="button" class="search-clear" id="glossarySearchClear" aria-label="Svuota la ricerca" title="Svuota la ricerca (Esc)"><i class="icon i-close" aria-hidden="true"></i></button>
+        </div>
         <div class="settings-tabs" role="tablist" aria-label="Sezioni del glossario" aria-orientation="vertical">
           <button type="button" role="tab" id="glossaryTab-shortcuts" aria-controls="glossaryPanel-shortcuts" aria-selected="true"><i class="icon si-keys" aria-hidden="true"></i><span>Scorciatoie</span></button>
           <button type="button" role="tab" id="glossaryTab-markdown" aria-controls="glossaryPanel-markdown" aria-selected="false" tabindex="-1"><i class="icon si-markdown" aria-hidden="true"></i><span>Markdown</span></button>
@@ -4900,6 +5136,7 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
         <p class="gl-intro">Estensioni di <b>Material for MkDocs</b> che Itaca mostra e conserva. Il contenuto dei blocchi va rientrato di <b>4 spazi</b>. Perché il sito MkDocs le riconosca, le estensioni corrispondenti devono essere attive in <code>mkdocs.yml</code>.</p>
         <div id="glossaryMaterial"></div>
       </section>
+      <p class="settings-search-status" id="glossarySearchStatus" role="status" hidden></p>
       </div>
       </div>
     </form>
@@ -4907,7 +5144,10 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
   <dialog id="whatsNew" class="settings-dialog whatsnew-dialog" aria-labelledby="whatsNewTitle">
     <form method="dialog">
       <nav class="settings-nav">
-        <h2 id="whatsNewTitle">Novità</h2>
+        <div class="nav-title">
+          <button type="button" class="panel-back" id="whatsNewBack" title="Torna alle Impostazioni" aria-label="Torna alle Impostazioni" hidden><i class="icon i-arrow-left" aria-hidden="true"></i></button>
+          <h2 id="whatsNewTitle">Novità</h2>
+        </div>
         <label class="whatsnew-search"><i class="icon i-search" aria-hidden="true"></i><input type="search" id="whatsNewSearch" placeholder="Cerca nelle note" aria-label="Cerca nelle note delle versioni" autocomplete="off" spellcheck="false"></label>
         <div class="whatsnew-versions" id="whatsNewVersions" aria-label="Versioni"></div>
       </nav>
@@ -4947,7 +5187,7 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
   </dialog>
   <dialog id="panelDialog" class="panel-dialog" aria-labelledby="panelTitle">
     <header class="panel-header">
-      <button type="button" class="panel-back" id="panelBack" title="Torna alle Impostazioni" hidden><i class="icon i-arrow-left" aria-hidden="true"></i>Impostazioni</button>
+      <button type="button" class="panel-back" id="panelBack" title="Torna alle Impostazioni" aria-label="Torna alle Impostazioni" hidden><i class="icon i-arrow-left" aria-hidden="true"></i></button>
       <h2 id="panelTitle"></h2>
       <span class="panel-status" id="panelStatus" role="status"></span>
       <button type="button" class="icon-button" id="panelClose" aria-label="Chiudi" title="Chiudi"><i class="icon i-close" aria-hidden="true"></i></button>
@@ -5078,6 +5318,65 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
 }
 </script>
 <script type="application/json" id="itacaChangelog">[{"version":"1.40.0","date":"2026-11-25","notes":"## Novità\n\n- **Radio online.** Il nuovo pulsante **Radio** nella barra in basso apre migliaia di stazioni in diretta da tutto il mondo, dall’archivio libero [radio-browser.info](https://www.radio-browser.info/). Cerca per nome e filtra per **genere** e **paese**; senza ricerca compaiono le più ascoltate. Funziona anche con Itaca aperta come file; serve la connessione a internet.\n- **Preferite e recenti.** La stella mette una stazione tra le **Preferite**; **Recenti** mostra le ultime ascoltate. Se una stazione cambia indirizzo, Itaca usa quello nuovo da sola.\n- **Una stazione a caso.** Scelto un genere, **A caso** ascolta una sua stazione; nel lettore, le frecce incrociate passano a un’altra dello stesso genere.\n- **Lettore audio ridisegnato.** Più compatto, con la copertina a sinistra. I file hanno forma d’onda, tempi e velocità; la radio ha il logo della stazione, l’etichetta rossa **LIVE** e da quanto ascolti. Resta un solo lettore, che continua a suonare cambiando documento.\n\n## Correzioni\n\n- Il lettore nella barra laterale non è più tagliato con i titoli lunghi: il titolo finisce con «…» e tutti i pulsanti restano visibili.\n\nPer nascondere il pulsante Radio: **Impostazioni › Aspetto › Radio online**."},{"version":"1.39.0","date":"2026-11-24","notes":"## Novità\n\n- **Documenti mostrati con il loro titolo.** In **Impostazioni › File › Documenti mostrati con** puoi scegliere **Titolo** al posto di **Nome del file**. Ogni documento compare con il suo titolo, come nel menu di un sito MkDocs. Vale per l’elenco, le schede e le colonne affiancate, il percorso in basso, il titolo della finestra, **Citato da**, **Documenti simili** e il grafo. Il titolo è `title:` dell’intestazione o, se manca, il primo `# …`; senza titolo resta il nome del file. Grazie a Erevs26 per la proposta (#21).\n- **Si aggiorna mentre scrivi.** Cambiando il titolo del documento aperto cambiano subito anche la sua voce nell’elenco, la scheda e il percorso, prima ancora di salvare. I titoli compaiono già all’apertura della cartella: Itaca li ricorda dall’ultima volta.\n- **Ordine.** I documenti di ogni cartella sono in ordine di titolo. Se usi il nome del file per decidere l’ordine (`01-introduzione.md`, `02-…`), scegli **Ordine dei documenti › Per nome del file**. Due documenti con lo stesso titolo nella stessa cartella mostrano accanto anche il nome del file.\n- **Collegare un documento ricordando il titolo.** Il riquadro del collegamento 🔗, `[[` e `[testo](` trovano i documenti anche scrivendo una parte del titolo, e mostrano il titolo con sotto il percorso del file. Il testo del collegamento è il titolo; con le doppie parentesi diventa `[[nome-del-file|Titolo]]`. Anche la **ricerca** mostra titolo e percorso e mette in cima i documenti con le parole cercate nel titolo.\n- **Rinomina con il titolo.** Con i titoli attivi, **Rinomina** (F2) ha anche il campo **Titolo**, che cambia il titolo dentro il documento. Il nome del file e i collegamenti restano come sono.\n\nI collegamenti puntano sempre ai file: cambiare un titolo non rompe nulla. I collegamenti `[[nome]]` già scritti nei documenti si leggono come sono scritti nel file."},{"version":"1.38.1","date":"2026-11-24","notes":"## Correzioni\n\n- **Immagini copiate da Itaca e incollate in altri programmi.** Con un’immagine selezionata in **Modifica**, `Ctrl/⌘ + C` ora mette negli appunti l’immagine vera. In Word, nella posta (Outlook, Mail, Gmail) e nelle chat (Teams, Slack, Messaggi) arriva l’immagine, alla dimensione che ha nel documento. Prima in alcuni programmi compariva un’immagine rotta, in altri il testo `![…](…)`. Incollata in Itaca resta un riferimento allo stesso file; nel sorgente **Markdown** diventa il suo `![…](…)`.\n- **Testo con immagini.** Copiando una parte di documento che contiene immagini, le immagini restano visibili anche incollando in Word o nella posta.\n\n## Novità\n\n- **Copia dall’anteprima.** Nell’anteprima di un’immagine (un clic sull’immagine in **Lettura**) c’è il pulsante **Copia**; funziona anche `Ctrl/⌘ + C`."},{"version":"1.38.0","date":"2026-11-24","notes":"## Novità\n\n- **Diagrammi con draw.io.** In **Modifica** il pulsante **Diagramma** della barra apre l’editor ufficiale di draw.io in una finestra di Itaca, che si può portare a schermo intero. Il diagramma diventa un’immagine `.drawio.svg` in `_allegati`. Il file contiene anche il diagramma modificabile: si vede come immagine anche in MkDocs e in Word, e con un **doppio clic** (o **Modifica diagramma**) si riapre in draw.io. Itaca riconosce anche i PNG modificabili esportati da draw.io. Grazie a Erevs26 per la proposta (#20).\n- **Tutto quello che offre draw.io.** Dal menu **⋯** dell’editor esporti in PNG, SVG, PDF e negli altri formati, e crei, importi ed esporti **librerie di forme**. Le librerie create con «Nuova libreria › Browser» si riaprono da sole a ogni diagramma.\n- **Impostazioni › Diagrammi.** Puoi scegliere l’aspetto dell’editor: Semplice, Minimale, Schizzo, Classico o Atlas. Chiaro o scuro segue il tema di Itaca. Tutta la configurazione dell’editor sta in un unico JSON, modificabile qui o da draw.io (**⋯ › Impostazioni › Configurazione**).\n- L’editor si carica da internet solo quando apri un diagramma e si chiude con la finestra. Senza connessione Itaca lo dice e propone **Riprova**. I diagrammi restano nella tua cartella."},{"version":"1.37.0","date":"2026-11-24","notes":"## Novità\n\n- **Fogli Excel incorporati.** I file `.xlsx` e `.xlsm` si mostrano dentro il documento come i Word: incollali, trascinali o scrivi `![Budget](_allegati/budget.xlsx)`. Si vedono come in Excel, con le lettere delle colonne, i numeri delle righe e le **schede dei fogli** in basso; numeri, date e percentuali hanno il formato del file, e passando sopra una cella compare la **formula**. **Apri** mostra il foglio in una nuova scheda, **Scarica** scarica il file. Anche un clic sul file nell'elenco apre l'anteprima.\n- **Presentazioni PowerPoint incorporate.** I file `.pptx` mostrano le diapositive una sotto l'altra, con sfondi, titoli, elenchi, immagini, forme, tabelle e SmartArt. Grafici, animazioni e video non si vedono: un riquadro lo dice.\n- **Finestra Novità più facile da sfogliare.** Le versioni sono raggruppate per serie (1.36, 1.35…) e per mese, ognuna con il titolo della novità principale. Una casella cerca una parola o una frase in tutte le note. Dopo un aggiornamento la voce **Da quando hai aggiornato** mostra insieme tutte le versioni nuove. In fondo a ogni serie **Precedente** e **Successiva** portano alle vicine.\n\n## Correzioni\n\n- **I pallini degli stati compaiono subito.** Aprendo una cartella i pallini colorati dell'elenco arrivavano solo dopo una ricerca o un altro comando, perché Itaca non leggeva gli stati da sola. Ora li legge appena apri la cartella e alla riapertura mostra subito quelli dell'ultima volta.\n- **Meno letture sulle cartelle di rete.** All'apertura della cartella ogni documento viene letto una volta sola, e quando un collega aggiunge un file Itaca legge solo quello invece di rileggere tutta la cartella."},{"version":"1.36.1","date":"2026-11-24","notes":"## Correzioni\n\n- **L'aggiornamento non resta più bloccato.** Ogni passaggio dell'aggiornamento (controllo del file di Itaca, download, copia di riserva, scrittura del nuovo file) ha un tempo massimo. Mentre lavora, Itaca mostra a quale passaggio è arrivata. Se uno non risponde (per esempio una cartella di rete lenta o i dati del browser rovinati), una finestra dice dove si è fermata e perché, se il file di Itaca è rimasto com'era e cosa provare. Il pulsante **Aggiorna a mano** scarica direttamente il file nuovo.\n- **Copia di riserva.** Se il browser non riesce a salvare la copia della versione attuale (quella di **Torna alla …**), Itaca lo chiede prima di continuare: **Aggiorna senza copia** oppure **Annulla**. La versione precedente resta comunque scaricabile da GitHub.\n\nVale per gli aggiornamenti che partono da questa versione in poi. Se l'aggiornamento a questa versione restasse fermo, aggiorna da una finestra InPrivate o in incognito."},{"version":"1.36.0","date":"2026-11-23","notes":"## Novità\n\n- **Cambiare l'ordine dei documenti aperti.** Con **Schede** o **Affiancati** puoi mettere i documenti nell'ordine che vuoi, senza riaprirli. Trascina la scheda, o il dorso della colonna con il titolo in verticale, nel punto in cui la vuoi: una linea colorata indica dove andrà e `Esc` annulla. In alternativa usa **⋯ › Sposta a sinistra** o **Sposta a destra**, che spostano il documento aperto di un posto (sugli schermi touch c'è solo questo modo). L'ordine viene ricordato quando riapri la cartella. Richiesto da Erevs26 (#32).\n\n## Correzioni\n\n- In **Affiancati** un clic sul dorso di una colonna la rende attiva al rilascio del tasto, non più alla pressione, così la colonna si può trascinare senza aprirla."},{"version":"1.35.1","date":"2026-11-23","notes":"## Correzioni\n\n- **Niente più download involontari.** Un clic su un file che il browser non sa mostrare (ZIP, Excel, presentazioni…), nell'elenco o in un collegamento, non lo scarica più subito. Si apre una finestra con tipo, dimensione e data. Per gli ZIP mostra anche l'elenco dei file che contiene. Il file si scarica solo premendo **Scarica**. Segnalato da Erevs26 (#24)."},{"version":"1.35.0","date":"2026-11-23","notes":"## Novità\n\n### Lo stato del documento\n\nOra un documento può avere uno **stato**, che dice a che punto è il lavoro: **Pianificato**, **Da finire**, **Da revisionare**, **Nuovo** o **Obsoleto**.\n\n- In **Modifica** premi **+ Stato** sopra il documento e scegli. In **Lettura** un clic sullo stato mostra tutti i documenti con lo stesso stato.\n- Nell'elenco dei file un **pallino colorato** accanto al nome mostra lo stato di ogni documento.\n- Nella ricerca scrivi `stato:` e scegli, per esempio `stato:da-revisionare`.\n\n**Stato o tag?** Un documento ha molti tag, che dicono di cosa parla, ma un solo stato, che dice a che punto è e cambia nel tempo.\n\n### Le bozze personali\n\nLe **bozze** sono una cartella solo tua: quello che scrivi lì non lo vede nessuno finché non lo pubblichi.\n\n- Attivale in **Impostazioni › File › Bozze personali** e scegli una cartella sul tuo computer.\n- Aprile da **Cartelle e file › Le mie bozze**. In cima all'elenco compare **solo tu**, così sai sempre dove sei.\n- Quando un documento è pronto, menu **⋯ › Pubblica…**: scegli la cartella e il documento ci va, con le sue immagini e i suoi allegati. I collegamenti restano giusti.\n- Dalle altre cartelle, **⋯ › In un'altra cartella…** copia o sposta file e cartelle nelle bozze o in un'altra cartella salvata.\n\n### Lavorare in più persone\n\n- **Il documento si aggiorna da solo.** Se un'altra persona sta modificando un documento e lo salva (anche con il salvataggio automatico), tu lo vedi aggiornato entro pochi secondi, senza perdere il punto in cui stai leggendo.\n- **«Modifica comunque»** ti dice quando l'altro ha salvato l'ultima volta e parte sempre dal testo più recente.\n- **Il salvataggio automatico si ferma** se qualcun altro ha preso il documento, così nessuno sovrascrive il lavoro dell'altro.\n- **Informazioni** dice anche **chi** ha fatto l'ultima modifica, chi sta modificando il file in questo momento e, nei repository git, l'ultimo commit.\n\nGrazie a Erevs26 per l'idea (#25)."},{"version":"1.34.3","date":"2026-11-23","notes":"## Correzioni\n\n- **Svuotare la ricerca è più facile.** La × nella casella di ricerca è più grande e si prende al primo colpo. Svuota la ricerca e lascia il cursore nella casella, pronto per una nuova ricerca. Anche `Esc` la svuota."},{"version":"1.34.2","date":"2026-11-23","notes":"## Correzioni\n\n- **Aggiornare senza cercare il file.** Itaca ricorda il file `Itaca Lite.html` scelto al primo aggiornamento, ma dopo una riapertura chiedeva ogni volta di sceglierlo di nuovo. Ora basta consentire la modifica del file con un clic; il file si sceglie solo se è stato spostato o rinominato.\n\nQuesta correzione vale dal prossimo aggiornamento: passando alla 1.34.2 potrebbe esserti chiesto il file un'ultima volta."},{"version":"1.34.1","date":"2026-11-23","notes":"## Correzioni\n\n- **Suggerimenti dei tag nella ricerca.** Scrivendo `#` nella ricerca a volte i tag suggeriti non comparivano: succedeva quando l'elenco dei file era scorso verso il basso e tornava in cima. Ora compaiono sempre.\n- **Rinominare, unire o togliere un tag è più facile da trovare.** In **Modifica** un clic su un tag sopra il documento apre un piccolo menu: **Mostra i documenti con il tag**, **Rinomina o unisci…** e **Togli da tutti i documenti…**. Anche cercando un solo tag (`#stampanti`) in Modifica, sopra i risultati compare un riquadro con gli stessi pulsanti. In **Lettura** il clic su un tag cerca subito i documenti, come prima."},{"version":"1.34.0","date":"2026-11-23","notes":"## Novità: i tag\n\nOra puoi dare a un documento dei **tag**, cioè delle parole che dicono di cosa parla: `stampanti`, `procedure`, `milano`.\n\n### Collegamenti o tag?\n\nSono due cose diverse e si usano insieme:\n\n- Un **collegamento** dice «questo documento rimanda a *quello*». Lo scrivi in un punto preciso del testo, quando conosci l'altro documento: «per il toner vedi *Sostituzione toner*».\n- Un **tag** dice «questo documento parla di *questo argomento*». Non serve sapere quali altri documenti esistono: tutti quelli con lo stesso tag formano un gruppo da soli, anche quelli che scriverai domani.\n\nUn esempio: hai 20 procedure sulle stampanti. Per raggrupparle con i collegamenti dovresti collegarle tutte tra loro. Con un tag basta scrivere `stampanti` su ognuna.\n\nE un documento sta in **una sola cartella**, ma può avere **più tag**: «Stampante dell'ufficio di Milano» va nella cartella `Stampanti` e ha anche il tag `milano`. Così lo ritrovi da entrambe le parti.\n\n### Cosa puoi fare\n\n- **Aggiungere i tag.** In Modifica premi **+ Tag** sopra il documento. Mentre scrivi, Itaca ti propone i tag già usati.\n- **Cercare per tag.** Scrivi `#stampanti` nella ricerca. Puoi aggiungere altre parole: `#stampanti toner`.\n- **Vedere i tag sopra il documento.** Un clic su un tag mostra tutti i documenti che lo hanno.\n- **Scegliere la cartella giusta.** Quando crei un nuovo documento e scrivi i suoi tag, Itaca ti suggerisce la cartella che contiene più documenti con gli stessi tag.\n- **Documenti simili.** In fondo a ogni documento trovi quelli che hanno tag in comune. Il simbolo del collegamento indica quelli già collegati: gli altri sono spesso collegamenti che mancano.\n- **Tag nel grafo.** Il nuovo pulsante a forma di etichetta mostra anche i tag nel grafo. Passandoci sopra vedi quali documenti condividono quel tag.\n- **Mettere in ordine i tag.** Se hai scritto `stampante` in alcuni documenti e `stampanti` in altri, puoi unirli in un colpo solo. Cerca il tag e scegli **Rinomina, unisci o togli**, oppure fai clic con il tasto destro su un tag.\n- **Tag in Informazioni, Word e PDF.** Informazioni mostra i tag di un documento. Nei file Word i tag diventano le parole chiave, che la ricerca di Windows trova. A scelta, possono comparire anche sotto il titolo del PDF e del Word (Opzioni PDF › **Tag sotto il titolo**).\n\nI tag stanno nel documento stesso, all'inizio del file. Funzionano anche nei siti fatti con MkDocs.\n\nGrazie a Erevs26 per l'idea (#19)."},{"version":"1.33.0","date":"2026-11-23","notes":"## Novità\n\n- **Copiare, tagliare ed eliminare un'immagine selezionata.** In Modifica un clic su un'immagine la seleziona (maniglia e «Modifica immagine»); ora con l'immagine selezionata `Ctrl/⌘ + C` la **copia**, `Ctrl/⌘ + X` la **taglia**, `Canc` o `Backspace` la **eliminano** (`Ctrl/⌘ + Z` la rimette) ed `Esc` toglie la selezione. Prima questi tasti agivano sul testo accanto all'immagine.\n- **Incollare un'immagine copiata.** In Word, Paint, nella posta o in altri programmi si incolla l'immagine vera; incollata in Itaca, anche in un altro documento della cartella, diventa un riferimento allo stesso file, senza una copia doppia in `_allegati`."},{"version":"1.32.2","date":"2026-11-23","notes":"## Correzioni\n\n- **Cartelle di rete più affidabili.** Con una cartella di rete (`\\\\server\\condivisione`), passando dall'ethernet alla WiFi Itaca poteva restare bloccata senza nessun messaggio: i documenti non si aprivano più e il pulsante «Cartelle e file» non rispondeva. Ora «Cartelle e file» si apre sempre e subito, anche con una rete lenta, e si può scegliere un'altra cartella anche mentre un'apertura è in corso. Aprendo una cartella salvata compare subito «Apertura della cartella…». Se un file non risponde entro 30 secondi, compare un avviso e Itaca torna utilizzabile. Se all'avvio la cartella ricordata non si può riaprire, Itaca lo dice.\n- **Niente più blocchi del browser cambiando rete.** Su Windows, con Itaca aperto su una cartella di rete, il passaggio tra ethernet e WiFi poteva bloccare tutto il browser. Ora Itaca non tiene più la cartella «sotto osservazione» nel browser: controlla da sé ogni 20 secondi se ci sono file nuovi, e lo fa meno spesso quando la rete è lenta. Durante un cambio di rete sospende per qualche secondo le letture automatiche.\n- **Cartelle salvate che non rispondono più.** Il browser conserva ogni cartella salvata come un riferimento, che dopo cambi di rete o blocchi del browser può rovinarsi: la cartella non si apriva più e l'elenco non si poteva più modificare («Failed to write blobs»), mentre in navigazione in incognito tutto funzionava. Ora, se una cartella salvata non risponde, Itaca propone di **sceglierla di nuovo** (la voce salvata viene aggiornata) o di toglierla dall'elenco. Se l'elenco non si può salvare, Itaca trova le voci rovinate e propone di toglierle, conservando le altre.\n- **Cartelle con lo stesso nome.** Due cartelle con lo stesso nome in posti diversi (per esempio due «Documenti» su server diversi) si possono salvare entrambe: la seconda compare come «Documenti (2)» e si può rinominare con la matita, ma non con un nome già usato da un'altra cartella salvata. La stella e il menu riconoscono quale delle due è aperta.\n- **Menu «Cartelle e file».** Resta attaccato al pulsante quando togli una cartella o ne salvi una. Se l'elenco non si può aggiornare, la cartella resta nell'elenco invece di sparire per poi ricomparire."},{"version":"1.32.1","date":"2026-11-22","notes":"## Correzioni\n\n- **Niente più righe vuote tra le anteprime.** Con più riquadri uno dopo l'altro (schede delle pagine web, PDF, lettori video e audio), spostarsi con le frecce creava una riga vuota tra un riquadro e l'altro, che spingeva giù le anteprime e restava nel documento. Ora le frecce passano direttamente da un riquadro al successivo; una riga creata solo per appoggiare il cursore sparisce se la lasci vuota."},{"version":"1.32.0","date":"2026-11-22","notes":"## Novità\n\n- **Video nel documento.** Un video della cartella (`.mp4`, `.mov`, `.webm`, `.mkv`…) da solo su una riga, `![Titolo](_allegati/video.mp4)`, si guarda dentro il documento con il lettore del browser: schermo intero, velocità, volume. Funziona anche con l'indirizzo web di un file video. **Apri** lo mostra in una nuova scheda. Le pagine di YouTube e simili restano collegamenti. Se un formato non si può riprodurre (`.avi`, `.wmv`…) il riquadro lo dice e propone **Scarica**.\n- **Audio nel documento.** I file audio (`.mp3`, `.wav`, `.m4a`, `.ogg`, `.flac`…), anche da un indirizzo web, hanno un lettore con la **forma d'onda vera** del file. Clic o trascinamento sulla forma d'onda per spostarsi, frecce ±5 secondi, `Spazio` per play/pausa, velocità da 0,75× a 2×.\n- **Il lettore audio di Itaca.** Un audio avviato continua a suonare mentre apri altri documenti. Il lettore mostra titolo, documento di provenienza (un clic ti riporta lì), forma d'onda e comandi. Si comanda anche con i tasti multimediali della tastiera. In **Impostazioni › Aspetto › Lettore audio** scegli dove sta:\n  - **nella barra laterale** (predefinito);\n  - **fluttuante**, da trascinare dove vuoi;\n  - **nell'angolo**, riducibile a un piccolo disco;\n  - **spento**: l'audio si ferma quando cambi documento.\n- **Schede dei file.** Un file che Itaca non mostra nel documento (ZIP, Excel, presentazioni…) può diventare una scheda: icona del tipo, titolo, dimensione, **Scarica**. Per gli **ZIP** la scheda dice quanti file contiene e **Contenuto** ne mostra l'elenco, senza estrarli. In Markdown: `[Titolo](_allegati/file.zip){ .card }`.\n- **Incollare un file.** Incollando o trascinando un video, un audio o un altro file, sotto il collegamento compare la scelta **Collegamento / Lettore** (o **Anteprima**). Lo stesso pulsante c'è nel riquadro del collegamento.\n- **Ricerca nel documento:** `Ctrl/⌘ + F` (o `Ctrl/⌘ + H`) la apre e, premuto di nuovo, la chiude.\n\n## Correzioni\n\n- Inserendo un allegato subito dopo una parola viene aggiunto lo spazio prima del collegamento."},{"version":"1.31.0","date":"2026-11-22","notes":"## Novità\n\n- **Esportazione in Word.** **⋯ › Esporta in Word…** salva il documento come file `.docx`, da mandare a chi non usa Itaca o a chi chiede «il Word». Il file usa gli stili veri di Word, così resta comodo da modificare: titoli che compaiono nel riquadro di spostamento e nel sommario, elenchi puntati e numerati, tabelle con l'intestazione ripetuta su ogni pagina, note a piè di pagina, caselle ☐/☒, immagini e diagrammi incorporati. Avvisi, citazioni e blocchi di codice (con i colori della sintassi) stanno in riquadri colorati. Pagina A4 con il numero di pagina in basso. Si esporta quello che si vede, anche le modifiche non ancora salvate."},{"version":"1.30.1","date":"2026-11-22","notes":"## Novità\n\n- **Confrontare due versioni qualsiasi è più facile.** In **⋯ › Versioni e confronto…** ogni versione dell'elenco ha il pulsante **Confronta** (compare a destra passandoci sopra): la versione scelta viene confrontata con quella, dalla più vecchia (in rosso il testo tolto) alla più nuova (in verde il testo aggiunto). Premendolo di nuovo si torna al confronto con la versione precedente. Prima serviva **Maiusc + clic**, che funziona ancora."},{"version":"1.30.0","date":"2026-11-22","notes":"## Novità\n\n- **Confronto tra versioni.** Se la cartella è un repository git, **⋯ › Versioni e confronto…** mostra il documento con il testo **aggiunto in verde** e quello **tolto in rosso**, parola per parola, anche nelle tabelle e negli elenchi. **↑ ↓** saltano da una modifica all'altra e **Solo le modifiche** nasconde le parti uguali. Si confronta ogni versione con quella da cui deriva, con il testo di adesso o con qualsiasi altra versione (**Maiusc + clic** nell'elenco).\n- **Chi ha cambiato questa riga.** La vista **Autori** mostra per ogni riga chi l'ha scritta o cambiata per ultimo, quando e con quale messaggio; un clic mostra quella modifica. **⋯ › Chi ha modificato questo punto…** la apre sulla riga del cursore.\n- **Storico a nodi.** Le versioni sono una linea del tempo con i rami, le unioni e le etichette; **Tutta la cartella** (anche da **Cartelle e file › Storico git della cartella…**) mostra tutti i commit del repository e, per ciascuno, i file cambiati con il loro confronto.\n- **Novità delle versioni.** Le note di ogni versione sono dentro Itaca: clic sulla versione accanto al nome o **Impostazioni › Aggiornamenti › Novità delle versioni**. Dopo un aggiornamento un avviso le propone.\n- **Natale con la slitta.** Scegliendo il tema Natale parte da sola la slitta di Babbo Natale; lasciando il tema torna l'animazione di prima."},{"version":"1.29.0","date":"2026-11-22","notes":"## Novità\n\n- **Selezione multipla di file e cartelle.** Nell'elenco `Ctrl + clic` (`⌘ + clic` su Mac) aggiunge o toglie un elemento, `Maiusc + clic` o `Maiusc + ↑/↓` prende un intervallo, `Ctrl/⌘ + A` tutti quelli visibili. Sotto l'elenco compare una barra con il numero degli elementi e i pulsanti **Sposta…** ed **Elimina**. Anche `M`, `Canc` (`⌘ + Backspace` su Mac) e il trascinamento agiscono su tutti; con **Alt** si copiano. Spostando documenti i collegamenti si aggiornano come per uno solo. Per eliminare più elementi la seconda conferma chiede di scriverne il numero.\n- **Eliminare una tabella in un passo.** Con il cursore in una cella, il pulsante **Elimina tabella** della barra di formattazione la toglie tutta. Oppure `Backspace` dalla riga sotto (o `Canc` da quella sopra) seleziona la tabella con un contorno e un secondo tasto la elimina, come i PDF e i blocchi di codice. Le frecce continuano a entrare nelle celle; `Ctrl/⌘ + Z` riporta la tabella.\n- **Cercare una frase senza virgolette.** Con più parole nella ricerca vengono prima i documenti che contengono proprio quella frase, evidenziata per intero, poi quelli con le parole sparse. Sopra i risultati Itaca dice quanti hanno la frase intera. Le virgolette funzionano come prima.\n\n## Correzioni\n\n- La casella per **filtrare le tabelle** in Lettura ha lo stesso aspetto della ricerca della barra laterale: casella e scelta della colonna in un solo campo, conteggio delle righe e «Azzera» ordinati, anche nelle tabelle grandi."},{"version":"1.28.1","date":"2026-11-22","notes":"## Correzioni\n\n- **Tabelle grandi di nuovo veloci.** Con una tabella di migliaia di righe (per esempio un CSV portato nel documento con «Nel documento») la pagina diventava lentissima: ogni tasto richiedeva diversi secondi. Ora scrivere nelle celle, spostarsi con Tab, filtrare e ordinare in Lettura è immediato. L'aspetto non cambia: riquadro che scorre, intestazione e prima colonna ferme, righe a colori alterni.\n\n## Novità\n\n- **La prima riga di un CSV.** Portando un file CSV o TSV nel documento come tabella si sceglie se **la prima riga contiene i titoli delle colonne**. Itaca lo propone da sé guardando la prima riga: se ha celle vuote o numeri, come gli elenchi di allarmi esportati senza intestazione, la considera un dato. In quel caso le colonne si chiamano «Colonna 1», «Colonna 2» e così via, e si possono rinominare scrivendo nell'intestazione."},{"version":"1.28.0","date":"2026-11-22","notes":"## Novità\n\n- **Tabelle da Excel**: le celle copiate da Excel (o LibreOffice, Numbers, Fogli Google) e incollate diventano una tabella Markdown, con le colonne di numeri allineate a destra. Incollate dentro una tabella riempiono le celle a partire dal cursore.\n- **Ordina e filtra le tabelle in Lettura**: un clic sull’intestazione ordina la colonna (numeri anche con unità, date, testo); le tabelle con almeno 6 righe hanno una casella per filtrare. Il documento non cambia. Si disattiva in Impostazioni › Documenti.\n- **Tabelle con la tastiera**: `Tab` / `Maiusc + Tab` passano da una cella all’altra (`Tab` nell’ultima cella aggiunge una riga), `Invio` scende e nell’ultima riga aggiunge una riga, un secondo `Invio` esce dalla tabella; `↑ ↓` cambiano riga.\n- **Tabelle grandi**: oltre 15 righe o con almeno 7 colonne scorrono in un riquadro, con l’intestazione (e la prima colonna) ferme e le righe a colori alterni; le colonne non si schiacciano più.\n- **Codice per l’automazione**: colori migliori per VBA e gli **script di iFix** (subroutine come `OpenPicture`, `ReadValue`, `WriteValue`, tag `Fix32.NODO.TAG.F_CV`) e per SQL Server, PostgreSQL, MySQL e Oracle.\n- **Opzioni dei blocchi di codice**: titolo o nome del file, righe evidenziate (`12-15`) e numerazione; un clic sui numeri di riga evidenzia la riga, `Maiusc + clic` un intervallo. `Maiusc + clic` su **Copia** copia solo le righe evidenziate.\n- **Percorsi di rete**: `\\\\server\\cartella` (tra `< >` se ci sono spazi) e `file://…` compaiono con un’icona e un clic li copia, pronti da incollare in Esplora file.\n- **File di testo incorporati**: in Modifica, **Modifica** cambia il contenuto del file (scritto quando salvi il documento, annullabile con `Ctrl/⌘ + Z`, con la codifica e i fine riga originali) e **Nel documento** porta il contenuto dentro il documento come blocco di codice o, per i CSV, come tabella.\n- **Ripeti** (`Ctrl/⌘ + Maiusc + Z`) funziona anche dopo aver annullato l’inserimento o l’eliminazione di tabelle, PDF e blocchi.\n\n## Correzioni\n\n- I blocchi di codice si cancellano in due tempi come i PDF: il primo `Backspace` li seleziona, il secondo li elimina.\n- I file di testo in codifica Windows (ANSI) mostrano correttamente le lettere accentate.\n- Con un titolo lungo l’intestazione dei blocchi di codice non si deforma più."},{"version":"1.27.0","date":"2026-11-21","notes":"## Novità\n\n- **File di testo incorporati**: `.txt`, `.log`, `.csv`, `.json`, `.xml`, `.yaml`, `.sql` e i file di codice si possono mostrare dentro il documento, come PDF e Word. Il riquadro ha i numeri di riga e i colori della sintassi; i CSV diventano una tabella.\n- **SVG e HTML**: puoi scegliere se vedere l’**anteprima** (l’immagine o la pagina come appare) o il **codice**. La pagina HTML viene mostrata isolata da Itaca.\n- In tutti i riquadri: **Apri** (anteprima in una nuova scheda, con **Scarica** in alto), **Scarica** e, in Modifica, **Collegamento**.\n- Un clic su un file di testo nell’elenco o su un collegamento apre l’anteprima invece di scaricarlo.\n- **Schede delle pagine web**: incollando l’indirizzo di una pagina su una riga vuota scegli **Collegamento** o **Scheda** (icona del sito, titolo, indirizzo; un clic la apre). Anche il riquadro di un collegamento ha il pulsante **Scheda**."},{"version":"1.26.0","date":"2026-11-21","notes":"## Novità\n\n- **Documenti Word incorporati**: i file `.docx` si possono mostrare dentro il documento, come i PDF. Incollali, trascinali (dal computer o dall’elenco dei file) o sceglili con 📎, oppure scrivi `![Titolo](_allegati/relazione.docx)` su una riga.\n- Nel riquadro: **Apri** mostra l’anteprima in una nuova scheda, **Scarica** scarica il file per aprirlo con Word, **Collegamento** (in Modifica) lo riporta a un semplice link.\n- Un clic su un `.docx` nell’elenco dei file o su un collegamento **apre l’anteprima** in una nuova scheda (con il pulsante **Scarica** in alto) invece di scaricarlo.\n- Funziona senza Internet. L’anteprima è in sola lettura: caratteri, forme e interruzioni di pagina possono differire un po’ da Word. I vecchi `.doc` restano un collegamento."},{"version":"1.25.0","date":"2026-11-21","notes":"## Novità\n\n- **Nuovi temi di colore**, ognuno chiaro e scuro: **Oceano**, **Ambra**, **Prugna**, **Rosa antico** e **Ardesia** (Impostazioni › Aspetto › Colori).\n- **Tema Natale** 🎄, sempre scuro: verde abete e rosso, il marchio rosso e verde e la **neve che cade** nella barra laterale e si **accumula in fondo**, in un cumulo morbido e irregolare. Il cumulo smette di crescere oltre una certa altezza e riparte da zero a ogni avvio o quando torni al tema.\n- **Nuova animazione: la slitta di Babbo Natale**, tirata da due renne (la prima ha il naso rosso), che corre sulla neve da sinistra a destra (Impostazioni › Aspetto › Animazione › Slitta).\n- **Animazioni più grandi**: con **Dimensione dell'animazione › Doppia ×2** Loki, la barchetta e la slitta diventano grandi il doppio."},{"version":"1.24.0","date":"2026-11-21","notes":"## Novità\n\n- **PDF incorporati**: un PDF si può leggere direttamente dentro il documento, con i comandi del browser (pagine, zoom, scarica, stampa) e il pulsante **Apri** per vederlo in una nuova scheda.\n- I PDF **incollati, trascinati** (dal computer o dall'elenco dei file) o scelti con 📎 compaiono già incorporati e al salvataggio vengono copiati in `_allegati`.\n- Nel riquadro di un collegamento a un PDF c'è **Incorpora**; in un PDF incorporato, **Collegamento** lo riporta a un semplice link.\n- Nel Markdown basta una riga con `![Titolo](file.pdf)` (o `![[file.pdf]]`); `#page=3` apre il PDF alla pagina indicata.\n- Trascinando un file nel documento una **linea** (per i PDF) o un **cursore lampeggiante** (per gli altri file) indicano dove verrà inserito.\n\n## Correzioni\n\n- Il PDF si comporta come un blocco unico: Backspace sulla riga sotto (o Canc su quella sopra) e le frecce lo **selezionano** invece di cancellarlo; solo un secondo Backspace lo elimina, e `Ctrl/⌘ + Z` lo rimette."},{"version":"1.23.1","date":"2026-11-21","notes":"## Correzioni\n- **Nome del file scaricato**: GitHub non accetta spazi nei nomi degli allegati, quindi `Itaca Lite.html` scaricato da questa pagina diventava `Itaca.Lite.html` e non sostituiva il file che usi. Ora il file è dentro uno ZIP che conserva il nome giusto (#3)."},{"version":"1.23.0","date":"2026-11-21","notes":"## Novità\n- **Segnalazioni**: il pulsante con il fumetto nella barra in basso apre una finestra per segnalare un problema, proporre una funzionalità o fare una domanda. **Invia** apre su GitHub la segnalazione già compilata: basta premere **Create** (serve un account GitHub gratuito). Versione e browser si possono includere o no; nomi di cartelle e documenti non vengono mai inviati.\n- **Le mie segnalazioni**: l'elenco di quelle inviate, con la versione di Itaca da cui sono partite e lo stato ben visibile: *Da confermare*, *Ricevuta*, *In lavorazione*, *Risolta nella X.Y.Z*, *Non prevista*, *Doppione*. Quando uno stato cambia compaiono un pallino e l'etichetta **Novità**; se la correzione è in una versione più nuova della tua, c'è il collegamento agli aggiornamenti."},{"version":"1.22.0","date":"2026-11-21","notes":"## Novità\n- **Aggiornamenti automatici**: Itaca controlla su GitHub se c'è una versione nuova, all'avvio (una volta, in background) oppure solo quando lo chiedi, da **Impostazioni › Aggiornamenti › Controlla ora**.\n- **Quando c'è una versione nuova** la pillola della versione diventa colorata con una freccia, compare un pallino sull'icona delle Impostazioni e in basso a destra un avviso con **Aggiorna** e **Novità**, che resta finché non lo chiudi con la ×.\n- **Aggiorna** (Chrome, Edge): Itaca scarica la nuova versione, la controlla, sostituisce il proprio file e si ricarica. Impostazioni, cartelle e schede restano. La prima volta, se la cartella aperta non è quella di Itaca, ti chiede di scegliere il file `Itaca Lite.html`.\n- **Torna alla versione precedente**: la versione sostituita resta salvata nel browser, in **Impostazioni › Aggiornamenti**.\n- **Safari e Firefox**: **Aggiorna** scarica il nuovo file e spiega come metterlo al posto di quello che usi."},{"version":"1.21.0","date":"2026-11-21","notes":"## Novità\n- **Documenti affiancati**: lo scorrimento orizzontale (trackpad, Maiusc + rotella) sfoglia i documenti anche con il puntatore sopra un documento; tabelle e blocchi di codice larghi scorrono prima da soli.\n- **Chiudere i documenti**: `Alt + W` (`⌥W` sul Mac) chiude il documento, la scheda o la colonna attiva; `Alt + Maiusc + W` (`⌥⇧W`) li chiude tutti. Anche l'ultimo documento si può chiudere. Nel menu ⋯: **Chiudi documento** e **Chiudi tutti**.\n\n## Correzioni\n- **Esporta PDF**: aprendo l'anteprima la barra laterale non si chiude più e i documenti affiancati non si spostano.\n- **Opzioni PDF**: il menu della data è sistemato e un clic fuori dalla finestra la chiude."},{"version":"1.20.0","date":"2026-11-21","notes":"## Novità\n- **Più documenti aperti**, in schede o affiancati (Impostazioni › Documenti)."},{"version":"1.19.0","date":"2026-11-21","notes":"## Novità\n- **Doppio clic** su un'immagine per modificarla; `Ctrl/⌘ + E` alterna Lettura e Modifica; zoom dell'anteprima delle immagini."},{"version":"1.18.0","date":"2026-11-21","notes":"## Novità\n- **Markdown mentre si scrive** in Modifica: `## `, `- `, `**grassetto**`, ` ``` `… diventano subito formattazione.\n- Suggerimenti per i collegamenti, chiusura automatica delle coppie, **notifiche** in alto al centro."},{"version":"1.17.0","date":"2026-11-21","notes":"## Novità\n- **Editor dei collegamenti** con suggerimenti di documenti e sezioni.\n- Rinomina dal percorso in basso, **documento iniziale** di ogni cartella, linea di separazione."},{"version":"1.16.0","date":"2026-11-20","notes":"## Novità\n- **Gestione dei file**: trascinamento (anche dal computer), Informazioni, Duplica, scorciatoie sulle righe.\n- Il **«+» rapido** apre un varco animato tra le righe."},{"version":"1.15.0","date":"2026-11-20","notes":"## Novità\n- **Pannelli trascinabili** (indice, Citato da, grafo) e ordinabili.\n- Dimensione del marchio, posizione della versione e **Ripristina predefinite**."},{"version":"1.14.0","date":"2026-11-20","notes":"## Novità\n- **Tutti i file** della cartella nell'elenco, con icone per tipo.\n- **Aggiornamento automatico** dell'elenco quando la cartella cambia.\n- **Glossario** (`Ctrl/⌘ + /`) e pulsante **Cartelle e file**."},{"version":"1.13.0","date":"2026-11-19","notes":"## Novità\n- **Marchio a colonna greca**, icona della scheda, versione accanto al nome e **icona di Itaca** da scaricare (PNG o ICO)."},{"version":"1.12.0","date":"2026-11-19","notes":"## Novità\n- **Loki il gatto o la barchetta** in pixel art in fondo al documento (Impostazioni › Aspetto › Animazione)."},{"version":"1.11.0","date":"2026-11-19","notes":"## Novità\n- **Caricamento** indicato per i documenti grandi, **nuove cartelle**, immagini allineate anche dopo il ridimensionamento."},{"version":"1.10.0","date":"2026-11-19","notes":"## Novità\n- **Impostazioni ridisegnate**, con la scheda **Pannelli**.\n- Il Markdown si apre solo in Modifica; cartelle e documenti più distinti nell'elenco."},{"version":"1.9.0","date":"2026-11-19","notes":"## Novità\n- **Grafo dei collegamenti** tra i documenti, nel riquadro e a schermo intero.\n- Il **PDF** resta chiaro anche con il tema scuro."},{"version":"1.8.0","date":"2026-11-19","notes":"## Novità\n- **Barra laterale anche a destra**; `Ctrl/⌘ + Maiusc + B` la mostra o nasconde.\n- Scheda **Scorciatoie** e menu a tendina con i colori del tema."},{"version":"1.7.0","date":"2026-11-19","notes":"## Novità\n- **Indice e Citato da** si possono spegnere e mettere in uno dei quattro angoli.\n- Un clic su un'immagine in Modifica apre l'editor delle immagini."},{"version":"1.6.0","date":"2026-11-19","notes":"## Novità\n- **Nuovo documento** con la scelta della cartella e **«+» tra le righe** dell'elenco.\n- **Modifica dei collegamenti**, **cartelle salvate**, **copia del percorso** e **allegati di ogni tipo**."},{"version":"1.5.0","date":"2026-11-18","notes":"## Novità\n- **Barra del documento** con Lettura, Modifica e Markdown.\n- **Ricerca in tutti i documenti** con sezione e numero di occorrenze; clic ripetuto = occorrenza successiva.\n- **Modifiche non salvate**: Salva, Non salvare o Annulla."},{"version":"1.4.0","date":"2026-11-18","notes":"## Novità\n- **Indice e «Citato da» accanto al documento**, con il titolo in cui ti trovi evidenziato.\n- **Modifica condivisa**: se un'altra persona sta modificando lo stesso documento, Itaca lo dice e lo apre in sola lettura."},{"version":"1.3.0","date":"2026-11-18","notes":"## Novità\n- **Editor delle immagini rinnovato**: penna, evidenziatore, gomma, linee, frecce, forme, testo, ritaglio modificabile, rotazione, zoom e nuovo nome del file."},{"version":"1.2.0","date":"2026-11-18","notes":"## Novità\n- **Impostazioni a schede**: carattere e larghezza del documento, come aprire i documenti, salvataggio automatico, conferma prima di eliminare, aggiornamento dei collegamenti, opzioni del PDF."},{"version":"1.1.0","date":"2026-11-18","notes":"## Novità\n- **Un solo permesso** per leggere e scrivere la cartella.\n- **Impostazioni** (`Ctrl/⌘ + ,`): colori Laguna, Salvia, Terracotta e Indaco, tema chiaro, scuro o automatico, dimensione del testo."},{"version":"1.0.0","date":"2026-11-18","notes":"## Novità\n- **Prima versione**: editor Markdown in un unico file da aprire nel browser, con la cartella dei documenti, Lettura e Modifica, ricerca ed esportazione PDF."}]</script>
+<script type="application/json" id="itacaTours">{
+ "2.0.0": {
+  "steps": [
+   {
+    "scene": "cover",
+    "title": "Benvenuto in Itaca 2.0",
+    "text": "Un traguardo, con un volto nuovo: la **galea** è il logo, e all’apertura ti accoglie una **pagina di benvenuto** con le tue cartelle. Ecco le novità più belle, in un minuto."
+   },
+   {
+    "scene": "dashboard",
+    "title": "La panoramica della cartella",
+    "text": "**Calendario**, **cose da fare**, **timer**, **orologi**, **radio** e **siti** in riquadri che sposti, allarghi e nascondi come vuoi. Ci vai, e torni ai documenti, con [[{alt} P]]."
+   },
+   {
+    "scene": "deadline",
+    "title": "Scadenze e conto alla rovescia",
+    "text": "Dai una **data di scadenza** a un documento: Itaca te la ricorda nell’elenco dei file e nel calendario. Nella barra in basso, i giorni che mancano ai **tuoi eventi**."
+   },
+   {
+    "scene": "media",
+    "title": "Appunti a tempo e memo vocali",
+    "text": "Sotto un video o un audio scrivi **appunti legati al minuto**: un clic e ci torni. Mentre scrivi puoi anche **registrare un memo vocale**, che resta nel documento."
+   },
+   {
+    "scene": "convert",
+    "title": "Da Word e PDF a Markdown",
+    "text": "Un documento **Word** o **PDF** diventa un documento di Itaca, con titoli, elenchi, tabelle e immagini. Dal menu ⋯ del file scegli **Converti in Markdown**."
+   },
+   {
+    "scene": "present",
+    "title": "Presenta i tuoi documenti",
+    "text": "[[{mod} Invio]] trasforma il documento in **diapositive a schermo intero**, divise da sole per titoli. C’è anche il puntatore laser."
+   },
+   {
+    "scene": "safe",
+    "title": "Più al sicuro",
+    "text": "Quello che elimini va nel **cestino** e si recupera per 30 giorni. Le **password** si vedono a puntini. Prima di salvare Itaca controlla che nessuno abbia cambiato il file, e le **cartelle di rete** si aprono molto prima."
+   },
+   {
+    "scene": "chips",
+    "title": "E molto altro",
+    "text": "Tante piccole cose per lavorare meglio, ogni giorno. Tutti i dettagli sono nelle **Novità**.",
+    "chips": [
+     "Confronto affiancato",
+     "Ricerca nelle Impostazioni",
+     "Barra laterale più larga",
+     "Volume e brano in onda della radio",
+     "Quadranti dell’orologio",
+     "Controllo ortografico",
+     "Impostazioni su un altro PC",
+     "Blocchi da spostare e annidare",
+     "Barra in basso da riordinare",
+     "Preferiti anche da fuori cartella",
+     "Allegati con nomi leggibili"
+    ]
+   }
+  ]
+ }
+}</script>
 <script>
 /**
  * marked - a markdown parser
@@ -12353,7 +12652,7 @@ function radioClick(station) {
 }
 
 async function playRadio(station, context = {}) {
-  if (!station?.uuid) return;
+  if (!station?.uuid || panicOn()) return;
   const key = 'radio:' + station.uuid;
   if (isNowPlaying(key)) {
     toggleItacaAudio();
@@ -15937,7 +16236,9 @@ function showVisual(markdown) {
 function mdText(text) {
   // Anche i segni delle estensioni (==evidenziato==, ++tasti++, $formule$, ^apice^, {++revisioni++},
   // :emoji:): scritti come testo devono restare testo alla riapertura.
-  return text.replace(/([\\`*_[\]<>~#^])/g, '\\$1')
+  // La barra rovesciata si raddoppia solo dove servirebbe da escape (prima di un segno o a fine riga):
+  // D:\IAUU\IAUU_HMI resta così, invece di D:\\IAUU\\IAUU\_HMI che somigliava a un percorso \\server.
+  return text.replace(/\\(?=[!-\/:-@[-`{-~]|\n|$)|[`*_[\]<>~#^]/g, '\\$&')
     .replace(/&(?=#?\w+;)/g, '\\&')
     .replace(/==(?=[^\s=])/g, '\\=\\=')
     .replace(/\+\+(?=[\w"'])/g, '\\+\\+')
@@ -19732,8 +20033,10 @@ function storeSetting(key, value) {
 function applyAppearance() {
   applySpellcheck();
   applySecretsState();
-  if (preferredPalette === 'laguna') delete document.documentElement.dataset.palette;
-  else document.documentElement.dataset.palette = preferredPalette;
+  // In modalità discreta il tema Natale lascia il posto a quello predefinito (la scelta resta salvata).
+  const palette = panicOn() && preferredPalette === 'natale' ? 'laguna' : preferredPalette;
+  if (palette === 'laguna') delete document.documentElement.dataset.palette;
+  else document.documentElement.dataset.palette = palette;
   applyTheme();
   updateSidebarSnow();
   document.documentElement.style.setProperty('--text-scale', textScale / 100);
@@ -20110,7 +20413,7 @@ $('settingsReset').onclick = async () => {
   pdfOptions = { title: true, date: 'none', path: false, pageNumbers: true, tags: false, secrets: true };
   applyTheme();
   applyAppearance();
-  setCritters(settings.critters, settings.crittersSize);
+  setCritters(crittersMode(), settings.crittersSize);
   syncCrittersSize();
   applyAudioPlayerSetting();
   applyRadioSetting();
@@ -20804,7 +21107,7 @@ function applyXmasCritters(palette) {
   if (!changed) return;
   storeSettings();
   settingsForm.critters.value = settings.critters;
-  setCritters(settings.critters, settings.crittersSize);
+  setCritters(crittersMode(), settings.crittersSize);
   syncCrittersSize();
 }
 
@@ -20841,7 +21144,7 @@ settingsForm.addEventListener('change', event => {
     if (name === 'showSimilar') queueSimilarDocs();
     if (name === 'critters') storeSetting(xmasCrittersKey, null); // scelta a mano: niente ritorno automatico
     if (name === 'critters' || name === 'crittersSize') {
-      setCritters(settings.critters, settings.crittersSize);
+      setCritters(crittersMode(), settings.crittersSize);
       syncCrittersSize();
     }
     if (name === 'quickInsert' && !settings.quickInsert) closeTreeWarp(false);
@@ -21272,7 +21575,7 @@ function setupCritters(mode, size = 'normal') {
   apply();
   return (value, nextSize = size) => { if (value !== mode || nextSize !== size) { mode = value; size = nextSize; apply(); } };
 }
-const setCritters = setupCritters(settings.critters, settings.crittersSize);
+const setCritters = setupCritters(crittersMode(), settings.crittersSize);
 
 const dock = document.querySelector('.dock');
 new ResizeObserver(() => {
@@ -21294,7 +21597,7 @@ if (/Mac/i.test(navigator.platform)) $('searchKey').textContent = '⌘ K';
 // ── Scorciatoie da tastiera (Impostazioni › Scorciatoie, sola consultazione) ──
 const macKeys = /Mac|iPhone|iPad/i.test(navigator.platform);
 const shortcutKeyNames = macKeys
-  ? { Mod: '⌘', Shift: '⇧', Alt: '⌥', Enter: '↩', Esc: 'Esc', Space: 'Spazio', Backspace: '⌫', Delete: '⌦' }
+  ? { Mod: '⌘', Ctrl: '⌃', Shift: '⇧', Alt: '⌥', Enter: '↩', Esc: 'Esc', Space: 'Spazio', Backspace: '⌫', Delete: '⌦' }
   : { Mod: 'Ctrl', Shift: 'Maiusc', Alt: 'Alt', Enter: 'Invio', Esc: 'Esc', Space: 'Spazio', Backspace: 'Backspace', Delete: 'Canc' };
 const closeTabKey = macKeys ? '⌥W' : 'Alt+W';
 const shortcutGroups = [
@@ -21303,7 +21606,7 @@ const shortcutGroups = [
     ['Mostra o nascondi la barra laterale', 'Mod Shift B'],
     ['Vai all’elenco dei file', 'Mod Shift E'],
     ['Apri le Impostazioni', 'Mod ,'],
-    ['Cerca nelle Impostazioni (con le Impostazioni aperte)', 'Mod F'],
+    ['Cerca nelle Impostazioni o nel Glossario (con la finestra aperta)', 'Mod F'],
     ['Allarga o stringi la barra laterale (trascina il bordo)', 'trascina'],
     ['Apri il Glossario', 'Mod /'],
     ['Salva il documento', 'Mod S'],
@@ -21311,6 +21614,7 @@ const shortcutGroups = [
     ['Panoramica della cartella / di nuovo per tornare ai documenti', 'Alt P'],
     ['Presenta il documento (a schermo intero, una sezione alla volta)', 'Mod Enter'],
     ['Mostra o nascondi le password (Lettura e presentazione)', 'Alt O'],
+    ['Modalità discreta: nasconde animazioni e radio (Panic Key)', 'Ctrl Shift H'],
     ['Chiudi il documento (la scheda o la colonna attiva)', 'Alt W'],
     ['Chiudi tutti i documenti', 'Alt Shift W'],
     ['Cambia l’ordine di schede e colonne (scheda o dorso)', 'trascina'],
@@ -21329,7 +21633,6 @@ const shortcutGroups = [
   ]],
   ['Documento', [
     ['Trova nel documento (di nuovo per chiudere)', 'Mod F'],
-    ['Trova e sostituisci (di nuovo per chiudere)', 'Mod H'],
     ['Risultato successivo / precedente', 'Enter|Shift Enter'],
     ['Apri un collegamento in Modifica', 'Mod clic'],
     ['Video a schermo intero con gli appunti', 'doppioclic'],
@@ -21626,6 +21929,116 @@ glossaryTabs.addEventListener('keydown', event => {
   event.preventDefault();
   showGlossaryTab(tabs[(index + step + tabs.length) % tabs.length], true);
 });
+// ── Ricerca nel Glossario ──
+// Come quella delle Impostazioni: filtra insieme scorciatoie (riga = descrizione + tasti),
+// voci di Markdown e di Material (titolo, spiegazione, esempio), con il nome della scheda e
+// del gruppo. Tutte le parole devono esserci; i gruppi vuoti spariscono.
+const glossarySearch = $('glossarySearch');
+const glossaryBody = glossaryDialog.querySelector('.settings-body');
+const glossarySearchStatus = $('glossarySearchStatus');
+function runGlossarySearch() {
+  const terms = [...new Set(foldSearch(glossarySearch.value.trim()).split(/\s+/).filter(Boolean))];
+  const searching = terms.length > 0;
+  const wasSearching = glossaryDialog.classList.contains('searching');
+  glossaryDialog.classList.toggle('searching', searching);
+  for (const element of glossaryBody.querySelectorAll('.search-miss, .search-first')) element.classList.remove('search-miss', 'search-first');
+  for (const count of glossaryTabs.querySelectorAll('.search-count')) count.remove();
+  for (const tab of glossaryTabs.querySelectorAll('[role=tab]')) tab.classList.remove('search-none');
+  if (!searching) {
+    highlightSettingsTerms([], []);
+    glossarySearchStatus.hidden = true;
+    if (wasSearching) showGlossaryTab(glossaryTabs.querySelector('[aria-selected=true]'));
+    return;
+  }
+  const matches = text => terms.every(term => text.includes(term));
+  const shown = [];
+  let total = 0;
+  for (const panel of glossaryBody.querySelectorAll('[role=tabpanel]')) {
+    const tab = glossaryTabs.querySelector(`[aria-controls="${panel.id}"]`);
+    const context = foldSearch(tab.textContent);
+    let hits = 0;
+    for (const intro of panel.querySelectorAll('.gl-intro')) intro.classList.add('search-miss');
+    // Scorciatoie: coppie dt/dd dentro ogni gruppo.
+    for (const group of panel.querySelectorAll('.shortcut-group')) {
+      const heading = foldSearch(group.querySelector('h3')?.textContent || '');
+      let groupHits = 0;
+      for (const dt of group.querySelectorAll('dt')) {
+        const dd = dt.nextElementSibling;
+        const ok = matches(context + ' ' + heading + ' ' + foldSearch(dt.textContent + ' ' + (dd?.textContent || '')));
+        dt.classList.toggle('search-miss', !ok);
+        dd?.classList.toggle('search-miss', !ok);
+        if (!ok) continue;
+        if (!groupHits) { dt.classList.add('search-first'); dd?.classList.add('search-first'); }
+        groupHits++;
+        shown.push(dt, dd);
+      }
+      group.classList.toggle('search-miss', !groupHits);
+      hits += groupHits;
+    }
+    // Markdown e Material: voci .gl-item sotto titoli h4.
+    let heading = null, headingHits = 0;
+    const closeHeading = () => { if (heading) heading.classList.toggle('search-miss', !headingHits); };
+    for (const element of panel.querySelectorAll('h4, .gl-item')) {
+      if (element.matches('h4')) { closeHeading(); heading = element; headingHits = 0; continue; }
+      const ok = matches(context + ' ' + foldSearch((heading?.textContent || '') + ' ' + element.textContent));
+      element.classList.toggle('search-miss', !ok);
+      if (ok) { headingHits++; hits++; shown.push(element); }
+    }
+    closeHeading();
+    panel.hidden = !hits;
+    tab.classList.toggle('search-none', !hits);
+    if (hits) {
+      const count = document.createElement('span');
+      count.className = 'search-count';
+      count.textContent = hits;
+      count.setAttribute('aria-label', hits === 1 ? '1 risultato' : `${hits} risultati`);
+      tab.append(count);
+    }
+    total += hits;
+  }
+  glossarySearchStatus.hidden = false;
+  glossarySearchStatus.classList.toggle('empty', !total);
+  glossarySearchStatus.textContent = total
+    ? (total === 1 ? '1 voce trovata' : `${total} voci trovate`)
+    : `Niente nel glossario per «${glossarySearch.value.trim()}»`;
+  highlightSettingsTerms(shown.filter(Boolean), terms);
+  if (!wasSearching) glossaryBody.scrollTop = 0;
+}
+glossarySearch.addEventListener('input', runGlossarySearch);
+glossarySearch.addEventListener('keydown', event => {
+  if (event.key === 'Enter') event.preventDefault();   // il modulo è method=dialog
+  else if (event.key === 'Escape' && glossarySearch.value) {
+    event.preventDefault();
+    event.stopPropagation();
+    glossarySearch.value = '';
+    runGlossarySearch();
+  }
+});
+$('glossarySearchClear').addEventListener('click', () => {
+  glossarySearch.value = '';
+  runGlossarySearch();
+  glossarySearch.focus();
+});
+// Durante la ricerca un clic su una scheda la apre e svuota la ricerca.
+glossaryTabs.addEventListener('click', event => {
+  const tab = event.target.closest('[role=tab]');
+  if (!tab || !glossaryDialog.classList.contains('searching')) return;
+  glossarySearch.value = '';
+  runGlossarySearch();
+  showGlossaryTab(tab);
+});
+glossaryDialog.addEventListener('keydown', event => {
+  if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'f') {
+    event.preventDefault();
+    glossarySearch.focus();
+    glossarySearch.select();
+  }
+});
+glossaryDialog.addEventListener('close', () => {
+  if (!glossarySearch.value) return;
+  glossarySearch.value = '';
+  runGlossarySearch();
+});
 function openGlossary() {
   if (document.querySelector('dialog[open]')) return;
   glossaryDialog.showModal();
@@ -21760,6 +22173,7 @@ function releaseBlock(release, label = release.version) {
   const date = releaseDate(release.date);
   if (date) header.append(Object.assign(document.createElement('small'), { textContent: date }));
   section.append(header, releaseNotes(release).element.cloneNode(true));
+  if (itacaTours[release.version]?.steps?.length) section.append(tourButton(release.version));
   if (release.available) section.append(installButton(release));
   return section;
 }
@@ -22017,10 +22431,13 @@ $('whatsNewVersions').addEventListener('keydown', event => {
 });
 
 // version: la serie da mostrare; 'since' = tutte quelle nuove dopo un aggiornamento.
-function openWhatsNew(version = '') {
+// from: 'settings' = aperte dalle Impostazioni (pulsante «‹ Impostazioni» per tornarci).
+function openWhatsNew(version = '', from = '') {
   const open = document.querySelector('dialog[open]');
-  if (open === settingsDialog) settingsDialog.close();
+  if (open === settingsDialog) { settingsDialog.close(); from = 'settings'; }
   else if (open) return;
+  whatsNewState.from = from;
+  $('whatsNewBack').hidden = from !== 'settings';
   hideWhatsNewNotice();
   const fresh = whatsNewReleases().filter(releaseIsFresh).length;
   whatsNewState.query = '';
@@ -22036,18 +22453,287 @@ function hideWhatsNewNotice() {
   if (notice.matches(':popover-open')) notice.hidePopover();
 }
 closeOnBackdrop(whatsNewDialog);
+// Riapre le Impostazioni su Aggiornamenti, con la riga da cui si era partiti in vista.
+function returnToSettings(rowId) {
+  openSettings('updates');
+  requestAnimationFrame(() => $(rowId)?.scrollIntoView({ block: 'center' }));
+}
+$('whatsNewBack').onclick = () => {
+  whatsNewDialog.close();
+  returnToSettings('whatsNewOpen');
+};
 $('whatsNewOpen').onclick = () => openWhatsNew();
 $('whatsNewNoticeOpen').onclick = () => openWhatsNew('since');
 $('whatsNewNoticeClose').onclick = hideWhatsNewNotice;
+// ── Tour delle novità ─────────────────────────────────────────────────────────
+// Per le versioni importanti, poche schede illustrate con le novità principali, dette in
+// breve (i dettagli restano nelle Novità). Testi in #itacaTours: {versione: {steps: [{scene,
+// title, text, chips?}]}}. Per una versione futura basta aggiungere una voce: le scene
+// (tourScenes) si riusano; quelle nuove si aggiungono qui. Niente «Provalo» (scelta dell'utente:
+// chi esce a provare la funzione non torna più al tour).
+// Compare una volta dopo l'aggiornamento (al posto dell'avviso Novità), poi da Impostazioni ›
+// Aggiornamenti e dalle Novità. localStorage itaca-tours-seen = versioni già viste.
+const toursSeenKey = 'itaca-tours-seen';
+let itacaTours = {};
+try { itacaTours = JSON.parse($('itacaTours')?.textContent || '{}'); } catch {}
+var tourPending = '';   // tour da mostrare dopo l'aggiornamento (dopo la pagina di benvenuto)
+const tourState = { version: '', step: 0, auto: false };
+
+function tourVersions() {
+  return Object.keys(itacaTours).filter(version => versionParts(version) && itacaTours[version]?.steps?.length)
+    .sort((a, b) => newerVersion(a, b) ? -1 : newerVersion(b, a) ? 1 : 0);
+}
+function latestTour() { return tourVersions()[0] || ''; }
+function tourSeries(version) { return version.split('.').slice(0, 2).join('.'); }
+function toursSeen() {
+  try { const list = JSON.parse(localStorageValue(toursSeenKey) || '[]'); return Array.isArray(list) ? list : []; } catch { return []; }
+}
+// Dopo un aggiornamento: il tour più recente uscito dopo la versione usata prima.
+function pendingTour(previous) {
+  const version = latestTour();
+  return version && newerVersion(version, previous) && !toursSeen().includes(version) ? version : '';
+}
+function markTourSeen(version) {
+  const list = toursSeen().filter(item => item !== version);
+  list.push(version);
+  storeSetting(toursSeenKey, JSON.stringify(list.slice(-20)));
+}
+
+// Testo delle schede: **grassetto**, [[tasti]], {mod} = ⌘ o Ctrl, {alt} = ⌥ o Alt.
+function tourText(text) {
+  return escapeHtml(text || '')
+    .replace(/\{mod\}/g, macKeys ? '⌘' : 'Ctrl').replace(/\{alt\}/g, altKeyLabel())
+    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    .replace(/\[\[(.+?)\]\]/g, (all, keys) => keys.split(' ').map(key => '<kbd>' + key + '</kbd>').join(' '));
+}
+
+// Illustrazioni: piccole finestre disegnate con i colori del tema (seguono tavolozza e tema
+// scuro, niente immagini nel file). Ogni funzione restituisce l'HTML della scena.
+const tourLine = (width, kind = '') => '<i class="ts-line' + (kind ? ' ' + kind : '') + '" style="width:' + width + '"></i>';
+const tourScenes = {
+  cover: () => '<span class="ts-badge">' + escapeHtml(tourSeries(tourState.version)) + '</span>',
+  dashboard: () => {
+    const widget = (i, hue, title, body) => '<section class="ts-w ts-pop" style="--i:' + i + ';--h:' + hue + '"><header><i></i>' + title + '</header>' + body + '</section>';
+    const days = Array.from({ length: 28 }, (_, d) => '<i' + (d === 17 ? ' class="today"' : d === 20 || d === 9 ? ' class="due"' : d === 24 ? ' class="off"' : '') + '></i>').join('');
+    return '<div class="ts-dash">' +
+      widget(0, 205, 'Calendario', '<div class="ts-cal">' + days + '</div>') +
+      widget(1, 150, 'Da fare', '<div class="ts-todo"><div class="done"><b></b>' + tourLine('80%') + '</div><div><b></b>' + tourLine('62%') + '</div><div><b></b>' + tourLine('72%') + '</div></div>') +
+      widget(2, 10, 'Timer', '<svg class="ts-ring" viewBox="0 0 64 64"><circle class="track" cx="32" cy="32" r="28"/><circle class="run" cx="32" cy="32" r="28"/><text x="32" y="37">25:00</text></svg>') +
+      widget(3, 40, 'Orologio', '<svg class="ts-clock" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><line class="h" x1="32" y1="32" x2="32" y2="17"/><line class="m" x1="32" y1="32" x2="32" y2="10"/><line class="s" x1="32" y1="36" x2="32" y2="8"/></svg>') +
+      widget(4, 320, 'Radio', '<div class="ts-radio"><b></b><div><span class="ts-live">LIVE</span>' + tourLine('80%') + '</div><div class="ts-eq">' + Array.from({ length: 9 }, (_, i) => '<i style="--i:' + i + '"></i>').join('') + '</div></div>') +
+      widget(5, 265, 'Siti', '<div class="ts-sites">' + [['G', 215], ['W', 30], ['M', 140], ['Y', 0], ['N', 275], ['D', 190], ['T', 340], ['+', 210]].map(([letter, hue]) => '<i style="--h:' + hue + '">' + letter + '</i>').join('') + '</div>') +
+      '</div><span class="ts-key"><kbd>' + altKeyLabel() + '</kbd><kbd>P</kbd></span>';
+  },
+  deadline: () => '<div class="ts-win ts-side ts-pop">' + tourLine('55%', 'strong') +
+      '<div class="ts-due-box"><b>In scadenza</b><div class="ts-row"><i></i>' + tourLine('85%') + '<small class="late">ieri</small></div><div class="ts-row"><i></i>' + tourLine('70%') + '<small class="soon">3 g</small></div></div>' +
+      ['78%', '64%', '84%', '58%'].map(width => '<div class="ts-row"><i></i>' + tourLine(width) + '<span></span></div>').join('') + '</div>' +
+    '<div class="ts-win ts-doc ts-pop" style="--i:2"><div class="chips"><span class="ts-pill state">● Da revisionare</span><span class="ts-pill due">⏱ Scade tra 3 giorni</span></div>' +
+      tourLine('70%', 'strong') + tourLine('94%') + tourLine('88%') + tourLine('60%') + '</div>' +
+    '<span class="ts-event ts-pop" style="--i:5"><span>🏖️</span>Ferie<b>12</b></span>',
+  media: () => '<div class="ts-win ts-video ts-pop"><div class="ts-screen"></div>' +
+      '<div class="ts-track"><i style="left:3%"></i><i style="left:36%"></i><i style="left:69%"></i></div>' +
+      '<div class="ts-notes">' + [['0:12', '72%', 0], ['0:48', '58%', 3], ['1:30', '80%', 6]].map(([time, width, at]) => '<div style="--at:' + at + '"><b>' + time + '</b>' + tourLine(width) + '</div>').join('') + '</div></div>' +
+    '<div class="ts-win ts-memo ts-pop" style="--i:3"><header><i></i>Memo vocale<small>0:07</small></header><div class="ts-wave">' +
+      Array.from({ length: 18 }, (_, i) => '<i style="--i:' + i + '"></i>').join('') + '</div></div>',
+  convert: () => '<div class="ts-win ts-file word"><b>W</b><small>Relazione.docx</small></div>' +
+    '<div class="ts-win ts-file pdf"><b>PDF</b><small>Manuale.pdf</small></div>' +
+    '<div class="ts-flow">' + [0, 1, 2, 3].map(i => '<i style="--i:' + i + '"></i>').join('') + '</div>' +
+    '<div class="ts-win ts-md"><div class="hd" style="--i:0"><b>#</b>' + tourLine('70%', 'strong') + '</div>' +
+      '<div class="li" style="--i:1">' + tourLine('86%') + '</div><div class="li" style="--i:2">' + tourLine('66%') + '</div>' +
+      '<div class="tb" style="--i:3">' + '<i></i>'.repeat(9) + '</div><div class="im" style="--i:4"></div>' + tourLine('80%') + '</div>',
+  present: () => '<div class="ts-win ts-screen2 ts-pop">' +
+      '<div class="ts-slide">' + tourLine('62%', 'strong') + ['74%', '58%', '68%'].map(width => '<div class="li">' + tourLine(width) + '</div>').join('') + '</div>' +
+      '<div class="ts-slide two">' + tourLine('48%', 'strong') + '<div class="im"></div>' + tourLine('70%') + '</div>' +
+      '<i class="ts-laser"></i><i class="ts-progress"></i></div>' +
+    '<span class="ts-key"><kbd>' + (macKeys ? '⌘' : 'Ctrl') + '</kbd><kbd>Invio</kbd></span>',
+  safe: () => '<div class="ts-safe-grid">' +
+      '<div class="ts-card ts-pop"><div class="ts-bin"><i class="paper"></i><i class="lid"></i><i class="can"></i></div><small>Cestino per 30 giorni</small></div>' +
+      '<div class="ts-card ts-pop" style="--i:1"><div class="ts-secret"><span class="ts-lock"></span><code>••••••••</code></div><small>Password oscurate</small></div>' +
+      '<div class="ts-card ts-pop" style="--i:2"><span class="ts-shield"></span><small>Salvataggi controllati</small></div></div>',
+  chips: step => '<div class="ts-chip-cloud">' + (step.chips || []).map((chip, i) => '<span style="--i:' + i + '">' + escapeHtml(chip) + '</span>').join('') + '</div>',
+};
+
+function tourDialog() {
+  let dialog = $('tour');
+  if (dialog) return dialog;
+  dialog = document.createElement('dialog');
+  dialog.id = 'tour';
+  dialog.setAttribute('aria-labelledby', 'tourTitle');
+  dialog.innerHTML = '<div class="tour-stage"><span class="tour-kicker"></span>' +
+    '<button type="button" class="tour-close" aria-label="Chiudi il tour" title="Chiudi (Esc)"><i class="icon i-close" aria-hidden="true"></i></button></div>' +
+    '<div class="tour-copy" aria-live="polite"></div>' +
+    '<div class="tour-foot"><div class="tour-dots" role="tablist" aria-label="Schede del tour"></div>' +
+    '<button type="button" class="outline tour-back">Indietro</button>' +
+    '<button type="button" class="primary tour-next"></button></div>';
+  document.body.append(dialog);
+  dialog.querySelector('.tour-close').onclick = () => dialog.close();
+  dialog.querySelector('.tour-back').onclick = () => showTourStep(tourState.step - 1);
+  dialog.querySelector('.tour-next').onclick = () => {
+    if (tourState.step < tourSteps().length - 1) showTourStep(tourState.step + 1);
+    else dialog.close();
+  };
+  dialog.addEventListener('keydown', event => {
+    if (event.target.closest('.tour-dots') && /^(ArrowLeft|ArrowRight)$/.test(event.key)) {
+      showTourStep(tourState.step + (event.key === 'ArrowRight' ? 1 : -1));
+      dialog.querySelector('.tour-dots [aria-current]')?.focus();
+      event.preventDefault();
+    } else if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      if (event.target.matches('input, textarea')) return;
+      showTourStep(tourState.step + (event.key === 'ArrowRight' ? 1 : -1));
+      event.preventDefault();
+    }
+  });
+  // Trascinare la scena a destra o a sinistra cambia scheda (anche col dito).
+  const stage = dialog.querySelector('.tour-stage');
+  let swipe = null;
+  stage.addEventListener('pointerdown', event => { if (!event.target.closest('button')) swipe = { x: event.clientX, y: event.clientY }; });
+  stage.addEventListener('pointerup', event => {
+    if (!swipe) return;
+    const dx = event.clientX - swipe.x, dy = event.clientY - swipe.y;
+    swipe = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) showTourStep(tourState.step + (dx < 0 ? 1 : -1));
+  });
+  new ResizeObserver(() => {
+    stage.style.setProperty('--ts-zoom', Math.min(1, stage.clientWidth / 580, stage.clientHeight / 280).toFixed(3));
+  }).observe(stage);
+  dialog.addEventListener('close', () => {
+    const stageScene = stage.querySelector('.ts-scene');
+    stageScene?.remove();
+    markTourSeen(tourState.version);
+    if (tourState.auto) hideWhatsNewNotice();
+    tourState.auto = false;
+    if (tourPending === tourState.version) tourPending = '';
+    const from = tourState.from;
+    tourState.from = '';
+    setTimeout(() => {
+      if (from === 'settings') returnToSettings('tourCard');
+      else if (from === 'whatsnew') openWhatsNew(tourState.version, whatsNewState.from);
+    });
+  });
+  return dialog;
+}
+function tourSteps() { return itacaTours[tourState.version]?.steps || []; }
+
+function showTourStep(index) {
+  const dialog = tourDialog();
+  const steps = tourSteps();
+  if (!steps.length) return;
+  index = Math.max(0, Math.min(steps.length - 1, index));
+  const direction = index >= tourState.step ? 1 : -1;
+  const same = index === tourState.step && dialog.querySelector('.ts-scene:not(.leaving)');
+  tourState.step = index;
+  const step = steps[index];
+  const stage = dialog.querySelector('.tour-stage');
+  stage.style.setProperty('--ts-dir', direction);
+  if (!same) {
+    for (const old of stage.querySelectorAll('.ts-scene')) {
+      old.classList.add('leaving');
+      setTimeout(() => old.remove(), 230);
+    }
+    const scene = document.createElement('div');
+    scene.className = 'ts-scene ts-' + step.scene;
+    scene.setAttribute('aria-hidden', 'true');
+    scene.innerHTML = (tourScenes[step.scene] || (() => ''))(step);
+    if (step.scene === 'cover') {
+      // La galea della testata (un solo disegno, stesse animazioni), con una folata.
+      const logo = itacaLogo.cloneNode(true);
+      logo.removeAttribute('id');
+      logo.classList.remove('brandmark', 'sailing', 'is-still', 'is-idle');
+      logo.classList.add('ts-logo');
+      scene.prepend(logo);
+      setTimeout(() => logo.classList.add('sailing'), 700);
+    }
+    stage.append(scene);
+  }
+  const series = tourSeries(tourState.version);
+  dialog.querySelector('.tour-kicker').innerHTML = '<b>' + escapeHtml(series) + '</b>Novità · ' + (index + 1) + ' di ' + steps.length;
+  const copy = dialog.querySelector('.tour-copy');
+  copy.innerHTML = '<h2 id="tourTitle">' + tourText(step.title) + '</h2><p>' + tourText(step.text) + '</p>';
+  const dots = dialog.querySelector('.tour-dots');
+  dots.replaceChildren(...steps.map((item, i) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.setAttribute('role', 'tab');
+    dot.setAttribute('aria-label', (i + 1) + '. ' + item.title);
+    dot.title = item.title;
+    dot.tabIndex = i === index ? 0 : -1;
+    if (i === index) dot.setAttribute('aria-current', 'step');
+    dot.onclick = () => showTourStep(i);
+    return dot;
+  }));
+  const back = dialog.querySelector('.tour-back');
+  back.hidden = index === 0;
+  const last = index === steps.length - 1;
+  dialog.querySelector('.tour-next').textContent = last ? 'Inizia' : index === 0 ? 'Cominciamo' : 'Avanti';
+}
+
+function openTour(version = latestTour(), auto = false) {
+  if (!itacaTours[version]?.steps?.length) return false;
+  const open = document.querySelector('dialog[open]');
+  if (open && open.id !== 'tour') {
+    if (open === settingsDialog || open === whatsNewDialog) open.close();
+    else return false;
+  }
+  // Aperto dalle Impostazioni o dalle Novità: chiudendo il tour si torna lì.
+  tourState.from = open === settingsDialog ? 'settings' : open === whatsNewDialog ? 'whatsnew' : '';
+  hideWhatsNewNoticePopover();
+  const dialog = tourDialog();
+  tourState.version = version;
+  tourState.step = -1;
+  tourState.auto = auto;
+  dialog.querySelectorAll('.ts-scene').forEach(scene => scene.remove());
+  if (!dialog.open) dialog.showModal();
+  showTourStep(0);
+  dialog.querySelector('.tour-next').focus({ preventScroll: true });
+  return true;
+}
+function hideWhatsNewNoticePopover() {
+  const notice = $('whatsNewNotice');
+  if (notice?.matches(':popover-open')) notice.hidePopover();
+}
+// Dopo l'aggiornamento: aspetta che non ci siano altre finestre aperte (al massimo un minuto).
+function startPendingTour(tries = 0) {
+  if (!tourPending || $('tour')?.open) return;
+  if (welcomeShowing()) return;   // ci pensa afterWelcome
+  if (document.querySelector('dialog[open]') || $('updateNotice').matches(':popover-open')) {
+    if (tries < 30) setTimeout(() => startPendingTour(tries + 1), 2000);
+    return;
+  }
+  openTour(tourPending, true);
+}
+
+// Impostazioni › Aggiornamenti e Novità: «Guarda il tour».
+{
+  const version = latestTour();
+  const card = $('tourCard');
+  if (card && version) {
+    card.hidden = false;
+    $('tourCardTitle').textContent = 'Tour della ' + tourSeries(version);
+    $('tourOpen').onclick = () => openTour(version);
+  }
+}
+function tourButton(version) {
+  const actions = document.createElement('div');
+  actions.className = 'update-actions';
+  const button = Object.assign(document.createElement('button'), { type: 'button', className: 'outline tour-link' });
+  button.innerHTML = '<i class="icon i-play" aria-hidden="true"></i>Guarda il tour della ' + escapeHtml(tourSeries(version));
+  button.onclick = () => openTour(version);
+  actions.append(button);
+  return actions;
+}
+
 {
   // Prima apertura: niente avviso (si ricorda solo la versione). Dopo un aggiornamento: avviso.
   const seen = localStorageValue(seenVersionKey);
   if (!versionParts(seen) || newerVersion(seen, APP_VERSION)) storeSetting(seenVersionKey, APP_VERSION);
   else if (newerVersion(APP_VERSION, seen)) {
     whatsNewSince = seen;
+    // Una versione con il suo tour: il tour al posto dell'avviso.
+    tourPending = pendingTour(seen);
     $('whatsNewNoticeTitle').textContent = 'Itaca è aggiornata alla ' + APP_VERSION;
     $('whatsNewNoticeText').textContent = 'Prima usavi la ' + seen + '. Guarda cosa è cambiato.';
     setTimeout(() => {
+      if (tourPending) return startPendingTour();
       if (localStorageValue(seenVersionKey) === seen && !$('updateNotice').matches(':popover-open') && !welcomeShowing()) $('whatsNewNotice').showPopover();
     }, 1500);
   }
@@ -23022,6 +23708,11 @@ function searchTextParts(container) {
       return;
     }
     if (node.nodeType === Node.ELEMENT_NODE && node.hasAttribute('data-code-chrome')) return;
+    // Password oscurata: stessa lunghezza, ma senza testo da trovare (risultati della ricerca nel documento).
+    if (secretConcealed(node)) {
+      add('•'.repeat(node.textContent.length));
+      return;
+    }
     const tag = node.tagName;
     if (tag === 'IMG') {
       add(' ');
@@ -23045,9 +23736,24 @@ function normalizedSearchText(text) {
 function indexMarkdown(markdown) {
   const [metadata, body] = frontSplit(markdown);
   const content = sanitize(parseDocumentMarkdown(body));
+  // Password (`x`{ .password }): il testo resta tra due segni per sapere dove sta; l'attributo esce
+  // dall'indice (cercando «password» non va trovato in ogni documento che ne ha una).
+  for (const code of content.querySelectorAll('code')) {
+    const next = code.nextSibling;
+    const attrs = next?.nodeType === Node.TEXT_NODE && /^\s*\{\s*:?\s*\.(?:password|segreto)\s*\}/.exec(next.data);
+    if (!attrs || !code.textContent) continue;
+    next.data = next.data.slice(attrs[0].length);
+    code.textContent = '\uE000' + code.textContent.replace(/[\uE000\uE001]/g, '') + '\uE001';
+  }
   const parts = searchTextParts(content).map(chunk => chunk.text);
   if (metadata) parts.push(' ', metadata.trimEnd().split(/\r?\n/).slice(1, -1).join(' '));
-  const text = normalizedSearchText(parts.join(''));
+  const secrets = [];
+  let text = '';
+  for (const piece of normalizedSearchText(parts.join('')).split(/(\uE000[^\uE001]*\uE001)/)) {
+    if (!piece.startsWith('\uE000')) { text += piece; continue; }
+    secrets.push([text.length, text.length + piece.length - 2]);
+    text += piece.slice(1, -1);
+  }
   const folded = foldSearch(text);
   // Posizione dei titoli, per indicare in quale sezione cade il risultato.
   const headings = [];
@@ -23059,7 +23765,7 @@ function indexMarkdown(markdown) {
     headings.push([at, title]);
     from = at + 1;
   }
-  return { text, folded, headings, tags: tagsFromFront(metadata), status: statusFromFront(metadata), deadline: deadlineFromFront(metadata), title: contentTitle(metadata, content) };
+  return { text, folded, secrets, headings, tags: tagsFromFront(metadata), status: statusFromFront(metadata), deadline: deadlineFromFront(metadata), title: contentTitle(metadata, content) };
 }
 
 let searchImage = null;
@@ -23304,6 +24010,21 @@ function getSearchContent(path) {
   return searchIndex.entries.get(path)?.content;
 }
 
+// Con le password oscurate la ricerca non le trova e gli spezzoni mostrano i puntini (stessa lunghezza:
+// le posizioni dei risultati restano giuste).
+var hiddenSearchContent = new WeakMap();
+function shownSearchContent(content) {
+  if (!content || !settings.hideSecrets || !content.secrets?.length) return content;
+  let hidden = hiddenSearchContent.get(content);
+  if (hidden) return hidden;
+  // «•» è un'unità sola come le posizioni delle stringhe: la lunghezza non cambia.
+  const mask = value => content.secrets.reduceRight((out, [from, to]) => out.slice(0, from) + '•'.repeat(to - from) + out.slice(to), value);
+  const text = mask(content.text);
+  hidden = { ...content, text, folded: content.folded.length === content.text.length ? mask(content.folded) : foldSearch(text) };
+  hiddenSearchContent.set(content, hidden);
+  return hidden;
+}
+
 function searchMatches(docs, terms, phrase = '', tagFilter = null, statusFilter = '', deadlineFilter = null) {
   const index = searchIndex;
   index.queue = docs.filter(path => {
@@ -23318,7 +24039,7 @@ function searchMatches(docs, terms, phrase = '', tagFilter = null, statusFilter 
   let pending = 0;
   let unreadable = 0;
   for (const path of docs) {
-    const content = getSearchContent(path);
+    const content = shownSearchContent(getSearchContent(path));
     if (hasWorkspaceFolder() && content === undefined) pending++;
     if (content === null) unreadable++;
     if (tagFilter && !documentHasTags(content, tagFilter)) continue;
@@ -23417,13 +24138,6 @@ function searchResultLabel(label, path, match, terms) {
   if (Number.isFinite(match.first)) {
     const { headings = [] } = match.content;
     let { text, folded } = match.content;
-    if (settings.hideSecrets && /\.(?:password|segreto)/.test(text)) {
-      const masked = maskSecretText(text);
-      if (masked !== text && folded.length === text.length) {
-        folded = [...folded].map((character, index) => masked[index] === '•' && text[index] !== '•' ? '•' : character).join('');
-        text = masked;
-      }
-    }
     const section = headings.filter(([at]) => at <= match.first).pop()?.[1];
     const details = [];
     if (section && foldSearch(section) !== foldSearch(path.split('/').pop().replace(/\.(md|markdown)$/i, '')) && foldSearch(section) !== foldSearch(title)) details.push('§ ' + section);
@@ -23462,7 +24176,7 @@ let searchIndexRevision = 0;
 let lastSearchRender = null;
 function searchRenderKey(query) {
   return { query, index: searchIndexRevision, limit: searchLimit, files, size: files.size, pending: folderAccessPending,
-    edits: dirty ? current + ':' + editRevision + ':' + version : '', root: hasWorkspaceFolder() || current, editing: editingEnabled, titles: settings.treeLabels };
+    edits: dirty ? current + ':' + editRevision + ':' + version : '', root: hasWorkspaceFolder() || current, editing: editingEnabled, titles: settings.treeLabels, secrets: settings.hideSecrets };
 }
 function sameSearchRender(a, b) {
   return Boolean(a && b) && Object.keys(a).every(key => a[key] === b[key]);
@@ -25410,7 +26124,9 @@ setTimeout(renderEventsChip);
 // itaca-statusbar-layout {inside, outside}; Ripristina le impostazioni lo rimette com'era.
 const statusLayoutKey = 'itaca-statusbar-layout';
 const statusMovable = ['radioButton', 'trashButton', 'feedbackButton', 'glossaryButton', 'settingsButton', 'timerChip', 'eventsButton', 'secretsToggle', 'themeToggle'];
-const statusDefaultLayout = { inside: ['radioButton', 'trashButton', 'feedbackButton', 'glossaryButton', 'settingsButton'], outside: ['timerChip', 'eventsButton', 'secretsToggle', 'themeToggle'] };
+// Da sinistra a destra (scelta dell'utente per la 2.0.0): nel cassetto password, cestino, segnalazioni,
+// glossario, radio, timer; fuori conto alla rovescia, impostazioni, tema.
+const statusDefaultLayout = { inside: ['secretsToggle', 'trashButton', 'feedbackButton', 'glossaryButton', 'radioButton', 'timerChip'], outside: ['eventsButton', 'settingsButton', 'themeToggle'] };
 var applyStatusLayout = () => {};
 $('trashButton')?.addEventListener('click', () => showTrash({ tab: 'trash', from: null }));
 (() => {
@@ -29482,8 +30198,9 @@ function qfCifra(wide) {
   // Largo: il quadrante a sinistra, il calendario a destra (senza ripetere il datario).
   return '<g transform="translate(12 8) scale(.85)">' + qfCifraDial(false) + '</g>' +
     '<path d="M246 52V168" class="qf-rule"/>' +
-    qfText('weekday', 268, 70, 'cf-weekday') + qfText('dayNumber', 263, 146, 'cf-day') +
-    qfText('monthYear', 268, 174, 'cf-month') + qfText('week', 268, 196, 'cf-meta');
+    // Blocco di testo centrato sul quadrante (centro a y 110, come la linea).
+    qfText('weekday', 268, 51, 'cf-weekday') + qfText('dayNumber', 263, 127, 'cf-day') +
+    qfText('monthYear', 268, 155, 'cf-month') + qfText('week', 268, 177, 'cf-meta');
 }
 
 // Orbita: tre anelli (12 ore, 60 minuti, 60 secondi) con un punto in testa.
@@ -30224,8 +30941,8 @@ function dashRadioWidget() {
   return {
     id: 'radio', title: 'Radio', icon: 'radio', size: 1, sizes: [1, 2], keepsInputs: true,
     desc: 'Cerca e ascolta le radio online, con le tue preferite a portata di clic',
-    unavailable: 'La radio è spenta (Impostazioni › Audio e radio)',
-    when: () => settings.radio !== false,
+    get unavailable() { return panicOn() ? 'Nascosta dalla modalità discreta' : 'La radio è spenta (Impostazioni › Audio e radio)'; },
+    when: () => settings.radio !== false && !panicOn(),
     mount(ctx) {
       ctx.s.tab = ['fav', 'recent', 'search'].includes(ctx.opt.tab) ? ctx.opt.tab : radioFavorites.length ? 'fav' : radioHistory.length ? 'recent' : 'search';
       ctx.s.limit = 0;
@@ -30564,6 +31281,8 @@ function dashSitesWidget() {
   return {
     id: 'sites', title: 'Siti', icon: 'link', size: 2, sizes: [1, 2, 4], keepsInputs: true,
     desc: 'I siti che apri ogni giorno, con la loro icona',
+    unavailable: 'Nascosto dalla modalità discreta',
+    when: () => !panicOn(),
     options: ctx => [
       dashOptChoice(ctx, 'look', 'Aspetto', [['tiles', 'Icone'], ['list', 'Elenco']], 'tiles'),
       dashOptSwitch(ctx, 'names', 'Nomi sotto le icone', true),
@@ -37615,6 +38334,9 @@ function applySecretsState() {
   const hidden = Boolean(settings.hideSecrets);
   document.documentElement.dataset.secrets = hidden ? 'hidden' : 'shown';
   for (const code of document.querySelectorAll('code[data-revealed]')) code.removeAttribute('data-revealed');
+  // I risultati della ricerca aperti si rifanno (con o senza puntini).
+  try { if ($('search')?.value.trim()) renderTree(); } catch {}
+  try { if (!$('findBar')?.hidden) refreshFind(); } catch {}
   const button = $('secretsToggle');
   if (!button) return;
   button.setAttribute('aria-pressed', String(hidden));
@@ -37636,12 +38358,6 @@ function obscureSecrets(container) {
     code.removeAttribute('data-revealed');
   }
 }
-// Spezzoni dei risultati della ricerca: stessa lunghezza (le posizioni restano giuste).
-function maskSecretText(text) {
-  // Nel testo dell'indice gli accenti gravi non ci sono più: resta «Pa$$w0rd{ .password }».
-  return text.replace(/(`+)([^`\n]+?)\1(\s*\{\s*:?\s*\.(?:password|segreto)\s*\})/g, (all, fence, body, attrs) => fence + '•'.repeat(body.length) + fence + attrs)
-    .replace(/[^\s`{}•]+(?=\{\s*:?\s*\.(?:password|segreto)\s*\})/g, body => '•'.repeat(body.length));
-}
 $('secretsToggle')?.addEventListener('click', () => toggleSecrets(true));
 window.addEventListener('keydown', event => {
   if (event.code !== 'KeyO' || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return;
@@ -37650,9 +38366,56 @@ window.addEventListener('keydown', event => {
   event.stopPropagation();
   toggleSecrets();
 }, true);
+// ── Modalità discreta (Panic Key) ──
+// Ctrl + Maiusc + H (Control anche sul Mac: ⌘ + Maiusc + H apre la pagina iniziale del browser;
+// Ctrl + Maiusc + H non è usata da Chrome né da Edge) nasconde subito ciò che al lavoro potrebbe
+// far storcere il naso: animazioni (Loki, barca, slitta, neve), tema Natale, radio (ferma, senza
+// pulsante né riquadro), audio e video in corso, riquadro Siti; le password tornano oscurate.
+// Resta attiva anche ricaricando (localStorage itaca-panic, letto già nell'<head>). Niente avvisi.
+const panicKey = 'itaca-panic';
+function panicOn() { return document.documentElement.dataset.panic === 'on'; }
+function crittersMode() { return panicOn() ? 'off' : settings.critters; }
+function setPanic(on) {
+  on = Boolean(on);
+  if (on === panicOn()) return;
+  if (on) document.documentElement.dataset.panic = 'on';
+  else delete document.documentElement.dataset.panic;
+  try { on ? localStorage.setItem(panicKey, '1') : localStorage.removeItem(panicKey); } catch {}
+  if (on) {
+    if (nowPlaying) stopItacaAudio();
+    for (const media of document.querySelectorAll('video, audio')) media.pause();
+    try { closeRadioPanel(); } catch {}
+    if (!settings.hideSecrets) toggleSecrets(true);
+  }
+  applyAppearance();
+  setCritters(crittersMode(), settings.crittersSize);
+  try { renderDashboard(); } catch {}
+  syncPanicSetting();
+}
+function syncPanicSetting() {
+  const input = $('setPanic');
+  if (input) input.checked = panicOn();
+}
+$('setPanic')?.addEventListener('change', event => {
+  event.stopPropagation();
+  setPanic(event.target.checked);
+});
+syncPanicSetting();
+for (const keys of document.querySelectorAll('.panic-keys')) keys.textContent = menuKeyLabel('Ctrl Shift H');
+window.addEventListener('keydown', event => {
+  if (event.code !== 'KeyH' || !event.ctrlKey || !event.shiftKey || event.altKey || event.metaKey || event.repeat) return;
+  event.preventDefault();
+  event.stopPropagation();
+  setPanic(!panicOn());
+}, true);
+
 // Clic su una password oscurata: mostra solo quella (di nuovo = la nasconde).
 function secretHidden(code) {
   return settings.hideSecrets && !code.closest('[contenteditable="true"]');
+}
+// Password che si vede a puntini in questo momento (per la ricerca nel documento).
+function secretConcealed(node) {
+  return node.nodeType === Node.ELEMENT_NODE && node.matches('code[data-ext-secret]') && secretHidden(node) && !node.hasAttribute('data-revealed');
 }
 document.addEventListener('click', event => {
   const code = event.target.closest?.('code[data-ext-secret]');
@@ -37660,6 +38423,7 @@ document.addEventListener('click', event => {
   event.preventDefault();
   event.stopPropagation();
   code.toggleAttribute('data-revealed');
+  try { if (!$('findBar')?.hidden) refreshFind(); } catch {}
 }, true);
 document.addEventListener('pointerover', event => {
   const code = event.target.closest?.('code[data-ext-secret]');
@@ -47028,6 +47792,12 @@ function visualFindSegments() {
       return;
     }
     if (node.nodeType !== Node.ELEMENT_NODE || node.hasAttribute('data-code-chrome') || /^(IMG|INPUT|SELECT|TEXTAREA)$/.test(node.tagName)) return;
+    // Password oscurata: non si trova (un segno al suo posto, così non unisce le parole accanto).
+    if (secretConcealed(node)) {
+      open ||= { text: '', chunks: [] };
+      open.text += '\uFFFC';
+      return;
+    }
     if (node.tagName === 'PRE') {
       close();
       const input = node.querySelector('.code-editor');
@@ -52100,7 +52870,11 @@ const netPathPatterns = [
   /^(file:\/\/\/?[^\s<>"]+)/i,
 ];
 
-function netPathToken(src) {
+function netPathToken(src, tokens) {
+  // «\\» attaccato al testo prima (D:\\IAUU\\IAUU\_HMI) è una barra scritta con l'escape, non
+  // l'inizio di un percorso \\server\condivisa: i percorsi veri iniziano dopo uno spazio o una parentesi.
+  const before = tokens?.at?.(-1);
+  if (before && (before.type === 'escape' || !/[\s(\[{<"'«“‘*_~]$/.test(before.raw || ''))) return;
   for (const [index, pattern] of netPathPatterns.entries()) {
     const match = pattern.exec(src);
     if (!match) continue;
@@ -53237,7 +54011,7 @@ document.addEventListener('keydown', event => {
     plainPasteRequested = true;
     setTimeout(() => { plainPasteRequested = false; }, 1000);
   }
-  if (!modifier || event.altKey || event.shiftKey || (key !== 'h' && key !== 'f')) return;
+  if (!modifier || event.altKey || event.shiftKey || key !== 'f') return;
   // Con una finestra aperta (Impostazioni, Glossario…) Ctrl/⌘+F appartiene a quella.
   if (!current || document.querySelector('dialog[open]')) return;
   event.preventDefault();
@@ -53246,10 +54020,10 @@ document.addEventListener('keydown', event => {
   if (!findBar.hidden && !findBar.contains(document.activeElement)) {
     const chosen = sourceMode ? src.value.slice(src.selectionStart, src.selectionEnd)
       : ed.contains(getSelection().anchorNode) ? getSelection().toString() : '';
-    if (chosen && !/\n/.test(chosen) && chosen.length < 200 && chosen !== findInput.value) return openFind(key === 'h');
+    if (chosen && !/\n/.test(chosen) && chosen.length < 200 && chosen !== findInput.value) return openFind();
   }
   if (!findBar.hidden) closeFind();
-  else openFind(key === 'h');
+  else openFind();
 }, true);
 
 // ── Pagina di benvenuto ─────────────────────────────────────────────────────
@@ -53473,7 +54247,8 @@ function afterWelcome() {
   const last = welcomeToasts.at(-1);
   welcomeToasts = [];
   renderUpdateState();
-  if (whatsNewSince && localStorageValue(seenVersionKey) === whatsNewSince && !$('updateNotice').matches(':popover-open')) $('whatsNewNotice').showPopover();
+  if (tourPending) setTimeout(startPendingTour, 600);
+  else if (whatsNewSince && localStorageValue(seenVersionKey) === whatsNewSince && !$('updateNotice').matches(':popover-open')) $('whatsNewNotice').showPopover();
   if (last) toast(...last);
   scheduleLogoGust();
 }
