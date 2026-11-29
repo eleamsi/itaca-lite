@@ -1411,6 +1411,141 @@ input.tm-time-edit { width: 5.2em; padding: 2px 4px; border: 1px solid var(--tm-
 .ck-pin { fill: var(--accent); }
 @keyframes ck-turn { to { rotate: 360deg; } }
 
+/* Quadranti dell'orologio (Cifra, Orbita, Duna, Paletta, Atlante): quadrato da Stretto, largo da Medio.
+   Ogni quadrante ha i suoi colori (con la variante scura) oppure quelli di Itaca (data-colors='itaca'). */
+.qf { --q-serif: Baskerville, 'Iowan Old Style', 'Sitka Text', Georgia, serif; --q-mono: ui-monospace, 'SF Mono', var(--mono); display: grid; place-items: center; flex: 1; padding: 2px 0 4px; }
+.qf-surface { width: 100%; max-width: 216px; overflow: hidden; border-radius: 12px; background: var(--q-paper); outline: 1px solid color-mix(in srgb, var(--q-ink) 9%, transparent); outline-offset: -1px; line-height: 0; transition: background-color .4s ease; }
+.qf-svg { display: block; width: 100%; height: auto; fill: var(--q-ink); font-family: var(--display); font-variant-numeric: tabular-nums; }
+.qf-wide { display: none; }
+@container dw (width > 430px) {
+  .qf-surface { max-width: 560px; }
+  .qf-square { display: none; }
+  .qf-wide { display: block; }
+}
+.qf[data-seconds='false'] [data-seconds] { display: none; }
+.qf text { transition: fill .4s ease; }
+.qf-svg .qf-rule { stroke: color-mix(in srgb, var(--q-ink) 26%, transparent); stroke-width: 1; }
+
+/* Cifra */
+.qf[data-colors='own'][data-face='cifra'] { --q-paper: #f6b744; --q-ink: #402514; --q-marks: #784823; --q-window: #ffd486; --q-window-line: #d79432; --q-hand: #37251d; --q-second: #ab331e; --q-pin-hole: #ffd079; }
+:root[data-theme='dark'] .qf[data-colors='own'][data-face='cifra'] { --q-paper: #2c2219; --q-ink: #f2c167; --q-marks: #8d6c45; --q-window: #3d2e1f; --q-window-line: #6f5433; --q-hand: #f7e7c8; --q-second: #e8673f; --q-pin-hole: #2c2219; }
+.cf-marks { stroke: var(--q-marks); stroke-width: 1; stroke-linecap: round; }
+.cf-marks .mj { stroke-width: 2.3; }
+.cf-num { font: 65px var(--q-serif); letter-spacing: -4px; }
+.cf-window { fill: var(--q-window); stroke: var(--q-window-line); stroke-width: .6; }
+.cf-window-ink { font: 650 10.5px var(--display); }
+.qf-svg :is(.cf-hour, .cf-minute, .cf-second) { stroke-linecap: round; }
+.cf-hour { stroke: var(--q-hand); stroke-width: 8; }
+.cf-minute { stroke: var(--q-hand); stroke-width: 5.2; }
+.cf-second { stroke: var(--q-second); stroke-width: 1.8; }
+.cf-pin { fill: var(--q-hand); }
+.cf-pin-hole { fill: var(--q-pin-hole); }
+.cf-weekday { font: 650 11px var(--q-mono); letter-spacing: 2px; }
+.cf-day { font: 96px var(--q-serif); letter-spacing: -5px; }
+.cf-month { font: 17px var(--q-serif); }
+.cf-meta { fill: var(--q-marks); font: 600 8.5px var(--q-mono); letter-spacing: 1px; }
+
+/* Orbita */
+.qf[data-colors='own'][data-face='orbita'] { --q-paper: #f3f1ea; --q-ink: #1d2224; --q-h: #ee8a3c; --q-m: #84ad25; --q-s: #4a86d2; --q-soft: #5f6765; --q-track: .2; }
+:root[data-theme='dark'] .qf[data-colors='own'][data-face='orbita'] { --q-paper: #181b1c; --q-ink: #f8f6ed; --q-h: #ffaa66; --q-m: #dcf396; --q-s: #a2c9f6; --q-soft: #c9d0c6; --q-track: .17; }
+.ob-h { color: var(--q-h); }
+.ob-m { color: var(--q-m); }
+.ob-s { color: var(--q-s); }
+.ob-ring :is(.ob-track, .ob-arc) { fill: none; stroke: currentColor; stroke-width: 11; }
+.ob-ring .ob-track { opacity: var(--q-track); }
+.ob-ring .ob-arc { stroke-linecap: round; }
+.ob-dot { fill: var(--q-paper); }
+.ob-time { font-size: 33px; font-weight: 550; letter-spacing: -1.8px; }
+.ob-time.wide { font-size: 58px; letter-spacing: -3px; }
+.ob-date { fill: var(--q-soft); font: 600 8.4px var(--q-mono); letter-spacing: .6px; }
+.ob-sec { fill: var(--q-s); font: 500 12px var(--q-mono); }
+.ob-bigday { font: 550 40px var(--display); letter-spacing: -1.5px; }
+.ob-key { fill: currentColor; }
+.ob-label { fill: var(--q-soft); font: 600 8.6px var(--q-mono); letter-spacing: 1px; }
+.qf-svg :is(.ob-bar-track, .ob-bar) { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; }
+.ob-bar-track { opacity: var(--q-track); }
+.ob-value { font: 550 15px var(--q-mono); }
+
+/* Duna: tre luci secondo l'ora (giorno, crepuscolo, notte), più cupe con il tema scuro. */
+.qf[data-colors='own'][data-face='duna'] { --q-paper: #ffc9ad; --q-ink: #4f2833; --q-sky-top: #f8d2c4; --q-sky-low: #ffb977; --q-contour: #8f4c48; --q-sun: #fff3c6; }
+.qf[data-colors='own'][data-face='duna'][data-light='crepuscolo'] { --q-paper: #c3b0cc; --q-ink: #352743; --q-sky-top: #b5afdc; --q-sky-low: #ffc28e; --q-contour: #795475; --q-sun: #fff1c8; }
+.qf[data-colors='own'][data-face='duna'][data-light='notte'] { --q-paper: #263757; --q-ink: #e9e8fb; --q-sky-top: #182744; --q-sky-low: #414d79; --q-contour: #95a5cb; --q-sun: #f2e8d3; }
+:root[data-theme='dark'] .qf[data-colors='own'][data-face='duna'] { --q-paper: #5b3a3c; --q-ink: #ffe9dc; --q-sky-top: #3f2b36; --q-sky-low: #a2603f; --q-contour: #e6a688; --q-sun: #ffe2a0; }
+:root[data-theme='dark'] .qf[data-colors='own'][data-face='duna'][data-light='crepuscolo'] { --q-paper: #3a3352; --q-ink: #f1e8ff; --q-sky-top: #2a2745; --q-sky-low: #8b5b68; --q-contour: #c6a7cc; --q-sun: #ffe6c2; }
+:root[data-theme='dark'] .qf[data-colors='own'][data-face='duna'][data-light='notte'] { --q-paper: #152039; --q-ink: #e9e8fb; --q-sky-top: #0e1730; --q-sky-low: #2e3a66; --q-contour: #8394bd; --q-sun: #f2e8d3; }
+.dn-sky-top { stop-color: var(--q-sky-top); transition: stop-color .6s ease; }
+.dn-sky-low { stop-color: var(--q-sky-low); transition: stop-color .6s ease; }
+.dn-etch { stop-color: var(--q-contour); }
+.dn-date { font: 600 9.5px var(--q-mono); letter-spacing: 1px; }
+.dn-time { font: 62px var(--q-serif); letter-spacing: -3.5px; }
+.dn-time.wide { font-size: 76px; letter-spacing: -4px; }
+.dn-phase { font: 600 9.5px var(--q-mono); letter-spacing: 2px; opacity: .8; }
+.dn-sun { fill: var(--q-sun); }
+.dn-contours { fill: none; stroke-width: .72; }
+.dn-ruler { fill: none; stroke: var(--q-ink); stroke-width: .8; }
+.dn-scale { font: 600 8.5px var(--q-mono); }
+.dn-marker { fill: var(--q-ink); }
+
+/* Paletta */
+.qf[data-colors='own'][data-face='paletta'] { --q-paper: #e5e6d8; --q-ink: #303b32; --q-flap: #323f34; --q-flap-low: #26352b; --q-value: #f3f1dc; --q-seam: #151d17; --q-rule: #a0a99b; --q-unit: #4f5e51; --q-ticks: #727f71; --q-accent: #a94026; }
+:root[data-theme='dark'] .qf[data-colors='own'][data-face='paletta'] { --q-paper: #23281f; --q-ink: #dcdfcf; --q-flap: #3a463b; --q-flap-low: #2f3b31; --q-value: #f3f1dc; --q-seam: #11170f; --q-rule: #4d574a; --q-unit: #9ca896; --q-ticks: #6f7b6b; --q-accent: #e57a55; }
+.pl-head { font: 650 10px var(--q-mono); letter-spacing: 1px; }
+.pl-rule { stroke: var(--q-rule); stroke-width: .8; }
+.pl-top { fill: var(--q-flap); }
+.pl-low { fill: var(--q-flap-low); }
+.pl-value { fill: var(--q-value); font-size: 72px; font-weight: 540; letter-spacing: -3px; }
+.qf-wide .pl-value { font-size: 92px; }
+.pl-seconds .pl-value { fill: var(--q-accent); }
+.pl-seam { stroke: var(--q-seam); stroke-width: 1.8; }
+.pl-hinge { fill: var(--q-seam); }
+.pl-unit { fill: var(--q-unit); font: 600 8.5px var(--q-mono); letter-spacing: 1.5px; }
+.pl-ticks { fill: none; stroke: var(--q-ticks); stroke-width: .8; }
+.pl-accent, .pl-ss { fill: var(--q-accent); }
+.pl-ss { font: 650 13px var(--q-mono); }
+/* Senza secondi le due palette tornano al centro. */
+.pl-pair { transition: transform .3s ease; }
+.qf[data-seconds='false'] .pl-pair { transform: translateX(75px); }
+
+/* Atlante */
+.qf[data-colors='own'][data-face='atlante'] { --q-paper: #284f9e; --q-ink: #f3f4ef; --q-globe: #a4d0ee; --q-rule: #84a2d3; --q-soft: #d4e6ff; }
+:root[data-theme='dark'] .qf[data-colors='own'][data-face='atlante'] { --q-paper: #172a52; --q-ink: #eef1f6; --q-globe: #7aa6d6; --q-rule: #3f5b8e; --q-soft: #b5cbee; }
+.at-globe { fill: none; stroke: var(--q-globe); stroke-width: .72; opacity: .6; }
+.at-label { font: 600 9px var(--q-mono); letter-spacing: 1.4px; }
+.at-time { font-size: 55px; letter-spacing: -3.5px; }
+.at-time.wide { font-size: 78px; letter-spacing: -4.5px; }
+.at-sec, .at-date { fill: var(--q-soft); font: 500 9px var(--q-mono); letter-spacing: 1px; }
+.at-rule { stroke: var(--q-rule); stroke-width: .7; }
+.at-city { font: 19px var(--q-serif); }
+.at-diff { fill: var(--q-soft); font: 500 7.8px var(--q-mono); letter-spacing: .6px; }
+.at-zone { font: 500 19px var(--q-mono); letter-spacing: -1px; }
+
+/* Colori di Itaca: stessi disegni con la tavolozza scelta (chiara o scura). */
+.qf[data-colors='itaca'] { --q-paper: color-mix(in srgb, var(--accent) 13%, var(--panel)); --q-ink: var(--ink); --q-soft: var(--muted); --q-rule: color-mix(in srgb, var(--accent) 35%, transparent); }
+:root .qf[data-colors='itaca'][data-face='cifra'] { --q-marks: color-mix(in srgb, var(--ink) 55%, var(--panel)); --q-window: var(--panel); --q-window-line: var(--line); --q-hand: var(--ink); --q-second: var(--accent); --q-pin-hole: var(--panel); }
+:root .qf[data-colors='itaca'][data-face='orbita'] { --q-h: var(--accent); --q-m: color-mix(in srgb, var(--accent) 62%, var(--q-paper)); --q-s: color-mix(in srgb, var(--accent) 40%, var(--q-paper)); --q-track: .14; }
+:root .qf[data-colors='itaca'][data-face='duna'] { --q-sky-top: color-mix(in srgb, var(--accent) 6%, var(--panel)); --q-sky-low: color-mix(in srgb, var(--accent) 30%, var(--panel)); --q-contour: var(--accent); --q-sun: color-mix(in srgb, var(--accent) 55%, transparent); }
+:root .qf[data-colors='itaca'][data-face='paletta'] { --q-flap: color-mix(in srgb, var(--ink) 88%, var(--panel)); --q-flap-low: var(--ink); --q-value: var(--panel); --q-seam: color-mix(in srgb, var(--panel) 45%, var(--ink)); --q-unit: var(--muted); --q-ticks: var(--muted); --q-accent: var(--accent); }
+:root .qf[data-colors='itaca'][data-face='atlante'] { --q-globe: var(--accent); }
+
+/* Scelta dello stile nel menu ⋯: miniature in griglia. */
+.dp-row[hidden] { display: none; }
+.qf-picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.qf-choice { display: grid; justify-items: center; gap: 5px; min-width: 0; padding: 5px 1px 6px; border: 1px solid transparent; border-radius: 9px; background: none; color: var(--ink); cursor: pointer; }
+.qf-choice:hover { background: color-mix(in srgb, var(--muted) 10%, transparent); }
+.qf-choice[aria-pressed='true'] { border-color: var(--w-hue, var(--accent)); background: color-mix(in srgb, var(--w-hue, var(--accent)) 10%, transparent); }
+.qf-choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.qf-thumb { display: grid; place-items: center; width: 100%; max-width: 54px; aspect-ratio: 1; overflow: hidden; border-radius: 9px; background: color-mix(in srgb, var(--tint) 70%, var(--panel)); box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
+.qf-thumb .qf { width: 100%; padding: 0; }
+.qf-thumb .qf-surface { border-radius: 0; outline: none; }
+.qf-thumb .qf-square { display: block; }
+.qf-thumb-digital { font: 650 15px/1 var(--display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.qf-thumb-analog { width: 80%; }
+.qf-thumb-analog circle { fill: none; stroke: var(--line); stroke-width: 2; }
+.qf-thumb-analog line { stroke: var(--muted); stroke-width: 3; stroke-linecap: round; }
+.qf-thumb-analog .hand { stroke: var(--ink); stroke-width: 5; }
+.qf-thumb-analog .pin { fill: var(--accent); stroke: none; }
+.qf-choice-name { max-width: 100%; overflow: hidden; font-size: 10.5px; letter-spacing: -.01em; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+
 /* Fusi orari */
 .zn-row { min-height: 42px; padding: 3px 4px 3px 2px; }
 .zn-row.here { border-bottom: 1px solid var(--line); border-radius: 8px 8px 0 0; margin-bottom: 2px; }
@@ -21083,7 +21218,7 @@ const glossaryMarkdown = [
     ['Da fare', 'Le tue cose da fare, con una data se serve: Invio per aggiungerle, clic sul testo per cambiarle, il pallino per segnarle fatte. Il cestino in alto le toglie tutte in una volta («Annulla» le rimette, per qualche secondo). Sono solo tue, salvate in questo browser.'],
     ['Timer e pomodoro', 'Pomodoro: 25 minuti di lavoro e 5 di pausa, una pausa lunga ogni 4 (si cambia dal menu ⋯). Timer: un conto alla rovescia semplice. È sempre nella barra in basso (icona del cronometro, o il tempo che resta mentre conta): il clic apre gli stessi comandi, con durate e suono. Alla fine un suono e un avviso.'],
     ['Barra in basso', 'A destra restano il tema chiaro/scuro, il conto alla rovescia e il timer. Radio, cestino di Itaca, segnalazioni, glossario e impostazioni sono dietro la freccia ‹: si aprono passandoci sopra con il mouse (o con un clic) e si richiudono da sole. Un pallino sulla freccia avvisa di una radio in onda o di una novità. Le icone si spostano trascinandole: tra loro, dalla barra dentro la freccia ‹ (che si apre da sola) e viceversa. Ripristina nelle Impostazioni rimette l’ordine iniziale.'],
-    ['Preferiti, orologio, fusi orari, alba e tramonto, radio', 'Preferiti: i documenti più usati (anche dal menu ⋯ dell’elenco o trascinandoli), anche file che stanno altrove sul computer: trascinali dal Finder o da Esplora file, oppure scegli 📎. Un documento Markdown di fuori si apre da solo in Itaca (la cartella si chiude), gli altri file in una scheda del browser. Orologio digitale o con le lancette. Fusi orari: l’ora di clienti e sedi, se sono in ufficio e un cursore per confrontare un orario. Alba e tramonto della tua città. Radio: la stazione in onda con il brano, la stella, un’altra dello stesso genere e il volume; sotto le preferite, le recenti e la ricerca per nome o per genere, tutto dentro il riquadro.'],
+    ['Preferiti, orologio, fusi orari, alba e tramonto, radio', 'Preferiti: i documenti più usati (anche dal menu ⋯ dell’elenco o trascinandoli), anche file che stanno altrove sul computer: trascinali dal Finder o da Esplora file, oppure scegli 📎. Un documento Markdown di fuori si apre da solo in Itaca (la cartella si chiude), gli altri file in una scheda del browser. Orologio: digitale, con le lancette o uno dei quadranti (Cifra, Orbita, Duna, Paletta, Atlante) scelti dal menu ⋯ con la loro miniatura; da Medio ogni quadrante si dispone in largo, con i colori propri (chiari o scuri come il tema) o quelli di Itaca. Atlante mostra le città del riquadro Fusi orari. Fusi orari: l’ora di clienti e sedi, se sono in ufficio e un cursore per confrontare un orario. Alba e tramonto della tua città. Radio: la stazione in onda con il brano, la stella, un’altra dello stesso genere e il volume; sotto le preferite, le recenti e la ricerca per nome o per genere, tutto dentro il riquadro.'],
   ]],
 ];
 
@@ -28966,17 +29101,380 @@ function dashTimerPaint(ctx) {
   }
 }
 
-// ── Orologio (digitale o analogico) ──
+// ── Quadranti dell'orologio: Cifra, Orbita, Duna, Paletta, Atlante ──
+// Nati dalle proposte di «Quadranti Itaca». Ogni quadrante ha due disegni nello stesso riquadro:
+// quadrato (Stretto) e largo (Medio), scelti da una regola @container dw; colori propri con la
+// variante per il tema scuro, oppure quelli della tavolozza di Itaca (opzione «Colori»).
+const clockFaces = [
+  ['cifra', 'Cifra', 'Quattro grandi cifre, lancette sottili e il datario'],
+  ['orbita', 'Orbita', 'Tre anelli: ore, minuti e secondi, dall’esterno verso il centro'],
+  ['duna', 'Duna', 'Un paesaggio che cambia luce con l’ora; il punto segue la giornata'],
+  ['paletta', 'Paletta', 'Ore e minuti su palette divise a metà'],
+  ['atlante', 'Atlante', 'L’ora locale e quella delle città dei Fusi orari'],
+];
+const clockFaceIds = new Set(clockFaces.map(face => face[0]));
+let clockFaceCount = 0;
+const qfNum = value => Number(value.toFixed(2));
+const qfTwo = value => String(value).padStart(2, '0');
+const qfSeq = (count, make) => Array.from({ length: count }, (_, index) => make(index)).join('');
+function qfPoint(cx, cy, radius, degrees) {
+  const angle = degrees * Math.PI / 180;
+  return [qfNum(cx + radius * Math.sin(angle)), qfNum(cy - radius * Math.cos(angle))];
+}
+function qfText(field, x, y, cls, anchor = 'start', value = '') {
+  return '<text' + (field ? ' data-f="' + field + '"' : '') + ' x="' + x + '" y="' + y + '" class="' + cls + '"' + (anchor === 'start' ? '' : ' text-anchor="' + anchor + '"') + '>' + value + '</text>';
+}
+
+// Cifra: tacche lungo il bordo arrotondato, quattro numeri, lancette. Disegnata in 240 × 240.
+function qfCifraDial(dateWindow) {
+  const marks = qfSeq(60, index => {
+    const angle = index * 6 * Math.PI / 180;
+    const radius = 106 / Math.pow(Math.sin(angle) ** 4 + Math.cos(angle) ** 4, .25);
+    const major = index % 5 === 0;
+    const [x1, y1] = qfPoint(120, 120, radius - (major ? 6 : 2.6), index * 6);
+    const [x2, y2] = qfPoint(120, 120, radius, index * 6);
+    return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"' + (major ? ' class="mj"' : '') + '/>';
+  });
+  return '<g class="cf-marks">' + marks + '</g>' +
+    qfText('', 120, 72, 'cf-num', 'middle', '12') + qfText('', 192, 141, 'cf-num', 'middle', '3') +
+    qfText('', 120, 212, 'cf-num', 'middle', '6') + qfText('', 48, 141, 'cf-num', 'middle', '9') +
+    (dateWindow ? '<rect x="151" y="111" width="23" height="16" rx="3" class="cf-window"/>' + qfText('day', 162.5, 122.7, 'cf-window-ink', 'middle') : '') +
+    '<line data-f="hourHand" x1="120" y1="125" x2="120" y2="70" class="cf-hour"/>' +
+    '<line data-f="minuteHand" x1="120" y1="127" x2="120" y2="39" class="cf-minute"/>' +
+    '<line data-seconds data-f="secondHand" x1="120" y1="137" x2="120" y2="32" class="cf-second"/>' +
+    '<circle cx="120" cy="120" r="5" class="cf-pin"/><circle cx="120" cy="120" r="2.1" class="cf-pin-hole"/>';
+}
+function qfCifra(wide) {
+  if (!wide) return qfCifraDial(true);
+  // Largo: il quadrante a sinistra, il calendario a destra (senza ripetere il datario).
+  return '<g transform="translate(12 8) scale(.85)">' + qfCifraDial(false) + '</g>' +
+    '<path d="M246 52V168" class="qf-rule"/>' +
+    qfText('weekday', 268, 70, 'cf-weekday') + qfText('dayNumber', 263, 146, 'cf-day') +
+    qfText('monthYear', 268, 174, 'cf-month') + qfText('week', 268, 196, 'cf-meta');
+}
+
+// Orbita: tre anelli (12 ore, 60 minuti, 60 secondi) con un punto in testa.
+function qfOrbitaRings() {
+  return [['h', 97], ['m', 80], ['s', 63]].map(([key, radius]) => {
+    const geometry = 'cx="120" cy="120" r="' + radius + '" pathLength="100"';
+    return '<g class="ob-ring ob-' + key + '"' + (key === 's' ? ' data-seconds' : '') + '>' +
+      '<circle ' + geometry + ' class="ob-track"/>' +
+      '<circle ' + geometry + ' transform="rotate(-90 120 120)" data-f="ring' + key + '" class="ob-arc"/>' +
+      '<circle data-f="dot' + key + '" r="2.8" class="ob-dot"/></g>';
+  }).join('');
+}
+function qfOrbita(wide) {
+  if (!wide) {
+    return qfOrbitaRings() + qfText('short', 120, 105, 'ob-date', 'middle') + qfText('hm', 120, 134, 'ob-time', 'middle') +
+      '<g data-seconds>' + qfText('ss', 120, 152, 'ob-sec', 'middle') + '</g>';
+  }
+  // Largo: anelli con giorno e data al centro; a destra l'ora e la legenda dei tre anelli.
+  const row = (key, label, y) => '<g class="ob-legend ob-' + key + '"' + (key === 's' ? ' data-seconds' : '') + '>' +
+    '<circle cx="258" cy="' + (y - 3.5) + '" r="4.2" class="ob-key"/>' + qfText('', 270, y, 'ob-label', 'start', label) +
+    '<path d="M330 ' + (y - 3.5) + 'H420" class="ob-bar-track"/><path data-f="bar' + key + '" d="M330 ' + (y - 3.5) + 'H420" pathLength="100" class="ob-bar"/>' +
+    qfText('val' + key, 460, y, 'ob-value', 'end') + '</g>';
+  return '<g transform="translate(10 0) scale(.9167)">' + qfOrbitaRings() +
+    qfText('weekdayShort', 120, 104, 'ob-date', 'middle') + qfText('dayNumber', 120, 146, 'ob-bigday', 'middle') + '</g>' +
+    qfText('dateLine', 252, 48, 'ob-date') + qfText('hm', 249, 104, 'ob-time wide') +
+    row('h', 'ORE', 138) + row('m', 'MINUTI', 162) + row('s', 'SECONDI', 186);
+}
+
+// Duna: curve di livello dello stesso rilievo, il sole e il righello della giornata.
+function qfTerrain(width, top, rows, step) {
+  const sx = width / 240;
+  return qfSeq(rows, index => {
+    const y = top + index * step;
+    const x = value => qfNum(value * sx);
+    return '<path d="M' + x(-5) + ' ' + qfNum(y + Math.sin(index * .11) * 3) +
+      ' C' + x(35) + ' ' + qfNum(y - 17 - index * .22) + ' ' + x(68) + ' ' + qfNum(y - 13 + index * .38) + ' ' + x(104) + ' ' + qfNum(y + 4 + index * .08) +
+      ' S' + x(164) + ' ' + qfNum(y + 22 - index * .42) + ' ' + x(191) + ' ' + qfNum(y + 7 - index * .68) +
+      ' S' + x(230) + ' ' + qfNum(y - 13 - index * .25) + ' ' + x(246) + ' ' + qfNum(y - 4 - index * .22) + '"/>';
+  });
+}
+function qfDuna(wide, uid) {
+  const W = wide ? 480 : 240, H = wide ? 220 : 240;
+  const ruler = wide ? { y: 194, from: 24, to: 456 } : { y: 211, from: 22, to: 218 };
+  const span = ruler.to - ruler.from;
+  const ticks = qfSeq(25, index => '<path d="M' + qfNum(ruler.from + index * span / 24) + ' ' + ruler.y + 'v' + (index % 6 === 0 ? 5 : 2) + '"/>');
+  const labels = (wide ? [['00', 0], ['06', .25], ['12', .5], ['18', .75], ['24', 1]] : [['00', 0], ['12', .5], ['24', 1]])
+    .map(([text, at]) => qfText('', qfNum(ruler.from + span * at), ruler.y + 18, 'dn-scale', at === 0 ? 'start' : at === 1 ? 'end' : 'middle', text)).join('');
+  const terrainTop = wide ? 116 : 119;
+  return '<defs><linearGradient id="' + uid + '-sky" x2="0" y2="1"><stop class="dn-sky-top"/><stop offset="1" class="dn-sky-low"/></linearGradient>' +
+    '<linearGradient id="' + uid + '-ink" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="' + (terrainTop - 6) + '" y2="' + (ruler.y - 4) + '">' +
+    '<stop class="dn-etch"/><stop offset=".76" class="dn-etch"/><stop offset="1" class="dn-etch" stop-opacity="0"/></linearGradient></defs>' +
+    '<rect width="' + W + '" height="' + H + '" fill="url(#' + uid + '-sky)"/>' +
+    qfText(wide ? 'dateLine' : 'short', wide ? 24 : 21, 32, 'dn-date') + '<g data-seconds>' + qfText('ssLabel', W - (wide ? 24 : 21), 32, 'dn-date', 'end') + '</g>' +
+    qfText('hm', wide ? 20 : 18, wide ? 98 : 92, 'dn-time' + (wide ? ' wide' : '')) +
+    (wide ? qfText('phase', 460, 98, 'dn-phase', 'end') : '') +
+    '<circle data-f="sun" r="' + (wide ? 16 : 14) + '" class="dn-sun"/>' +
+    '<g class="dn-contours" stroke="url(#' + uid + '-ink)">' + qfTerrain(W, terrainTop, wide ? 22 : 26, wide ? 3 : 3.3) + '</g>' +
+    '<g class="dn-ruler"><path d="M' + ruler.from + ' ' + ruler.y + 'H' + ruler.to + '"/>' + ticks + '</g>' + labels +
+    '<circle data-f="marker" cy="' + ruler.y + '" r="3.4" class="dn-marker"/>';
+}
+
+// Paletta: palette divise a metà, come un orologio a cartelle.
+function qfFlap(x, y, w, h, field, extra = '') {
+  const mid = qfNum(y + h / 2), bottom = y + h;
+  const size = Math.round(h * .74);
+  return '<g class="pl-flap' + extra + '"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="7" class="pl-top"/>' +
+    '<path d="M' + x + ' ' + mid + 'h' + w + 'V' + (bottom - 7) + 'q0 7 -7 7H' + (x + 7) + 'q-7 0 -7 -7z" class="pl-low"/>' +
+    qfText(field, qfNum(x + w / 2), qfNum(mid + size * .36), 'pl-value', 'middle') +
+    '<path d="M' + x + ' ' + mid + 'h' + w + '" class="pl-seam"/>' +
+    '<g class="pl-hinge"><rect x="' + x + '" y="' + (mid - 5.5) + '" width="3" height="11" rx="1"/><rect x="' + (x + w - 3) + '" y="' + (mid - 5.5) + '" width="3" height="11" rx="1"/></g></g>';
+}
+function qfPaletta(wide) {
+  if (!wide) {
+    return qfText('weekday', 20, 33, 'pl-head') + qfText('dayMonth', 220, 33, 'pl-head', 'end') +
+      '<path d="M20 44h200" class="pl-rule"/>' + qfFlap(20, 62, 97, 109, 'hh') + qfFlap(123, 62, 97, 109, 'mm') +
+      qfText('', 68.5, 188, 'pl-unit', 'middle', 'ORE') + qfText('', 171.5, 188, 'pl-unit', 'middle', 'MINUTI') +
+      '<g data-seconds><path d="M20 212H188" class="pl-rule"/><g class="pl-ticks">' +
+      qfSeq(31, index => '<path d="M' + qfNum(20 + index * 5.6) + ' 208v' + (index % 5 === 0 ? 8 : 4) + '"/>') +
+      '</g><circle data-f="flapDot" cy="212" r="3.6" class="pl-accent"/>' + qfText('ss', 220, 216, 'pl-ss', 'end') + '</g>';
+  }
+  // Largo: tre palette (la terza, dei secondi, nel colore d'accento); senza secondi le due restano al centro.
+  return qfText('weekday', 24, 32, 'pl-head') + qfText('dayMonth', 456, 32, 'pl-head', 'end') + '<path d="M24 43H456" class="pl-rule"/>' +
+    '<g class="pl-pair">' + qfFlap(24, 58, 136, 124, 'hh') + qfFlap(170, 58, 136, 124, 'mm') +
+    qfText('', 92, 202, 'pl-unit', 'middle', 'ORE') + qfText('', 238, 202, 'pl-unit', 'middle', 'MINUTI') + '</g>' +
+    '<g data-seconds>' + qfFlap(326, 58, 130, 124, 'ss', ' pl-seconds') + qfText('', 391, 202, 'pl-unit', 'middle', 'SECONDI') + '</g>';
+}
+
+// Atlante: reticolo di un globo (solo l'emisfero visibile), ora locale e altre città.
+function qfGlobe(radius) {
+  const tilt = 19 * Math.PI / 180;
+  const curve = points => {
+    let visible = false, path = '';
+    for (const [longitude, latitude] of points) {
+      const lon = longitude * Math.PI / 180, lat = latitude * Math.PI / 180;
+      const x = Math.cos(lat) * Math.sin(lon);
+      const y = Math.cos(tilt) * Math.sin(lat) - Math.sin(tilt) * Math.cos(lat) * Math.cos(lon);
+      const front = Math.sin(tilt) * Math.sin(lat) + Math.cos(tilt) * Math.cos(lat) * Math.cos(lon) >= 0;
+      if (front) path += (visible ? 'L' : 'M') + qfNum(x * radius) + ' ' + qfNum(-y * radius);
+      visible = front;
+    }
+    return path;
+  };
+  let grid = '';
+  for (let lon = -180; lon < 180; lon += 20) grid += curve(Array.from({ length: 61 }, (_, index) => [lon, index * 3 - 90]));
+  for (let lat = -70; lat <= 70; lat += 20) grid += curve(Array.from({ length: 121 }, (_, index) => [index * 3 - 180, lat]));
+  return '<circle r="' + radius + '"/><path d="' + grid + '"/>';
+}
+var qfGlobeCache = '';
+function qfAtlante(wide) {
+  qfGlobeCache ||= qfGlobe(63);
+  const city = (index, x, y, end) => '<g data-zone="' + index + '"><path d="M' + x + ' ' + (y - 24) + 'H' + end + '" class="at-rule"/>' +
+    qfText('city' + index, x, y, 'at-city') + qfText('diff' + index, x, y + 14, 'at-diff') + qfText('zone' + index, end, y + 3, 'at-zone', 'end') + '</g>';
+  if (!wide) {
+    return '<g transform="translate(213 71) rotate(-21)" class="at-globe">' + qfGlobeCache + '</g>' +
+      qfText('localLabel', 20, 32, 'at-label') + qfText('hm', 18, 90, 'at-time') + '<g data-seconds>' + qfText('ssLabel', 21, 114, 'at-sec') + '</g>' +
+      city(0, 20, 160, 220) + city(1, 20, 206, 220);
+  }
+  return '<g transform="translate(206 98) rotate(-21) scale(1.25)" class="at-globe">' + qfGlobeCache + '</g>' +
+    qfText('localLabel', 24, 40, 'at-label') + qfText('hm', 20, 112, 'at-time wide') +
+    '<g data-seconds>' + qfText('ssLabel', 24, 138, 'at-sec') + '</g>' + qfText('dateLine', 24, 190, 'at-date') +
+    city(0, 278, 54, 458) + city(1, 278, 100, 458) + city(2, 278, 146, 458) + city(3, 278, 192, 458);
+}
+
+const clockFaceDraw = { cifra: qfCifra, orbita: qfOrbita, duna: qfDuna, paletta: qfPaletta, atlante: qfAtlante };
+const qfDateFormats = {
+  weekday: new Intl.DateTimeFormat('it-IT', { weekday: 'long' }),
+  short: new Intl.DateTimeFormat('it-IT', { weekday: 'short', day: '2-digit', month: 'short' }),
+  month: new Intl.DateTimeFormat('it-IT', { month: 'long', year: 'numeric' }),
+  line: new Intl.DateTimeFormat('it-IT', { weekday: 'long', day: 'numeric', month: 'long' }),
+};
+function clockLocalZone() {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Rome'; } catch { return 'Europe/Rome'; }
+}
+// Le città di Atlante: quelle del riquadro Fusi orari (senza il fuso locale), altrimenti quattro classiche.
+function clockFaceCities() {
+  const here = clockLocalZone();
+  const chosen = (Array.isArray(dashOpt('zones').zones) ? dashOpt('zones').zones : []).filter(zone => zone?.tz && zone.tz !== here && zoneValid(zone.tz));
+  const fallback = ['America/New_York', 'Asia/Tokyo', 'Europe/London', 'Australia/Sydney'].filter(tz => tz !== here && !chosen.some(zone => zone.tz === tz)).map(tz => ({ tz, label: '' }));
+  return [...chosen, ...fallback].slice(0, 4).map(zone => ({ tz: zone.tz, name: zone.label || zoneCity(zone.tz) }));
+}
+function qfShorten(text, max) {
+  return text.length > max ? text.slice(0, max - 1).trimEnd() + '…' : text;
+}
+
+// Un quadrante: {element, update(now), setSeconds(on)}. preview = disegno fermo per la scelta dello stile.
+function createClockFace(id, { seconds = true, colors = 'own', preview = false } = {}) {
+  const element = dashEl('div', 'qf');
+  element.dataset.face = id;
+  element.dataset.colors = colors;
+  element.dataset.seconds = String(seconds);
+  element.setAttribute('role', 'img');
+  const uid = 'qf' + (++clockFaceCount);
+  const svg = (wide, cls) => '<svg class="qf-svg ' + cls + '" viewBox="0 0 ' + (wide ? 480 : 240) + ' ' + (wide ? 220 : 240) + '" aria-hidden="true">' + clockFaceDraw[id](wide, uid + (wide ? 'w' : 's')) + '</svg>';
+  element.innerHTML = '<div class="qf-surface">' + svg(false, 'qf-square') + (preview ? '' : svg(true, 'qf-wide')) + '</div>';
+  const fields = new Map();
+  for (const node of element.querySelectorAll('[data-f]')) {
+    if (!fields.has(node.dataset.f)) fields.set(node.dataset.f, []);
+    fields.get(node.dataset.f).push(node);
+  }
+  const put = (key, value) => { for (const node of fields.get(key) || []) if (node.textContent !== value) node.textContent = value; };
+  const each = (key, fn) => { for (const node of fields.get(key) || []) fn(node); };
+  const name = clockFaces.find(face => face[0] === id)[1];
+  let showSeconds = seconds, lastDay = '', lastMinute = -1, cities = [], description = '';
+  function update(now = new Date()) {
+    const h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+    const second = showSeconds ? s : 0;
+    const dayKey = now.toDateString();
+    if (dayKey !== lastDay) {
+      lastDay = dayKey;
+      const weekday = qfDateFormats.weekday.format(now);
+      put('day', qfTwo(now.getDate()));
+      put('dayNumber', String(now.getDate()));
+      put('weekday', weekday.toUpperCase());
+      put('weekdayShort', weekday.slice(0, 3).toUpperCase());
+      put('short', qfDateFormats.short.format(now).replaceAll('.', '').toUpperCase());
+      put('dayMonth', qfTwo(now.getDate()) + ' / ' + qfTwo(now.getMonth() + 1));
+      put('monthYear', capitalize(qfDateFormats.month.format(now)));
+      put('dateLine', qfDateFormats.line.format(now).toUpperCase());
+      const start = new Date(now.getFullYear(), 0, 1);
+      const yearDay = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - start) / 864e5) + 1;
+      put('week', 'SETTIMANA ' + isoWeek(now) + ' · GIORNO ' + yearDay);
+    }
+    const hm = qfTwo(h) + ':' + qfTwo(m);
+    put('hm', hm);
+    put('hh', qfTwo(h));
+    put('mm', qfTwo(m));
+    put('ss', qfTwo(s));
+    put('ssLabel', id === 'duna' ? 'SEC ' + qfTwo(s) : qfTwo(s) + ' SEC');
+    if (id === 'cifra') {
+      const rotate = degrees => 'rotate(' + qfNum(degrees) + ' 120 120)';
+      each('hourHand', node => node.setAttribute('transform', rotate(h % 12 * 30 + m / 2 + second / 120)));
+      each('minuteHand', node => node.setAttribute('transform', rotate(m * 6 + second / 10)));
+      each('secondHand', node => node.setAttribute('transform', rotate(s * 6)));
+    } else if (id === 'orbita') {
+      const ring = (key, fraction, radius, value) => {
+        each('ring' + key, node => node.setAttribute('stroke-dasharray', qfNum(fraction * 100) + ' 100'));
+        each('bar' + key, node => node.setAttribute('stroke-dasharray', qfNum(fraction * 100) + ' 100'));
+        const [x, y] = qfPoint(120, 120, radius, fraction * 360);
+        each('dot' + key, node => { node.setAttribute('cx', x); node.setAttribute('cy', y); });
+        put('val' + key, value);
+      };
+      ring('h', (h % 12 + m / 60) / 12, 97, qfTwo(h));
+      ring('m', (m + second / 60) / 60, 80, qfTwo(m));
+      ring('s', s / 60, 63, qfTwo(s));
+    } else if (id === 'duna') {
+      const day = (h + m / 60 + second / 3600) / 24;
+      const light = h < 6 || h >= 21 ? 'notte' : h < 9 || h >= 17 ? 'crepuscolo' : 'giorno';
+      element.dataset.light = light;
+      put('phase', light === 'notte' ? 'NOTTE' : light === 'giorno' ? 'GIORNO' : h < 12 ? 'ALBA' : 'SERA');
+      for (const node of fields.get('marker') || []) {
+        const wide = node.ownerSVGElement.classList.contains('qf-wide');
+        node.setAttribute('cx', qfNum(wide ? 24 + 432 * day : 22 + 196 * day));
+      }
+      for (const node of fields.get('sun') || []) {
+        const wide = node.ownerSVGElement.classList.contains('qf-wide');
+        node.setAttribute('cx', qfNum(wide ? 40 + 400 * day : 34 + 172 * day));
+        node.setAttribute('cy', qfNum((wide ? 120 : 124) + Math.cos(2 * Math.PI * day) * (wide ? 16 : 13)));
+      }
+    } else if (id === 'paletta') {
+      each('flapDot', node => node.setAttribute('cx', qfNum(20 + 168 * s / 60)));
+    } else if (id === 'atlante') {
+      const minute = Math.floor(now.getTime() / 60000);
+      if (minute !== lastMinute) {
+        lastMinute = minute;
+        cities = preview ? [{ tz: 'America/New_York', name: 'New York' }, { tz: 'Asia/Tokyo', name: 'Tokyo' }] : clockFaceCities();
+        const here = clockLocalZone();
+        const local = zoneParts(here, now);
+        put('localLabel', 'ORA LOCALE' + (preview ? '' : ' · ' + zoneCity(here).toUpperCase()));
+        const parts = [];
+        for (let index = 0; index < 4; index++) {
+          const city = cities[index];
+          for (const group of element.querySelectorAll('[data-zone="' + index + '"]')) group.style.display = city ? '' : 'none';
+          if (!city) continue;
+          const there = zoneParts(city.tz, now);
+          const days = Math.round((Date.parse(there.day) - Date.parse(local.day)) / 864e5);
+          const dayText = days ? (days > 0 ? ' · +' : ' · −') + Math.abs(days) + ' g' : '';
+          for (const node of fields.get('city' + index) || []) {
+            const wide = node.ownerSVGElement.classList.contains('qf-wide');
+            node.textContent = qfShorten(city.name, wide ? 15 : 13);
+          }
+          put('diff' + index, zoneDiffText(there.offset - local.offset) + dayText);
+          put('zone' + index, there.time);
+          parts.push(city.name + ' ' + there.time + (days < 0 ? ', giorno precedente' : days > 0 ? ', giorno successivo' : ''));
+        }
+        description = parts.join('. ');
+      }
+    }
+    element.setAttribute('aria-label', name + ', ' + hm + (showSeconds ? ':' + qfTwo(s) : '') + ', ' + qfDateFormats.line.format(now) + (description ? '. ' + description : ''));
+  }
+  function setSeconds(on) {
+    showSeconds = Boolean(on);
+    element.dataset.seconds = String(showSeconds);
+  }
+  return { element, update, setSeconds };
+}
+
+// Scelta dello stile nel menu ⋯: una miniatura per stile (ferma alle 10:09:36), al clic si cambia subito.
+function clockStylePicker(ctx, colorsRow) {
+  const grid = dashEl('div', 'qf-picker');
+  grid.setAttribute('role', 'group');
+  grid.setAttribute('aria-label', 'Stile');
+  const sample = new Date(2026, 10, 28, 10, 9, 36);
+  const current = () => ctx.opt.style || 'digital';
+  const choices = [['digital', 'Digitale', 'Ora in cifre grandi con la data'], ['analog', 'Analogico', 'Lancette e ora in cifre'], ...clockFaces];
+  for (const [id, label, desc] of choices) {
+    const button = dashEl('button', 'qf-choice');
+    button.type = 'button';
+    button.dataset.style = id;
+    button.title = label + ': ' + desc;
+    const thumb = dashEl('span', 'qf-thumb');
+    if (clockFaceIds.has(id)) {
+      const face = createClockFace(id, { seconds: true, colors: ctx.opt.colors || 'own', preview: true });
+      face.update(sample);
+      face.element.removeAttribute('role');
+      face.element.removeAttribute('aria-label');
+      thumb.append(face.element);
+    } else if (id === 'digital') {
+      thumb.append(dashEl('span', 'qf-thumb-digital', '10:09'));
+    } else {
+      thumb.innerHTML = '<svg viewBox="-50 -50 100 100" class="qf-thumb-analog" aria-hidden="true"><circle r="46"/>' +
+        qfSeq(12, index => '<line x1="0" y1="-38" x2="0" y2="-43" transform="rotate(' + index * 30 + ')"/>') +
+        '<line class="hand" x1="0" y1="4" x2="0" y2="-22" transform="rotate(304.8)"/><line class="hand" x1="0" y1="5" x2="0" y2="-33" transform="rotate(57.6)"/><circle class="pin" r="3"/></svg>';
+    }
+    button.append(thumb, dashEl('span', 'qf-choice-name', label));
+    button.setAttribute('aria-pressed', String(id === current()));
+    button.onclick = () => {
+      if (id === current()) return;
+      ctx.opt.style = id;
+      storeDashLayout();
+      dashRemount(ctx);
+      for (const other of grid.children) other.setAttribute('aria-pressed', String(other === button));
+      colorsRow()?.toggleAttribute('hidden', !clockFaceIds.has(id));
+    };
+    grid.append(button);
+  }
+  return grid;
+}
+
+// ── Orologio (digitale, analogico o uno dei quadranti) ──
 function dashClockWidget() {
   return {
     id: 'clock', title: 'Orologio', icon: 'clock', size: 1, sizes: [1, 2],
-    desc: 'Ora e data, digitale o con le lancette',
-    options: ctx => [
-      dashOptChoice(ctx, 'style', 'Stile', [['digital', 'Digitale'], ['analog', 'Analogico']], 'digital'),
-      dashOptSwitch(ctx, 'seconds', 'Secondi', true),
-    ],
-    perSecond: ctx => (ctx.opt.style || 'digital') === 'digital' && (ctx.opt.seconds ?? true),
+    desc: 'Ora e data: digitale, con le lancette o uno dei quadranti',
+    options: ctx => {
+      // «Colori» vale solo per i quadranti: la riga si nasconde con Digitale e Analogico.
+      const colors = dashSegmented([['own', 'Propri', 'I colori del quadrante (con la variante per il tema scuro)'], ['itaca', 'Di Itaca', 'I colori della tavolozza di Itaca']],
+        ctx.opt.colors || 'own', value => { ctx.opt.colors = value; storeDashLayout(); dashRemount(ctx); }, 'Colori');
+      const colorsRow = () => colors.closest('.dp-row');
+      queueMicrotask(() => colorsRow()?.toggleAttribute('hidden', !clockFaceIds.has(ctx.opt.style)));
+      return [
+        { type: 'node', label: 'Stile', node: clockStylePicker(ctx, colorsRow) },
+        { type: 'node', label: 'Colori', node: colors, inline: true },
+        dashOptSwitch(ctx, 'seconds', 'Secondi', true),
+      ];
+    },
+    perSecond: ctx => (clockFaceIds.has(ctx.opt.style) || (ctx.opt.style || 'digital') === 'digital') && (ctx.opt.seconds ?? true),
     mount(ctx) {
+      ctx.face = null;
+      if (clockFaceIds.has(ctx.opt.style)) {
+        ctx.face = createClockFace(ctx.opt.style, { seconds: ctx.opt.seconds ?? true, colors: ctx.opt.colors || 'own' });
+        ctx.body.append(ctx.face.element);
+        ctx.face.update(new Date());
+        return;
+      }
       const analog = ctx.opt.style === 'analog';
       const wrap = dashEl('div', 'ck ' + (analog ? 'analog' : 'digital'));
       if (analog) {
@@ -29003,6 +29501,7 @@ function dashClockWidget() {
     },
     // Lancette: animazioni CSS (girano da sole); si rimettono a posto quando la panoramica ricompare.
     resume(ctx) {
+      if (ctx.face) return ctx.face.update(new Date());
       const hands = ctx.body.querySelector('.ck-hands');
       if (hands) {
         const now = new Date();
@@ -29015,6 +29514,7 @@ function dashClockWidget() {
       ctx.def.tick(ctx, new Date());
     },
     tick(ctx, now) {
+      if (ctx.face) return ctx.face.update(now);
       const hm = ctx.body.querySelector('.hm');
       if (hm) {
         hm.textContent = dashTime(now);
