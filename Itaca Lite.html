@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="version" content="2.0.0">
+  <meta name="version" content="2.0.1">
   <title>Itaca Lite</title>
   <link id="appIcon" rel="icon" type="image/svg+xml" href="data:,">
   <script>try { if (localStorage.getItem('itaca-panic') === '1') document.documentElement.dataset.panic = 'on'; } catch {}</script>
@@ -3057,6 +3057,13 @@ dialog .check-option input { width: 16px; height: 16px; margin: 0; accent-color:
 .paint-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px; border-top: 1px solid var(--line-soft); }
 .image-paint .paint-status { flex: 1; min-width: 160px; min-height: 1.4em; margin: 0; color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .paint-actions button { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; font-size: 13px; }
+.paint-scope { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); }
+.paint-scope[hidden] { display: none; }
+.image-paint .paint-scope button { min-height: 28px; padding: 3px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 12.5px; }
+.image-paint .paint-scope button .icon { width: 14px; height: 14px; }
+.image-paint .paint-scope button:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
+.image-paint .paint-scope button[aria-checked='true'] { background: var(--tint); color: var(--accent-text); font-weight: 600; }
+.image-paint .paint-scope button:disabled { background: transparent; }
 .paint-actions button .icon { width: 16px; height: 16px; }
 @media (max-width: 760px) {
   .paint-sep { display: none; }
@@ -5301,6 +5308,10 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
         <button type="button" class="paint-icon" id="paintZoomIn" aria-label="Ingrandisci" title="Ingrandisci (Ctrl++)"><i class="icon pi-zoom-in" aria-hidden="true"></i></button>
       </div>
       <p id="paintStatus" class="paint-status" role="status"></p>
+      <div class="paint-scope" id="paintScope" role="radiogroup" aria-label="Dove valgono le modifiche" hidden>
+        <button type="button" role="radio" data-paint-scope="here" aria-checked="true" title="Salva una copia dell’immagine solo per questo documento: gli altri documenti continuano a mostrare l’originale"><i class="icon i-file" aria-hidden="true"></i>Solo qui</button>
+        <button type="button" role="radio" data-paint-scope="all" aria-checked="false"><i class="icon i-copy" aria-hidden="true"></i><span id="paintScopeAll">Ovunque</span></button>
+      </div>
       <button type="button" class="outline" id="paintRestore" hidden><i class="icon pi-restore" aria-hidden="true"></i>Ripristina originale</button>
       <button type="button" class="outline" id="paintCancelCrop" hidden>Annulla ritaglio</button>
       <button type="button" class="primary" id="paintApplyCrop" hidden><i class="icon pi-check" aria-hidden="true"></i>Applica ritaglio</button>
@@ -5317,7 +5328,7 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
   "config": { "compressXml": false, "defaultLibraries": "general;basic;arrows2;flowchart;uml;er" }
 }
 </script>
-<script type="application/json" id="itacaChangelog">[{"version":"2.0.0","date":"2026-11-29","notes":"## Novità: un traguardo, con un volto nuovo\n\n### Un volto nuovo\n\n- **La galea è il nuovo logo.** In alto nella barra laterale, nella scheda del browser e nell'icona scaricabile (Impostazioni › File). Ondeggia sul mare e ogni tanto il vento le gonfia la vela; si ferma quando Itaca non è in primo piano. Dimensione Compatta, Normale o Grande e logo fermo in **Impostazioni › Aspetto › Logo**. Disegno di Erevs26.\n- **Pagina di benvenuto.** All'apertura ti accoglie un mare di giorno o di notte con **Riprendi il viaggio** (l'ultima cartella), le cartelle salvate e le bozze. Scelta la cartella, la nave vola al suo posto nella barra laterale. Si spegne da lì o in **Impostazioni › Documenti › Apertura**.\n- **Un tour delle novità.** Dopo questo aggiornamento un breve tour illustrato mostra le novità più importanti; si rivede da **Impostazioni › Aggiornamenti**.\n- **Impostazioni riorganizzate e con la ricerca.** Schede Aspetto, Documenti, Barra e pannelli, File, Audio e radio, PDF, Diagrammi, Aggiornamenti, con gruppi titolati. La casella **Cerca…** (o Ctrl/⌘ + F) trova un'impostazione in tutte le schede e la cambi lì. C'è anche nel **Glossario**.\n- **Barra laterale più larga.** Trascina il suo bordo (doppio clic = larghezza iniziale).\n- **Barra in basso più ordinata.** Le icone meno usate stanno dietro la freccia ‹, che si apre passandoci sopra. Le icone si spostano trascinandole, tra la barra e la freccia.\n\n### La panoramica della cartella\n\n- **Riquadri da comporre come vuoi.** Quando nessun documento è aperto (o all'apertura, se lo scegli in Impostazioni › Documenti › Apertura): **La cartella** (scadenze e stati), **Calendario**, **Da fare**, **Timer e pomodoro**, **Orologio**, **Preferiti**, **Siti**, **Recenti**, **Al lavoro adesso**, **Radio**, **Fusi orari**, **Alba e tramonto**, **Tag**. Si spostano trascinando l'intestazione, si allargano dal bordo destro, si nascondono dal menu ⋯; **Personalizza** mostra la disposizione in miniatura e i riquadri da aggiungere.\n- **Andata e ritorno.** Alt/⌥ + P (o il pulsante nella barra in basso) porta alla panoramica e riporta ai documenti dove eri arrivato.\n- **Calendario lavorativo.** Settimane, feste italiane (anche il santo patrono, dal menu ⋯), ponti, scadenze dei documenti, eventi e cose da fare con una data; vista mese o anno.\n- **Timer e pomodoro** anche nella barra in basso, con un suono alla fine. **Orologio** digitale, con le lancette o con cinque quadranti (Cifra, Orbita, Duna, Paletta, Atlante). **Preferiti** anche con file che stanno fuori dalla cartella.\n\n### Scadenze e conto alla rovescia\n\n- **Scadenza dei documenti.** In Modifica, **+ Scadenza** sopra il documento: «Scade tra 12 giorni» (con i giorni lavorativi), un segno nell'elenco quando si avvicina e il riquadro **In scadenza**. La vedono tutti quelli che usano la cartella. Nella ricerca: `scadenza:`, `scadenza:7`, `scadenza:scadute`.\n- **Conto alla rovescia personale.** Nella barra in basso i giorni che mancano ai tuoi eventi (ferie, compleanni…), con Natale già pronto.\n\n### Video, audio e radio\n\n- **Appunti a tempo.** Sotto un video o un audio, un elenco con il minuto all'inizio di ogni voce: il minuto si clicca, l'appunto del momento compare sotto il video, una linea del tempo mostra dove stanno gli appunti. **Appunto** scrive il minuto attuale; a schermo intero gli appunti stanno a lato o come post-it (tasto N). In MkDocs resta un elenco.\n- **Memo vocali.** In Modifica il microfono nella barra (Ctrl/⌘ + Maiusc + M) registra un memo con la forma d'onda; si riascolta, gli dai un nome e resta nel documento come audio.\n- **Volume di Itaca.** L'altoparlante nel lettore regola il volume senza toccare quello del computer, ed è ricordato **per ogni stazione radio**.\n- **Brano in onda.** Per le radio che lo trasmettono, nel lettore compare «♪ Artista - Titolo».\n\n### Documenti\n\n- **Da Word e PDF a Markdown.** Dal menu ⋯ di un file `.docx` o `.pdf` scegli **Converti in Markdown**, oppure **Nel documento** sul riquadro del file incorporato: titoli, elenchi, tabelle, collegamenti, note e immagini diventano un documento di Itaca. Per i PDF la libreria si scarica solo la prima volta.\n- **Presentazione.** Menu ⋯ › **Presenta** o Ctrl/⌘ + Invio: il documento a schermo intero, una sezione per diapositiva, divise da sole; indice delle diapositive (G), schermo nero (B), puntatore laser e tema chiaro o scuro.\n- **Password oscurate.** Scrivi `` `la-password`{ .password } `` (o usa il pulsante col lucchetto): in Lettura, in presentazione e nelle esportazioni si vede a puntini. Un clic la mostra; Alt/⌥ + O o l'icona nella barra in basso le mostrano e le nascondono tutte. La ricerca non le trova finché sono oscurate.\n- **Confronto affiancato.** Due testi uno accanto all'altro: blocchi di codice, file di testo o testo incollato, con le parole cambiate evidenziate. Dal pulsante ± dei blocchi di codice, dal menu ⋯ di un file o selezionando due file nell'elenco.\n- **Blocchi da spostare.** In Modifica la maniglia ⠿ a sinistra di un blocco lo seleziona e lo trascina, anche dentro un riquadro o una scheda; con il blocco selezionato Alt + ↑/↓ lo sposta, Ctrl/⌘ + D lo duplica, Canc lo elimina.\n- **Blocchi di codice** con il pulsante per scaricarli come file. **Controllo ortografico** facoltativo (Impostazioni › Documenti › Scrittura).\n- **Il Markdown resta com'era.** Salvando, le parti del documento che non hai toccato restano scritte esattamente come nel file (commenti, spazi, a capo di Windows).\n\n### Più al sicuro\n\n- **Cestino di Itaca.** Documenti, file e cartelle eliminati vanno nel cestino e si recuperano per 30 giorni (icona nella barra in basso o Impostazioni › File). Anche gli **allegati che nessun documento usa più** vanno nel cestino, e tornano da soli se un documento li cita di nuovo.\n- **Salvataggi controllati.** Prima di scrivere Itaca controlla che nessuno abbia cambiato il file nel frattempo, e se la cartella non risponde l'editor torna utilizzabile dopo pochi secondi.\n- **Recupero più completo.** Dopo una chiusura inattesa tornano anche le modifiche delle altre schede, nell'ordine di prima.\n- **Cartelle di rete molto più veloci.** Dalla seconda apertura cartella e documento compaiono subito; le immagini si caricano quando stanno per comparire.\n- **Allegati con nomi leggibili** nella cartella `_allegati` accanto al documento: un'immagine incollata si chiama «Nome del documento 1.png».\n- **Impostazioni su un altro PC.** Impostazioni › Su un altro PC esporta e importa tema, impostazioni, panoramica, preferiti e cose da fare.\n\n## Correzioni\n\n- I percorsi con `\\` e `_` (per esempio `D:\\Cartella\\NOME_FILE`) non si rovinano più chiudendo e riaprendo il documento.\n- Ammonimenti, schede, citazioni e dettagli: Backspace e Canc non uniscono più il testo attraverso il bordo del blocco, e con le frecce si esce anche dall'ultimo blocco del documento.\n- Le frecce entrano nelle tabelle dalla riga giusta; eliminando una tabella o un riquadro resta una riga vuota.\n- I titoli con il grassetto dentro hanno lo stesso aspetto degli altri.\n- I documenti salvati con la codifica di Windows (per esempio «Caffè») si leggono correttamente.\n- Alla riapertura la scrittura nella cartella viene chiesta al primo clic: prima il salvataggio automatico restava fermo senza avvisare.\n- `![[cartella/immagine.png]]` funziona anche dai documenti nelle sottocartelle.\n- Con le Impostazioni (o un'altra finestra) aperte, Ctrl/⌘ + F cerca solo lì: prima apriva anche la ricerca nel documento.\n- La ricerca nel documento si apre e si chiude solo con Ctrl/⌘ + F: la scorciatoia Ctrl/⌘ + H è stata tolta."},{"version":"1.40.0","date":"2026-11-25","notes":"## Novità\n\n- **Radio online.** Il nuovo pulsante **Radio** nella barra in basso apre migliaia di stazioni in diretta da tutto il mondo, dall’archivio libero [radio-browser.info](https://www.radio-browser.info/). Cerca per nome e filtra per **genere** e **paese**; senza ricerca compaiono le più ascoltate. Funziona anche con Itaca aperta come file; serve la connessione a internet.\n- **Preferite e recenti.** La stella mette una stazione tra le **Preferite**; **Recenti** mostra le ultime ascoltate. Se una stazione cambia indirizzo, Itaca usa quello nuovo da sola.\n- **Una stazione a caso.** Scelto un genere, **A caso** ascolta una sua stazione; nel lettore, le frecce incrociate passano a un’altra dello stesso genere.\n- **Lettore audio ridisegnato.** Più compatto, con la copertina a sinistra. I file hanno forma d’onda, tempi e velocità; la radio ha il logo della stazione, l’etichetta rossa **LIVE** e da quanto ascolti. Resta un solo lettore, che continua a suonare cambiando documento.\n\n## Correzioni\n\n- Il lettore nella barra laterale non è più tagliato con i titoli lunghi: il titolo finisce con «…» e tutti i pulsanti restano visibili.\n\nPer nascondere il pulsante Radio: **Impostazioni › Aspetto › Radio online**."},{"version":"1.39.0","date":"2026-11-24","notes":"## Novità\n\n- **Documenti mostrati con il loro titolo.** In **Impostazioni › File › Documenti mostrati con** puoi scegliere **Titolo** al posto di **Nome del file**. Ogni documento compare con il suo titolo, come nel menu di un sito MkDocs. Vale per l’elenco, le schede e le colonne affiancate, il percorso in basso, il titolo della finestra, **Citato da**, **Documenti simili** e il grafo. Il titolo è `title:` dell’intestazione o, se manca, il primo `# …`; senza titolo resta il nome del file. Grazie a Erevs26 per la proposta (#21).\n- **Si aggiorna mentre scrivi.** Cambiando il titolo del documento aperto cambiano subito anche la sua voce nell’elenco, la scheda e il percorso, prima ancora di salvare. I titoli compaiono già all’apertura della cartella: Itaca li ricorda dall’ultima volta.\n- **Ordine.** I documenti di ogni cartella sono in ordine di titolo. Se usi il nome del file per decidere l’ordine (`01-introduzione.md`, `02-…`), scegli **Ordine dei documenti › Per nome del file**. Due documenti con lo stesso titolo nella stessa cartella mostrano accanto anche il nome del file.\n- **Collegare un documento ricordando il titolo.** Il riquadro del collegamento 🔗, `[[` e `[testo](` trovano i documenti anche scrivendo una parte del titolo, e mostrano il titolo con sotto il percorso del file. Il testo del collegamento è il titolo; con le doppie parentesi diventa `[[nome-del-file|Titolo]]`. Anche la **ricerca** mostra titolo e percorso e mette in cima i documenti con le parole cercate nel titolo.\n- **Rinomina con il titolo.** Con i titoli attivi, **Rinomina** (F2) ha anche il campo **Titolo**, che cambia il titolo dentro il documento. Il nome del file e i collegamenti restano come sono.\n\nI collegamenti puntano sempre ai file: cambiare un titolo non rompe nulla. I collegamenti `[[nome]]` già scritti nei documenti si leggono come sono scritti nel file."},{"version":"1.38.1","date":"2026-11-24","notes":"## Correzioni\n\n- **Immagini copiate da Itaca e incollate in altri programmi.** Con un’immagine selezionata in **Modifica**, `Ctrl/⌘ + C` ora mette negli appunti l’immagine vera. In Word, nella posta (Outlook, Mail, Gmail) e nelle chat (Teams, Slack, Messaggi) arriva l’immagine, alla dimensione che ha nel documento. Prima in alcuni programmi compariva un’immagine rotta, in altri il testo `![…](…)`. Incollata in Itaca resta un riferimento allo stesso file; nel sorgente **Markdown** diventa il suo `![…](…)`.\n- **Testo con immagini.** Copiando una parte di documento che contiene immagini, le immagini restano visibili anche incollando in Word o nella posta.\n\n## Novità\n\n- **Copia dall’anteprima.** Nell’anteprima di un’immagine (un clic sull’immagine in **Lettura**) c’è il pulsante **Copia**; funziona anche `Ctrl/⌘ + C`."},{"version":"1.38.0","date":"2026-11-24","notes":"## Novità\n\n- **Diagrammi con draw.io.** In **Modifica** il pulsante **Diagramma** della barra apre l’editor ufficiale di draw.io in una finestra di Itaca, che si può portare a schermo intero. Il diagramma diventa un’immagine `.drawio.svg` in `_allegati`. Il file contiene anche il diagramma modificabile: si vede come immagine anche in MkDocs e in Word, e con un **doppio clic** (o **Modifica diagramma**) si riapre in draw.io. Itaca riconosce anche i PNG modificabili esportati da draw.io. Grazie a Erevs26 per la proposta (#20).\n- **Tutto quello che offre draw.io.** Dal menu **⋯** dell’editor esporti in PNG, SVG, PDF e negli altri formati, e crei, importi ed esporti **librerie di forme**. Le librerie create con «Nuova libreria › Browser» si riaprono da sole a ogni diagramma.\n- **Impostazioni › Diagrammi.** Puoi scegliere l’aspetto dell’editor: Semplice, Minimale, Schizzo, Classico o Atlas. Chiaro o scuro segue il tema di Itaca. Tutta la configurazione dell’editor sta in un unico JSON, modificabile qui o da draw.io (**⋯ › Impostazioni › Configurazione**).\n- L’editor si carica da internet solo quando apri un diagramma e si chiude con la finestra. Senza connessione Itaca lo dice e propone **Riprova**. I diagrammi restano nella tua cartella."},{"version":"1.37.0","date":"2026-11-24","notes":"## Novità\n\n- **Fogli Excel incorporati.** I file `.xlsx` e `.xlsm` si mostrano dentro il documento come i Word: incollali, trascinali o scrivi `![Budget](_allegati/budget.xlsx)`. Si vedono come in Excel, con le lettere delle colonne, i numeri delle righe e le **schede dei fogli** in basso; numeri, date e percentuali hanno il formato del file, e passando sopra una cella compare la **formula**. **Apri** mostra il foglio in una nuova scheda, **Scarica** scarica il file. Anche un clic sul file nell'elenco apre l'anteprima.\n- **Presentazioni PowerPoint incorporate.** I file `.pptx` mostrano le diapositive una sotto l'altra, con sfondi, titoli, elenchi, immagini, forme, tabelle e SmartArt. Grafici, animazioni e video non si vedono: un riquadro lo dice.\n- **Finestra Novità più facile da sfogliare.** Le versioni sono raggruppate per serie (1.36, 1.35…) e per mese, ognuna con il titolo della novità principale. Una casella cerca una parola o una frase in tutte le note. Dopo un aggiornamento la voce **Da quando hai aggiornato** mostra insieme tutte le versioni nuove. In fondo a ogni serie **Precedente** e **Successiva** portano alle vicine.\n\n## Correzioni\n\n- **I pallini degli stati compaiono subito.** Aprendo una cartella i pallini colorati dell'elenco arrivavano solo dopo una ricerca o un altro comando, perché Itaca non leggeva gli stati da sola. Ora li legge appena apri la cartella e alla riapertura mostra subito quelli dell'ultima volta.\n- **Meno letture sulle cartelle di rete.** All'apertura della cartella ogni documento viene letto una volta sola, e quando un collega aggiunge un file Itaca legge solo quello invece di rileggere tutta la cartella."},{"version":"1.36.1","date":"2026-11-24","notes":"## Correzioni\n\n- **L'aggiornamento non resta più bloccato.** Ogni passaggio dell'aggiornamento (controllo del file di Itaca, download, copia di riserva, scrittura del nuovo file) ha un tempo massimo. Mentre lavora, Itaca mostra a quale passaggio è arrivata. Se uno non risponde (per esempio una cartella di rete lenta o i dati del browser rovinati), una finestra dice dove si è fermata e perché, se il file di Itaca è rimasto com'era e cosa provare. Il pulsante **Aggiorna a mano** scarica direttamente il file nuovo.\n- **Copia di riserva.** Se il browser non riesce a salvare la copia della versione attuale (quella di **Torna alla …**), Itaca lo chiede prima di continuare: **Aggiorna senza copia** oppure **Annulla**. La versione precedente resta comunque scaricabile da GitHub.\n\nVale per gli aggiornamenti che partono da questa versione in poi. Se l'aggiornamento a questa versione restasse fermo, aggiorna da una finestra InPrivate o in incognito."},{"version":"1.36.0","date":"2026-11-23","notes":"## Novità\n\n- **Cambiare l'ordine dei documenti aperti.** Con **Schede** o **Affiancati** puoi mettere i documenti nell'ordine che vuoi, senza riaprirli. Trascina la scheda, o il dorso della colonna con il titolo in verticale, nel punto in cui la vuoi: una linea colorata indica dove andrà e `Esc` annulla. In alternativa usa **⋯ › Sposta a sinistra** o **Sposta a destra**, che spostano il documento aperto di un posto (sugli schermi touch c'è solo questo modo). L'ordine viene ricordato quando riapri la cartella. Richiesto da Erevs26 (#32).\n\n## Correzioni\n\n- In **Affiancati** un clic sul dorso di una colonna la rende attiva al rilascio del tasto, non più alla pressione, così la colonna si può trascinare senza aprirla."},{"version":"1.35.1","date":"2026-11-23","notes":"## Correzioni\n\n- **Niente più download involontari.** Un clic su un file che il browser non sa mostrare (ZIP, Excel, presentazioni…), nell'elenco o in un collegamento, non lo scarica più subito. Si apre una finestra con tipo, dimensione e data. Per gli ZIP mostra anche l'elenco dei file che contiene. Il file si scarica solo premendo **Scarica**. Segnalato da Erevs26 (#24)."},{"version":"1.35.0","date":"2026-11-23","notes":"## Novità\n\n### Lo stato del documento\n\nOra un documento può avere uno **stato**, che dice a che punto è il lavoro: **Pianificato**, **Da finire**, **Da revisionare**, **Nuovo** o **Obsoleto**.\n\n- In **Modifica** premi **+ Stato** sopra il documento e scegli. In **Lettura** un clic sullo stato mostra tutti i documenti con lo stesso stato.\n- Nell'elenco dei file un **pallino colorato** accanto al nome mostra lo stato di ogni documento.\n- Nella ricerca scrivi `stato:` e scegli, per esempio `stato:da-revisionare`.\n\n**Stato o tag?** Un documento ha molti tag, che dicono di cosa parla, ma un solo stato, che dice a che punto è e cambia nel tempo.\n\n### Le bozze personali\n\nLe **bozze** sono una cartella solo tua: quello che scrivi lì non lo vede nessuno finché non lo pubblichi.\n\n- Attivale in **Impostazioni › File › Bozze personali** e scegli una cartella sul tuo computer.\n- Aprile da **Cartelle e file › Le mie bozze**. In cima all'elenco compare **solo tu**, così sai sempre dove sei.\n- Quando un documento è pronto, menu **⋯ › Pubblica…**: scegli la cartella e il documento ci va, con le sue immagini e i suoi allegati. I collegamenti restano giusti.\n- Dalle altre cartelle, **⋯ › In un'altra cartella…** copia o sposta file e cartelle nelle bozze o in un'altra cartella salvata.\n\n### Lavorare in più persone\n\n- **Il documento si aggiorna da solo.** Se un'altra persona sta modificando un documento e lo salva (anche con il salvataggio automatico), tu lo vedi aggiornato entro pochi secondi, senza perdere il punto in cui stai leggendo.\n- **«Modifica comunque»** ti dice quando l'altro ha salvato l'ultima volta e parte sempre dal testo più recente.\n- **Il salvataggio automatico si ferma** se qualcun altro ha preso il documento, così nessuno sovrascrive il lavoro dell'altro.\n- **Informazioni** dice anche **chi** ha fatto l'ultima modifica, chi sta modificando il file in questo momento e, nei repository git, l'ultimo commit.\n\nGrazie a Erevs26 per l'idea (#25)."},{"version":"1.34.3","date":"2026-11-23","notes":"## Correzioni\n\n- **Svuotare la ricerca è più facile.** La × nella casella di ricerca è più grande e si prende al primo colpo. Svuota la ricerca e lascia il cursore nella casella, pronto per una nuova ricerca. Anche `Esc` la svuota."},{"version":"1.34.2","date":"2026-11-23","notes":"## Correzioni\n\n- **Aggiornare senza cercare il file.** Itaca ricorda il file `Itaca Lite.html` scelto al primo aggiornamento, ma dopo una riapertura chiedeva ogni volta di sceglierlo di nuovo. Ora basta consentire la modifica del file con un clic; il file si sceglie solo se è stato spostato o rinominato.\n\nQuesta correzione vale dal prossimo aggiornamento: passando alla 1.34.2 potrebbe esserti chiesto il file un'ultima volta."},{"version":"1.34.1","date":"2026-11-23","notes":"## Correzioni\n\n- **Suggerimenti dei tag nella ricerca.** Scrivendo `#` nella ricerca a volte i tag suggeriti non comparivano: succedeva quando l'elenco dei file era scorso verso il basso e tornava in cima. Ora compaiono sempre.\n- **Rinominare, unire o togliere un tag è più facile da trovare.** In **Modifica** un clic su un tag sopra il documento apre un piccolo menu: **Mostra i documenti con il tag**, **Rinomina o unisci…** e **Togli da tutti i documenti…**. Anche cercando un solo tag (`#stampanti`) in Modifica, sopra i risultati compare un riquadro con gli stessi pulsanti. In **Lettura** il clic su un tag cerca subito i documenti, come prima."},{"version":"1.34.0","date":"2026-11-23","notes":"## Novità: i tag\n\nOra puoi dare a un documento dei **tag**, cioè delle parole che dicono di cosa parla: `stampanti`, `procedure`, `milano`.\n\n### Collegamenti o tag?\n\nSono due cose diverse e si usano insieme:\n\n- Un **collegamento** dice «questo documento rimanda a *quello*». Lo scrivi in un punto preciso del testo, quando conosci l'altro documento: «per il toner vedi *Sostituzione toner*».\n- Un **tag** dice «questo documento parla di *questo argomento*». Non serve sapere quali altri documenti esistono: tutti quelli con lo stesso tag formano un gruppo da soli, anche quelli che scriverai domani.\n\nUn esempio: hai 20 procedure sulle stampanti. Per raggrupparle con i collegamenti dovresti collegarle tutte tra loro. Con un tag basta scrivere `stampanti` su ognuna.\n\nE un documento sta in **una sola cartella**, ma può avere **più tag**: «Stampante dell'ufficio di Milano» va nella cartella `Stampanti` e ha anche il tag `milano`. Così lo ritrovi da entrambe le parti.\n\n### Cosa puoi fare\n\n- **Aggiungere i tag.** In Modifica premi **+ Tag** sopra il documento. Mentre scrivi, Itaca ti propone i tag già usati.\n- **Cercare per tag.** Scrivi `#stampanti` nella ricerca. Puoi aggiungere altre parole: `#stampanti toner`.\n- **Vedere i tag sopra il documento.** Un clic su un tag mostra tutti i documenti che lo hanno.\n- **Scegliere la cartella giusta.** Quando crei un nuovo documento e scrivi i suoi tag, Itaca ti suggerisce la cartella che contiene più documenti con gli stessi tag.\n- **Documenti simili.** In fondo a ogni documento trovi quelli che hanno tag in comune. Il simbolo del collegamento indica quelli già collegati: gli altri sono spesso collegamenti che mancano.\n- **Tag nel grafo.** Il nuovo pulsante a forma di etichetta mostra anche i tag nel grafo. Passandoci sopra vedi quali documenti condividono quel tag.\n- **Mettere in ordine i tag.** Se hai scritto `stampante` in alcuni documenti e `stampanti` in altri, puoi unirli in un colpo solo. Cerca il tag e scegli **Rinomina, unisci o togli**, oppure fai clic con il tasto destro su un tag.\n- **Tag in Informazioni, Word e PDF.** Informazioni mostra i tag di un documento. Nei file Word i tag diventano le parole chiave, che la ricerca di Windows trova. A scelta, possono comparire anche sotto il titolo del PDF e del Word (Opzioni PDF › **Tag sotto il titolo**).\n\nI tag stanno nel documento stesso, all'inizio del file. Funzionano anche nei siti fatti con MkDocs.\n\nGrazie a Erevs26 per l'idea (#19)."},{"version":"1.33.0","date":"2026-11-23","notes":"## Novità\n\n- **Copiare, tagliare ed eliminare un'immagine selezionata.** In Modifica un clic su un'immagine la seleziona (maniglia e «Modifica immagine»); ora con l'immagine selezionata `Ctrl/⌘ + C` la **copia**, `Ctrl/⌘ + X` la **taglia**, `Canc` o `Backspace` la **eliminano** (`Ctrl/⌘ + Z` la rimette) ed `Esc` toglie la selezione. Prima questi tasti agivano sul testo accanto all'immagine.\n- **Incollare un'immagine copiata.** In Word, Paint, nella posta o in altri programmi si incolla l'immagine vera; incollata in Itaca, anche in un altro documento della cartella, diventa un riferimento allo stesso file, senza una copia doppia in `_allegati`."},{"version":"1.32.2","date":"2026-11-23","notes":"## Correzioni\n\n- **Cartelle di rete più affidabili.** Con una cartella di rete (`\\\\server\\condivisione`), passando dall'ethernet alla WiFi Itaca poteva restare bloccata senza nessun messaggio: i documenti non si aprivano più e il pulsante «Cartelle e file» non rispondeva. Ora «Cartelle e file» si apre sempre e subito, anche con una rete lenta, e si può scegliere un'altra cartella anche mentre un'apertura è in corso. Aprendo una cartella salvata compare subito «Apertura della cartella…». Se un file non risponde entro 30 secondi, compare un avviso e Itaca torna utilizzabile. Se all'avvio la cartella ricordata non si può riaprire, Itaca lo dice.\n- **Niente più blocchi del browser cambiando rete.** Su Windows, con Itaca aperto su una cartella di rete, il passaggio tra ethernet e WiFi poteva bloccare tutto il browser. Ora Itaca non tiene più la cartella «sotto osservazione» nel browser: controlla da sé ogni 20 secondi se ci sono file nuovi, e lo fa meno spesso quando la rete è lenta. Durante un cambio di rete sospende per qualche secondo le letture automatiche.\n- **Cartelle salvate che non rispondono più.** Il browser conserva ogni cartella salvata come un riferimento, che dopo cambi di rete o blocchi del browser può rovinarsi: la cartella non si apriva più e l'elenco non si poteva più modificare («Failed to write blobs»), mentre in navigazione in incognito tutto funzionava. Ora, se una cartella salvata non risponde, Itaca propone di **sceglierla di nuovo** (la voce salvata viene aggiornata) o di toglierla dall'elenco. Se l'elenco non si può salvare, Itaca trova le voci rovinate e propone di toglierle, conservando le altre.\n- **Cartelle con lo stesso nome.** Due cartelle con lo stesso nome in posti diversi (per esempio due «Documenti» su server diversi) si possono salvare entrambe: la seconda compare come «Documenti (2)» e si può rinominare con la matita, ma non con un nome già usato da un'altra cartella salvata. La stella e il menu riconoscono quale delle due è aperta.\n- **Menu «Cartelle e file».** Resta attaccato al pulsante quando togli una cartella o ne salvi una. Se l'elenco non si può aggiornare, la cartella resta nell'elenco invece di sparire per poi ricomparire."},{"version":"1.32.1","date":"2026-11-22","notes":"## Correzioni\n\n- **Niente più righe vuote tra le anteprime.** Con più riquadri uno dopo l'altro (schede delle pagine web, PDF, lettori video e audio), spostarsi con le frecce creava una riga vuota tra un riquadro e l'altro, che spingeva giù le anteprime e restava nel documento. Ora le frecce passano direttamente da un riquadro al successivo; una riga creata solo per appoggiare il cursore sparisce se la lasci vuota."},{"version":"1.32.0","date":"2026-11-22","notes":"## Novità\n\n- **Video nel documento.** Un video della cartella (`.mp4`, `.mov`, `.webm`, `.mkv`…) da solo su una riga, `![Titolo](_allegati/video.mp4)`, si guarda dentro il documento con il lettore del browser: schermo intero, velocità, volume. Funziona anche con l'indirizzo web di un file video. **Apri** lo mostra in una nuova scheda. Le pagine di YouTube e simili restano collegamenti. Se un formato non si può riprodurre (`.avi`, `.wmv`…) il riquadro lo dice e propone **Scarica**.\n- **Audio nel documento.** I file audio (`.mp3`, `.wav`, `.m4a`, `.ogg`, `.flac`…), anche da un indirizzo web, hanno un lettore con la **forma d'onda vera** del file. Clic o trascinamento sulla forma d'onda per spostarsi, frecce ±5 secondi, `Spazio` per play/pausa, velocità da 0,75× a 2×.\n- **Il lettore audio di Itaca.** Un audio avviato continua a suonare mentre apri altri documenti. Il lettore mostra titolo, documento di provenienza (un clic ti riporta lì), forma d'onda e comandi. Si comanda anche con i tasti multimediali della tastiera. In **Impostazioni › Aspetto › Lettore audio** scegli dove sta:\n  - **nella barra laterale** (predefinito);\n  - **fluttuante**, da trascinare dove vuoi;\n  - **nell'angolo**, riducibile a un piccolo disco;\n  - **spento**: l'audio si ferma quando cambi documento.\n- **Schede dei file.** Un file che Itaca non mostra nel documento (ZIP, Excel, presentazioni…) può diventare una scheda: icona del tipo, titolo, dimensione, **Scarica**. Per gli **ZIP** la scheda dice quanti file contiene e **Contenuto** ne mostra l'elenco, senza estrarli. In Markdown: `[Titolo](_allegati/file.zip){ .card }`.\n- **Incollare un file.** Incollando o trascinando un video, un audio o un altro file, sotto il collegamento compare la scelta **Collegamento / Lettore** (o **Anteprima**). Lo stesso pulsante c'è nel riquadro del collegamento.\n- **Ricerca nel documento:** `Ctrl/⌘ + F` (o `Ctrl/⌘ + H`) la apre e, premuto di nuovo, la chiude.\n\n## Correzioni\n\n- Inserendo un allegato subito dopo una parola viene aggiunto lo spazio prima del collegamento."},{"version":"1.31.0","date":"2026-11-22","notes":"## Novità\n\n- **Esportazione in Word.** **⋯ › Esporta in Word…** salva il documento come file `.docx`, da mandare a chi non usa Itaca o a chi chiede «il Word». Il file usa gli stili veri di Word, così resta comodo da modificare: titoli che compaiono nel riquadro di spostamento e nel sommario, elenchi puntati e numerati, tabelle con l'intestazione ripetuta su ogni pagina, note a piè di pagina, caselle ☐/☒, immagini e diagrammi incorporati. Avvisi, citazioni e blocchi di codice (con i colori della sintassi) stanno in riquadri colorati. Pagina A4 con il numero di pagina in basso. Si esporta quello che si vede, anche le modifiche non ancora salvate."},{"version":"1.30.1","date":"2026-11-22","notes":"## Novità\n\n- **Confrontare due versioni qualsiasi è più facile.** In **⋯ › Versioni e confronto…** ogni versione dell'elenco ha il pulsante **Confronta** (compare a destra passandoci sopra): la versione scelta viene confrontata con quella, dalla più vecchia (in rosso il testo tolto) alla più nuova (in verde il testo aggiunto). Premendolo di nuovo si torna al confronto con la versione precedente. Prima serviva **Maiusc + clic**, che funziona ancora."},{"version":"1.30.0","date":"2026-11-22","notes":"## Novità\n\n- **Confronto tra versioni.** Se la cartella è un repository git, **⋯ › Versioni e confronto…** mostra il documento con il testo **aggiunto in verde** e quello **tolto in rosso**, parola per parola, anche nelle tabelle e negli elenchi. **↑ ↓** saltano da una modifica all'altra e **Solo le modifiche** nasconde le parti uguali. Si confronta ogni versione con quella da cui deriva, con il testo di adesso o con qualsiasi altra versione (**Maiusc + clic** nell'elenco).\n- **Chi ha cambiato questa riga.** La vista **Autori** mostra per ogni riga chi l'ha scritta o cambiata per ultimo, quando e con quale messaggio; un clic mostra quella modifica. **⋯ › Chi ha modificato questo punto…** la apre sulla riga del cursore.\n- **Storico a nodi.** Le versioni sono una linea del tempo con i rami, le unioni e le etichette; **Tutta la cartella** (anche da **Cartelle e file › Storico git della cartella…**) mostra tutti i commit del repository e, per ciascuno, i file cambiati con il loro confronto.\n- **Novità delle versioni.** Le note di ogni versione sono dentro Itaca: clic sulla versione accanto al nome o **Impostazioni › Aggiornamenti › Novità delle versioni**. Dopo un aggiornamento un avviso le propone.\n- **Natale con la slitta.** Scegliendo il tema Natale parte da sola la slitta di Babbo Natale; lasciando il tema torna l'animazione di prima."},{"version":"1.29.0","date":"2026-11-22","notes":"## Novità\n\n- **Selezione multipla di file e cartelle.** Nell'elenco `Ctrl + clic` (`⌘ + clic` su Mac) aggiunge o toglie un elemento, `Maiusc + clic` o `Maiusc + ↑/↓` prende un intervallo, `Ctrl/⌘ + A` tutti quelli visibili. Sotto l'elenco compare una barra con il numero degli elementi e i pulsanti **Sposta…** ed **Elimina**. Anche `M`, `Canc` (`⌘ + Backspace` su Mac) e il trascinamento agiscono su tutti; con **Alt** si copiano. Spostando documenti i collegamenti si aggiornano come per uno solo. Per eliminare più elementi la seconda conferma chiede di scriverne il numero.\n- **Eliminare una tabella in un passo.** Con il cursore in una cella, il pulsante **Elimina tabella** della barra di formattazione la toglie tutta. Oppure `Backspace` dalla riga sotto (o `Canc` da quella sopra) seleziona la tabella con un contorno e un secondo tasto la elimina, come i PDF e i blocchi di codice. Le frecce continuano a entrare nelle celle; `Ctrl/⌘ + Z` riporta la tabella.\n- **Cercare una frase senza virgolette.** Con più parole nella ricerca vengono prima i documenti che contengono proprio quella frase, evidenziata per intero, poi quelli con le parole sparse. Sopra i risultati Itaca dice quanti hanno la frase intera. Le virgolette funzionano come prima.\n\n## Correzioni\n\n- La casella per **filtrare le tabelle** in Lettura ha lo stesso aspetto della ricerca della barra laterale: casella e scelta della colonna in un solo campo, conteggio delle righe e «Azzera» ordinati, anche nelle tabelle grandi."},{"version":"1.28.1","date":"2026-11-22","notes":"## Correzioni\n\n- **Tabelle grandi di nuovo veloci.** Con una tabella di migliaia di righe (per esempio un CSV portato nel documento con «Nel documento») la pagina diventava lentissima: ogni tasto richiedeva diversi secondi. Ora scrivere nelle celle, spostarsi con Tab, filtrare e ordinare in Lettura è immediato. L'aspetto non cambia: riquadro che scorre, intestazione e prima colonna ferme, righe a colori alterni.\n\n## Novità\n\n- **La prima riga di un CSV.** Portando un file CSV o TSV nel documento come tabella si sceglie se **la prima riga contiene i titoli delle colonne**. Itaca lo propone da sé guardando la prima riga: se ha celle vuote o numeri, come gli elenchi di allarmi esportati senza intestazione, la considera un dato. In quel caso le colonne si chiamano «Colonna 1», «Colonna 2» e così via, e si possono rinominare scrivendo nell'intestazione."},{"version":"1.28.0","date":"2026-11-22","notes":"## Novità\n\n- **Tabelle da Excel**: le celle copiate da Excel (o LibreOffice, Numbers, Fogli Google) e incollate diventano una tabella Markdown, con le colonne di numeri allineate a destra. Incollate dentro una tabella riempiono le celle a partire dal cursore.\n- **Ordina e filtra le tabelle in Lettura**: un clic sull’intestazione ordina la colonna (numeri anche con unità, date, testo); le tabelle con almeno 6 righe hanno una casella per filtrare. Il documento non cambia. Si disattiva in Impostazioni › Documenti.\n- **Tabelle con la tastiera**: `Tab` / `Maiusc + Tab` passano da una cella all’altra (`Tab` nell’ultima cella aggiunge una riga), `Invio` scende e nell’ultima riga aggiunge una riga, un secondo `Invio` esce dalla tabella; `↑ ↓` cambiano riga.\n- **Tabelle grandi**: oltre 15 righe o con almeno 7 colonne scorrono in un riquadro, con l’intestazione (e la prima colonna) ferme e le righe a colori alterni; le colonne non si schiacciano più.\n- **Codice per l’automazione**: colori migliori per VBA e gli **script di iFix** (subroutine come `OpenPicture`, `ReadValue`, `WriteValue`, tag `Fix32.NODO.TAG.F_CV`) e per SQL Server, PostgreSQL, MySQL e Oracle.\n- **Opzioni dei blocchi di codice**: titolo o nome del file, righe evidenziate (`12-15`) e numerazione; un clic sui numeri di riga evidenzia la riga, `Maiusc + clic` un intervallo. `Maiusc + clic` su **Copia** copia solo le righe evidenziate.\n- **Percorsi di rete**: `\\\\server\\cartella` (tra `< >` se ci sono spazi) e `file://…` compaiono con un’icona e un clic li copia, pronti da incollare in Esplora file.\n- **File di testo incorporati**: in Modifica, **Modifica** cambia il contenuto del file (scritto quando salvi il documento, annullabile con `Ctrl/⌘ + Z`, con la codifica e i fine riga originali) e **Nel documento** porta il contenuto dentro il documento come blocco di codice o, per i CSV, come tabella.\n- **Ripeti** (`Ctrl/⌘ + Maiusc + Z`) funziona anche dopo aver annullato l’inserimento o l’eliminazione di tabelle, PDF e blocchi.\n\n## Correzioni\n\n- I blocchi di codice si cancellano in due tempi come i PDF: il primo `Backspace` li seleziona, il secondo li elimina.\n- I file di testo in codifica Windows (ANSI) mostrano correttamente le lettere accentate.\n- Con un titolo lungo l’intestazione dei blocchi di codice non si deforma più."},{"version":"1.27.0","date":"2026-11-21","notes":"## Novità\n\n- **File di testo incorporati**: `.txt`, `.log`, `.csv`, `.json`, `.xml`, `.yaml`, `.sql` e i file di codice si possono mostrare dentro il documento, come PDF e Word. Il riquadro ha i numeri di riga e i colori della sintassi; i CSV diventano una tabella.\n- **SVG e HTML**: puoi scegliere se vedere l’**anteprima** (l’immagine o la pagina come appare) o il **codice**. La pagina HTML viene mostrata isolata da Itaca.\n- In tutti i riquadri: **Apri** (anteprima in una nuova scheda, con **Scarica** in alto), **Scarica** e, in Modifica, **Collegamento**.\n- Un clic su un file di testo nell’elenco o su un collegamento apre l’anteprima invece di scaricarlo.\n- **Schede delle pagine web**: incollando l’indirizzo di una pagina su una riga vuota scegli **Collegamento** o **Scheda** (icona del sito, titolo, indirizzo; un clic la apre). Anche il riquadro di un collegamento ha il pulsante **Scheda**."},{"version":"1.26.0","date":"2026-11-21","notes":"## Novità\n\n- **Documenti Word incorporati**: i file `.docx` si possono mostrare dentro il documento, come i PDF. Incollali, trascinali (dal computer o dall’elenco dei file) o sceglili con 📎, oppure scrivi `![Titolo](_allegati/relazione.docx)` su una riga.\n- Nel riquadro: **Apri** mostra l’anteprima in una nuova scheda, **Scarica** scarica il file per aprirlo con Word, **Collegamento** (in Modifica) lo riporta a un semplice link.\n- Un clic su un `.docx` nell’elenco dei file o su un collegamento **apre l’anteprima** in una nuova scheda (con il pulsante **Scarica** in alto) invece di scaricarlo.\n- Funziona senza Internet. L’anteprima è in sola lettura: caratteri, forme e interruzioni di pagina possono differire un po’ da Word. I vecchi `.doc` restano un collegamento."},{"version":"1.25.0","date":"2026-11-21","notes":"## Novità\n\n- **Nuovi temi di colore**, ognuno chiaro e scuro: **Oceano**, **Ambra**, **Prugna**, **Rosa antico** e **Ardesia** (Impostazioni › Aspetto › Colori).\n- **Tema Natale** 🎄, sempre scuro: verde abete e rosso, il marchio rosso e verde e la **neve che cade** nella barra laterale e si **accumula in fondo**, in un cumulo morbido e irregolare. Il cumulo smette di crescere oltre una certa altezza e riparte da zero a ogni avvio o quando torni al tema.\n- **Nuova animazione: la slitta di Babbo Natale**, tirata da due renne (la prima ha il naso rosso), che corre sulla neve da sinistra a destra (Impostazioni › Aspetto › Animazione › Slitta).\n- **Animazioni più grandi**: con **Dimensione dell'animazione › Doppia ×2** Loki, la barchetta e la slitta diventano grandi il doppio."},{"version":"1.24.0","date":"2026-11-21","notes":"## Novità\n\n- **PDF incorporati**: un PDF si può leggere direttamente dentro il documento, con i comandi del browser (pagine, zoom, scarica, stampa) e il pulsante **Apri** per vederlo in una nuova scheda.\n- I PDF **incollati, trascinati** (dal computer o dall'elenco dei file) o scelti con 📎 compaiono già incorporati e al salvataggio vengono copiati in `_allegati`.\n- Nel riquadro di un collegamento a un PDF c'è **Incorpora**; in un PDF incorporato, **Collegamento** lo riporta a un semplice link.\n- Nel Markdown basta una riga con `![Titolo](file.pdf)` (o `![[file.pdf]]`); `#page=3` apre il PDF alla pagina indicata.\n- Trascinando un file nel documento una **linea** (per i PDF) o un **cursore lampeggiante** (per gli altri file) indicano dove verrà inserito.\n\n## Correzioni\n\n- Il PDF si comporta come un blocco unico: Backspace sulla riga sotto (o Canc su quella sopra) e le frecce lo **selezionano** invece di cancellarlo; solo un secondo Backspace lo elimina, e `Ctrl/⌘ + Z` lo rimette."},{"version":"1.23.1","date":"2026-11-21","notes":"## Correzioni\n- **Nome del file scaricato**: GitHub non accetta spazi nei nomi degli allegati, quindi `Itaca Lite.html` scaricato da questa pagina diventava `Itaca.Lite.html` e non sostituiva il file che usi. Ora il file è dentro uno ZIP che conserva il nome giusto (#3)."},{"version":"1.23.0","date":"2026-11-21","notes":"## Novità\n- **Segnalazioni**: il pulsante con il fumetto nella barra in basso apre una finestra per segnalare un problema, proporre una funzionalità o fare una domanda. **Invia** apre su GitHub la segnalazione già compilata: basta premere **Create** (serve un account GitHub gratuito). Versione e browser si possono includere o no; nomi di cartelle e documenti non vengono mai inviati.\n- **Le mie segnalazioni**: l'elenco di quelle inviate, con la versione di Itaca da cui sono partite e lo stato ben visibile: *Da confermare*, *Ricevuta*, *In lavorazione*, *Risolta nella X.Y.Z*, *Non prevista*, *Doppione*. Quando uno stato cambia compaiono un pallino e l'etichetta **Novità**; se la correzione è in una versione più nuova della tua, c'è il collegamento agli aggiornamenti."},{"version":"1.22.0","date":"2026-11-21","notes":"## Novità\n- **Aggiornamenti automatici**: Itaca controlla su GitHub se c'è una versione nuova, all'avvio (una volta, in background) oppure solo quando lo chiedi, da **Impostazioni › Aggiornamenti › Controlla ora**.\n- **Quando c'è una versione nuova** la pillola della versione diventa colorata con una freccia, compare un pallino sull'icona delle Impostazioni e in basso a destra un avviso con **Aggiorna** e **Novità**, che resta finché non lo chiudi con la ×.\n- **Aggiorna** (Chrome, Edge): Itaca scarica la nuova versione, la controlla, sostituisce il proprio file e si ricarica. Impostazioni, cartelle e schede restano. La prima volta, se la cartella aperta non è quella di Itaca, ti chiede di scegliere il file `Itaca Lite.html`.\n- **Torna alla versione precedente**: la versione sostituita resta salvata nel browser, in **Impostazioni › Aggiornamenti**.\n- **Safari e Firefox**: **Aggiorna** scarica il nuovo file e spiega come metterlo al posto di quello che usi."},{"version":"1.21.0","date":"2026-11-21","notes":"## Novità\n- **Documenti affiancati**: lo scorrimento orizzontale (trackpad, Maiusc + rotella) sfoglia i documenti anche con il puntatore sopra un documento; tabelle e blocchi di codice larghi scorrono prima da soli.\n- **Chiudere i documenti**: `Alt + W` (`⌥W` sul Mac) chiude il documento, la scheda o la colonna attiva; `Alt + Maiusc + W` (`⌥⇧W`) li chiude tutti. Anche l'ultimo documento si può chiudere. Nel menu ⋯: **Chiudi documento** e **Chiudi tutti**.\n\n## Correzioni\n- **Esporta PDF**: aprendo l'anteprima la barra laterale non si chiude più e i documenti affiancati non si spostano.\n- **Opzioni PDF**: il menu della data è sistemato e un clic fuori dalla finestra la chiude."},{"version":"1.20.0","date":"2026-11-21","notes":"## Novità\n- **Più documenti aperti**, in schede o affiancati (Impostazioni › Documenti)."},{"version":"1.19.0","date":"2026-11-21","notes":"## Novità\n- **Doppio clic** su un'immagine per modificarla; `Ctrl/⌘ + E` alterna Lettura e Modifica; zoom dell'anteprima delle immagini."},{"version":"1.18.0","date":"2026-11-21","notes":"## Novità\n- **Markdown mentre si scrive** in Modifica: `## `, `- `, `**grassetto**`, ` ``` `… diventano subito formattazione.\n- Suggerimenti per i collegamenti, chiusura automatica delle coppie, **notifiche** in alto al centro."},{"version":"1.17.0","date":"2026-11-21","notes":"## Novità\n- **Editor dei collegamenti** con suggerimenti di documenti e sezioni.\n- Rinomina dal percorso in basso, **documento iniziale** di ogni cartella, linea di separazione."},{"version":"1.16.0","date":"2026-11-20","notes":"## Novità\n- **Gestione dei file**: trascinamento (anche dal computer), Informazioni, Duplica, scorciatoie sulle righe.\n- Il **«+» rapido** apre un varco animato tra le righe."},{"version":"1.15.0","date":"2026-11-20","notes":"## Novità\n- **Pannelli trascinabili** (indice, Citato da, grafo) e ordinabili.\n- Dimensione del marchio, posizione della versione e **Ripristina predefinite**."},{"version":"1.14.0","date":"2026-11-20","notes":"## Novità\n- **Tutti i file** della cartella nell'elenco, con icone per tipo.\n- **Aggiornamento automatico** dell'elenco quando la cartella cambia.\n- **Glossario** (`Ctrl/⌘ + /`) e pulsante **Cartelle e file**."},{"version":"1.13.0","date":"2026-11-19","notes":"## Novità\n- **Marchio a colonna greca**, icona della scheda, versione accanto al nome e **icona di Itaca** da scaricare (PNG o ICO)."},{"version":"1.12.0","date":"2026-11-19","notes":"## Novità\n- **Loki il gatto o la barchetta** in pixel art in fondo al documento (Impostazioni › Aspetto › Animazione)."},{"version":"1.11.0","date":"2026-11-19","notes":"## Novità\n- **Caricamento** indicato per i documenti grandi, **nuove cartelle**, immagini allineate anche dopo il ridimensionamento."},{"version":"1.10.0","date":"2026-11-19","notes":"## Novità\n- **Impostazioni ridisegnate**, con la scheda **Pannelli**.\n- Il Markdown si apre solo in Modifica; cartelle e documenti più distinti nell'elenco."},{"version":"1.9.0","date":"2026-11-19","notes":"## Novità\n- **Grafo dei collegamenti** tra i documenti, nel riquadro e a schermo intero.\n- Il **PDF** resta chiaro anche con il tema scuro."},{"version":"1.8.0","date":"2026-11-19","notes":"## Novità\n- **Barra laterale anche a destra**; `Ctrl/⌘ + Maiusc + B` la mostra o nasconde.\n- Scheda **Scorciatoie** e menu a tendina con i colori del tema."},{"version":"1.7.0","date":"2026-11-19","notes":"## Novità\n- **Indice e Citato da** si possono spegnere e mettere in uno dei quattro angoli.\n- Un clic su un'immagine in Modifica apre l'editor delle immagini."},{"version":"1.6.0","date":"2026-11-19","notes":"## Novità\n- **Nuovo documento** con la scelta della cartella e **«+» tra le righe** dell'elenco.\n- **Modifica dei collegamenti**, **cartelle salvate**, **copia del percorso** e **allegati di ogni tipo**."},{"version":"1.5.0","date":"2026-11-18","notes":"## Novità\n- **Barra del documento** con Lettura, Modifica e Markdown.\n- **Ricerca in tutti i documenti** con sezione e numero di occorrenze; clic ripetuto = occorrenza successiva.\n- **Modifiche non salvate**: Salva, Non salvare o Annulla."},{"version":"1.4.0","date":"2026-11-18","notes":"## Novità\n- **Indice e «Citato da» accanto al documento**, con il titolo in cui ti trovi evidenziato.\n- **Modifica condivisa**: se un'altra persona sta modificando lo stesso documento, Itaca lo dice e lo apre in sola lettura."},{"version":"1.3.0","date":"2026-11-18","notes":"## Novità\n- **Editor delle immagini rinnovato**: penna, evidenziatore, gomma, linee, frecce, forme, testo, ritaglio modificabile, rotazione, zoom e nuovo nome del file."},{"version":"1.2.0","date":"2026-11-18","notes":"## Novità\n- **Impostazioni a schede**: carattere e larghezza del documento, come aprire i documenti, salvataggio automatico, conferma prima di eliminare, aggiornamento dei collegamenti, opzioni del PDF."},{"version":"1.1.0","date":"2026-11-18","notes":"## Novità\n- **Un solo permesso** per leggere e scrivere la cartella.\n- **Impostazioni** (`Ctrl/⌘ + ,`): colori Laguna, Salvia, Terracotta e Indaco, tema chiaro, scuro o automatico, dimensione del testo."},{"version":"1.0.0","date":"2026-11-18","notes":"## Novità\n- **Prima versione**: editor Markdown in un unico file da aprire nel browser, con la cartella dei documenti, Lettura e Modifica, ricerca ed esportazione PDF."}]</script>
+<script type="application/json" id="itacaChangelog">[{"version":"2.0.1","date":"2026-11-30","notes":"## Novità\n\n- **Modificare un’immagine solo in questo documento.** Se l’immagine è usata anche in altri documenti, l’editor propone **Solo qui**: salvando nasce una copia modificata nella cartella `_allegati` del documento, e gli altri documenti tengono l’originale. Con **Ovunque** la modifica vale per tutti, come prima.\n- **Sezioni con `[[`.** Scelto un documento, l’elenco mostra anche le sue sezioni: puoi collegarne una, oppure premere di nuovo **Invio** per collegare tutto il documento.\n\n## Correzioni\n\n- **Nomi delle immagini con «_».** Il suggerimento che compare passando sopra un’immagine non si riempie più di barre `\\` a ogni salvataggio (si vedeva su Windows).\n- **Riquadro del collegamento.** **Inserisci** collega quello che c’è scritto nella casella: se hai scelto solo il documento, non prende più la sezione rimasta evidenziata sotto il mouse.\n- **Allegati nel cestino.** Le copie di un’immagine non più usate finiscono nel cestino anche quando l’originale sta in una sottocartella di `_allegati` o quando la copia era stata fatta senza salvare il documento.\n- **Elenchi puntati e numerati.** Togliere una voce e rimetterla (con `Backspace` e `Invio`, o con il pulsante dell’elenco) non cambia più la spaziatura tra le voci, e una voce tolta dall’elenco torna un paragrafo normale.\n- **Annulla che si bloccava.** `Ctrl/⌘ + Z` annulla di nuovo anche quello che hai scritto prima di aggiungere una riga di tabella con `Tab` o `Invio`, di cancellare una tabella o di creare un elenco scrivendo «- » o «1. ». Anche **Ripeti** rifà tutti i passi.\n- **Cancellare dentro e fuori una tabella.** Cancellando una selezione che parte da una cella e finisce nel testo sotto (o il contrario) la riga dopo la tabella non finisce più dentro la cella.\n- **Tabelle dai PDF.** Le tabelle lunghe più pagine, convertite in Markdown, non hanno più decine di righe vuote in mezzo."},{"version":"2.0.0","date":"2026-11-29","notes":"## Novità: un traguardo, con un volto nuovo\n\n### Un volto nuovo\n\n- **La galea è il nuovo logo.** In alto nella barra laterale, nella scheda del browser e nell'icona scaricabile (Impostazioni › File). Ondeggia sul mare e ogni tanto il vento le gonfia la vela; si ferma quando Itaca non è in primo piano. Dimensione Compatta, Normale o Grande e logo fermo in **Impostazioni › Aspetto › Logo**. Disegno di Erevs26.\n- **Pagina di benvenuto.** All'apertura ti accoglie un mare di giorno o di notte con **Riprendi il viaggio** (l'ultima cartella), le cartelle salvate e le bozze. Scelta la cartella, la nave vola al suo posto nella barra laterale. Si spegne da lì o in **Impostazioni › Documenti › Apertura**.\n- **Un tour delle novità.** Dopo questo aggiornamento un breve tour illustrato mostra le novità più importanti; si rivede da **Impostazioni › Aggiornamenti**.\n- **Impostazioni riorganizzate e con la ricerca.** Schede Aspetto, Documenti, Barra e pannelli, File, Audio e radio, PDF, Diagrammi, Aggiornamenti, con gruppi titolati. La casella **Cerca…** (o Ctrl/⌘ + F) trova un'impostazione in tutte le schede e la cambi lì. C'è anche nel **Glossario**.\n- **Barra laterale più larga.** Trascina il suo bordo (doppio clic = larghezza iniziale).\n- **Barra in basso più ordinata.** Le icone meno usate stanno dietro la freccia ‹, che si apre passandoci sopra. Le icone si spostano trascinandole, tra la barra e la freccia.\n\n### La panoramica della cartella\n\n- **Riquadri da comporre come vuoi.** Quando nessun documento è aperto (o all'apertura, se lo scegli in Impostazioni › Documenti › Apertura): **La cartella** (scadenze e stati), **Calendario**, **Da fare**, **Timer e pomodoro**, **Orologio**, **Preferiti**, **Siti**, **Recenti**, **Al lavoro adesso**, **Radio**, **Fusi orari**, **Alba e tramonto**, **Tag**. Si spostano trascinando l'intestazione, si allargano dal bordo destro, si nascondono dal menu ⋯; **Personalizza** mostra la disposizione in miniatura e i riquadri da aggiungere.\n- **Andata e ritorno.** Alt/⌥ + P (o il pulsante nella barra in basso) porta alla panoramica e riporta ai documenti dove eri arrivato.\n- **Calendario lavorativo.** Settimane, feste italiane (anche il santo patrono, dal menu ⋯), ponti, scadenze dei documenti, eventi e cose da fare con una data; vista mese o anno.\n- **Timer e pomodoro** anche nella barra in basso, con un suono alla fine. **Orologio** digitale, con le lancette o con cinque quadranti (Cifra, Orbita, Duna, Paletta, Atlante). **Preferiti** anche con file che stanno fuori dalla cartella.\n\n### Scadenze e conto alla rovescia\n\n- **Scadenza dei documenti.** In Modifica, **+ Scadenza** sopra il documento: «Scade tra 12 giorni» (con i giorni lavorativi), un segno nell'elenco quando si avvicina e il riquadro **In scadenza**. La vedono tutti quelli che usano la cartella. Nella ricerca: `scadenza:`, `scadenza:7`, `scadenza:scadute`.\n- **Conto alla rovescia personale.** Nella barra in basso i giorni che mancano ai tuoi eventi (ferie, compleanni…), con Natale già pronto.\n\n### Video, audio e radio\n\n- **Appunti a tempo.** Sotto un video o un audio, un elenco con il minuto all'inizio di ogni voce: il minuto si clicca, l'appunto del momento compare sotto il video, una linea del tempo mostra dove stanno gli appunti. **Appunto** scrive il minuto attuale; a schermo intero gli appunti stanno a lato o come post-it (tasto N). In MkDocs resta un elenco.\n- **Memo vocali.** In Modifica il microfono nella barra (Ctrl/⌘ + Maiusc + M) registra un memo con la forma d'onda; si riascolta, gli dai un nome e resta nel documento come audio.\n- **Volume di Itaca.** L'altoparlante nel lettore regola il volume senza toccare quello del computer, ed è ricordato **per ogni stazione radio**.\n- **Brano in onda.** Per le radio che lo trasmettono, nel lettore compare «♪ Artista - Titolo».\n\n### Documenti\n\n- **Da Word e PDF a Markdown.** Dal menu ⋯ di un file `.docx` o `.pdf` scegli **Converti in Markdown**, oppure **Nel documento** sul riquadro del file incorporato: titoli, elenchi, tabelle, collegamenti, note e immagini diventano un documento di Itaca. Per i PDF la libreria si scarica solo la prima volta.\n- **Presentazione.** Menu ⋯ › **Presenta** o Ctrl/⌘ + Invio: il documento a schermo intero, una sezione per diapositiva, divise da sole; indice delle diapositive (G), schermo nero (B), puntatore laser e tema chiaro o scuro.\n- **Password oscurate.** Scrivi `` `la-password`{ .password } `` (o usa il pulsante col lucchetto): in Lettura, in presentazione e nelle esportazioni si vede a puntini. Un clic la mostra; Alt/⌥ + O o l'icona nella barra in basso le mostrano e le nascondono tutte. La ricerca non le trova finché sono oscurate.\n- **Confronto affiancato.** Due testi uno accanto all'altro: blocchi di codice, file di testo o testo incollato, con le parole cambiate evidenziate. Dal pulsante ± dei blocchi di codice, dal menu ⋯ di un file o selezionando due file nell'elenco.\n- **Blocchi da spostare.** In Modifica la maniglia ⠿ a sinistra di un blocco lo seleziona e lo trascina, anche dentro un riquadro o una scheda; con il blocco selezionato Alt + ↑/↓ lo sposta, Ctrl/⌘ + D lo duplica, Canc lo elimina.\n- **Blocchi di codice** con il pulsante per scaricarli come file. **Controllo ortografico** facoltativo (Impostazioni › Documenti › Scrittura).\n- **Il Markdown resta com'era.** Salvando, le parti del documento che non hai toccato restano scritte esattamente come nel file (commenti, spazi, a capo di Windows).\n\n### Più al sicuro\n\n- **Cestino di Itaca.** Documenti, file e cartelle eliminati vanno nel cestino e si recuperano per 30 giorni (icona nella barra in basso o Impostazioni › File). Anche gli **allegati che nessun documento usa più** vanno nel cestino, e tornano da soli se un documento li cita di nuovo.\n- **Salvataggi controllati.** Prima di scrivere Itaca controlla che nessuno abbia cambiato il file nel frattempo, e se la cartella non risponde l'editor torna utilizzabile dopo pochi secondi.\n- **Recupero più completo.** Dopo una chiusura inattesa tornano anche le modifiche delle altre schede, nell'ordine di prima.\n- **Cartelle di rete molto più veloci.** Dalla seconda apertura cartella e documento compaiono subito; le immagini si caricano quando stanno per comparire.\n- **Allegati con nomi leggibili** nella cartella `_allegati` accanto al documento: un'immagine incollata si chiama «Nome del documento 1.png».\n- **Impostazioni su un altro PC.** Impostazioni › Su un altro PC esporta e importa tema, impostazioni, panoramica, preferiti e cose da fare.\n\n## Correzioni\n\n- I percorsi con `\\` e `_` (per esempio `D:\\Cartella\\NOME_FILE`) non si rovinano più chiudendo e riaprendo il documento.\n- Ammonimenti, schede, citazioni e dettagli: Backspace e Canc non uniscono più il testo attraverso il bordo del blocco, e con le frecce si esce anche dall'ultimo blocco del documento.\n- Le frecce entrano nelle tabelle dalla riga giusta; eliminando una tabella o un riquadro resta una riga vuota.\n- I titoli con il grassetto dentro hanno lo stesso aspetto degli altri.\n- I documenti salvati con la codifica di Windows (per esempio «Caffè») si leggono correttamente.\n- Alla riapertura la scrittura nella cartella viene chiesta al primo clic: prima il salvataggio automatico restava fermo senza avvisare.\n- `![[cartella/immagine.png]]` funziona anche dai documenti nelle sottocartelle.\n- Con le Impostazioni (o un'altra finestra) aperte, Ctrl/⌘ + F cerca solo lì: prima apriva anche la ricerca nel documento.\n- La ricerca nel documento si apre e si chiude solo con Ctrl/⌘ + F: la scorciatoia Ctrl/⌘ + H è stata tolta."},{"version":"1.40.0","date":"2026-11-25","notes":"## Novità\n\n- **Radio online.** Il nuovo pulsante **Radio** nella barra in basso apre migliaia di stazioni in diretta da tutto il mondo, dall’archivio libero [radio-browser.info](https://www.radio-browser.info/). Cerca per nome e filtra per **genere** e **paese**; senza ricerca compaiono le più ascoltate. Funziona anche con Itaca aperta come file; serve la connessione a internet.\n- **Preferite e recenti.** La stella mette una stazione tra le **Preferite**; **Recenti** mostra le ultime ascoltate. Se una stazione cambia indirizzo, Itaca usa quello nuovo da sola.\n- **Una stazione a caso.** Scelto un genere, **A caso** ascolta una sua stazione; nel lettore, le frecce incrociate passano a un’altra dello stesso genere.\n- **Lettore audio ridisegnato.** Più compatto, con la copertina a sinistra. I file hanno forma d’onda, tempi e velocità; la radio ha il logo della stazione, l’etichetta rossa **LIVE** e da quanto ascolti. Resta un solo lettore, che continua a suonare cambiando documento.\n\n## Correzioni\n\n- Il lettore nella barra laterale non è più tagliato con i titoli lunghi: il titolo finisce con «…» e tutti i pulsanti restano visibili.\n\nPer nascondere il pulsante Radio: **Impostazioni › Aspetto › Radio online**."},{"version":"1.39.0","date":"2026-11-24","notes":"## Novità\n\n- **Documenti mostrati con il loro titolo.** In **Impostazioni › File › Documenti mostrati con** puoi scegliere **Titolo** al posto di **Nome del file**. Ogni documento compare con il suo titolo, come nel menu di un sito MkDocs. Vale per l’elenco, le schede e le colonne affiancate, il percorso in basso, il titolo della finestra, **Citato da**, **Documenti simili** e il grafo. Il titolo è `title:` dell’intestazione o, se manca, il primo `# …`; senza titolo resta il nome del file. Grazie a Erevs26 per la proposta (#21).\n- **Si aggiorna mentre scrivi.** Cambiando il titolo del documento aperto cambiano subito anche la sua voce nell’elenco, la scheda e il percorso, prima ancora di salvare. I titoli compaiono già all’apertura della cartella: Itaca li ricorda dall’ultima volta.\n- **Ordine.** I documenti di ogni cartella sono in ordine di titolo. Se usi il nome del file per decidere l’ordine (`01-introduzione.md`, `02-…`), scegli **Ordine dei documenti › Per nome del file**. Due documenti con lo stesso titolo nella stessa cartella mostrano accanto anche il nome del file.\n- **Collegare un documento ricordando il titolo.** Il riquadro del collegamento 🔗, `[[` e `[testo](` trovano i documenti anche scrivendo una parte del titolo, e mostrano il titolo con sotto il percorso del file. Il testo del collegamento è il titolo; con le doppie parentesi diventa `[[nome-del-file|Titolo]]`. Anche la **ricerca** mostra titolo e percorso e mette in cima i documenti con le parole cercate nel titolo.\n- **Rinomina con il titolo.** Con i titoli attivi, **Rinomina** (F2) ha anche il campo **Titolo**, che cambia il titolo dentro il documento. Il nome del file e i collegamenti restano come sono.\n\nI collegamenti puntano sempre ai file: cambiare un titolo non rompe nulla. I collegamenti `[[nome]]` già scritti nei documenti si leggono come sono scritti nel file."},{"version":"1.38.1","date":"2026-11-24","notes":"## Correzioni\n\n- **Immagini copiate da Itaca e incollate in altri programmi.** Con un’immagine selezionata in **Modifica**, `Ctrl/⌘ + C` ora mette negli appunti l’immagine vera. In Word, nella posta (Outlook, Mail, Gmail) e nelle chat (Teams, Slack, Messaggi) arriva l’immagine, alla dimensione che ha nel documento. Prima in alcuni programmi compariva un’immagine rotta, in altri il testo `![…](…)`. Incollata in Itaca resta un riferimento allo stesso file; nel sorgente **Markdown** diventa il suo `![…](…)`.\n- **Testo con immagini.** Copiando una parte di documento che contiene immagini, le immagini restano visibili anche incollando in Word o nella posta.\n\n## Novità\n\n- **Copia dall’anteprima.** Nell’anteprima di un’immagine (un clic sull’immagine in **Lettura**) c’è il pulsante **Copia**; funziona anche `Ctrl/⌘ + C`."},{"version":"1.38.0","date":"2026-11-24","notes":"## Novità\n\n- **Diagrammi con draw.io.** In **Modifica** il pulsante **Diagramma** della barra apre l’editor ufficiale di draw.io in una finestra di Itaca, che si può portare a schermo intero. Il diagramma diventa un’immagine `.drawio.svg` in `_allegati`. Il file contiene anche il diagramma modificabile: si vede come immagine anche in MkDocs e in Word, e con un **doppio clic** (o **Modifica diagramma**) si riapre in draw.io. Itaca riconosce anche i PNG modificabili esportati da draw.io. Grazie a Erevs26 per la proposta (#20).\n- **Tutto quello che offre draw.io.** Dal menu **⋯** dell’editor esporti in PNG, SVG, PDF e negli altri formati, e crei, importi ed esporti **librerie di forme**. Le librerie create con «Nuova libreria › Browser» si riaprono da sole a ogni diagramma.\n- **Impostazioni › Diagrammi.** Puoi scegliere l’aspetto dell’editor: Semplice, Minimale, Schizzo, Classico o Atlas. Chiaro o scuro segue il tema di Itaca. Tutta la configurazione dell’editor sta in un unico JSON, modificabile qui o da draw.io (**⋯ › Impostazioni › Configurazione**).\n- L’editor si carica da internet solo quando apri un diagramma e si chiude con la finestra. Senza connessione Itaca lo dice e propone **Riprova**. I diagrammi restano nella tua cartella."},{"version":"1.37.0","date":"2026-11-24","notes":"## Novità\n\n- **Fogli Excel incorporati.** I file `.xlsx` e `.xlsm` si mostrano dentro il documento come i Word: incollali, trascinali o scrivi `![Budget](_allegati/budget.xlsx)`. Si vedono come in Excel, con le lettere delle colonne, i numeri delle righe e le **schede dei fogli** in basso; numeri, date e percentuali hanno il formato del file, e passando sopra una cella compare la **formula**. **Apri** mostra il foglio in una nuova scheda, **Scarica** scarica il file. Anche un clic sul file nell'elenco apre l'anteprima.\n- **Presentazioni PowerPoint incorporate.** I file `.pptx` mostrano le diapositive una sotto l'altra, con sfondi, titoli, elenchi, immagini, forme, tabelle e SmartArt. Grafici, animazioni e video non si vedono: un riquadro lo dice.\n- **Finestra Novità più facile da sfogliare.** Le versioni sono raggruppate per serie (1.36, 1.35…) e per mese, ognuna con il titolo della novità principale. Una casella cerca una parola o una frase in tutte le note. Dopo un aggiornamento la voce **Da quando hai aggiornato** mostra insieme tutte le versioni nuove. In fondo a ogni serie **Precedente** e **Successiva** portano alle vicine.\n\n## Correzioni\n\n- **I pallini degli stati compaiono subito.** Aprendo una cartella i pallini colorati dell'elenco arrivavano solo dopo una ricerca o un altro comando, perché Itaca non leggeva gli stati da sola. Ora li legge appena apri la cartella e alla riapertura mostra subito quelli dell'ultima volta.\n- **Meno letture sulle cartelle di rete.** All'apertura della cartella ogni documento viene letto una volta sola, e quando un collega aggiunge un file Itaca legge solo quello invece di rileggere tutta la cartella."},{"version":"1.36.1","date":"2026-11-24","notes":"## Correzioni\n\n- **L'aggiornamento non resta più bloccato.** Ogni passaggio dell'aggiornamento (controllo del file di Itaca, download, copia di riserva, scrittura del nuovo file) ha un tempo massimo. Mentre lavora, Itaca mostra a quale passaggio è arrivata. Se uno non risponde (per esempio una cartella di rete lenta o i dati del browser rovinati), una finestra dice dove si è fermata e perché, se il file di Itaca è rimasto com'era e cosa provare. Il pulsante **Aggiorna a mano** scarica direttamente il file nuovo.\n- **Copia di riserva.** Se il browser non riesce a salvare la copia della versione attuale (quella di **Torna alla …**), Itaca lo chiede prima di continuare: **Aggiorna senza copia** oppure **Annulla**. La versione precedente resta comunque scaricabile da GitHub.\n\nVale per gli aggiornamenti che partono da questa versione in poi. Se l'aggiornamento a questa versione restasse fermo, aggiorna da una finestra InPrivate o in incognito."},{"version":"1.36.0","date":"2026-11-23","notes":"## Novità\n\n- **Cambiare l'ordine dei documenti aperti.** Con **Schede** o **Affiancati** puoi mettere i documenti nell'ordine che vuoi, senza riaprirli. Trascina la scheda, o il dorso della colonna con il titolo in verticale, nel punto in cui la vuoi: una linea colorata indica dove andrà e `Esc` annulla. In alternativa usa **⋯ › Sposta a sinistra** o **Sposta a destra**, che spostano il documento aperto di un posto (sugli schermi touch c'è solo questo modo). L'ordine viene ricordato quando riapri la cartella. Richiesto da Erevs26 (#32).\n\n## Correzioni\n\n- In **Affiancati** un clic sul dorso di una colonna la rende attiva al rilascio del tasto, non più alla pressione, così la colonna si può trascinare senza aprirla."},{"version":"1.35.1","date":"2026-11-23","notes":"## Correzioni\n\n- **Niente più download involontari.** Un clic su un file che il browser non sa mostrare (ZIP, Excel, presentazioni…), nell'elenco o in un collegamento, non lo scarica più subito. Si apre una finestra con tipo, dimensione e data. Per gli ZIP mostra anche l'elenco dei file che contiene. Il file si scarica solo premendo **Scarica**. Segnalato da Erevs26 (#24)."},{"version":"1.35.0","date":"2026-11-23","notes":"## Novità\n\n### Lo stato del documento\n\nOra un documento può avere uno **stato**, che dice a che punto è il lavoro: **Pianificato**, **Da finire**, **Da revisionare**, **Nuovo** o **Obsoleto**.\n\n- In **Modifica** premi **+ Stato** sopra il documento e scegli. In **Lettura** un clic sullo stato mostra tutti i documenti con lo stesso stato.\n- Nell'elenco dei file un **pallino colorato** accanto al nome mostra lo stato di ogni documento.\n- Nella ricerca scrivi `stato:` e scegli, per esempio `stato:da-revisionare`.\n\n**Stato o tag?** Un documento ha molti tag, che dicono di cosa parla, ma un solo stato, che dice a che punto è e cambia nel tempo.\n\n### Le bozze personali\n\nLe **bozze** sono una cartella solo tua: quello che scrivi lì non lo vede nessuno finché non lo pubblichi.\n\n- Attivale in **Impostazioni › File › Bozze personali** e scegli una cartella sul tuo computer.\n- Aprile da **Cartelle e file › Le mie bozze**. In cima all'elenco compare **solo tu**, così sai sempre dove sei.\n- Quando un documento è pronto, menu **⋯ › Pubblica…**: scegli la cartella e il documento ci va, con le sue immagini e i suoi allegati. I collegamenti restano giusti.\n- Dalle altre cartelle, **⋯ › In un'altra cartella…** copia o sposta file e cartelle nelle bozze o in un'altra cartella salvata.\n\n### Lavorare in più persone\n\n- **Il documento si aggiorna da solo.** Se un'altra persona sta modificando un documento e lo salva (anche con il salvataggio automatico), tu lo vedi aggiornato entro pochi secondi, senza perdere il punto in cui stai leggendo.\n- **«Modifica comunque»** ti dice quando l'altro ha salvato l'ultima volta e parte sempre dal testo più recente.\n- **Il salvataggio automatico si ferma** se qualcun altro ha preso il documento, così nessuno sovrascrive il lavoro dell'altro.\n- **Informazioni** dice anche **chi** ha fatto l'ultima modifica, chi sta modificando il file in questo momento e, nei repository git, l'ultimo commit.\n\nGrazie a Erevs26 per l'idea (#25)."},{"version":"1.34.3","date":"2026-11-23","notes":"## Correzioni\n\n- **Svuotare la ricerca è più facile.** La × nella casella di ricerca è più grande e si prende al primo colpo. Svuota la ricerca e lascia il cursore nella casella, pronto per una nuova ricerca. Anche `Esc` la svuota."},{"version":"1.34.2","date":"2026-11-23","notes":"## Correzioni\n\n- **Aggiornare senza cercare il file.** Itaca ricorda il file `Itaca Lite.html` scelto al primo aggiornamento, ma dopo una riapertura chiedeva ogni volta di sceglierlo di nuovo. Ora basta consentire la modifica del file con un clic; il file si sceglie solo se è stato spostato o rinominato.\n\nQuesta correzione vale dal prossimo aggiornamento: passando alla 1.34.2 potrebbe esserti chiesto il file un'ultima volta."},{"version":"1.34.1","date":"2026-11-23","notes":"## Correzioni\n\n- **Suggerimenti dei tag nella ricerca.** Scrivendo `#` nella ricerca a volte i tag suggeriti non comparivano: succedeva quando l'elenco dei file era scorso verso il basso e tornava in cima. Ora compaiono sempre.\n- **Rinominare, unire o togliere un tag è più facile da trovare.** In **Modifica** un clic su un tag sopra il documento apre un piccolo menu: **Mostra i documenti con il tag**, **Rinomina o unisci…** e **Togli da tutti i documenti…**. Anche cercando un solo tag (`#stampanti`) in Modifica, sopra i risultati compare un riquadro con gli stessi pulsanti. In **Lettura** il clic su un tag cerca subito i documenti, come prima."},{"version":"1.34.0","date":"2026-11-23","notes":"## Novità: i tag\n\nOra puoi dare a un documento dei **tag**, cioè delle parole che dicono di cosa parla: `stampanti`, `procedure`, `milano`.\n\n### Collegamenti o tag?\n\nSono due cose diverse e si usano insieme:\n\n- Un **collegamento** dice «questo documento rimanda a *quello*». Lo scrivi in un punto preciso del testo, quando conosci l'altro documento: «per il toner vedi *Sostituzione toner*».\n- Un **tag** dice «questo documento parla di *questo argomento*». Non serve sapere quali altri documenti esistono: tutti quelli con lo stesso tag formano un gruppo da soli, anche quelli che scriverai domani.\n\nUn esempio: hai 20 procedure sulle stampanti. Per raggrupparle con i collegamenti dovresti collegarle tutte tra loro. Con un tag basta scrivere `stampanti` su ognuna.\n\nE un documento sta in **una sola cartella**, ma può avere **più tag**: «Stampante dell'ufficio di Milano» va nella cartella `Stampanti` e ha anche il tag `milano`. Così lo ritrovi da entrambe le parti.\n\n### Cosa puoi fare\n\n- **Aggiungere i tag.** In Modifica premi **+ Tag** sopra il documento. Mentre scrivi, Itaca ti propone i tag già usati.\n- **Cercare per tag.** Scrivi `#stampanti` nella ricerca. Puoi aggiungere altre parole: `#stampanti toner`.\n- **Vedere i tag sopra il documento.** Un clic su un tag mostra tutti i documenti che lo hanno.\n- **Scegliere la cartella giusta.** Quando crei un nuovo documento e scrivi i suoi tag, Itaca ti suggerisce la cartella che contiene più documenti con gli stessi tag.\n- **Documenti simili.** In fondo a ogni documento trovi quelli che hanno tag in comune. Il simbolo del collegamento indica quelli già collegati: gli altri sono spesso collegamenti che mancano.\n- **Tag nel grafo.** Il nuovo pulsante a forma di etichetta mostra anche i tag nel grafo. Passandoci sopra vedi quali documenti condividono quel tag.\n- **Mettere in ordine i tag.** Se hai scritto `stampante` in alcuni documenti e `stampanti` in altri, puoi unirli in un colpo solo. Cerca il tag e scegli **Rinomina, unisci o togli**, oppure fai clic con il tasto destro su un tag.\n- **Tag in Informazioni, Word e PDF.** Informazioni mostra i tag di un documento. Nei file Word i tag diventano le parole chiave, che la ricerca di Windows trova. A scelta, possono comparire anche sotto il titolo del PDF e del Word (Opzioni PDF › **Tag sotto il titolo**).\n\nI tag stanno nel documento stesso, all'inizio del file. Funzionano anche nei siti fatti con MkDocs.\n\nGrazie a Erevs26 per l'idea (#19)."},{"version":"1.33.0","date":"2026-11-23","notes":"## Novità\n\n- **Copiare, tagliare ed eliminare un'immagine selezionata.** In Modifica un clic su un'immagine la seleziona (maniglia e «Modifica immagine»); ora con l'immagine selezionata `Ctrl/⌘ + C` la **copia**, `Ctrl/⌘ + X` la **taglia**, `Canc` o `Backspace` la **eliminano** (`Ctrl/⌘ + Z` la rimette) ed `Esc` toglie la selezione. Prima questi tasti agivano sul testo accanto all'immagine.\n- **Incollare un'immagine copiata.** In Word, Paint, nella posta o in altri programmi si incolla l'immagine vera; incollata in Itaca, anche in un altro documento della cartella, diventa un riferimento allo stesso file, senza una copia doppia in `_allegati`."},{"version":"1.32.2","date":"2026-11-23","notes":"## Correzioni\n\n- **Cartelle di rete più affidabili.** Con una cartella di rete (`\\\\server\\condivisione`), passando dall'ethernet alla WiFi Itaca poteva restare bloccata senza nessun messaggio: i documenti non si aprivano più e il pulsante «Cartelle e file» non rispondeva. Ora «Cartelle e file» si apre sempre e subito, anche con una rete lenta, e si può scegliere un'altra cartella anche mentre un'apertura è in corso. Aprendo una cartella salvata compare subito «Apertura della cartella…». Se un file non risponde entro 30 secondi, compare un avviso e Itaca torna utilizzabile. Se all'avvio la cartella ricordata non si può riaprire, Itaca lo dice.\n- **Niente più blocchi del browser cambiando rete.** Su Windows, con Itaca aperto su una cartella di rete, il passaggio tra ethernet e WiFi poteva bloccare tutto il browser. Ora Itaca non tiene più la cartella «sotto osservazione» nel browser: controlla da sé ogni 20 secondi se ci sono file nuovi, e lo fa meno spesso quando la rete è lenta. Durante un cambio di rete sospende per qualche secondo le letture automatiche.\n- **Cartelle salvate che non rispondono più.** Il browser conserva ogni cartella salvata come un riferimento, che dopo cambi di rete o blocchi del browser può rovinarsi: la cartella non si apriva più e l'elenco non si poteva più modificare («Failed to write blobs»), mentre in navigazione in incognito tutto funzionava. Ora, se una cartella salvata non risponde, Itaca propone di **sceglierla di nuovo** (la voce salvata viene aggiornata) o di toglierla dall'elenco. Se l'elenco non si può salvare, Itaca trova le voci rovinate e propone di toglierle, conservando le altre.\n- **Cartelle con lo stesso nome.** Due cartelle con lo stesso nome in posti diversi (per esempio due «Documenti» su server diversi) si possono salvare entrambe: la seconda compare come «Documenti (2)» e si può rinominare con la matita, ma non con un nome già usato da un'altra cartella salvata. La stella e il menu riconoscono quale delle due è aperta.\n- **Menu «Cartelle e file».** Resta attaccato al pulsante quando togli una cartella o ne salvi una. Se l'elenco non si può aggiornare, la cartella resta nell'elenco invece di sparire per poi ricomparire."},{"version":"1.32.1","date":"2026-11-22","notes":"## Correzioni\n\n- **Niente più righe vuote tra le anteprime.** Con più riquadri uno dopo l'altro (schede delle pagine web, PDF, lettori video e audio), spostarsi con le frecce creava una riga vuota tra un riquadro e l'altro, che spingeva giù le anteprime e restava nel documento. Ora le frecce passano direttamente da un riquadro al successivo; una riga creata solo per appoggiare il cursore sparisce se la lasci vuota."},{"version":"1.32.0","date":"2026-11-22","notes":"## Novità\n\n- **Video nel documento.** Un video della cartella (`.mp4`, `.mov`, `.webm`, `.mkv`…) da solo su una riga, `![Titolo](_allegati/video.mp4)`, si guarda dentro il documento con il lettore del browser: schermo intero, velocità, volume. Funziona anche con l'indirizzo web di un file video. **Apri** lo mostra in una nuova scheda. Le pagine di YouTube e simili restano collegamenti. Se un formato non si può riprodurre (`.avi`, `.wmv`…) il riquadro lo dice e propone **Scarica**.\n- **Audio nel documento.** I file audio (`.mp3`, `.wav`, `.m4a`, `.ogg`, `.flac`…), anche da un indirizzo web, hanno un lettore con la **forma d'onda vera** del file. Clic o trascinamento sulla forma d'onda per spostarsi, frecce ±5 secondi, `Spazio` per play/pausa, velocità da 0,75× a 2×.\n- **Il lettore audio di Itaca.** Un audio avviato continua a suonare mentre apri altri documenti. Il lettore mostra titolo, documento di provenienza (un clic ti riporta lì), forma d'onda e comandi. Si comanda anche con i tasti multimediali della tastiera. In **Impostazioni › Aspetto › Lettore audio** scegli dove sta:\n  - **nella barra laterale** (predefinito);\n  - **fluttuante**, da trascinare dove vuoi;\n  - **nell'angolo**, riducibile a un piccolo disco;\n  - **spento**: l'audio si ferma quando cambi documento.\n- **Schede dei file.** Un file che Itaca non mostra nel documento (ZIP, Excel, presentazioni…) può diventare una scheda: icona del tipo, titolo, dimensione, **Scarica**. Per gli **ZIP** la scheda dice quanti file contiene e **Contenuto** ne mostra l'elenco, senza estrarli. In Markdown: `[Titolo](_allegati/file.zip){ .card }`.\n- **Incollare un file.** Incollando o trascinando un video, un audio o un altro file, sotto il collegamento compare la scelta **Collegamento / Lettore** (o **Anteprima**). Lo stesso pulsante c'è nel riquadro del collegamento.\n- **Ricerca nel documento:** `Ctrl/⌘ + F` (o `Ctrl/⌘ + H`) la apre e, premuto di nuovo, la chiude.\n\n## Correzioni\n\n- Inserendo un allegato subito dopo una parola viene aggiunto lo spazio prima del collegamento."},{"version":"1.31.0","date":"2026-11-22","notes":"## Novità\n\n- **Esportazione in Word.** **⋯ › Esporta in Word…** salva il documento come file `.docx`, da mandare a chi non usa Itaca o a chi chiede «il Word». Il file usa gli stili veri di Word, così resta comodo da modificare: titoli che compaiono nel riquadro di spostamento e nel sommario, elenchi puntati e numerati, tabelle con l'intestazione ripetuta su ogni pagina, note a piè di pagina, caselle ☐/☒, immagini e diagrammi incorporati. Avvisi, citazioni e blocchi di codice (con i colori della sintassi) stanno in riquadri colorati. Pagina A4 con il numero di pagina in basso. Si esporta quello che si vede, anche le modifiche non ancora salvate."},{"version":"1.30.1","date":"2026-11-22","notes":"## Novità\n\n- **Confrontare due versioni qualsiasi è più facile.** In **⋯ › Versioni e confronto…** ogni versione dell'elenco ha il pulsante **Confronta** (compare a destra passandoci sopra): la versione scelta viene confrontata con quella, dalla più vecchia (in rosso il testo tolto) alla più nuova (in verde il testo aggiunto). Premendolo di nuovo si torna al confronto con la versione precedente. Prima serviva **Maiusc + clic**, che funziona ancora."},{"version":"1.30.0","date":"2026-11-22","notes":"## Novità\n\n- **Confronto tra versioni.** Se la cartella è un repository git, **⋯ › Versioni e confronto…** mostra il documento con il testo **aggiunto in verde** e quello **tolto in rosso**, parola per parola, anche nelle tabelle e negli elenchi. **↑ ↓** saltano da una modifica all'altra e **Solo le modifiche** nasconde le parti uguali. Si confronta ogni versione con quella da cui deriva, con il testo di adesso o con qualsiasi altra versione (**Maiusc + clic** nell'elenco).\n- **Chi ha cambiato questa riga.** La vista **Autori** mostra per ogni riga chi l'ha scritta o cambiata per ultimo, quando e con quale messaggio; un clic mostra quella modifica. **⋯ › Chi ha modificato questo punto…** la apre sulla riga del cursore.\n- **Storico a nodi.** Le versioni sono una linea del tempo con i rami, le unioni e le etichette; **Tutta la cartella** (anche da **Cartelle e file › Storico git della cartella…**) mostra tutti i commit del repository e, per ciascuno, i file cambiati con il loro confronto.\n- **Novità delle versioni.** Le note di ogni versione sono dentro Itaca: clic sulla versione accanto al nome o **Impostazioni › Aggiornamenti › Novità delle versioni**. Dopo un aggiornamento un avviso le propone.\n- **Natale con la slitta.** Scegliendo il tema Natale parte da sola la slitta di Babbo Natale; lasciando il tema torna l'animazione di prima."},{"version":"1.29.0","date":"2026-11-22","notes":"## Novità\n\n- **Selezione multipla di file e cartelle.** Nell'elenco `Ctrl + clic` (`⌘ + clic` su Mac) aggiunge o toglie un elemento, `Maiusc + clic` o `Maiusc + ↑/↓` prende un intervallo, `Ctrl/⌘ + A` tutti quelli visibili. Sotto l'elenco compare una barra con il numero degli elementi e i pulsanti **Sposta…** ed **Elimina**. Anche `M`, `Canc` (`⌘ + Backspace` su Mac) e il trascinamento agiscono su tutti; con **Alt** si copiano. Spostando documenti i collegamenti si aggiornano come per uno solo. Per eliminare più elementi la seconda conferma chiede di scriverne il numero.\n- **Eliminare una tabella in un passo.** Con il cursore in una cella, il pulsante **Elimina tabella** della barra di formattazione la toglie tutta. Oppure `Backspace` dalla riga sotto (o `Canc` da quella sopra) seleziona la tabella con un contorno e un secondo tasto la elimina, come i PDF e i blocchi di codice. Le frecce continuano a entrare nelle celle; `Ctrl/⌘ + Z` riporta la tabella.\n- **Cercare una frase senza virgolette.** Con più parole nella ricerca vengono prima i documenti che contengono proprio quella frase, evidenziata per intero, poi quelli con le parole sparse. Sopra i risultati Itaca dice quanti hanno la frase intera. Le virgolette funzionano come prima.\n\n## Correzioni\n\n- La casella per **filtrare le tabelle** in Lettura ha lo stesso aspetto della ricerca della barra laterale: casella e scelta della colonna in un solo campo, conteggio delle righe e «Azzera» ordinati, anche nelle tabelle grandi."},{"version":"1.28.1","date":"2026-11-22","notes":"## Correzioni\n\n- **Tabelle grandi di nuovo veloci.** Con una tabella di migliaia di righe (per esempio un CSV portato nel documento con «Nel documento») la pagina diventava lentissima: ogni tasto richiedeva diversi secondi. Ora scrivere nelle celle, spostarsi con Tab, filtrare e ordinare in Lettura è immediato. L'aspetto non cambia: riquadro che scorre, intestazione e prima colonna ferme, righe a colori alterni.\n\n## Novità\n\n- **La prima riga di un CSV.** Portando un file CSV o TSV nel documento come tabella si sceglie se **la prima riga contiene i titoli delle colonne**. Itaca lo propone da sé guardando la prima riga: se ha celle vuote o numeri, come gli elenchi di allarmi esportati senza intestazione, la considera un dato. In quel caso le colonne si chiamano «Colonna 1», «Colonna 2» e così via, e si possono rinominare scrivendo nell'intestazione."},{"version":"1.28.0","date":"2026-11-22","notes":"## Novità\n\n- **Tabelle da Excel**: le celle copiate da Excel (o LibreOffice, Numbers, Fogli Google) e incollate diventano una tabella Markdown, con le colonne di numeri allineate a destra. Incollate dentro una tabella riempiono le celle a partire dal cursore.\n- **Ordina e filtra le tabelle in Lettura**: un clic sull’intestazione ordina la colonna (numeri anche con unità, date, testo); le tabelle con almeno 6 righe hanno una casella per filtrare. Il documento non cambia. Si disattiva in Impostazioni › Documenti.\n- **Tabelle con la tastiera**: `Tab` / `Maiusc + Tab` passano da una cella all’altra (`Tab` nell’ultima cella aggiunge una riga), `Invio` scende e nell’ultima riga aggiunge una riga, un secondo `Invio` esce dalla tabella; `↑ ↓` cambiano riga.\n- **Tabelle grandi**: oltre 15 righe o con almeno 7 colonne scorrono in un riquadro, con l’intestazione (e la prima colonna) ferme e le righe a colori alterni; le colonne non si schiacciano più.\n- **Codice per l’automazione**: colori migliori per VBA e gli **script di iFix** (subroutine come `OpenPicture`, `ReadValue`, `WriteValue`, tag `Fix32.NODO.TAG.F_CV`) e per SQL Server, PostgreSQL, MySQL e Oracle.\n- **Opzioni dei blocchi di codice**: titolo o nome del file, righe evidenziate (`12-15`) e numerazione; un clic sui numeri di riga evidenzia la riga, `Maiusc + clic` un intervallo. `Maiusc + clic` su **Copia** copia solo le righe evidenziate.\n- **Percorsi di rete**: `\\\\server\\cartella` (tra `< >` se ci sono spazi) e `file://…` compaiono con un’icona e un clic li copia, pronti da incollare in Esplora file.\n- **File di testo incorporati**: in Modifica, **Modifica** cambia il contenuto del file (scritto quando salvi il documento, annullabile con `Ctrl/⌘ + Z`, con la codifica e i fine riga originali) e **Nel documento** porta il contenuto dentro il documento come blocco di codice o, per i CSV, come tabella.\n- **Ripeti** (`Ctrl/⌘ + Maiusc + Z`) funziona anche dopo aver annullato l’inserimento o l’eliminazione di tabelle, PDF e blocchi.\n\n## Correzioni\n\n- I blocchi di codice si cancellano in due tempi come i PDF: il primo `Backspace` li seleziona, il secondo li elimina.\n- I file di testo in codifica Windows (ANSI) mostrano correttamente le lettere accentate.\n- Con un titolo lungo l’intestazione dei blocchi di codice non si deforma più."},{"version":"1.27.0","date":"2026-11-21","notes":"## Novità\n\n- **File di testo incorporati**: `.txt`, `.log`, `.csv`, `.json`, `.xml`, `.yaml`, `.sql` e i file di codice si possono mostrare dentro il documento, come PDF e Word. Il riquadro ha i numeri di riga e i colori della sintassi; i CSV diventano una tabella.\n- **SVG e HTML**: puoi scegliere se vedere l’**anteprima** (l’immagine o la pagina come appare) o il **codice**. La pagina HTML viene mostrata isolata da Itaca.\n- In tutti i riquadri: **Apri** (anteprima in una nuova scheda, con **Scarica** in alto), **Scarica** e, in Modifica, **Collegamento**.\n- Un clic su un file di testo nell’elenco o su un collegamento apre l’anteprima invece di scaricarlo.\n- **Schede delle pagine web**: incollando l’indirizzo di una pagina su una riga vuota scegli **Collegamento** o **Scheda** (icona del sito, titolo, indirizzo; un clic la apre). Anche il riquadro di un collegamento ha il pulsante **Scheda**."},{"version":"1.26.0","date":"2026-11-21","notes":"## Novità\n\n- **Documenti Word incorporati**: i file `.docx` si possono mostrare dentro il documento, come i PDF. Incollali, trascinali (dal computer o dall’elenco dei file) o sceglili con 📎, oppure scrivi `![Titolo](_allegati/relazione.docx)` su una riga.\n- Nel riquadro: **Apri** mostra l’anteprima in una nuova scheda, **Scarica** scarica il file per aprirlo con Word, **Collegamento** (in Modifica) lo riporta a un semplice link.\n- Un clic su un `.docx` nell’elenco dei file o su un collegamento **apre l’anteprima** in una nuova scheda (con il pulsante **Scarica** in alto) invece di scaricarlo.\n- Funziona senza Internet. L’anteprima è in sola lettura: caratteri, forme e interruzioni di pagina possono differire un po’ da Word. I vecchi `.doc` restano un collegamento."},{"version":"1.25.0","date":"2026-11-21","notes":"## Novità\n\n- **Nuovi temi di colore**, ognuno chiaro e scuro: **Oceano**, **Ambra**, **Prugna**, **Rosa antico** e **Ardesia** (Impostazioni › Aspetto › Colori).\n- **Tema Natale** 🎄, sempre scuro: verde abete e rosso, il marchio rosso e verde e la **neve che cade** nella barra laterale e si **accumula in fondo**, in un cumulo morbido e irregolare. Il cumulo smette di crescere oltre una certa altezza e riparte da zero a ogni avvio o quando torni al tema.\n- **Nuova animazione: la slitta di Babbo Natale**, tirata da due renne (la prima ha il naso rosso), che corre sulla neve da sinistra a destra (Impostazioni › Aspetto › Animazione › Slitta).\n- **Animazioni più grandi**: con **Dimensione dell'animazione › Doppia ×2** Loki, la barchetta e la slitta diventano grandi il doppio."},{"version":"1.24.0","date":"2026-11-21","notes":"## Novità\n\n- **PDF incorporati**: un PDF si può leggere direttamente dentro il documento, con i comandi del browser (pagine, zoom, scarica, stampa) e il pulsante **Apri** per vederlo in una nuova scheda.\n- I PDF **incollati, trascinati** (dal computer o dall'elenco dei file) o scelti con 📎 compaiono già incorporati e al salvataggio vengono copiati in `_allegati`.\n- Nel riquadro di un collegamento a un PDF c'è **Incorpora**; in un PDF incorporato, **Collegamento** lo riporta a un semplice link.\n- Nel Markdown basta una riga con `![Titolo](file.pdf)` (o `![[file.pdf]]`); `#page=3` apre il PDF alla pagina indicata.\n- Trascinando un file nel documento una **linea** (per i PDF) o un **cursore lampeggiante** (per gli altri file) indicano dove verrà inserito.\n\n## Correzioni\n\n- Il PDF si comporta come un blocco unico: Backspace sulla riga sotto (o Canc su quella sopra) e le frecce lo **selezionano** invece di cancellarlo; solo un secondo Backspace lo elimina, e `Ctrl/⌘ + Z` lo rimette."},{"version":"1.23.1","date":"2026-11-21","notes":"## Correzioni\n- **Nome del file scaricato**: GitHub non accetta spazi nei nomi degli allegati, quindi `Itaca Lite.html` scaricato da questa pagina diventava `Itaca.Lite.html` e non sostituiva il file che usi. Ora il file è dentro uno ZIP che conserva il nome giusto (#3)."},{"version":"1.23.0","date":"2026-11-21","notes":"## Novità\n- **Segnalazioni**: il pulsante con il fumetto nella barra in basso apre una finestra per segnalare un problema, proporre una funzionalità o fare una domanda. **Invia** apre su GitHub la segnalazione già compilata: basta premere **Create** (serve un account GitHub gratuito). Versione e browser si possono includere o no; nomi di cartelle e documenti non vengono mai inviati.\n- **Le mie segnalazioni**: l'elenco di quelle inviate, con la versione di Itaca da cui sono partite e lo stato ben visibile: *Da confermare*, *Ricevuta*, *In lavorazione*, *Risolta nella X.Y.Z*, *Non prevista*, *Doppione*. Quando uno stato cambia compaiono un pallino e l'etichetta **Novità**; se la correzione è in una versione più nuova della tua, c'è il collegamento agli aggiornamenti."},{"version":"1.22.0","date":"2026-11-21","notes":"## Novità\n- **Aggiornamenti automatici**: Itaca controlla su GitHub se c'è una versione nuova, all'avvio (una volta, in background) oppure solo quando lo chiedi, da **Impostazioni › Aggiornamenti › Controlla ora**.\n- **Quando c'è una versione nuova** la pillola della versione diventa colorata con una freccia, compare un pallino sull'icona delle Impostazioni e in basso a destra un avviso con **Aggiorna** e **Novità**, che resta finché non lo chiudi con la ×.\n- **Aggiorna** (Chrome, Edge): Itaca scarica la nuova versione, la controlla, sostituisce il proprio file e si ricarica. Impostazioni, cartelle e schede restano. La prima volta, se la cartella aperta non è quella di Itaca, ti chiede di scegliere il file `Itaca Lite.html`.\n- **Torna alla versione precedente**: la versione sostituita resta salvata nel browser, in **Impostazioni › Aggiornamenti**.\n- **Safari e Firefox**: **Aggiorna** scarica il nuovo file e spiega come metterlo al posto di quello che usi."},{"version":"1.21.0","date":"2026-11-21","notes":"## Novità\n- **Documenti affiancati**: lo scorrimento orizzontale (trackpad, Maiusc + rotella) sfoglia i documenti anche con il puntatore sopra un documento; tabelle e blocchi di codice larghi scorrono prima da soli.\n- **Chiudere i documenti**: `Alt + W` (`⌥W` sul Mac) chiude il documento, la scheda o la colonna attiva; `Alt + Maiusc + W` (`⌥⇧W`) li chiude tutti. Anche l'ultimo documento si può chiudere. Nel menu ⋯: **Chiudi documento** e **Chiudi tutti**.\n\n## Correzioni\n- **Esporta PDF**: aprendo l'anteprima la barra laterale non si chiude più e i documenti affiancati non si spostano.\n- **Opzioni PDF**: il menu della data è sistemato e un clic fuori dalla finestra la chiude."},{"version":"1.20.0","date":"2026-11-21","notes":"## Novità\n- **Più documenti aperti**, in schede o affiancati (Impostazioni › Documenti)."},{"version":"1.19.0","date":"2026-11-21","notes":"## Novità\n- **Doppio clic** su un'immagine per modificarla; `Ctrl/⌘ + E` alterna Lettura e Modifica; zoom dell'anteprima delle immagini."},{"version":"1.18.0","date":"2026-11-21","notes":"## Novità\n- **Markdown mentre si scrive** in Modifica: `## `, `- `, `**grassetto**`, ` ``` `… diventano subito formattazione.\n- Suggerimenti per i collegamenti, chiusura automatica delle coppie, **notifiche** in alto al centro."},{"version":"1.17.0","date":"2026-11-21","notes":"## Novità\n- **Editor dei collegamenti** con suggerimenti di documenti e sezioni.\n- Rinomina dal percorso in basso, **documento iniziale** di ogni cartella, linea di separazione."},{"version":"1.16.0","date":"2026-11-20","notes":"## Novità\n- **Gestione dei file**: trascinamento (anche dal computer), Informazioni, Duplica, scorciatoie sulle righe.\n- Il **«+» rapido** apre un varco animato tra le righe."},{"version":"1.15.0","date":"2026-11-20","notes":"## Novità\n- **Pannelli trascinabili** (indice, Citato da, grafo) e ordinabili.\n- Dimensione del marchio, posizione della versione e **Ripristina predefinite**."},{"version":"1.14.0","date":"2026-11-20","notes":"## Novità\n- **Tutti i file** della cartella nell'elenco, con icone per tipo.\n- **Aggiornamento automatico** dell'elenco quando la cartella cambia.\n- **Glossario** (`Ctrl/⌘ + /`) e pulsante **Cartelle e file**."},{"version":"1.13.0","date":"2026-11-19","notes":"## Novità\n- **Marchio a colonna greca**, icona della scheda, versione accanto al nome e **icona di Itaca** da scaricare (PNG o ICO)."},{"version":"1.12.0","date":"2026-11-19","notes":"## Novità\n- **Loki il gatto o la barchetta** in pixel art in fondo al documento (Impostazioni › Aspetto › Animazione)."},{"version":"1.11.0","date":"2026-11-19","notes":"## Novità\n- **Caricamento** indicato per i documenti grandi, **nuove cartelle**, immagini allineate anche dopo il ridimensionamento."},{"version":"1.10.0","date":"2026-11-19","notes":"## Novità\n- **Impostazioni ridisegnate**, con la scheda **Pannelli**.\n- Il Markdown si apre solo in Modifica; cartelle e documenti più distinti nell'elenco."},{"version":"1.9.0","date":"2026-11-19","notes":"## Novità\n- **Grafo dei collegamenti** tra i documenti, nel riquadro e a schermo intero.\n- Il **PDF** resta chiaro anche con il tema scuro."},{"version":"1.8.0","date":"2026-11-19","notes":"## Novità\n- **Barra laterale anche a destra**; `Ctrl/⌘ + Maiusc + B` la mostra o nasconde.\n- Scheda **Scorciatoie** e menu a tendina con i colori del tema."},{"version":"1.7.0","date":"2026-11-19","notes":"## Novità\n- **Indice e Citato da** si possono spegnere e mettere in uno dei quattro angoli.\n- Un clic su un'immagine in Modifica apre l'editor delle immagini."},{"version":"1.6.0","date":"2026-11-19","notes":"## Novità\n- **Nuovo documento** con la scelta della cartella e **«+» tra le righe** dell'elenco.\n- **Modifica dei collegamenti**, **cartelle salvate**, **copia del percorso** e **allegati di ogni tipo**."},{"version":"1.5.0","date":"2026-11-18","notes":"## Novità\n- **Barra del documento** con Lettura, Modifica e Markdown.\n- **Ricerca in tutti i documenti** con sezione e numero di occorrenze; clic ripetuto = occorrenza successiva.\n- **Modifiche non salvate**: Salva, Non salvare o Annulla."},{"version":"1.4.0","date":"2026-11-18","notes":"## Novità\n- **Indice e «Citato da» accanto al documento**, con il titolo in cui ti trovi evidenziato.\n- **Modifica condivisa**: se un'altra persona sta modificando lo stesso documento, Itaca lo dice e lo apre in sola lettura."},{"version":"1.3.0","date":"2026-11-18","notes":"## Novità\n- **Editor delle immagini rinnovato**: penna, evidenziatore, gomma, linee, frecce, forme, testo, ritaglio modificabile, rotazione, zoom e nuovo nome del file."},{"version":"1.2.0","date":"2026-11-18","notes":"## Novità\n- **Impostazioni a schede**: carattere e larghezza del documento, come aprire i documenti, salvataggio automatico, conferma prima di eliminare, aggiornamento dei collegamenti, opzioni del PDF."},{"version":"1.1.0","date":"2026-11-18","notes":"## Novità\n- **Un solo permesso** per leggere e scrivere la cartella.\n- **Impostazioni** (`Ctrl/⌘ + ,`): colori Laguna, Salvia, Terracotta e Indaco, tema chiaro, scuro o automatico, dimensione del testo."},{"version":"1.0.0","date":"2026-11-18","notes":"## Novità\n- **Prima versione**: editor Markdown in un unico file da aprire nel browser, con la cartella dei documenti, Lettura e Modifica, ricerca ed esportazione PDF."}]</script>
 <script type="application/json" id="itacaTours">{
  "2.0.0": {
   "steps": [
@@ -9997,6 +10008,7 @@ function frontSplit(t){const m=t.match(/^---[ \t]*\r?\n[\s\S]*?\r?\n(?:---|\.\.\
 marked.use({gfm:true,extensions:[{name:'wikiLink',level:'inline',start(s){return s.indexOf('[[')},tokenizer(s){const m=/^\[\[([^\]\n]+)\]\]/.exec(s);if(m)return {type:'wikiLink',raw:m[0],text:m[1]}},renderer(t){const [dest,...a]=t.text.split('|');return '<a data-wiki="'+escapeHtml(dest)+'">'+escapeHtml(a.length?a.join('|'):dest)+'</a>'}},{name:'wikiImage',level:'inline',start(s){return s.indexOf('![[')},tokenizer(s){const m=/^!\[\[([^\]\n]+)\]\]/.exec(s);if(m)return {type:'wikiImage',raw:m[0],text:m[1]}},renderer(t){const [dest,...a]=t.text.split('|');return '<img data-wiki-img="'+escapeHtml(t.text)+'" data-src="'+escapeHtml(dest)+'" alt="'+escapeHtml(a.join('|')||dest)+'">'}}]});
 marked.use({
   walkTokens(token) {
+    if (token.type === 'image') { token.text = imageAltText(token.text, token.href); return; }
     if (token.type !== 'list_item' || token.task) return;
     const marker = /^\[([ xX])\]$/.exec(token.text.trim());
     if (!marker) return;
@@ -15714,8 +15726,19 @@ function pdfBlocksMarkdown(blocks, ctx) {
       const fence = '`'.repeat(Math.max(3, ...(text.match(/`+/g) || []).map(run => run.length + 1)));
       parts.push({ text: fence + '\n' + text + '\n' + fence });
     } else if (block.type === 'table') {
-      const width = Math.max(...block.rows.map(row => row.length));
-      const cells = block.rows.map(row => Array.from({ length: width }, (_, column) => wordInline(row[column] || [], ctx, { table: true }).replace(/\n/g, '<br>')));
+      let width = Math.max(...block.rows.map(row => row.length));
+      const empty = cell => !cell.replace(/<br>/g, '').replace(/&nbsp;|\u00a0/g, '').trim();
+      // Righe senza testo: righe vuote dei PDF con tag (TR rimasti vuoti, righe coperte da celle
+      // unite in verticale, pezzi di riga spezzati tra due pagine) che nel PDF non si vedono.
+      let cells = block.rows.map(row => Array.from({ length: width }, (_, column) => wordInline(row[column] || [], ctx, { table: true }).replace(/\n/g, '<br>').replace(/^(?:<br>)+|(?:<br>)+$/g, '')))
+        .filter(row => !row.every(empty));
+      if (!cells.length) continue;
+      // Colonne senza testo (nemmeno nell'intestazione): spazi di impaginazione, non dati.
+      const keep = Array.from({ length: width }, (_, column) => cells.some(row => !empty(row[column])));
+      if (keep.includes(false)) {
+        cells = cells.map(row => row.filter((_, column) => keep[column]));
+        width = cells[0].length;
+      }
       let rows = cells;
       if (!block.header && rows.length > 1 && rows[0].every(cell => cell && cellNumber(cell.replace(/\\/g, '')) !== null)) rows = [Array.from({ length: width }, (_, column) => 'Colonna ' + (column + 1)), ...rows];
       const plain = rows.slice(1).map(row => row.map(cell => cell.replace(/\\(.)/g, '$1').replace(/<[^>]+>/g, '').trim()));
@@ -16328,7 +16351,13 @@ async function guard() {
   $('dialogOK').focus();
   const choice = await closed;
   discard.remove();
-  if (choice === 'discard') return true;
+  if (choice === 'discard') {
+    // Copie di immagini fatte per questo documento e mai salvate in lui: senza documento che le
+    // citi vanno nel cestino (dopo, quando l'editor non mostra più il testo scartato).
+    const doc = current;
+    if (pendingImageCopies?.size) setTimeout(() => trashPendingImageCopies(doc), 1500);
+    return true;
+  }
   return choice === 'ok' && await save();
 }
 // ── Cartelle di rete lente o irraggiungibili ───────────────────────────────
@@ -17204,8 +17233,14 @@ function command(cmd, value = null) {
   restore();
   if (cmd === 'undo' && liveUndoSnapshot()) return;
   if (cmd === 'redo' && liveRedoSnapshot()) return;
+  const listCommand = cmd === 'insertUnorderedList' || cmd === 'insertOrderedList';
+  const listBefore = listCommand ? { html: ed.innerHTML, caret: liveCaretPath() } : null;
+  if (listCommand && liveListCommand(cmd, listBefore)) return;
   document.execCommand(cmd, false, value);
   unnestEditorBlocks();
+  // Togliendo un elenco Chrome lascia il testo sciolto («due<br>», senza paragrafo) e
+  // rimettendolo può lasciare due elenchi attaccati: si sistema, con un passo di annulla nostro.
+  if (listCommand && tidyListEdit()) pushLiveUndo(listBefore);
   if (['insertHTML', 'undo', 'redo'].includes(cmd)) configureVisualContent();
   remember();
   mark();
@@ -33906,20 +33941,45 @@ async function usedAttachments(paths) {
   const used = new Set(paths.filter(path => !foldReference(path.split('/').pop())));
   // Il titolo di un blocco di codice (```py title="x.py") è solo un'etichetta: un file portato
   // nel documento con «Nel documento» non è più citato e, salvando, può andare nel cestino.
-  const check = text => {
-    const folded = foldReference(String(text).replace(/^([ \t]*(?:`{3,}|~{3,})[^\n]*?)\btitle=(?:"[^"\n]*"|'[^'\n]*')/gm, '$1'));
+  // Nei documenti Markdown i collegamenti si risolvono davvero: uno che porta all'allegato lo usa,
+  // uno che porta a UN ALTRO file esistente non conta, anche se il nome è lo stesso. Prima bastava
+  // il nome: una copia «immagine_1.png» in _allegati restava per sempre «usata» dai documenti che
+  // citano l'originale _allegati/vecchie/immagine_1.png. Il resto del testo si guarda per nome.
+  const index = new Set([...files.keys(), ...draftImages.keys()]);
+  const candidates = new Set(paths);
+  const check = (text, from) => {
+    let source = String(text);
+    if (from && isMD(from)) {
+      try {
+        for (const link of scanMarkdownLinks(source).reverse()) {
+          const target = resolveLink(link, from, index);
+          if (target.path && candidates.has(target.path)) {
+            used.add(target.path);
+            continue;
+          }
+          if (!target.path) continue;
+          // Si cancella il collegamento (testo compreso: «![immagine_1.png](altro/immagine_1.png)»).
+          const end = link.start + link.dest.length;
+          const lineStart = source.lastIndexOf('\n', link.start) + 1;
+          const open = link.wiki || link.html ? -1 : source.lastIndexOf('[', link.start);
+          const start = open >= lineStart ? open : link.start;
+          source = source.slice(0, start) + ' '.repeat(end - start) + source.slice(end);
+        }
+      } catch {}
+    }
+    const folded = foldReference(source.replace(/^([ \t]*(?:`{3,}|~{3,})[^\n]*?)\btitle=(?:"[^"\n]*"|'[^'\n]*')/gm, '$1'));
     for (const [path, name] of wanted) if (!used.has(path) && folded.includes(name)) used.add(path);
   };
   // Il documento aperto e le schede con modifiche non ancora salvate contano già.
-  if (current && isMD(current)) check(sourceMode ? src.value : getMarkdown());
-  for (const tab of Array.isArray(docTabs) ? docTabs : []) if (tab.draft?.text) check(tab.draft.text);
+  if (current && isMD(current)) check(sourceMode ? src.value : getMarkdown(), current);
+  for (const tab of Array.isArray(docTabs) ? docTabs : []) if (tab.draft?.text) check(tab.draft.text, tab.path);
   const sources = [...files].filter(([path]) => referenceTextFiles.test(path));
   let failed = false;
-  await forEachLimited(sources, 8, async ([, handle]) => {
+  await forEachLimited(sources, 8, async ([path, handle]) => {
     if (failed || used.size >= paths.length) return;
     try {
       const file = await withTimeout(handle.getFile(), 30000);
-      if (file.size <= 8_000_000) return check(await withTimeout(file.text(), 30000));
+      if (file.size <= 8_000_000) return check(await withTimeout(file.text(), 30000), path);
       // File grandi (un catalogo HTML, un log): letti a pezzi con un margine, così un nome a cavallo
       // tra due pezzi si trova lo stesso. Prima si saltavano e l'allegato sembrava non usato.
       if (file.size > 256_000_000) throw new Error('troppo grande');
@@ -34268,13 +34328,26 @@ function pickTrashed(item) {
 }
 
 // Dopo un salvataggio (anche automatico): allegati che il documento non cita più.
+// Copie di immagini fatte dall'editor («Solo qui») in un documento con modifiche non salvate:
+// percorso della copia → documento. Il documento sul disco non le cita ancora, quindi togliendole
+// prima di salvare non comparivano tra gli allegati lasciati e restavano in _allegati per sempre.
+var pendingImageCopies = new Map();
+
+function trashPendingImageCopies(doc) {
+  const copies = [...pendingImageCopies].filter(([, owner]) => owner === doc).map(([path]) => path);
+  for (const path of copies) pendingImageCopies.delete(path);
+  if (copies.length && root && !importedFolderName && settings.attachmentTrash) trashUnusedAttachments(root, copies, doc).catch(() => {});
+}
+
 async function attachmentsAfterSave(path, before, after) {
   const directory = root;
   if (!directory || importedFolderName || !path) return;
   await restoreCitedAttachments(after, path).catch(() => {});
-  if (!settings.attachmentTrash || before === after) return;
   const now = attachmentLinksOf(after, path);
-  const dropped = [...attachmentLinksOf(before, path)].filter(item => !now.has(item));
+  const pending = [...pendingImageCopies].filter(([, owner]) => owner === path).map(([copy]) => copy);
+  for (const copy of pending) pendingImageCopies.delete(copy);
+  if (!settings.attachmentTrash || before === after && !pending.length) return;
+  const dropped = [...new Set([...attachmentLinksOf(before, path), ...pending])].filter(item => !now.has(item));
   if (dropped.length) trashUnusedAttachments(directory, dropped, path).catch(() => {});
 }
 
@@ -36133,6 +36206,20 @@ function imagePixelWidth(image) {
   return /^([1-9]\d{0,4})(?:px)?$/.exec(width)?.[1] || '';
 }
 
+// Testo alternativo di ![testo](file): marked lo lascia con le barre degli escape («a\_b»), quindi
+// a ogni salvataggio mdText ne aggiungeva altre («a\\\_b», …), visibili nel suggerimento al passaggio.
+// Qui si tolgono gli escape come vuole CommonMark; se il testo, senza barre, è il nome del file,
+// si ripara anche quello già rovinato dai salvataggi precedenti.
+function imageAltText(text, href) {
+  const alt = String(text || '');
+  if (!alt.includes('\\')) return alt;
+  let name = String(href || '').split(/[?#]/)[0].split('/').pop();
+  try { name = decodeURIComponent(name); } catch {}
+  const plain = alt.replace(/\\+(?=[!-\/:-@[-`{-~])/g, '');
+  if (name && (plain === name || plain === name.replace(/\.[^.]+$/, ''))) return plain;
+  return alt.replace(/\\([!-\/:-@[-`{-~])/g, '$1');
+}
+
 function imageMarkdown(image) {
   const width = imagePixelWidth(image);
   const wiki = image.dataset.wikiImg;
@@ -37544,6 +37631,7 @@ function renderLinkSuggestions(keepActive = false) {
   const previous = keepActive ? state.items[state.active] : null;
   state.items = untouched ? [] : linkSuggestionItems(query);
   state.active = state.items.findIndex(item => item.kind !== 'loading');
+  state.byPointer = false;
   if (previous) {
     const same = state.items.findIndex(item => item.kind === previous.kind && item.path === previous.path && item.heading === previous.heading);
     if (same >= 0) state.active = same;
@@ -37612,6 +37700,7 @@ function setLinkSuggestion(index, scroll = true) {
   if (!state) return;
   if (state.items[index]?.kind === 'loading') return;
   state.active = index;
+  state.byPointer = !scroll;
   [...linkSuggestionList.children].forEach((row, position) => row.setAttribute('aria-selected', String(position === index)));
   const row = linkSuggestionList.children[index];
   if (row) {
@@ -37656,6 +37745,10 @@ function typedLinkTarget(text) {
 // Testo che un suggerimento scrive nella casella.
 function linkCompletion(item) {
   pickTrashed(item);
+  return linkCompletionText(item);
+}
+
+function linkCompletionText(item) {
   if (item.kind === 'file') return item.path;
   // Il secondo di due titoli uguali si riconosce solo dall'ancora («uso_1»).
   if (item.kind === 'heading') return (item.path === current ? '' : item.path) + '#' + (item.anchor && item.anchor !== headingSlug(item.heading) ? item.anchor : item.heading);
@@ -37682,7 +37775,12 @@ function chooseLinkSuggestion(index) {
 function applyActiveOrTyped() {
   const state = linkEditorState;
   if (!state) return;
-  const item = !linkSuggestionList.hidden && state.items[state.active];
+  // Se nella casella c'è già una scelta fatta (un documento, o documento#sezione), vale quella:
+  // prima vinceva la riga evidenziata, spesso una sezione rimasta sotto il puntatore del mouse
+  // quando l'elenco si è riempito con le sezioni del documento appena scelto.
+  const value = linkTargetInput.value.trim();
+  const written = value && state.items.find(item => item.kind !== 'loading' && item.kind !== 'upload' && linkCompletionText(item) === value);
+  const item = written || !linkSuggestionList.hidden && state.items[state.active];
   if (item?.kind === 'upload') pickImageFromComputer();
   else if (item && item.kind !== 'loading') applyLinkEditor(linkItemTarget(item));
   else applyLinkEditor();
@@ -37770,7 +37868,11 @@ linkTargetInput.addEventListener('keydown', event => {
     setLinkSuggestion(index);
   } else if (event.key === 'Enter') {
     event.preventDefault();
-    if (state.active >= 0 && state.items[state.active] && !linkSuggestionList.hidden) chooseLinkSuggestion(state.active);
+    // Riga evidenziata solo dal passaggio del mouse e casella con una scelta già scritta: vale la casella.
+    const value = linkTargetInput.value.trim();
+    const written = state.byPointer && value ? state.items.findIndex(item => item.kind !== 'loading' && item.kind !== 'upload' && linkCompletionText(item) === value) : -1;
+    const index = written >= 0 ? written : state.active;
+    if (index >= 0 && state.items[index] && !linkSuggestionList.hidden) chooseLinkSuggestion(index);
     else applyLinkEditor();
   } else if (event.key === 'Escape') {
     event.preventDefault();
@@ -38765,8 +38867,13 @@ function paintNameCheck(state) {
   if (!base || base.startsWith('.') || base.endsWith('.') || /[\\/:*?"<>|\u0000-\u001f]/.test(base)) {
     return { changed: true, error: 'Nome non valido: evita / \\ : * ? " < > | e i punti iniziali o finali.' };
   }
-  const target = [parent(state.path), base + state.ext].filter(Boolean).join('/');
-  const clash = [...files.keys()].some(path => path !== state.path && path.toLowerCase() === target.toLowerCase());
+  const folder = state.scope === 'here' ? attachmentDirFor(current) : parent(state.path);
+  const target = [folder, base + state.ext].filter(Boolean).join('/');
+  const clash = [...files.keys(), ...draftImages.keys()].some(path => (state.scope === 'here' || path !== state.path) && path.toLowerCase() === target.toLowerCase());
+  // La copia non deve avere il nome di un file di un'altra cartella: ![[nome.png]] diventerebbe ambiguo.
+  if (!clash && state.scope === 'here' && nameTakenAnywhere(base + state.ext)) {
+    return { changed: true, error: 'Esiste già un file «' + base + state.ext + '» in un’altra cartella: scegli un altro nome per la copia.' };
+  }
   if (clash) return { changed: true, error: 'Esiste già un file «' + base + state.ext + '» in questa cartella.' };
   return { changed: true, target };
 }
@@ -38794,6 +38901,161 @@ async function renamePaintedImage(state, target) {
   refreshDocumentImages();
   rememberFolderIndex().catch(() => {});
   return result;
+}
+
+// ── Immagine usata in più documenti: le modifiche solo qui ──
+// Una stessa immagine può comparire in più documenti (niente copie inutili). Modificandola da un
+// documento, se gli altri la usano, si sceglie: «Solo qui» (predefinito) salva una COPIA nella
+// _allegati del documento e il documento passa alla copia; «Ovunque» riscrive il file come prima.
+// Rimodificando la copia, usata solo da quel documento, si riscrive lei: le copie non si moltiplicano.
+function imageLinkedFrom(text, doc, path, index) {
+  return scanMarkdownLinks(text).some(link => link.kind === 'image' && resolveLink(link, doc, index).path === path);
+}
+
+async function paintImageUsage(state) {
+  const usage = { here: false, others: [], failed: 0, ready: false };
+  state.usage = usage;
+  const index = new Set([...files.keys(), ...draftImages.keys()]);
+  try { usage.here = Boolean(current && isMD(current) && imageLinkedFrom(getMarkdown(), current, state.path, index)); } catch {}
+  if (!usage.here) {
+    usage.ready = true;
+    return;
+  }
+  await forEachLimited([...files.keys()].filter(path => isMD(path) && path !== current), 8, async path => {
+    try {
+      const file = await withTimeout(files.get(path).getFile(), fileReadTimeoutMs);
+      if (imageLinkedFrom(await withTimeout(file.text(), fileReadTimeoutMs), path, state.path, index)) usage.others.push(path);
+    } catch {
+      usage.failed++;
+    }
+  });
+  usage.others.sort((a, b) => a.localeCompare(b, 'it', { numeric: true }));
+  usage.ready = true;
+  if (imagePaintState !== state || !imagePaint.open) return;
+  if (usage.others.length || usage.failed) state.scope = 'here';
+  if (!state.busy) updatePaintControls();
+}
+
+function setPaintScope(scope) {
+  const state = imagePaintState;
+  if (!state?.usage || state.busy || state.scope === scope) return;
+  state.scope = scope;
+  updatePaintControls();
+}
+
+for (const button of document.querySelectorAll('[data-paint-scope]')) button.onclick = () => setPaintScope(button.dataset.paintScope);
+
+function syncPaintScope(state, idle) {
+  const usage = state.usage;
+  const shown = Boolean(usage?.ready && usage.here && (usage.others.length || usage.failed));
+  $('paintScope').hidden = !shown;
+  if (!shown) return;
+  const others = usage.others.length;
+  $('paintScopeAll').textContent = 'Ovunque · ' + (others + 1) + (usage.failed ? '+' : '') + ' documenti';
+  const list = usage.others.slice(0, 12).map(path => '• ' + docLabel(path)).join('\n') + (others > 12 ? '\n… e altri ' + (others - 12) : '');
+  $('paintScopeAll').parentElement.title = 'Riscrive il file: la modifica compare in tutti i documenti che usano l’immagine'
+    + (others ? '\nAnche in:\n' + list : '') + (usage.failed ? '\n(' + usage.failed + (usage.failed === 1 ? ' documento non letto' : ' documenti non letti') + ')' : '');
+  for (const button of $('paintScope').querySelectorAll('[data-paint-scope]')) {
+    button.setAttribute('aria-checked', String(button.dataset.paintScope === state.scope));
+    button.disabled = !idle;
+  }
+  $('paintRestore').hidden ||= state.scope === 'here';
+}
+
+function paintScopeNote(state) {
+  if ($('paintScope').hidden) return '';
+  const others = state.usage.others.length;
+  if (state.scope !== 'here') return 'Salvando, la modifica comparirà in tutti i ' + (others + 1) + (state.usage.failed ? '+' : '') + ' documenti che usano l’immagine.';
+  return others
+    ? 'Usata anche in ' + (others === 1 ? '«' + docLabel(state.usage.others[0]) + '»' : others + ' altri documenti') + ': salvando, questo documento avrà una copia sua.'
+    : 'Alcuni documenti non si sono potuti leggere: salvando, questo documento avrà una copia sua.';
+}
+
+function nameTakenAnywhere(name) {
+  const lower = name.toLowerCase();
+  return [...files.keys(), ...draftImages.keys()].some(path => path.split('/').pop().toLowerCase() === lower);
+}
+
+// Nome della copia: «Nome (2).ext», «Nome (3).ext»… libero in TUTTA la cartella di lavoro, non solo
+// in quella della copia. Con l'originale in _allegati/vecchie/immagine_1.png la copia era
+// _allegati/immagine_1.png: due file con lo stesso nome, e ![[immagine_1.png]] negli altri documenti
+// non sapeva più quale mostrare (immagine mancante).
+function freeCopyPath(dir, name) {
+  const dot = name.lastIndexOf('.');
+  const base = (dot > 0 ? name.slice(0, dot) : name).replace(/ \(\d+\)$/, ''), extension = dot > 0 ? name.slice(dot) : '';
+  for (let index = 2; ; index++) {
+    const candidate = base + ' (' + index + ')' + extension;
+    if (!nameTakenAnywhere(candidate)) return dir + '/' + candidate;
+  }
+}
+
+// Salva la copia per il documento aperto e ci punta i suoi collegamenti all'immagine.
+async function saveImageCopy(state, blob, naming) {
+  if (foreignLock?.path === current && !dirty) throw new Error('«' + docLabel(current) + '» lo sta modificando ' + foreignLock.name + ': scegli «Ovunque» o riprova più tardi.');
+  const doc = current;
+  const copyPath = naming.target || freeCopyPath(attachmentDirFor(doc), state.name);
+  const folderPath = parent(copyPath), name = copyPath.split('/').pop();
+  const known = folderHandles.get(folderPath);
+  const folder = known || await ensureDirectory(state.root, folderPath);
+  const handle = await writeNewFile(folder, name, blob);
+  const moves = new Map([[state.path, copyPath]]);
+  const before = new Set([...files.keys(), ...draftImages.keys()]);
+  const after = new Set([...before, copyPath]);
+  let count = 0;
+  try {
+    // La copia conserva l'originale in .itaca-backup: «Ripristina originale» vale anche per lei.
+    if (blob !== state.file) {
+      try {
+        const backups = await folder.getDirectoryHandle(paintBackupFolder, { create: true });
+        await writeSavedFile(await backups.getFileHandle(name, { create: true }), state.file);
+      } catch {}
+    }
+    files.set(copyPath, handle);
+    if (!known) folderHandles.set(folderPath, folder);
+    if (!dirty && files.get(doc)) {
+      const docHandle = files.get(doc);
+      const file = await docHandle.getFile();
+      const result = rewriteMovedLinks(await file.text(), doc, doc, moves, before, after);
+      count = result.count;
+      if (count) {
+        await writeSavedFile(docHandle, result.text, async () => {
+          const latest = await docHandle.getFile();
+          if (latest.lastModified !== file.lastModified || latest.size !== file.size) throw new Error('Il documento è cambiato sul disco.');
+        });
+        invalidateSearchPath(doc);
+        applyMovedLinksToEditor(doc, doc, moves, before, after, result.text);
+      }
+    } else {
+      const result = rewriteMovedLinks(getMarkdown(), doc, doc, moves, before, after);
+      count = result.count;
+      if (count) {
+        const scroll = workspace.scrollTop;
+        if (sourceMode) src.value = result.text;
+        else {
+          showVisual(result.text);
+          renderMode();
+        }
+        mark();
+        workspace.scrollTop = scroll;
+      }
+    }
+    if (!count) throw new Error('Non ho trovato l’immagine nel documento.');
+  } catch (error) {
+    files.delete(copyPath);
+    try { await folder.removeEntry(name); } catch {}
+    throw error;
+  }
+  const from = state.path;
+  Object.assign(state, { path: copyPath, name, handle, directory: folder });
+  if (imagePreview.open && previewPath === from) {
+    previewPath = copyPath;
+    setPreviewCaption(copyPath);
+  }
+  invalidateLinkIndex();
+  renderTree();
+  rememberFolderIndex().catch(() => {});
+  if (dirty) pendingImageCopies.set(copyPath, current);
+  return { path: copyPath, saved: !dirty };
 }
 
 async function openImagePaint(path) {
@@ -38834,6 +39096,7 @@ async function openImagePaint(path) {
     paintOverlay.hidden = false;
     paintStage.scrollTo(0, 0);
     replayPaint(state);
+    paintImageUsage(state);
   } catch (error) {
     message = 'Impossibile aprire l’editor. ' + error.message;
   } finally {
@@ -38949,6 +39212,7 @@ function updatePaintControls(message) {
   $('paintRestore').hidden = !state.backup;
   $('paintRestore').disabled = !idle || !state.backupDiffers;
   $('paintRestore').title = state.backupDiffers ? 'Sostituisci il file con la copia originale' : 'Il file è già uguale all’originale';
+  syncPaintScope(state, idle);
   const scale = state.image ? paintScale(state) : 1;
   $('paintZoomValue').textContent = Math.round(scale * 100) + '%';
   $('paintZoomValue').title = state.zoom === null ? 'Adattata alla finestra · clic per 100% (Ctrl+1)' : 'Clic per adattare alla finestra (Ctrl+0)';
@@ -38966,6 +39230,11 @@ function updatePaintControls(message) {
   }
   if (!state.image) {
     $('paintStatus').textContent = '';
+    return;
+  }
+  const scopeNote = (state.historyIndex || naming.changed) && !state.textEdit && !state.crop ? paintScopeNote(state) : '';
+  if (scopeNote) {
+    $('paintStatus').textContent = scopeNote;
     return;
   }
   const hints = {
@@ -39589,6 +39858,17 @@ async function saveImagePaint(restoreOriginal = false) {
     }
     const naming = restoreOriginal ? { changed: false } : paintNameCheck(state);
     if (naming.error) throw new Error(naming.error);
+    if (!restoreOriginal && state.scope === 'here' && !$('paintScope').hidden) {
+      await verifyPaintSource(state);
+      const others = state.usage.others.length;
+      const copy = await saveImageCopy(state, blob || state.file, naming);
+      if (blob) refreshPaintedImage(state, blob, width, height);
+      imagePaint.close();
+      toast('Copia salvata solo per questo documento: «' + copy.path.split('/').pop() + '»'
+        + (others ? ' · ' + (others === 1 ? 'l’altro documento mostra' : 'gli altri ' + others + ' documenti mostrano') + ' ancora l’originale' : '')
+        + (copy.saved ? '' : ' · salva il documento per tenerla'));
+      return;
+    }
     if (blob) {
       await writeSavedFile(state.handle, blob, async () => {
         await verifyPaintSource(state);
@@ -44615,9 +44895,11 @@ function liveLineStart(block, node, offset) {
       }
     }
   } else if (/^[-*+] $/.test(text) && plain && !isHeading && !inList) {
+    if (liveMakeList(block, false, null, { node, offset }, typed)) return true;
     liveDeletePrefix(block, node, offset);
     command('insertUnorderedList');
   } else if ((match = /^(\d{1,9})[.)] $/.exec(text)) && plain && !isHeading && !inList) {
+    if (liveMakeList(block, true, Number(match[1]), { node, offset }, typed)) return true;
     liveDeletePrefix(block, node, offset);
     command('insertOrderedList');
     const start = Number(match[1]);
@@ -45022,6 +45304,22 @@ function mdSuggestItems(context) {
     }
     return items;
   }
+  // Documento già scritto per intero (scelto dai suggerimenti o digitato): il documento stesso e,
+  // sotto, le sue sezioni, come nel riquadro del collegamento. Prima con [[…]] si potevano collegare
+  // le sezioni solo scrivendo «#» a mano.
+  const exactPath = query && !context.image ? (context.kind === 'wiki' ? findTarget(query, true) : findTarget(query)) : null;
+  if (exactPath && isMD(exactPath)) {
+    items.push({ kind: 'file', path: exactPath, exact: true });
+    const headings = linkHeadingsOf(exactPath);
+    if (headings === null) {
+      documentInfo(exactPath).then(() => queueMdSuggest()).catch(() => {});
+      items.push({ kind: 'loading' });
+    }
+    for (const heading of (headings || []).slice(0, 30)) items.push({ kind: 'heading', path: exactPath, heading: heading.text, anchor: heading.anchor });
+    // Sotto, gli altri documenti con un nome simile: «C» non deve nascondere «Casa».
+    for (const path of linkFileMatches(query).map(item => item.path).filter(path => isMD(path) && path !== exactPath).slice(0, 6)) items.push({ kind: 'file', path });
+    return items;
+  }
   let matches = linkFileMatches(query).map(item => item.path);
   if (!query && context.image) matches = [...files.keys()].filter(isImage).sort((a, b) => a.localeCompare(b, 'it', { numeric: true })).slice(0, 12);
   if (context.image) matches = matches.filter(isImage);
@@ -45080,6 +45378,7 @@ function updateMdSuggest() {
       symbol.className = 'icon i-' + fileIconName(item.path);
       fillFileSuggestion(name, detail, item.path, query);
       if (item.path === current) detail.textContent = 'questo documento';
+      if (item.exact) detail.textContent = items.some(other => other.kind === 'heading') ? 'tutto il documento · o scegli una sezione' : 'tutto il documento';
       row.title = item.path;
     } else if (item.kind === 'heading') {
       symbol.className = 'icon i-index';
@@ -45122,6 +45421,7 @@ function positionMdSuggest() {
 function markMdSuggestion(index, scroll = true) {
   if (!mdSuggestState || mdSuggestState.items[index]?.kind === 'loading') return;
   mdSuggestState.active = index;
+  mdSuggestState.byPointer = !scroll;
   [...mdSuggestList.children].forEach((row, position) => row.setAttribute('aria-selected', String(position === index)));
   const row = mdSuggestList.children[index];
   if (row && scroll) scrollWithin(mdSuggestList, row);
@@ -45131,6 +45431,24 @@ function chooseMdSuggestion(index = mdSuggestState?.active) {
   const state = mdSuggestState;
   const item = state?.items[index];
   if (!item || item.kind === 'loading' || !state.node.isConnected) return;
+  // Un documento con dei titoli scelto dall'elenco: prima se ne scrive il nome e compaiono le sue
+  // sezioni (Invio di nuovo = tutto il documento), come con il pulsante del collegamento.
+  const completion = item.kind === 'file' && !item.exact && !state.image && isMD(item.path) && linkHeadingsOf(item.path)?.length !== 0
+    ? (state.kind === 'wiki' ? wikiName(item.path) : dest(relative(current, item.path))) : '';
+  if (completion && completion !== state.query.trim()) {
+    const name = completion;
+    const range = document.createRange();
+    range.setStart(state.node, state.offset - state.query.length);
+    range.setEnd(state.node, state.offset);
+    const selection = getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    liveMarkdownBusy = true;
+    try { document.execCommand('insertText', false, name); } finally { liveMarkdownBusy = false; }
+    mdSuggestDismissed = '';
+    updateMdSuggest();
+    return;
+  }
   pickTrashed(item);
   let markdown;
   if (state.kind === 'wiki') {
@@ -45182,7 +45500,11 @@ window.addEventListener('keydown', event => {
     markMdSuggestion(index);
   };
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') step(event.key === 'ArrowDown' ? 1 : -1);
-  else if ((event.key === 'Enter' || event.key === 'Tab') && !event.shiftKey && !event.isComposing) chooseMdSuggestion();
+  else if ((event.key === 'Enter' || event.key === 'Tab') && !event.shiftKey && !event.isComposing) {
+    // Documento già scritto per intero e riga evidenziata solo dal mouse: Invio collega il documento.
+    const exact = mdSuggestState.byPointer ? mdSuggestState.items.findIndex(item => item.exact) : -1;
+    chooseMdSuggestion(exact >= 0 ? exact : mdSuggestState.active);
+  }
   else if (event.key === 'Escape') {
     mdSuggestDismissed = mdSuggestState.kind + ':' + mdSuggestState.start + ':' + mdSuggestState.node.data.slice(mdSuggestState.start, mdSuggestState.start + 2);
     closeMdSuggest();
@@ -45243,18 +45565,108 @@ const liveUndoStack = [];
 // Dopo un annulla di Itaca: Ctrl/⌘+Maiusc+Z (o Ctrl+Y) lo rifà, finché non si scrive altro.
 const liveRedoStack = [];
 ed.addEventListener('input', () => markBigTables());
-function pushLiveUndo(before) {
+// Passi della cronologia del browser (un evento input dell'editor = un comando o una scrittura):
+// un passo di Itaca che usa anche comandi del browser (es. «- » → elenco) si annulla prima con
+// quelli, così la cronologia del browser resta in ordine per i passi precedenti.
+var nativeInputCount = 0;
+window.addEventListener('input', event => { if (event.target === ed) nativeInputCount++; }, true);
+function pushLiveUndo(before, journal = null) {
   markBigTables();
   liveRedoStack.length = 0;
-  liveUndoStack.push({ ...before, after: ed.innerHTML, generation: editorGeneration });
+  const native = Math.max(0, nativeInputCount - (before.caret?.steps ?? nativeInputCount));
+  liveUndoStack.push({ ...before, after: ed.innerHTML, generation: editorGeneration, native, journal });
   if (liveUndoStack.length > 50) liveUndoStack.shift();
 }
 function liveCaretPath() {
   const selection = getSelection();
-  if (!selection.rangeCount || !ed.contains(selection.anchorNode)) return null;
+  if (!selection.rangeCount || !ed.contains(selection.anchorNode)) return { path: null, offset: 0, steps: nativeInputCount };
   const path = [];
   for (let node = selection.anchorNode; node !== ed; node = node.parentNode) path.unshift([...node.parentNode.childNodes].indexOf(node));
-  return { path, offset: selection.anchorOffset };
+  return { path, offset: selection.anchorOffset, steps: nativeInputCount };
+}
+// Torna all'HTML del passo: prima con la cronologia del browser (i comandi del passo), poi,
+// se non basta, cambiando a mano solo ciò che resta diverso.
+function liveHistoryTo(html, native, direction) {
+  for (let step = 0; step < native && ed.innerHTML !== html; step++) document.execCommand(direction);
+  if (ed.innerHTML !== html) morphEditorTo(html);
+}
+// Riporta l'editor all'HTML dato cambiando solo ciò che serve e riusando i nodi che ci sono
+// (anche spostandoli). Con ed.innerHTML tutti i nodi erano nuovi: la cronologia del browser,
+// che ricorda i nodi, non poteva più annullare le modifiche fatte prima (Ctrl/⌘+Z «bloccato»
+// dopo aver annullato una riga aggiunta in tabella con Tab o Invio).
+// I nodi tolti dall'editor (da Itaca, dal browser o da un annulla) restano da parte per un po':
+// annullando o ripetendo si rimettono quelli, che la cronologia del browser ricorda.
+var morphRemoved = { generation: -1, nodes: [] };
+function noteRemovedNodes(records) {
+  if (morphRemoved.generation !== editorGeneration) morphRemoved = { generation: editorGeneration, nodes: [] };
+  for (const record of records) for (const node of record.removedNodes) if (!node.isConnected) morphRemoved.nodes.unshift(node);
+  if (morphRemoved.nodes.length > 400) morphRemoved.nodes.length = 300;
+}
+var removedNodesWatch = new MutationObserver(noteRemovedNodes);
+removedNodesWatch.observe(ed, { childList: true, subtree: true });
+function morphEditorTo(html) {
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  const used = new Set();
+  const pool = new Map();
+  const key = node => node.nodeType === Node.TEXT_NODE ? '#' + node.data : node.nodeType === Node.ELEMENT_NODE ? node.outerHTML : null;
+  noteRemovedNodes(removedNodesWatch.takeRecords());
+  for (const top of [ed, ...morphRemoved.nodes]) {
+    const walker = document.createTreeWalker(top, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+    if (top !== ed) walker.currentNode = top;
+    for (let node = top === ed ? walker.nextNode() : top; node; node = walker.nextNode()) {
+      if (top !== ed && node !== top && !top.contains(node)) break;
+      const k = key(node);
+      if (!pool.has(k)) pool.set(k, []);
+      pool.get(k).push(node);
+    }
+  }
+  const claim = node => {
+    used.add(node);
+    const inner = document.createTreeWalker(node, NodeFilter.SHOW_ALL);
+    while (inner.nextNode()) used.add(inner.currentNode);
+  };
+  const take = (target, parent) => (pool.get(key(target)) || []).find(node => !used.has(node) && !node.contains(parent));
+  const syncAttributes = (node, target) => {
+    for (const name of node.getAttributeNames()) if (!target.hasAttribute(name)) node.removeAttribute(name);
+    for (const name of target.getAttributeNames()) if (node.getAttribute(name) !== target.getAttribute(name)) node.setAttribute(name, target.getAttribute(name));
+  };
+  const morph = (parent, target) => {
+    let at = parent.firstChild;
+    for (const wanted of [...target.childNodes]) {
+      let node = null;
+      if (at && !used.has(at) && at.isEqualNode(wanted)) {
+        node = at;
+        claim(node);
+      } else if ((node = take(wanted, parent))) {
+        claim(node);
+        parent.insertBefore(node, at);
+      } else if (at && !used.has(at) && at.nodeName === wanted.nodeName && (at.nodeType === Node.ELEMENT_NODE || at.nodeType === Node.TEXT_NODE)) {
+        node = at;
+        used.add(node);
+        if (node.nodeType === Node.TEXT_NODE) node.data = wanted.data;
+        else {
+          syncAttributes(node, wanted);
+          morph(node, wanted);
+        }
+      } else {
+        node = document.importNode(wanted, wanted.nodeType !== Node.ELEMENT_NODE);
+        used.add(node);
+        parent.insertBefore(node, at);
+        if (wanted.nodeType === Node.ELEMENT_NODE) morph(node, wanted);
+      }
+      at = node.nextSibling;
+    }
+    while (at) {
+      const next = at.nextSibling;
+      at.remove();
+      at = next;
+    }
+  };
+  morph(ed, template.content);
+  morphRemoved.nodes = morphRemoved.nodes.filter(node => !node.isConnected && !used.has(node));
+  // Per sicurezza: se qualcosa non torna (strutture che il parser riordina), vale la copia intera.
+  if (ed.innerHTML !== template.innerHTML && ed.innerHTML !== html) ed.innerHTML = html;
 }
 function liveUndoSnapshot() {
   const record = liveUndoStack.at(-1);
@@ -45262,10 +45674,15 @@ function liveUndoSnapshot() {
   // il passo successivo è di nuovo il nostro.
   if (!record || record.generation !== editorGeneration || ed.innerHTML !== record.after || !canEditVisual()) return false;
   liveUndoStack.pop();
-  ed.innerHTML = record.html;
+  if (record.journal) {
+    try { record.journal.revert(); } catch {}
+    // Se non torna identico, il registro non vale più (anche per ripetere).
+    if (ed.innerHTML !== record.html) record.journal = null;
+  }
+  liveHistoryTo(record.html, record.native || 0, 'undo');
   configureVisualContent();
   loadImages();
-  let node = ed;
+  let node = record.caret?.path ? ed : null;
   for (const index of record.caret?.path || []) node = node?.childNodes[index];
   if (node) {
     try { placeCaret(node, record.caret.offset); } catch {}
@@ -45280,7 +45697,11 @@ function liveRedoSnapshot() {
   const step = liveRedoStack.at(-1);
   if (!step || step.record.generation !== editorGeneration || ed.innerHTML !== step.at || !canEditVisual()) return false;
   liveRedoStack.pop();
-  ed.innerHTML = step.record.after;
+  if (step.record.journal) {
+    try { step.record.journal.reapply(); } catch {}
+    if (ed.innerHTML !== step.record.after) step.record.journal = null;
+  }
+  liveHistoryTo(step.record.after, step.record.native || 0, 'redo');
   configureVisualContent();
   loadImages();
   liveUndoStack.push({ ...step.record, after: ed.innerHTML });
@@ -45482,6 +45903,9 @@ function liveMergeBlocks(first, second) {
   const junction = first.lastChild;
   if (!blank(second)) first.append(...second.childNodes);
   second.remove();
+  // Una riga tolta da un elenco e poi riunita alla voce sopra lasciava due elenchi attaccati
+  // (in Markdown «- a\n\n- b»: un elenco «largo», con più spazio tra le voci).
+  joinListsNear(first);
   configureVisualContent();
   if (junction?.nodeType === Node.TEXT_NODE && junction.isConnected) placeCaret(junction, junction.length);
   else if (junction?.isConnected) {
@@ -45493,6 +45917,222 @@ function liveMergeBlocks(first, second) {
   }
   mark();
   queueOutline();
+}
+
+// Registro di spostamenti del DOM fatti da Itaca: annulla e ripeti rimettono gli STESSI nodi al
+// loro posto, così la cronologia del browser (che ricorda i nodi) resta valida per i passi prima.
+function domJournal() {
+  const steps = [];
+  const apply = (step, back) => {
+    if (step.kind === 'data') step.node.data = back ? step.old : step.value;
+    else {
+      const place = back ? step.from : step.to;
+      if (place.parent) place.parent.insertBefore(step.node, place.next);
+      else step.node.remove();
+    }
+  };
+  return {
+    move(node, parent, next = null) {
+      steps.push({ kind: 'move', node, from: { parent: node.parentNode, next: node.nextSibling }, to: { parent, next } });
+      if (parent) parent.insertBefore(node, next);
+      else node.remove();
+    },
+    data(node, value) {
+      steps.push({ kind: 'data', node, old: node.data, value });
+      node.data = value;
+    },
+    revert() { for (const step of [...steps].reverse()) apply(step, true); },
+    reapply() { for (const step of steps) apply(step, false); },
+  };
+}
+
+// Elenco a mano al posto di insertUnorderedList/insertOrderedList: su un <p> Chrome crea
+// <p><ul>…</ul></p>, e spostare l'elenco fuori dal paragrafo (fuori dalla cronologia del browser)
+// impediva poi a Ctrl/⌘+Z di annullare quello che c'era prima (es. dopo «- » scritto all'inizio).
+// Paragrafo di primo livello → voce; si unisce agli elenchi uguali accanto, come faceva Chrome.
+// prefix = {node, offset}: il segno scritto («- », «1. ») da togliere, nello stesso passo.
+function liveMakeList(block, ordered, start, prefix, before) {
+  if (!block?.matches('p') || block.parentNode !== ed || block.matches('[data-ext-part], [data-code-gap]')) return false;
+  if (block.querySelector('ul, ol, table, pre, [data-ext="pdf"]')) return false;
+  const selection = getSelection();
+  if (!selection.rangeCount || !block.contains(selection.anchorNode) || !block.contains(selection.focusNode)) return false;
+  if (prefix && (prefix.node.nodeType !== Node.TEXT_NODE || !block.contains(prefix.node) ||
+    liveTextBefore(block, prefix.node, prefix.offset) !== prefix.node.data.slice(0, prefix.offset).replace(/\u00a0/g, ' '))) return false;
+  const caret = prefix ? [prefix.node, 0, prefix.node, 0]
+    : [selection.anchorNode, selection.anchorOffset, selection.focusNode, selection.focusOffset];
+  const journal = domJournal();
+  if (prefix) journal.data(prefix.node, prefix.node.data.slice(prefix.offset));
+  const tag = ordered ? 'OL' : 'UL';
+  const list = document.createElement(tag);
+  if (ordered && start != null && start !== 1) list.setAttribute('start', String(start));
+  const item = document.createElement('li');
+  journal.move(list, block.parentNode, block);
+  journal.move(item, list, null);
+  for (const child of [...block.childNodes]) journal.move(child, item, null);
+  if (emptyVisualText(item) && !item.querySelector('br, img, input')) journal.move(document.createElement('br'), item, null);
+  journal.move(block, null);
+  const beside = (element, forward) => {
+    let sibling = forward ? element.nextSibling : element.previousSibling;
+    while (sibling?.nodeType === Node.TEXT_NODE && !sibling.data.trim()) sibling = forward ? sibling.nextSibling : sibling.previousSibling;
+    return sibling?.nodeType === Node.ELEMENT_NODE && sibling.tagName === tag && !sibling.matches('[data-ext], [data-checklist]') ? sibling : null;
+  };
+  let target = list;
+  const previous = list.hasAttribute('start') ? null : beside(list, false);
+  if (previous) {
+    journal.move(item, previous, null);
+    journal.move(list, null);
+    target = previous;
+  }
+  const next = beside(target, true);
+  if (next && !next.hasAttribute('start')) {
+    for (const child of [...next.childNodes]) journal.move(child, target, null);
+    journal.move(next, null);
+  }
+  try { selection.setBaseAndExtent(...caret); } catch { placeCaret(item, 0); }
+  pushLiveUndo(before, journal);
+  remember();
+  mark();
+  queueOutline();
+  updateFormatButtons();
+  return true;
+}
+
+// Voce di un elenco di primo livello → paragrafo (pulsante dell'elenco premuto sulla voce);
+// le voci dopo restano in un elenco a sé. Stesso registro per annulla e ripeti.
+function liveUnlistItem(item, before) {
+  const list = item?.parentElement;
+  if (!item?.matches('li') || !list?.matches('ul, ol') || list.parentNode !== ed) return false;
+  if ([...item.children].some(child => child.matches('ul, ol, p, div, table, pre, blockquote, h1, h2, h3, h4, h5, h6')) || item.querySelector('input[type=checkbox]')) return false;
+  const selection = getSelection();
+  if (!selection.rangeCount || !item.contains(selection.anchorNode) || !item.contains(selection.focusNode)) return false;
+  const caret = [selection.anchorNode, selection.anchorOffset, selection.focusNode, selection.focusOffset];
+  const journal = domJournal();
+  const rest = [...list.children].slice([...list.children].indexOf(item) + 1);
+  const paragraph = document.createElement('p');
+  journal.move(paragraph, list.parentNode, list.nextSibling);
+  if (rest.length) {
+    const tail = list.cloneNode(false);
+    tail.removeAttribute('start');
+    journal.move(tail, list.parentNode, paragraph.nextSibling);
+    for (const other of rest) journal.move(other, tail, null);
+  }
+  for (const child of [...item.childNodes]) journal.move(child, paragraph, null);
+  if (emptyVisualText(paragraph) && !paragraph.querySelector('br, img')) journal.move(document.createElement('br'), paragraph, null);
+  journal.move(item, null);
+  if (!list.children.length) journal.move(list, null);
+  try { selection.setBaseAndExtent(...caret); } catch { placeCaret(paragraph, 0); }
+  pushLiveUndo(before, journal);
+  remember();
+  mark();
+  queueOutline();
+  updateFormatButtons();
+  return true;
+}
+
+// Pulsanti degli elenchi con il cursore (o la selezione) in un solo paragrafo o in una sola voce.
+function liveListCommand(cmd, before) {
+  const selection = getSelection();
+  if (!selection.rangeCount || !ed.contains(selection.anchorNode)) return false;
+  const element = node => node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
+  const tag = cmd === 'insertOrderedList' ? 'OL' : 'UL';
+  const item = element(selection.anchorNode)?.closest('li');
+  if (item && ed.contains(item)) {
+    if (item.parentElement?.tagName !== tag || !item.contains(selection.focusNode)) return false;
+    return liveUnlistItem(item, before);
+  }
+  const block = element(selection.anchorNode)?.closest('p');
+  return Boolean(block && block.contains(selection.focusNode) && liveMakeList(block, tag === 'OL', null, null, before));
+}
+
+// Elenchi dello stesso tipo uno attaccato all'altro (solo spazi in mezzo) diventano uno solo:
+// nell'editor sembrano un elenco, ma nel file diventano un elenco con le voci distanziate.
+function joinListsNear(node) {
+  let joined = false;
+  for (let list = node?.nodeType === Node.ELEMENT_NODE ? node.closest('ul, ol') : node?.parentElement?.closest('ul, ol');
+    list && ed.contains(list); list = list.parentElement?.closest('ul, ol')) {
+    const adjacent = (from, forward) => {
+      let sibling = forward ? from.nextSibling : from.previousSibling;
+      while (sibling?.nodeType === Node.TEXT_NODE && !sibling.data.trim()) sibling = forward ? sibling.nextSibling : sibling.previousSibling;
+      return sibling?.nodeType === Node.ELEMENT_NODE && sibling.tagName === from.tagName && !sibling.matches('[data-ext], [data-checklist]') ? sibling : null;
+    };
+    let next;
+    while ((next = adjacent(list, true))) {
+      while (list.lastChild?.nodeType === Node.TEXT_NODE && !list.lastChild.data.trim()) list.lastChild.remove();
+      list.append(...next.childNodes);
+      next.remove();
+      joined = true;
+    }
+    let previous;
+    while ((previous = adjacent(list, false))) {
+      while (previous.lastChild?.nodeType === Node.TEXT_NODE && !previous.lastChild.data.trim()) previous.lastChild.remove();
+      previous.append(...list.childNodes);
+      list.remove();
+      list = previous;
+      joined = true;
+    }
+  }
+  return joined;
+}
+
+// Dopo i comandi degli elenchi: il testo rimasto sciolto nel contenitore (Chrome, togliendo
+// un elenco, scrive «due<br>tre<br>» senza paragrafi) torna in paragrafi, una riga ciascuno,
+// e gli elenchi rimasti attaccati si uniscono. Restituisce true se ha cambiato qualcosa.
+const looseInlineSelector = 'a, b, strong, i, em, u, s, strike, del, ins, mark, code, kbd, sub, sup, small, samp, var, abbr, span, font, br, img';
+function tidyListEdit() {
+  const selection = getSelection();
+  if (!selection.rangeCount || !ed.contains(selection.anchorNode)) return false;
+  const caret = [selection.anchorNode, selection.anchorOffset, selection.focusNode, selection.focusOffset];
+  const loose = node => node.nodeType === Node.TEXT_NODE ? node.data.trim() !== '' || node.data.includes('\u00a0')
+    : node.nodeType === Node.ELEMENT_NODE && node.matches(looseInlineSelector) && !node.matches('[data-ext]:not([data-ext="netpath"]), [data-code-chrome], [contenteditable="false"]');
+  const containerOf = node => {
+    for (let at = node; at && at !== ed; at = at.parentNode) {
+      const parent = at.parentNode;
+      if (parent === ed || parent?.matches?.('blockquote, li, td, th, dd, details, [data-ext-part="body"], [data-ext="admonition"], [data-ext="tab"]')) return { parent, child: at };
+    }
+    return null;
+  };
+  let changed = false;
+  const containers = new Set();
+  for (const node of [caret[0], caret[2]]) {
+    const found = containerOf(node);
+    // Nelle voci e nelle celle il testo sciolto è normale: si sistemano solo i contenitori di blocchi.
+    if (found && loose(found.child) && !found.parent.matches?.('li, td, th')) containers.add(found.parent);
+  }
+  for (const container of containers) {
+    let line = null;
+    for (const child of [...container.childNodes]) {
+      if (!loose(child)) {
+        if (line) line = null;
+        continue;
+      }
+      if (child.nodeName === 'BR') {
+        // Il <br> chiude la riga; da solo è una riga vuota.
+        if (line) child.remove();
+        else child.replaceWith(Object.assign(document.createElement('p'), { innerHTML: '<br>' }));
+        line = null;
+        changed = true;
+        continue;
+      }
+      if (!line) {
+        line = document.createElement('p');
+        child.before(line);
+        changed = true;
+      }
+      line.append(child);
+    }
+  }
+  // Chrome lascia anche elenchi vuoti (<ul></ul>) al posto delle voci tolte.
+  for (const list of ed.querySelectorAll('ul, ol')) {
+    if (!list.children.length && !list.textContent.trim()) {
+      list.remove();
+      changed = true;
+    }
+  }
+  for (const node of [caret[0], caret[2]]) if (joinListsNear(node)) changed = true;
+  if (changed) {
+    try { selection.setBaseAndExtent(...caret); } catch {}
+  }
+  return changed;
 }
 
 // Canc a fine riga: la riga seguente sale, con la stessa unione di Backspace.
@@ -52859,6 +53499,77 @@ ed.addEventListener('keydown', event => {
   }
   pushLiveUndo(before);
   mark();
+}, true);
+
+// Selezione che entra o esce da una tabella (da una cella al testo sotto, o tra due tabelle):
+// Chrome cancellando portava la riga dopo la tabella dentro la cella (con uno <span style>) e
+// toglieva la riga. Qui si svuota la parte selezionata delle celle e si toglie il resto, senza
+// unire niente attraverso il bordo della tabella. Vale anche scrivendo sopra la selezione.
+function tableAtNode(node) {
+  const element = node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
+  const table = element?.closest('table');
+  return table && ed.contains(table) ? table : null;
+}
+function deleteAcrossTables(range) {
+  const startTable = tableAtNode(range.startContainer);
+  const endTable = tableAtNode(range.endContainer);
+  const clear = (table, fromStart) => {
+    for (const cell of table.querySelectorAll('td, th')) {
+      if (!range.intersectsNode(cell)) continue;
+      const part = document.createRange();
+      part.selectNodeContents(cell);
+      if (cell.contains(range.startContainer)) part.setStart(range.startContainer, range.startOffset);
+      if (cell.contains(range.endContainer)) part.setEnd(range.endContainer, range.endOffset);
+      part.deleteContents();
+      if (emptyVisualText(cell) && !cell.querySelector('img, input')) cell.replaceChildren(document.createElement('br'));
+    }
+  };
+  const caret = [range.startContainer, range.startOffset];
+  const outer = document.createRange();
+  if (startTable) outer.setStartAfter(startTable);
+  else outer.setStart(range.startContainer, range.startOffset);
+  if (endTable) outer.setEndBefore(endTable);
+  else outer.setEnd(range.endContainer, range.endOffset);
+  if (startTable) clear(startTable);
+  if (endTable) clear(endTable);
+  const edges = [outer.startContainer, outer.endContainer];
+  if (!outer.collapsed) outer.deleteContents();
+  // Le righe rimaste vuote ai due capi restano righe (con <br>), non paragrafi senza altezza.
+  for (const node of edges) {
+    const element = node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
+    const block = element?.closest('p, li, h1, h2, h3, h4, h5, h6, td, th');
+    if (block && ed.contains(block) && emptyVisualText(block) && !block.querySelector('img, input, br')) block.append(document.createElement('br'));
+  }
+  if (caret[0].isConnected) {
+    try { placeCaret(caret[0], Math.min(caret[1], caret[0].nodeType === Node.TEXT_NODE ? caret[0].length : caret[0].childNodes.length)); } catch {}
+  } else if (startTable) placeInCell(startTable.querySelector('td, th'), false);
+}
+window.addEventListener('beforeinput', event => {
+  if (event.target !== ed || !canEditVisual() || event.isComposing) return;
+  const type = event.inputType;
+  if (!/^delete/.test(type) && type !== 'insertText' && type !== 'insertParagraph' && type !== 'insertLineBreak') return;
+  if (type === 'deleteByCut' || type === 'deleteByDrag') return;
+  const selection = getSelection();
+  if (!selection.rangeCount || selection.isCollapsed) return;
+  const range = selection.getRangeAt(0);
+  if (!ed.contains(range.commonAncestorContainer)) return;
+  const startTable = tableAtNode(range.startContainer);
+  const endTable = tableAtNode(range.endContainer);
+  if (startTable === endTable) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const before = { html: ed.innerHTML, caret: liveCaretPath() };
+  deleteAcrossTables(range);
+  if (type === 'insertText' && event.data) {
+    const at = getSelection().getRangeAt(0);
+    const text = document.createTextNode(event.data);
+    at.insertNode(text);
+    placeCaret(text, text.length);
+  }
+  pushLiveUndo(before);
+  remember();
+  mark();
+  queueOutline();
 }, true);
 
 // ── Percorsi di rete e file locali ──
