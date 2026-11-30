@@ -3057,6 +3057,13 @@ dialog .check-option input { width: 16px; height: 16px; margin: 0; accent-color:
 .paint-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px; border-top: 1px solid var(--line-soft); }
 .image-paint .paint-status { flex: 1; min-width: 160px; min-height: 1.4em; margin: 0; color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .paint-actions button { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; font-size: 13px; }
+.paint-scope { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); }
+.paint-scope[hidden] { display: none; }
+.image-paint .paint-scope button { min-height: 28px; padding: 3px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 12.5px; }
+.image-paint .paint-scope button .icon { width: 14px; height: 14px; }
+.image-paint .paint-scope button:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
+.image-paint .paint-scope button[aria-checked='true'] { background: var(--tint); color: var(--accent-text); font-weight: 600; }
+.image-paint .paint-scope button:disabled { background: transparent; }
 .paint-actions button .icon { width: 16px; height: 16px; }
 @media (max-width: 760px) {
   .paint-sep { display: none; }
@@ -5301,6 +5308,10 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
         <button type="button" class="paint-icon" id="paintZoomIn" aria-label="Ingrandisci" title="Ingrandisci (Ctrl++)"><i class="icon pi-zoom-in" aria-hidden="true"></i></button>
       </div>
       <p id="paintStatus" class="paint-status" role="status"></p>
+      <div class="paint-scope" id="paintScope" role="radiogroup" aria-label="Dove valgono le modifiche" hidden>
+        <button type="button" role="radio" data-paint-scope="here" aria-checked="true" title="Salva una copia dell’immagine solo per questo documento: gli altri documenti continuano a mostrare l’originale"><i class="icon i-file" aria-hidden="true"></i>Solo qui</button>
+        <button type="button" role="radio" data-paint-scope="all" aria-checked="false"><i class="icon i-copy" aria-hidden="true"></i><span id="paintScopeAll">Ovunque</span></button>
+      </div>
       <button type="button" class="outline" id="paintRestore" hidden><i class="icon pi-restore" aria-hidden="true"></i>Ripristina originale</button>
       <button type="button" class="outline" id="paintCancelCrop" hidden>Annulla ritaglio</button>
       <button type="button" class="primary" id="paintApplyCrop" hidden><i class="icon pi-check" aria-hidden="true"></i>Applica ritaglio</button>
@@ -9997,6 +10008,7 @@ function frontSplit(t){const m=t.match(/^---[ \t]*\r?\n[\s\S]*?\r?\n(?:---|\.\.\
 marked.use({gfm:true,extensions:[{name:'wikiLink',level:'inline',start(s){return s.indexOf('[[')},tokenizer(s){const m=/^\[\[([^\]\n]+)\]\]/.exec(s);if(m)return {type:'wikiLink',raw:m[0],text:m[1]}},renderer(t){const [dest,...a]=t.text.split('|');return '<a data-wiki="'+escapeHtml(dest)+'">'+escapeHtml(a.length?a.join('|'):dest)+'</a>'}},{name:'wikiImage',level:'inline',start(s){return s.indexOf('![[')},tokenizer(s){const m=/^!\[\[([^\]\n]+)\]\]/.exec(s);if(m)return {type:'wikiImage',raw:m[0],text:m[1]}},renderer(t){const [dest,...a]=t.text.split('|');return '<img data-wiki-img="'+escapeHtml(t.text)+'" data-src="'+escapeHtml(dest)+'" alt="'+escapeHtml(a.join('|')||dest)+'">'}}]});
 marked.use({
   walkTokens(token) {
+    if (token.type === 'image') { token.text = imageAltText(token.text, token.href); return; }
     if (token.type !== 'list_item' || token.task) return;
     const marker = /^\[([ xX])\]$/.exec(token.text.trim());
     if (!marker) return;
@@ -16328,7 +16340,13 @@ async function guard() {
   $('dialogOK').focus();
   const choice = await closed;
   discard.remove();
-  if (choice === 'discard') return true;
+  if (choice === 'discard') {
+    // Copie di immagini fatte per questo documento e mai salvate in lui: senza documento che le
+    // citi vanno nel cestino (dopo, quando l'editor non mostra più il testo scartato).
+    const doc = current;
+    if (pendingImageCopies?.size) setTimeout(() => trashPendingImageCopies(doc), 1500);
+    return true;
+  }
   return choice === 'ok' && await save();
 }
 // ── Cartelle di rete lente o irraggiungibili ───────────────────────────────
@@ -33906,20 +33924,45 @@ async function usedAttachments(paths) {
   const used = new Set(paths.filter(path => !foldReference(path.split('/').pop())));
   // Il titolo di un blocco di codice (```py title="x.py") è solo un'etichetta: un file portato
   // nel documento con «Nel documento» non è più citato e, salvando, può andare nel cestino.
-  const check = text => {
-    const folded = foldReference(String(text).replace(/^([ \t]*(?:`{3,}|~{3,})[^\n]*?)\btitle=(?:"[^"\n]*"|'[^'\n]*')/gm, '$1'));
+  // Nei documenti Markdown i collegamenti si risolvono davvero: uno che porta all'allegato lo usa,
+  // uno che porta a UN ALTRO file esistente non conta, anche se il nome è lo stesso. Prima bastava
+  // il nome: una copia «immagine_1.png» in _allegati restava per sempre «usata» dai documenti che
+  // citano l'originale _allegati/vecchie/immagine_1.png. Il resto del testo si guarda per nome.
+  const index = new Set([...files.keys(), ...draftImages.keys()]);
+  const candidates = new Set(paths);
+  const check = (text, from) => {
+    let source = String(text);
+    if (from && isMD(from)) {
+      try {
+        for (const link of scanMarkdownLinks(source).reverse()) {
+          const target = resolveLink(link, from, index);
+          if (target.path && candidates.has(target.path)) {
+            used.add(target.path);
+            continue;
+          }
+          if (!target.path) continue;
+          // Si cancella il collegamento (testo compreso: «![immagine_1.png](altro/immagine_1.png)»).
+          const end = link.start + link.dest.length;
+          const lineStart = source.lastIndexOf('\n', link.start) + 1;
+          const open = link.wiki || link.html ? -1 : source.lastIndexOf('[', link.start);
+          const start = open >= lineStart ? open : link.start;
+          source = source.slice(0, start) + ' '.repeat(end - start) + source.slice(end);
+        }
+      } catch {}
+    }
+    const folded = foldReference(source.replace(/^([ \t]*(?:`{3,}|~{3,})[^\n]*?)\btitle=(?:"[^"\n]*"|'[^'\n]*')/gm, '$1'));
     for (const [path, name] of wanted) if (!used.has(path) && folded.includes(name)) used.add(path);
   };
   // Il documento aperto e le schede con modifiche non ancora salvate contano già.
-  if (current && isMD(current)) check(sourceMode ? src.value : getMarkdown());
-  for (const tab of Array.isArray(docTabs) ? docTabs : []) if (tab.draft?.text) check(tab.draft.text);
+  if (current && isMD(current)) check(sourceMode ? src.value : getMarkdown(), current);
+  for (const tab of Array.isArray(docTabs) ? docTabs : []) if (tab.draft?.text) check(tab.draft.text, tab.path);
   const sources = [...files].filter(([path]) => referenceTextFiles.test(path));
   let failed = false;
-  await forEachLimited(sources, 8, async ([, handle]) => {
+  await forEachLimited(sources, 8, async ([path, handle]) => {
     if (failed || used.size >= paths.length) return;
     try {
       const file = await withTimeout(handle.getFile(), 30000);
-      if (file.size <= 8_000_000) return check(await withTimeout(file.text(), 30000));
+      if (file.size <= 8_000_000) return check(await withTimeout(file.text(), 30000), path);
       // File grandi (un catalogo HTML, un log): letti a pezzi con un margine, così un nome a cavallo
       // tra due pezzi si trova lo stesso. Prima si saltavano e l'allegato sembrava non usato.
       if (file.size > 256_000_000) throw new Error('troppo grande');
@@ -34268,13 +34311,26 @@ function pickTrashed(item) {
 }
 
 // Dopo un salvataggio (anche automatico): allegati che il documento non cita più.
+// Copie di immagini fatte dall'editor («Solo qui») in un documento con modifiche non salvate:
+// percorso della copia → documento. Il documento sul disco non le cita ancora, quindi togliendole
+// prima di salvare non comparivano tra gli allegati lasciati e restavano in _allegati per sempre.
+var pendingImageCopies = new Map();
+
+function trashPendingImageCopies(doc) {
+  const copies = [...pendingImageCopies].filter(([, owner]) => owner === doc).map(([path]) => path);
+  for (const path of copies) pendingImageCopies.delete(path);
+  if (copies.length && root && !importedFolderName && settings.attachmentTrash) trashUnusedAttachments(root, copies, doc).catch(() => {});
+}
+
 async function attachmentsAfterSave(path, before, after) {
   const directory = root;
   if (!directory || importedFolderName || !path) return;
   await restoreCitedAttachments(after, path).catch(() => {});
-  if (!settings.attachmentTrash || before === after) return;
   const now = attachmentLinksOf(after, path);
-  const dropped = [...attachmentLinksOf(before, path)].filter(item => !now.has(item));
+  const pending = [...pendingImageCopies].filter(([, owner]) => owner === path).map(([copy]) => copy);
+  for (const copy of pending) pendingImageCopies.delete(copy);
+  if (!settings.attachmentTrash || before === after && !pending.length) return;
+  const dropped = [...new Set([...attachmentLinksOf(before, path), ...pending])].filter(item => !now.has(item));
   if (dropped.length) trashUnusedAttachments(directory, dropped, path).catch(() => {});
 }
 
@@ -36133,6 +36189,20 @@ function imagePixelWidth(image) {
   return /^([1-9]\d{0,4})(?:px)?$/.exec(width)?.[1] || '';
 }
 
+// Testo alternativo di ![testo](file): marked lo lascia con le barre degli escape («a\_b»), quindi
+// a ogni salvataggio mdText ne aggiungeva altre («a\\\_b», …), visibili nel suggerimento al passaggio.
+// Qui si tolgono gli escape come vuole CommonMark; se il testo, senza barre, è il nome del file,
+// si ripara anche quello già rovinato dai salvataggi precedenti.
+function imageAltText(text, href) {
+  const alt = String(text || '');
+  if (!alt.includes('\\')) return alt;
+  let name = String(href || '').split(/[?#]/)[0].split('/').pop();
+  try { name = decodeURIComponent(name); } catch {}
+  const plain = alt.replace(/\\+(?=[!-\/:-@[-`{-~])/g, '');
+  if (name && (plain === name || plain === name.replace(/\.[^.]+$/, ''))) return plain;
+  return alt.replace(/\\([!-\/:-@[-`{-~])/g, '$1');
+}
+
 function imageMarkdown(image) {
   const width = imagePixelWidth(image);
   const wiki = image.dataset.wikiImg;
@@ -37544,6 +37614,7 @@ function renderLinkSuggestions(keepActive = false) {
   const previous = keepActive ? state.items[state.active] : null;
   state.items = untouched ? [] : linkSuggestionItems(query);
   state.active = state.items.findIndex(item => item.kind !== 'loading');
+  state.byPointer = false;
   if (previous) {
     const same = state.items.findIndex(item => item.kind === previous.kind && item.path === previous.path && item.heading === previous.heading);
     if (same >= 0) state.active = same;
@@ -37612,6 +37683,7 @@ function setLinkSuggestion(index, scroll = true) {
   if (!state) return;
   if (state.items[index]?.kind === 'loading') return;
   state.active = index;
+  state.byPointer = !scroll;
   [...linkSuggestionList.children].forEach((row, position) => row.setAttribute('aria-selected', String(position === index)));
   const row = linkSuggestionList.children[index];
   if (row) {
@@ -37656,6 +37728,10 @@ function typedLinkTarget(text) {
 // Testo che un suggerimento scrive nella casella.
 function linkCompletion(item) {
   pickTrashed(item);
+  return linkCompletionText(item);
+}
+
+function linkCompletionText(item) {
   if (item.kind === 'file') return item.path;
   // Il secondo di due titoli uguali si riconosce solo dall'ancora («uso_1»).
   if (item.kind === 'heading') return (item.path === current ? '' : item.path) + '#' + (item.anchor && item.anchor !== headingSlug(item.heading) ? item.anchor : item.heading);
@@ -37682,7 +37758,12 @@ function chooseLinkSuggestion(index) {
 function applyActiveOrTyped() {
   const state = linkEditorState;
   if (!state) return;
-  const item = !linkSuggestionList.hidden && state.items[state.active];
+  // Se nella casella c'è già una scelta fatta (un documento, o documento#sezione), vale quella:
+  // prima vinceva la riga evidenziata, spesso una sezione rimasta sotto il puntatore del mouse
+  // quando l'elenco si è riempito con le sezioni del documento appena scelto.
+  const value = linkTargetInput.value.trim();
+  const written = value && state.items.find(item => item.kind !== 'loading' && item.kind !== 'upload' && linkCompletionText(item) === value);
+  const item = written || !linkSuggestionList.hidden && state.items[state.active];
   if (item?.kind === 'upload') pickImageFromComputer();
   else if (item && item.kind !== 'loading') applyLinkEditor(linkItemTarget(item));
   else applyLinkEditor();
@@ -37770,7 +37851,11 @@ linkTargetInput.addEventListener('keydown', event => {
     setLinkSuggestion(index);
   } else if (event.key === 'Enter') {
     event.preventDefault();
-    if (state.active >= 0 && state.items[state.active] && !linkSuggestionList.hidden) chooseLinkSuggestion(state.active);
+    // Riga evidenziata solo dal passaggio del mouse e casella con una scelta già scritta: vale la casella.
+    const value = linkTargetInput.value.trim();
+    const written = state.byPointer && value ? state.items.findIndex(item => item.kind !== 'loading' && item.kind !== 'upload' && linkCompletionText(item) === value) : -1;
+    const index = written >= 0 ? written : state.active;
+    if (index >= 0 && state.items[index] && !linkSuggestionList.hidden) chooseLinkSuggestion(index);
     else applyLinkEditor();
   } else if (event.key === 'Escape') {
     event.preventDefault();
@@ -38765,8 +38850,13 @@ function paintNameCheck(state) {
   if (!base || base.startsWith('.') || base.endsWith('.') || /[\\/:*?"<>|\u0000-\u001f]/.test(base)) {
     return { changed: true, error: 'Nome non valido: evita / \\ : * ? " < > | e i punti iniziali o finali.' };
   }
-  const target = [parent(state.path), base + state.ext].filter(Boolean).join('/');
-  const clash = [...files.keys()].some(path => path !== state.path && path.toLowerCase() === target.toLowerCase());
+  const folder = state.scope === 'here' ? attachmentDirFor(current) : parent(state.path);
+  const target = [folder, base + state.ext].filter(Boolean).join('/');
+  const clash = [...files.keys(), ...draftImages.keys()].some(path => (state.scope === 'here' || path !== state.path) && path.toLowerCase() === target.toLowerCase());
+  // La copia non deve avere il nome di un file di un'altra cartella: ![[nome.png]] diventerebbe ambiguo.
+  if (!clash && state.scope === 'here' && nameTakenAnywhere(base + state.ext)) {
+    return { changed: true, error: 'Esiste già un file «' + base + state.ext + '» in un’altra cartella: scegli un altro nome per la copia.' };
+  }
   if (clash) return { changed: true, error: 'Esiste già un file «' + base + state.ext + '» in questa cartella.' };
   return { changed: true, target };
 }
@@ -38794,6 +38884,161 @@ async function renamePaintedImage(state, target) {
   refreshDocumentImages();
   rememberFolderIndex().catch(() => {});
   return result;
+}
+
+// ── Immagine usata in più documenti: le modifiche solo qui ──
+// Una stessa immagine può comparire in più documenti (niente copie inutili). Modificandola da un
+// documento, se gli altri la usano, si sceglie: «Solo qui» (predefinito) salva una COPIA nella
+// _allegati del documento e il documento passa alla copia; «Ovunque» riscrive il file come prima.
+// Rimodificando la copia, usata solo da quel documento, si riscrive lei: le copie non si moltiplicano.
+function imageLinkedFrom(text, doc, path, index) {
+  return scanMarkdownLinks(text).some(link => link.kind === 'image' && resolveLink(link, doc, index).path === path);
+}
+
+async function paintImageUsage(state) {
+  const usage = { here: false, others: [], failed: 0, ready: false };
+  state.usage = usage;
+  const index = new Set([...files.keys(), ...draftImages.keys()]);
+  try { usage.here = Boolean(current && isMD(current) && imageLinkedFrom(getMarkdown(), current, state.path, index)); } catch {}
+  if (!usage.here) {
+    usage.ready = true;
+    return;
+  }
+  await forEachLimited([...files.keys()].filter(path => isMD(path) && path !== current), 8, async path => {
+    try {
+      const file = await withTimeout(files.get(path).getFile(), fileReadTimeoutMs);
+      if (imageLinkedFrom(await withTimeout(file.text(), fileReadTimeoutMs), path, state.path, index)) usage.others.push(path);
+    } catch {
+      usage.failed++;
+    }
+  });
+  usage.others.sort((a, b) => a.localeCompare(b, 'it', { numeric: true }));
+  usage.ready = true;
+  if (imagePaintState !== state || !imagePaint.open) return;
+  if (usage.others.length || usage.failed) state.scope = 'here';
+  if (!state.busy) updatePaintControls();
+}
+
+function setPaintScope(scope) {
+  const state = imagePaintState;
+  if (!state?.usage || state.busy || state.scope === scope) return;
+  state.scope = scope;
+  updatePaintControls();
+}
+
+for (const button of document.querySelectorAll('[data-paint-scope]')) button.onclick = () => setPaintScope(button.dataset.paintScope);
+
+function syncPaintScope(state, idle) {
+  const usage = state.usage;
+  const shown = Boolean(usage?.ready && usage.here && (usage.others.length || usage.failed));
+  $('paintScope').hidden = !shown;
+  if (!shown) return;
+  const others = usage.others.length;
+  $('paintScopeAll').textContent = 'Ovunque · ' + (others + 1) + (usage.failed ? '+' : '') + ' documenti';
+  const list = usage.others.slice(0, 12).map(path => '• ' + docLabel(path)).join('\n') + (others > 12 ? '\n… e altri ' + (others - 12) : '');
+  $('paintScopeAll').parentElement.title = 'Riscrive il file: la modifica compare in tutti i documenti che usano l’immagine'
+    + (others ? '\nAnche in:\n' + list : '') + (usage.failed ? '\n(' + usage.failed + (usage.failed === 1 ? ' documento non letto' : ' documenti non letti') + ')' : '');
+  for (const button of $('paintScope').querySelectorAll('[data-paint-scope]')) {
+    button.setAttribute('aria-checked', String(button.dataset.paintScope === state.scope));
+    button.disabled = !idle;
+  }
+  $('paintRestore').hidden ||= state.scope === 'here';
+}
+
+function paintScopeNote(state) {
+  if ($('paintScope').hidden) return '';
+  const others = state.usage.others.length;
+  if (state.scope !== 'here') return 'Salvando, la modifica comparirà in tutti i ' + (others + 1) + (state.usage.failed ? '+' : '') + ' documenti che usano l’immagine.';
+  return others
+    ? 'Usata anche in ' + (others === 1 ? '«' + docLabel(state.usage.others[0]) + '»' : others + ' altri documenti') + ': salvando, questo documento avrà una copia sua.'
+    : 'Alcuni documenti non si sono potuti leggere: salvando, questo documento avrà una copia sua.';
+}
+
+function nameTakenAnywhere(name) {
+  const lower = name.toLowerCase();
+  return [...files.keys(), ...draftImages.keys()].some(path => path.split('/').pop().toLowerCase() === lower);
+}
+
+// Nome della copia: «Nome (2).ext», «Nome (3).ext»… libero in TUTTA la cartella di lavoro, non solo
+// in quella della copia. Con l'originale in _allegati/vecchie/immagine_1.png la copia era
+// _allegati/immagine_1.png: due file con lo stesso nome, e ![[immagine_1.png]] negli altri documenti
+// non sapeva più quale mostrare (immagine mancante).
+function freeCopyPath(dir, name) {
+  const dot = name.lastIndexOf('.');
+  const base = (dot > 0 ? name.slice(0, dot) : name).replace(/ \(\d+\)$/, ''), extension = dot > 0 ? name.slice(dot) : '';
+  for (let index = 2; ; index++) {
+    const candidate = base + ' (' + index + ')' + extension;
+    if (!nameTakenAnywhere(candidate)) return dir + '/' + candidate;
+  }
+}
+
+// Salva la copia per il documento aperto e ci punta i suoi collegamenti all'immagine.
+async function saveImageCopy(state, blob, naming) {
+  if (foreignLock?.path === current && !dirty) throw new Error('«' + docLabel(current) + '» lo sta modificando ' + foreignLock.name + ': scegli «Ovunque» o riprova più tardi.');
+  const doc = current;
+  const copyPath = naming.target || freeCopyPath(attachmentDirFor(doc), state.name);
+  const folderPath = parent(copyPath), name = copyPath.split('/').pop();
+  const known = folderHandles.get(folderPath);
+  const folder = known || await ensureDirectory(state.root, folderPath);
+  const handle = await writeNewFile(folder, name, blob);
+  const moves = new Map([[state.path, copyPath]]);
+  const before = new Set([...files.keys(), ...draftImages.keys()]);
+  const after = new Set([...before, copyPath]);
+  let count = 0;
+  try {
+    // La copia conserva l'originale in .itaca-backup: «Ripristina originale» vale anche per lei.
+    if (blob !== state.file) {
+      try {
+        const backups = await folder.getDirectoryHandle(paintBackupFolder, { create: true });
+        await writeSavedFile(await backups.getFileHandle(name, { create: true }), state.file);
+      } catch {}
+    }
+    files.set(copyPath, handle);
+    if (!known) folderHandles.set(folderPath, folder);
+    if (!dirty && files.get(doc)) {
+      const docHandle = files.get(doc);
+      const file = await docHandle.getFile();
+      const result = rewriteMovedLinks(await file.text(), doc, doc, moves, before, after);
+      count = result.count;
+      if (count) {
+        await writeSavedFile(docHandle, result.text, async () => {
+          const latest = await docHandle.getFile();
+          if (latest.lastModified !== file.lastModified || latest.size !== file.size) throw new Error('Il documento è cambiato sul disco.');
+        });
+        invalidateSearchPath(doc);
+        applyMovedLinksToEditor(doc, doc, moves, before, after, result.text);
+      }
+    } else {
+      const result = rewriteMovedLinks(getMarkdown(), doc, doc, moves, before, after);
+      count = result.count;
+      if (count) {
+        const scroll = workspace.scrollTop;
+        if (sourceMode) src.value = result.text;
+        else {
+          showVisual(result.text);
+          renderMode();
+        }
+        mark();
+        workspace.scrollTop = scroll;
+      }
+    }
+    if (!count) throw new Error('Non ho trovato l’immagine nel documento.');
+  } catch (error) {
+    files.delete(copyPath);
+    try { await folder.removeEntry(name); } catch {}
+    throw error;
+  }
+  const from = state.path;
+  Object.assign(state, { path: copyPath, name, handle, directory: folder });
+  if (imagePreview.open && previewPath === from) {
+    previewPath = copyPath;
+    setPreviewCaption(copyPath);
+  }
+  invalidateLinkIndex();
+  renderTree();
+  rememberFolderIndex().catch(() => {});
+  if (dirty) pendingImageCopies.set(copyPath, current);
+  return { path: copyPath, saved: !dirty };
 }
 
 async function openImagePaint(path) {
@@ -38834,6 +39079,7 @@ async function openImagePaint(path) {
     paintOverlay.hidden = false;
     paintStage.scrollTo(0, 0);
     replayPaint(state);
+    paintImageUsage(state);
   } catch (error) {
     message = 'Impossibile aprire l’editor. ' + error.message;
   } finally {
@@ -38949,6 +39195,7 @@ function updatePaintControls(message) {
   $('paintRestore').hidden = !state.backup;
   $('paintRestore').disabled = !idle || !state.backupDiffers;
   $('paintRestore').title = state.backupDiffers ? 'Sostituisci il file con la copia originale' : 'Il file è già uguale all’originale';
+  syncPaintScope(state, idle);
   const scale = state.image ? paintScale(state) : 1;
   $('paintZoomValue').textContent = Math.round(scale * 100) + '%';
   $('paintZoomValue').title = state.zoom === null ? 'Adattata alla finestra · clic per 100% (Ctrl+1)' : 'Clic per adattare alla finestra (Ctrl+0)';
@@ -38966,6 +39213,11 @@ function updatePaintControls(message) {
   }
   if (!state.image) {
     $('paintStatus').textContent = '';
+    return;
+  }
+  const scopeNote = (state.historyIndex || naming.changed) && !state.textEdit && !state.crop ? paintScopeNote(state) : '';
+  if (scopeNote) {
+    $('paintStatus').textContent = scopeNote;
     return;
   }
   const hints = {
@@ -39589,6 +39841,17 @@ async function saveImagePaint(restoreOriginal = false) {
     }
     const naming = restoreOriginal ? { changed: false } : paintNameCheck(state);
     if (naming.error) throw new Error(naming.error);
+    if (!restoreOriginal && state.scope === 'here' && !$('paintScope').hidden) {
+      await verifyPaintSource(state);
+      const others = state.usage.others.length;
+      const copy = await saveImageCopy(state, blob || state.file, naming);
+      if (blob) refreshPaintedImage(state, blob, width, height);
+      imagePaint.close();
+      toast('Copia salvata solo per questo documento: «' + copy.path.split('/').pop() + '»'
+        + (others ? ' · ' + (others === 1 ? 'l’altro documento mostra' : 'gli altri ' + others + ' documenti mostrano') + ' ancora l’originale' : '')
+        + (copy.saved ? '' : ' · salva il documento per tenerla'));
+      return;
+    }
     if (blob) {
       await writeSavedFile(state.handle, blob, async () => {
         await verifyPaintSource(state);
@@ -45022,6 +45285,22 @@ function mdSuggestItems(context) {
     }
     return items;
   }
+  // Documento già scritto per intero (scelto dai suggerimenti o digitato): il documento stesso e,
+  // sotto, le sue sezioni, come nel riquadro del collegamento. Prima con [[…]] si potevano collegare
+  // le sezioni solo scrivendo «#» a mano.
+  const exactPath = query && !context.image ? (context.kind === 'wiki' ? findTarget(query, true) : findTarget(query)) : null;
+  if (exactPath && isMD(exactPath)) {
+    items.push({ kind: 'file', path: exactPath, exact: true });
+    const headings = linkHeadingsOf(exactPath);
+    if (headings === null) {
+      documentInfo(exactPath).then(() => queueMdSuggest()).catch(() => {});
+      items.push({ kind: 'loading' });
+    }
+    for (const heading of (headings || []).slice(0, 30)) items.push({ kind: 'heading', path: exactPath, heading: heading.text, anchor: heading.anchor });
+    // Sotto, gli altri documenti con un nome simile: «C» non deve nascondere «Casa».
+    for (const path of linkFileMatches(query).map(item => item.path).filter(path => isMD(path) && path !== exactPath).slice(0, 6)) items.push({ kind: 'file', path });
+    return items;
+  }
   let matches = linkFileMatches(query).map(item => item.path);
   if (!query && context.image) matches = [...files.keys()].filter(isImage).sort((a, b) => a.localeCompare(b, 'it', { numeric: true })).slice(0, 12);
   if (context.image) matches = matches.filter(isImage);
@@ -45080,6 +45359,7 @@ function updateMdSuggest() {
       symbol.className = 'icon i-' + fileIconName(item.path);
       fillFileSuggestion(name, detail, item.path, query);
       if (item.path === current) detail.textContent = 'questo documento';
+      if (item.exact) detail.textContent = items.some(other => other.kind === 'heading') ? 'tutto il documento · o scegli una sezione' : 'tutto il documento';
       row.title = item.path;
     } else if (item.kind === 'heading') {
       symbol.className = 'icon i-index';
@@ -45122,6 +45402,7 @@ function positionMdSuggest() {
 function markMdSuggestion(index, scroll = true) {
   if (!mdSuggestState || mdSuggestState.items[index]?.kind === 'loading') return;
   mdSuggestState.active = index;
+  mdSuggestState.byPointer = !scroll;
   [...mdSuggestList.children].forEach((row, position) => row.setAttribute('aria-selected', String(position === index)));
   const row = mdSuggestList.children[index];
   if (row && scroll) scrollWithin(mdSuggestList, row);
@@ -45131,6 +45412,24 @@ function chooseMdSuggestion(index = mdSuggestState?.active) {
   const state = mdSuggestState;
   const item = state?.items[index];
   if (!item || item.kind === 'loading' || !state.node.isConnected) return;
+  // Un documento con dei titoli scelto dall'elenco: prima se ne scrive il nome e compaiono le sue
+  // sezioni (Invio di nuovo = tutto il documento), come con il pulsante del collegamento.
+  const completion = item.kind === 'file' && !item.exact && !state.image && isMD(item.path) && linkHeadingsOf(item.path)?.length !== 0
+    ? (state.kind === 'wiki' ? wikiName(item.path) : dest(relative(current, item.path))) : '';
+  if (completion && completion !== state.query.trim()) {
+    const name = completion;
+    const range = document.createRange();
+    range.setStart(state.node, state.offset - state.query.length);
+    range.setEnd(state.node, state.offset);
+    const selection = getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    liveMarkdownBusy = true;
+    try { document.execCommand('insertText', false, name); } finally { liveMarkdownBusy = false; }
+    mdSuggestDismissed = '';
+    updateMdSuggest();
+    return;
+  }
   pickTrashed(item);
   let markdown;
   if (state.kind === 'wiki') {
@@ -45182,7 +45481,11 @@ window.addEventListener('keydown', event => {
     markMdSuggestion(index);
   };
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') step(event.key === 'ArrowDown' ? 1 : -1);
-  else if ((event.key === 'Enter' || event.key === 'Tab') && !event.shiftKey && !event.isComposing) chooseMdSuggestion();
+  else if ((event.key === 'Enter' || event.key === 'Tab') && !event.shiftKey && !event.isComposing) {
+    // Documento già scritto per intero e riga evidenziata solo dal mouse: Invio collega il documento.
+    const exact = mdSuggestState.byPointer ? mdSuggestState.items.findIndex(item => item.exact) : -1;
+    chooseMdSuggestion(exact >= 0 ? exact : mdSuggestState.active);
+  }
   else if (event.key === 'Escape') {
     mdSuggestDismissed = mdSuggestState.kind + ':' + mdSuggestState.start + ':' + mdSuggestState.node.data.slice(mdSuggestState.start, mdSuggestState.start + 2);
     closeMdSuggest();
