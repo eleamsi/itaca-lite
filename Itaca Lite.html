@@ -15726,8 +15726,19 @@ function pdfBlocksMarkdown(blocks, ctx) {
       const fence = '`'.repeat(Math.max(3, ...(text.match(/`+/g) || []).map(run => run.length + 1)));
       parts.push({ text: fence + '\n' + text + '\n' + fence });
     } else if (block.type === 'table') {
-      const width = Math.max(...block.rows.map(row => row.length));
-      const cells = block.rows.map(row => Array.from({ length: width }, (_, column) => wordInline(row[column] || [], ctx, { table: true }).replace(/\n/g, '<br>')));
+      let width = Math.max(...block.rows.map(row => row.length));
+      const empty = cell => !cell.replace(/<br>/g, '').replace(/&nbsp;|\u00a0/g, '').trim();
+      // Righe senza testo: righe vuote dei PDF con tag (TR rimasti vuoti, righe coperte da celle
+      // unite in verticale, pezzi di riga spezzati tra due pagine) che nel PDF non si vedono.
+      let cells = block.rows.map(row => Array.from({ length: width }, (_, column) => wordInline(row[column] || [], ctx, { table: true }).replace(/\n/g, '<br>').replace(/^(?:<br>)+|(?:<br>)+$/g, '')))
+        .filter(row => !row.every(empty));
+      if (!cells.length) continue;
+      // Colonne senza testo (nemmeno nell'intestazione): spazi di impaginazione, non dati.
+      const keep = Array.from({ length: width }, (_, column) => cells.some(row => !empty(row[column])));
+      if (keep.includes(false)) {
+        cells = cells.map(row => row.filter((_, column) => keep[column]));
+        width = cells[0].length;
+      }
       let rows = cells;
       if (!block.header && rows.length > 1 && rows[0].every(cell => cell && cellNumber(cell.replace(/\\/g, '')) !== null)) rows = [Array.from({ length: width }, (_, column) => 'Colonna ' + (column + 1)), ...rows];
       const plain = rows.slice(1).map(row => row.map(cell => cell.replace(/\\(.)/g, '$1').replace(/<[^>]+>/g, '').trim()));
@@ -17222,8 +17233,14 @@ function command(cmd, value = null) {
   restore();
   if (cmd === 'undo' && liveUndoSnapshot()) return;
   if (cmd === 'redo' && liveRedoSnapshot()) return;
+  const listCommand = cmd === 'insertUnorderedList' || cmd === 'insertOrderedList';
+  const listBefore = listCommand ? { html: ed.innerHTML, caret: liveCaretPath() } : null;
+  if (listCommand && liveListCommand(cmd, listBefore)) return;
   document.execCommand(cmd, false, value);
   unnestEditorBlocks();
+  // Togliendo un elenco Chrome lascia il testo sciolto («due<br>», senza paragrafo) e
+  // rimettendolo può lasciare due elenchi attaccati: si sistema, con un passo di annulla nostro.
+  if (listCommand && tidyListEdit()) pushLiveUndo(listBefore);
   if (['insertHTML', 'undo', 'redo'].includes(cmd)) configureVisualContent();
   remember();
   mark();
@@ -44878,9 +44895,11 @@ function liveLineStart(block, node, offset) {
       }
     }
   } else if (/^[-*+] $/.test(text) && plain && !isHeading && !inList) {
+    if (liveMakeList(block, false, null, { node, offset }, typed)) return true;
     liveDeletePrefix(block, node, offset);
     command('insertUnorderedList');
   } else if ((match = /^(\d{1,9})[.)] $/.exec(text)) && plain && !isHeading && !inList) {
+    if (liveMakeList(block, true, Number(match[1]), { node, offset }, typed)) return true;
     liveDeletePrefix(block, node, offset);
     command('insertOrderedList');
     const start = Number(match[1]);
@@ -45546,18 +45565,108 @@ const liveUndoStack = [];
 // Dopo un annulla di Itaca: Ctrl/⌘+Maiusc+Z (o Ctrl+Y) lo rifà, finché non si scrive altro.
 const liveRedoStack = [];
 ed.addEventListener('input', () => markBigTables());
-function pushLiveUndo(before) {
+// Passi della cronologia del browser (un evento input dell'editor = un comando o una scrittura):
+// un passo di Itaca che usa anche comandi del browser (es. «- » → elenco) si annulla prima con
+// quelli, così la cronologia del browser resta in ordine per i passi precedenti.
+var nativeInputCount = 0;
+window.addEventListener('input', event => { if (event.target === ed) nativeInputCount++; }, true);
+function pushLiveUndo(before, journal = null) {
   markBigTables();
   liveRedoStack.length = 0;
-  liveUndoStack.push({ ...before, after: ed.innerHTML, generation: editorGeneration });
+  const native = Math.max(0, nativeInputCount - (before.caret?.steps ?? nativeInputCount));
+  liveUndoStack.push({ ...before, after: ed.innerHTML, generation: editorGeneration, native, journal });
   if (liveUndoStack.length > 50) liveUndoStack.shift();
 }
 function liveCaretPath() {
   const selection = getSelection();
-  if (!selection.rangeCount || !ed.contains(selection.anchorNode)) return null;
+  if (!selection.rangeCount || !ed.contains(selection.anchorNode)) return { path: null, offset: 0, steps: nativeInputCount };
   const path = [];
   for (let node = selection.anchorNode; node !== ed; node = node.parentNode) path.unshift([...node.parentNode.childNodes].indexOf(node));
-  return { path, offset: selection.anchorOffset };
+  return { path, offset: selection.anchorOffset, steps: nativeInputCount };
+}
+// Torna all'HTML del passo: prima con la cronologia del browser (i comandi del passo), poi,
+// se non basta, cambiando a mano solo ciò che resta diverso.
+function liveHistoryTo(html, native, direction) {
+  for (let step = 0; step < native && ed.innerHTML !== html; step++) document.execCommand(direction);
+  if (ed.innerHTML !== html) morphEditorTo(html);
+}
+// Riporta l'editor all'HTML dato cambiando solo ciò che serve e riusando i nodi che ci sono
+// (anche spostandoli). Con ed.innerHTML tutti i nodi erano nuovi: la cronologia del browser,
+// che ricorda i nodi, non poteva più annullare le modifiche fatte prima (Ctrl/⌘+Z «bloccato»
+// dopo aver annullato una riga aggiunta in tabella con Tab o Invio).
+// I nodi tolti dall'editor (da Itaca, dal browser o da un annulla) restano da parte per un po':
+// annullando o ripetendo si rimettono quelli, che la cronologia del browser ricorda.
+var morphRemoved = { generation: -1, nodes: [] };
+function noteRemovedNodes(records) {
+  if (morphRemoved.generation !== editorGeneration) morphRemoved = { generation: editorGeneration, nodes: [] };
+  for (const record of records) for (const node of record.removedNodes) if (!node.isConnected) morphRemoved.nodes.unshift(node);
+  if (morphRemoved.nodes.length > 400) morphRemoved.nodes.length = 300;
+}
+var removedNodesWatch = new MutationObserver(noteRemovedNodes);
+removedNodesWatch.observe(ed, { childList: true, subtree: true });
+function morphEditorTo(html) {
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  const used = new Set();
+  const pool = new Map();
+  const key = node => node.nodeType === Node.TEXT_NODE ? '#' + node.data : node.nodeType === Node.ELEMENT_NODE ? node.outerHTML : null;
+  noteRemovedNodes(removedNodesWatch.takeRecords());
+  for (const top of [ed, ...morphRemoved.nodes]) {
+    const walker = document.createTreeWalker(top, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+    if (top !== ed) walker.currentNode = top;
+    for (let node = top === ed ? walker.nextNode() : top; node; node = walker.nextNode()) {
+      if (top !== ed && node !== top && !top.contains(node)) break;
+      const k = key(node);
+      if (!pool.has(k)) pool.set(k, []);
+      pool.get(k).push(node);
+    }
+  }
+  const claim = node => {
+    used.add(node);
+    const inner = document.createTreeWalker(node, NodeFilter.SHOW_ALL);
+    while (inner.nextNode()) used.add(inner.currentNode);
+  };
+  const take = (target, parent) => (pool.get(key(target)) || []).find(node => !used.has(node) && !node.contains(parent));
+  const syncAttributes = (node, target) => {
+    for (const name of node.getAttributeNames()) if (!target.hasAttribute(name)) node.removeAttribute(name);
+    for (const name of target.getAttributeNames()) if (node.getAttribute(name) !== target.getAttribute(name)) node.setAttribute(name, target.getAttribute(name));
+  };
+  const morph = (parent, target) => {
+    let at = parent.firstChild;
+    for (const wanted of [...target.childNodes]) {
+      let node = null;
+      if (at && !used.has(at) && at.isEqualNode(wanted)) {
+        node = at;
+        claim(node);
+      } else if ((node = take(wanted, parent))) {
+        claim(node);
+        parent.insertBefore(node, at);
+      } else if (at && !used.has(at) && at.nodeName === wanted.nodeName && (at.nodeType === Node.ELEMENT_NODE || at.nodeType === Node.TEXT_NODE)) {
+        node = at;
+        used.add(node);
+        if (node.nodeType === Node.TEXT_NODE) node.data = wanted.data;
+        else {
+          syncAttributes(node, wanted);
+          morph(node, wanted);
+        }
+      } else {
+        node = document.importNode(wanted, wanted.nodeType !== Node.ELEMENT_NODE);
+        used.add(node);
+        parent.insertBefore(node, at);
+        if (wanted.nodeType === Node.ELEMENT_NODE) morph(node, wanted);
+      }
+      at = node.nextSibling;
+    }
+    while (at) {
+      const next = at.nextSibling;
+      at.remove();
+      at = next;
+    }
+  };
+  morph(ed, template.content);
+  morphRemoved.nodes = morphRemoved.nodes.filter(node => !node.isConnected && !used.has(node));
+  // Per sicurezza: se qualcosa non torna (strutture che il parser riordina), vale la copia intera.
+  if (ed.innerHTML !== template.innerHTML && ed.innerHTML !== html) ed.innerHTML = html;
 }
 function liveUndoSnapshot() {
   const record = liveUndoStack.at(-1);
@@ -45565,10 +45674,15 @@ function liveUndoSnapshot() {
   // il passo successivo è di nuovo il nostro.
   if (!record || record.generation !== editorGeneration || ed.innerHTML !== record.after || !canEditVisual()) return false;
   liveUndoStack.pop();
-  ed.innerHTML = record.html;
+  if (record.journal) {
+    try { record.journal.revert(); } catch {}
+    // Se non torna identico, il registro non vale più (anche per ripetere).
+    if (ed.innerHTML !== record.html) record.journal = null;
+  }
+  liveHistoryTo(record.html, record.native || 0, 'undo');
   configureVisualContent();
   loadImages();
-  let node = ed;
+  let node = record.caret?.path ? ed : null;
   for (const index of record.caret?.path || []) node = node?.childNodes[index];
   if (node) {
     try { placeCaret(node, record.caret.offset); } catch {}
@@ -45583,7 +45697,11 @@ function liveRedoSnapshot() {
   const step = liveRedoStack.at(-1);
   if (!step || step.record.generation !== editorGeneration || ed.innerHTML !== step.at || !canEditVisual()) return false;
   liveRedoStack.pop();
-  ed.innerHTML = step.record.after;
+  if (step.record.journal) {
+    try { step.record.journal.reapply(); } catch {}
+    if (ed.innerHTML !== step.record.after) step.record.journal = null;
+  }
+  liveHistoryTo(step.record.after, step.record.native || 0, 'redo');
   configureVisualContent();
   loadImages();
   liveUndoStack.push({ ...step.record, after: ed.innerHTML });
@@ -45785,6 +45903,9 @@ function liveMergeBlocks(first, second) {
   const junction = first.lastChild;
   if (!blank(second)) first.append(...second.childNodes);
   second.remove();
+  // Una riga tolta da un elenco e poi riunita alla voce sopra lasciava due elenchi attaccati
+  // (in Markdown «- a\n\n- b»: un elenco «largo», con più spazio tra le voci).
+  joinListsNear(first);
   configureVisualContent();
   if (junction?.nodeType === Node.TEXT_NODE && junction.isConnected) placeCaret(junction, junction.length);
   else if (junction?.isConnected) {
@@ -45796,6 +45917,222 @@ function liveMergeBlocks(first, second) {
   }
   mark();
   queueOutline();
+}
+
+// Registro di spostamenti del DOM fatti da Itaca: annulla e ripeti rimettono gli STESSI nodi al
+// loro posto, così la cronologia del browser (che ricorda i nodi) resta valida per i passi prima.
+function domJournal() {
+  const steps = [];
+  const apply = (step, back) => {
+    if (step.kind === 'data') step.node.data = back ? step.old : step.value;
+    else {
+      const place = back ? step.from : step.to;
+      if (place.parent) place.parent.insertBefore(step.node, place.next);
+      else step.node.remove();
+    }
+  };
+  return {
+    move(node, parent, next = null) {
+      steps.push({ kind: 'move', node, from: { parent: node.parentNode, next: node.nextSibling }, to: { parent, next } });
+      if (parent) parent.insertBefore(node, next);
+      else node.remove();
+    },
+    data(node, value) {
+      steps.push({ kind: 'data', node, old: node.data, value });
+      node.data = value;
+    },
+    revert() { for (const step of [...steps].reverse()) apply(step, true); },
+    reapply() { for (const step of steps) apply(step, false); },
+  };
+}
+
+// Elenco a mano al posto di insertUnorderedList/insertOrderedList: su un <p> Chrome crea
+// <p><ul>…</ul></p>, e spostare l'elenco fuori dal paragrafo (fuori dalla cronologia del browser)
+// impediva poi a Ctrl/⌘+Z di annullare quello che c'era prima (es. dopo «- » scritto all'inizio).
+// Paragrafo di primo livello → voce; si unisce agli elenchi uguali accanto, come faceva Chrome.
+// prefix = {node, offset}: il segno scritto («- », «1. ») da togliere, nello stesso passo.
+function liveMakeList(block, ordered, start, prefix, before) {
+  if (!block?.matches('p') || block.parentNode !== ed || block.matches('[data-ext-part], [data-code-gap]')) return false;
+  if (block.querySelector('ul, ol, table, pre, [data-ext="pdf"]')) return false;
+  const selection = getSelection();
+  if (!selection.rangeCount || !block.contains(selection.anchorNode) || !block.contains(selection.focusNode)) return false;
+  if (prefix && (prefix.node.nodeType !== Node.TEXT_NODE || !block.contains(prefix.node) ||
+    liveTextBefore(block, prefix.node, prefix.offset) !== prefix.node.data.slice(0, prefix.offset).replace(/\u00a0/g, ' '))) return false;
+  const caret = prefix ? [prefix.node, 0, prefix.node, 0]
+    : [selection.anchorNode, selection.anchorOffset, selection.focusNode, selection.focusOffset];
+  const journal = domJournal();
+  if (prefix) journal.data(prefix.node, prefix.node.data.slice(prefix.offset));
+  const tag = ordered ? 'OL' : 'UL';
+  const list = document.createElement(tag);
+  if (ordered && start != null && start !== 1) list.setAttribute('start', String(start));
+  const item = document.createElement('li');
+  journal.move(list, block.parentNode, block);
+  journal.move(item, list, null);
+  for (const child of [...block.childNodes]) journal.move(child, item, null);
+  if (emptyVisualText(item) && !item.querySelector('br, img, input')) journal.move(document.createElement('br'), item, null);
+  journal.move(block, null);
+  const beside = (element, forward) => {
+    let sibling = forward ? element.nextSibling : element.previousSibling;
+    while (sibling?.nodeType === Node.TEXT_NODE && !sibling.data.trim()) sibling = forward ? sibling.nextSibling : sibling.previousSibling;
+    return sibling?.nodeType === Node.ELEMENT_NODE && sibling.tagName === tag && !sibling.matches('[data-ext], [data-checklist]') ? sibling : null;
+  };
+  let target = list;
+  const previous = list.hasAttribute('start') ? null : beside(list, false);
+  if (previous) {
+    journal.move(item, previous, null);
+    journal.move(list, null);
+    target = previous;
+  }
+  const next = beside(target, true);
+  if (next && !next.hasAttribute('start')) {
+    for (const child of [...next.childNodes]) journal.move(child, target, null);
+    journal.move(next, null);
+  }
+  try { selection.setBaseAndExtent(...caret); } catch { placeCaret(item, 0); }
+  pushLiveUndo(before, journal);
+  remember();
+  mark();
+  queueOutline();
+  updateFormatButtons();
+  return true;
+}
+
+// Voce di un elenco di primo livello → paragrafo (pulsante dell'elenco premuto sulla voce);
+// le voci dopo restano in un elenco a sé. Stesso registro per annulla e ripeti.
+function liveUnlistItem(item, before) {
+  const list = item?.parentElement;
+  if (!item?.matches('li') || !list?.matches('ul, ol') || list.parentNode !== ed) return false;
+  if ([...item.children].some(child => child.matches('ul, ol, p, div, table, pre, blockquote, h1, h2, h3, h4, h5, h6')) || item.querySelector('input[type=checkbox]')) return false;
+  const selection = getSelection();
+  if (!selection.rangeCount || !item.contains(selection.anchorNode) || !item.contains(selection.focusNode)) return false;
+  const caret = [selection.anchorNode, selection.anchorOffset, selection.focusNode, selection.focusOffset];
+  const journal = domJournal();
+  const rest = [...list.children].slice([...list.children].indexOf(item) + 1);
+  const paragraph = document.createElement('p');
+  journal.move(paragraph, list.parentNode, list.nextSibling);
+  if (rest.length) {
+    const tail = list.cloneNode(false);
+    tail.removeAttribute('start');
+    journal.move(tail, list.parentNode, paragraph.nextSibling);
+    for (const other of rest) journal.move(other, tail, null);
+  }
+  for (const child of [...item.childNodes]) journal.move(child, paragraph, null);
+  if (emptyVisualText(paragraph) && !paragraph.querySelector('br, img')) journal.move(document.createElement('br'), paragraph, null);
+  journal.move(item, null);
+  if (!list.children.length) journal.move(list, null);
+  try { selection.setBaseAndExtent(...caret); } catch { placeCaret(paragraph, 0); }
+  pushLiveUndo(before, journal);
+  remember();
+  mark();
+  queueOutline();
+  updateFormatButtons();
+  return true;
+}
+
+// Pulsanti degli elenchi con il cursore (o la selezione) in un solo paragrafo o in una sola voce.
+function liveListCommand(cmd, before) {
+  const selection = getSelection();
+  if (!selection.rangeCount || !ed.contains(selection.anchorNode)) return false;
+  const element = node => node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
+  const tag = cmd === 'insertOrderedList' ? 'OL' : 'UL';
+  const item = element(selection.anchorNode)?.closest('li');
+  if (item && ed.contains(item)) {
+    if (item.parentElement?.tagName !== tag || !item.contains(selection.focusNode)) return false;
+    return liveUnlistItem(item, before);
+  }
+  const block = element(selection.anchorNode)?.closest('p');
+  return Boolean(block && block.contains(selection.focusNode) && liveMakeList(block, tag === 'OL', null, null, before));
+}
+
+// Elenchi dello stesso tipo uno attaccato all'altro (solo spazi in mezzo) diventano uno solo:
+// nell'editor sembrano un elenco, ma nel file diventano un elenco con le voci distanziate.
+function joinListsNear(node) {
+  let joined = false;
+  for (let list = node?.nodeType === Node.ELEMENT_NODE ? node.closest('ul, ol') : node?.parentElement?.closest('ul, ol');
+    list && ed.contains(list); list = list.parentElement?.closest('ul, ol')) {
+    const adjacent = (from, forward) => {
+      let sibling = forward ? from.nextSibling : from.previousSibling;
+      while (sibling?.nodeType === Node.TEXT_NODE && !sibling.data.trim()) sibling = forward ? sibling.nextSibling : sibling.previousSibling;
+      return sibling?.nodeType === Node.ELEMENT_NODE && sibling.tagName === from.tagName && !sibling.matches('[data-ext], [data-checklist]') ? sibling : null;
+    };
+    let next;
+    while ((next = adjacent(list, true))) {
+      while (list.lastChild?.nodeType === Node.TEXT_NODE && !list.lastChild.data.trim()) list.lastChild.remove();
+      list.append(...next.childNodes);
+      next.remove();
+      joined = true;
+    }
+    let previous;
+    while ((previous = adjacent(list, false))) {
+      while (previous.lastChild?.nodeType === Node.TEXT_NODE && !previous.lastChild.data.trim()) previous.lastChild.remove();
+      previous.append(...list.childNodes);
+      list.remove();
+      list = previous;
+      joined = true;
+    }
+  }
+  return joined;
+}
+
+// Dopo i comandi degli elenchi: il testo rimasto sciolto nel contenitore (Chrome, togliendo
+// un elenco, scrive «due<br>tre<br>» senza paragrafi) torna in paragrafi, una riga ciascuno,
+// e gli elenchi rimasti attaccati si uniscono. Restituisce true se ha cambiato qualcosa.
+const looseInlineSelector = 'a, b, strong, i, em, u, s, strike, del, ins, mark, code, kbd, sub, sup, small, samp, var, abbr, span, font, br, img';
+function tidyListEdit() {
+  const selection = getSelection();
+  if (!selection.rangeCount || !ed.contains(selection.anchorNode)) return false;
+  const caret = [selection.anchorNode, selection.anchorOffset, selection.focusNode, selection.focusOffset];
+  const loose = node => node.nodeType === Node.TEXT_NODE ? node.data.trim() !== '' || node.data.includes('\u00a0')
+    : node.nodeType === Node.ELEMENT_NODE && node.matches(looseInlineSelector) && !node.matches('[data-ext]:not([data-ext="netpath"]), [data-code-chrome], [contenteditable="false"]');
+  const containerOf = node => {
+    for (let at = node; at && at !== ed; at = at.parentNode) {
+      const parent = at.parentNode;
+      if (parent === ed || parent?.matches?.('blockquote, li, td, th, dd, details, [data-ext-part="body"], [data-ext="admonition"], [data-ext="tab"]')) return { parent, child: at };
+    }
+    return null;
+  };
+  let changed = false;
+  const containers = new Set();
+  for (const node of [caret[0], caret[2]]) {
+    const found = containerOf(node);
+    // Nelle voci e nelle celle il testo sciolto è normale: si sistemano solo i contenitori di blocchi.
+    if (found && loose(found.child) && !found.parent.matches?.('li, td, th')) containers.add(found.parent);
+  }
+  for (const container of containers) {
+    let line = null;
+    for (const child of [...container.childNodes]) {
+      if (!loose(child)) {
+        if (line) line = null;
+        continue;
+      }
+      if (child.nodeName === 'BR') {
+        // Il <br> chiude la riga; da solo è una riga vuota.
+        if (line) child.remove();
+        else child.replaceWith(Object.assign(document.createElement('p'), { innerHTML: '<br>' }));
+        line = null;
+        changed = true;
+        continue;
+      }
+      if (!line) {
+        line = document.createElement('p');
+        child.before(line);
+        changed = true;
+      }
+      line.append(child);
+    }
+  }
+  // Chrome lascia anche elenchi vuoti (<ul></ul>) al posto delle voci tolte.
+  for (const list of ed.querySelectorAll('ul, ol')) {
+    if (!list.children.length && !list.textContent.trim()) {
+      list.remove();
+      changed = true;
+    }
+  }
+  for (const node of [caret[0], caret[2]]) if (joinListsNear(node)) changed = true;
+  if (changed) {
+    try { selection.setBaseAndExtent(...caret); } catch {}
+  }
+  return changed;
 }
 
 // Canc a fine riga: la riga seguente sale, con la stessa unione di Backspace.
@@ -53162,6 +53499,77 @@ ed.addEventListener('keydown', event => {
   }
   pushLiveUndo(before);
   mark();
+}, true);
+
+// Selezione che entra o esce da una tabella (da una cella al testo sotto, o tra due tabelle):
+// Chrome cancellando portava la riga dopo la tabella dentro la cella (con uno <span style>) e
+// toglieva la riga. Qui si svuota la parte selezionata delle celle e si toglie il resto, senza
+// unire niente attraverso il bordo della tabella. Vale anche scrivendo sopra la selezione.
+function tableAtNode(node) {
+  const element = node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
+  const table = element?.closest('table');
+  return table && ed.contains(table) ? table : null;
+}
+function deleteAcrossTables(range) {
+  const startTable = tableAtNode(range.startContainer);
+  const endTable = tableAtNode(range.endContainer);
+  const clear = (table, fromStart) => {
+    for (const cell of table.querySelectorAll('td, th')) {
+      if (!range.intersectsNode(cell)) continue;
+      const part = document.createRange();
+      part.selectNodeContents(cell);
+      if (cell.contains(range.startContainer)) part.setStart(range.startContainer, range.startOffset);
+      if (cell.contains(range.endContainer)) part.setEnd(range.endContainer, range.endOffset);
+      part.deleteContents();
+      if (emptyVisualText(cell) && !cell.querySelector('img, input')) cell.replaceChildren(document.createElement('br'));
+    }
+  };
+  const caret = [range.startContainer, range.startOffset];
+  const outer = document.createRange();
+  if (startTable) outer.setStartAfter(startTable);
+  else outer.setStart(range.startContainer, range.startOffset);
+  if (endTable) outer.setEndBefore(endTable);
+  else outer.setEnd(range.endContainer, range.endOffset);
+  if (startTable) clear(startTable);
+  if (endTable) clear(endTable);
+  const edges = [outer.startContainer, outer.endContainer];
+  if (!outer.collapsed) outer.deleteContents();
+  // Le righe rimaste vuote ai due capi restano righe (con <br>), non paragrafi senza altezza.
+  for (const node of edges) {
+    const element = node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
+    const block = element?.closest('p, li, h1, h2, h3, h4, h5, h6, td, th');
+    if (block && ed.contains(block) && emptyVisualText(block) && !block.querySelector('img, input, br')) block.append(document.createElement('br'));
+  }
+  if (caret[0].isConnected) {
+    try { placeCaret(caret[0], Math.min(caret[1], caret[0].nodeType === Node.TEXT_NODE ? caret[0].length : caret[0].childNodes.length)); } catch {}
+  } else if (startTable) placeInCell(startTable.querySelector('td, th'), false);
+}
+window.addEventListener('beforeinput', event => {
+  if (event.target !== ed || !canEditVisual() || event.isComposing) return;
+  const type = event.inputType;
+  if (!/^delete/.test(type) && type !== 'insertText' && type !== 'insertParagraph' && type !== 'insertLineBreak') return;
+  if (type === 'deleteByCut' || type === 'deleteByDrag') return;
+  const selection = getSelection();
+  if (!selection.rangeCount || selection.isCollapsed) return;
+  const range = selection.getRangeAt(0);
+  if (!ed.contains(range.commonAncestorContainer)) return;
+  const startTable = tableAtNode(range.startContainer);
+  const endTable = tableAtNode(range.endContainer);
+  if (startTable === endTable) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const before = { html: ed.innerHTML, caret: liveCaretPath() };
+  deleteAcrossTables(range);
+  if (type === 'insertText' && event.data) {
+    const at = getSelection().getRangeAt(0);
+    const text = document.createTextNode(event.data);
+    at.insertNode(text);
+    placeCaret(text, text.length);
+  }
+  pushLiveUndo(before);
+  remember();
+  mark();
+  queueOutline();
 }, true);
 
 // ── Percorsi di rete e file locali ──
