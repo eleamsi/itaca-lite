@@ -17435,6 +17435,7 @@ async function writeSavedFile(handle, data, prepare) {
     try { await writer.abort(); } catch {}
     throw error;
   }
+  noteVersionWritten(handle);
   recordEdit(handle);
 }
 
@@ -50208,7 +50209,11 @@ function cleanPastedHtml(html, inlineOnly = false) {
       const weight = style.fontWeight;
       const bold = weight === 'bold' || weight === 'bolder' || Number(weight) >= 600;
       const italic = /italic|oblique/.test(style.fontStyle);
-      const decoration = style.textDecorationLine || style.textDecoration || '';
+      let decoration = style.textDecorationLine || style.textDecoration || '';
+      // La barratura delle caselle spuntate è solo lo stile di Itaca, ma Chrome copiando la scrive
+      // sull'etichetta: diventava ~~testo~~ e restava anche togliendo la spunta. Un barrato voluto
+      // dentro l'etichetta è un <s>/<del> e resta.
+      if (element.closest('[data-checkbox-text]') || element.querySelector('[data-checkbox-text]')) decoration = decoration.replace(/line-through/g, '');
       const shift = style.verticalAlign;
       wrapChildren(element, [bold && 'strong', italic && 'em', /underline/.test(decoration) && 'u',
         /line-through/.test(decoration) && 's', shift === 'super' && 'sup', shift === 'sub' && 'sub']);
@@ -52064,8 +52069,12 @@ function refChips(refs) {
 // <data versione>_<dimensione>_<quando è stata copiata>_<autore>.md (base 36, autore codificato).
 const versionFolderName = '.itaca-versions';
 const versionKeepLatest = 20, versionEveryMs = 15 * 60e3, versionHourKeep = 2, versionDayKeep = 31, versionMonthKeep = 366;
-const versionShrink = 0.2, versionShrinkMin = 300;   // accorciato di un quinto (e almeno 300 caratteri)
-var versionLast = new Map();     // percorso → {taken, size, length}: ultima scrittura di questa Itaca (scorciatoia)
+// Accorciato di almeno un quinto (2.1.1: prima servivano anche 300 caratteri, regola non scritta da nessuna parte:
+// 90 caratteri tolti da 240 non facevano la copia).
+const versionShrink = 0.2, versionShrinkMin = 1;
+// percorso → {taken, size, length, modified}: ultima scrittura di questa Itaca (scorciatoia). modified = data del
+// file subito dopo la scrittura: con la sola dimensione una versione di un collega lunga uguale sembrava la nostra.
+var versionLast = new Map();
 var versionForce = new Set();    // percorsi da copiare comunque alla prossima scrittura (dopo un ripristino)
 var versionBusy = new Map();     // percorso → copia in corso
 var versionWarned = false;
@@ -52160,6 +52169,17 @@ function versionReason({ file, newest, author, me, old, next, now = Date.now() }
 }
 // Copia la versione sul disco di un documento, se serve. data = quello che si sta per scrivere
 // (stesso contenuto = niente copia). force = subito (ripristino).
+// Dopo una scrittura: data del file appena scritto, per la scorciatoia di keepVersion (solo se la
+// dimensione è quella che keepVersion si aspettava; altrimenti la scorciatoia resta spenta).
+function noteVersionWritten(handle) {
+  const path = pathOfHandle(handle);
+  const last = path && versionLast.get(path);
+  if (!last) return;
+  delete last.modified;
+  withTimeout(handle.getFile(), 15000).then(file => {
+    if (versionLast.get(path) === last && file.size === last.size) last.modified = file.lastModified;
+  }).catch(() => {});
+}
 function keepVersion(handle, path, data, force = false) {
   if (!settings.versionCopies || !root || importedFolderName || !path || !isMD(path) || !handle?.getFile) return Promise.resolve(false);
   if (versionBusy.has(path)) return versionBusy.get(path);
@@ -52178,7 +52198,8 @@ function keepVersion(handle, path, data, force = false) {
       // non si accorcia molto. Il file è di questa persona: gli altri motivi non valgono.
       const last = versionLast.get(path);
       const now = Date.now();
-      if (!force && !versionForce.has(path) && last && last.size === file.size && now - last.taken < versionEveryMs &&
+      if (!force && !versionForce.has(path) && last && last.size === file.size && last.modified === file.lastModified &&
+          now - last.taken < versionEveryMs &&
           now - file.lastModified < versionEveryMs && next !== undefined &&
           !(last.length - next.length >= versionShrinkMin && last.length - next.length >= last.length * versionShrink)) {
         remember();
