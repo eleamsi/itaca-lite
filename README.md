@@ -1,6 +1,6 @@
 # Itaca Lite
 
-Itaca Lite è un editor Markdown locale in un unico file HTML. Offre una modalità visuale e una sorgente Markdown, supporta le estensioni di Material for MkDocs e permette di esportare i documenti in PDF o in Word e la cartella in un sito HTML statico.
+Itaca Lite è un editor Markdown locale in un unico file HTML. Offre una modalità visuale e una sorgente Markdown, supporta le estensioni di Material for MkDocs e permette di esportare i documenti in PDF o in Word e una selezione di documenti in un unico file HTML da mandare a chi non ha l’archivio (o in un sito HTML statico).
 
 ## Avvio
 
@@ -282,6 +282,8 @@ I tasti multimediali della tastiera (play/pausa) comandano il lettore. Il lettor
 
 **Memo vocali.** In Modifica il microfono nella barra (`Ctrl/⌘ + Maiusc + M`) registra un memo con la forma d’onda dal vivo; puoi continuare a scrivere, mettere in pausa, riascoltare e dargli un nome. **Inserisci** lo mette nel documento come audio incorporato (il file va in `_allegati` al salvataggio). La prima volta il browser chiede il permesso del microfono.
 
+**Registrazione dello schermo.** **Registra › Registra lo schermo** nella barra in basso (o `Alt/⌥ + Maiusc + R`) registra una finestra, una scheda o lo schermo intero, con la voce dal microfono e, dove il sistema lo permette, l’audio del computer. Qualità **Leggera** (720p), **Normale** (1080p) o **Alta**. Mentre registri resta solo un pallino rosso con il tempo nella barra in basso, fuori dal video; un clic mostra i comandi (pausa, microfono, fine). Lo stesso vale per i memo vocali. Alla fine **Inserisci** mette il video nel documento (serve Modifica), **Salva in Registrazioni** lo salva nella cartella `Registrazioni` della cartella di lavoro: si può registrare anche senza documenti aperti. Le registrazioni salvate non vanno mai nel cestino da sole.
+
 **Volume.** L’altoparlante in fondo al lettore apre il volume di Itaca (indipendente da quello del computer, con passi più fini in basso; rotella del mouse, `M` = muto). Per le radio il volume è ricordato **stazione per stazione**; **Impostazioni › Audio e radio** permette di dimenticarli. Per le stazioni che lo trasmettono, il lettore mostra anche il **brano in onda**.
 
 ### Radio online
@@ -430,7 +432,7 @@ Al primo avvio l’indice è nella barra laterale, «Citato da» è spento e il 
 
 ## Password oscurate
 
-Scrivi una password come codice con `{ .password }` dopo, oppure selezionala e premi il pulsante col lucchetto: `` `la-mia-password`{ .password } ``. In Lettura, in presentazione e nelle esportazioni (se scelto nelle opzioni) si vede a puntini; un clic la mostra, un altro la nasconde. `Alt/⌥ + O` o l’icona nella barra in basso le mostrano e nascondono tutte (**Impostazioni › Documenti › Lettura**). In Modifica si vedono, con il lucchetto. Finché sono oscurate la ricerca non le trova. In MkDocs diventa `<code class="password">`.
+Scrivi una password come codice con `{ .password }` dopo, oppure selezionala e premi il pulsante col lucchetto: `` `la-mia-password`{ .password } ``. In Lettura, in presentazione e nelle esportazioni (se scelto nelle opzioni) si vede a puntini; un clic la mostra, un altro la nasconde. `Alt/⌥ + O` o l’icona nella barra in basso le mostrano e nascondono tutte (**Impostazioni › Documenti › Lettura**). In Modifica si vedono, con il lucchetto. Finché sono oscurate la ricerca non le trova. Nelle esportazioni la scelta **Password** (opzioni del PDF, **Impostazioni › PDF**) vale per PDF, Word e HTML: **Come in Itaca adesso** (segue `Alt/⌥ + O`), **Sempre oscurate** o **Sempre visibili**. In MkDocs diventa `<code class="password">`.
 
 ## Confronto affiancato
 
@@ -545,7 +547,7 @@ Itaca usa l’editor ufficiale di **draw.io** (diagrams.net) per disegnare schem
 
 - **Nuovo diagramma**: in **Modifica**, il pulsante **Diagramma** della barra di formattazione apre l’editor. Il nome si scrive in alto. Al primo salvataggio il diagramma viene inserito sotto il paragrafo del cursore, come immagine: `![Flusso](_allegati/Flusso.drawio.svg)`. Il file viene scritto in `_allegati` quando salvi il documento, come le immagini incollate.
 - **Riaprire un diagramma**: in **Modifica** fai **doppio clic** sul diagramma, oppure selezionalo e scegli **Modifica diagramma**. In **Lettura** o dall’elenco dei file, aprilo e premi **Modifica diagramma** nell’anteprima. **Salva** scrive subito il file, **Salva ed esci** chiude anche l’editor, e le immagini nel documento si aggiornano. Se intanto il file è cambiato sul disco, per esempio perché l’ha modificato un collega, Itaca chiede prima di sostituirlo.
-- **Formato**: un file `.drawio.svg` è un’immagine vettoriale che contiene anche il diagramma modificabile. Si vede come immagine ovunque, anche in MkDocs e in Word, e draw.io lo riapre così com’è. Itaca riconosce anche i **PNG modificabili** (`.drawio.png`, o un PNG esportato da draw.io con «Includi una copia del diagramma»), che restano PNG. Col tema scuro i diagrammi stanno su un foglio bianco, come i PDF.
+- **Formato**: un file `.drawio.svg` è un’immagine vettoriale che contiene anche il diagramma modificabile. Si vede come immagine ovunque, anche in MkDocs e in Word, e draw.io lo riapre così com’è. Itaca riconosce anche i **PNG modificabili** (`.drawio.png`, o un PNG esportato da draw.io con «Includi una copia del diagramma»), che restano PNG. Il diagramma si salva con l’aspetto che vedi nell’editor, chiaro o scuro, sfondo compreso; quelli nuovi nascono con lo sfondo bianco. I diagrammi salvati con versioni di Itaca precedenti alla 2.2.0 col tema scuro stanno su un foglio bianco, come i PDF.
 - **Finestra**: il pulsante a destra la porta a **schermo intero**. La **×** o `Esc` chiudono l’editor; se ci sono modifiche non salvate draw.io chiede conferma.
 - **Esportare** in PNG, JPEG, SVG, PDF, HTML, XML e negli altri formati di draw.io: menu **⋯ › Esporta come** nell’editor.
 - **Librerie di forme**: sono quelle di draw.io. Con **⋯ › Nuova libreria › Browser** ne crei una: trascinaci le forme e salvala. Resta in questo browser e si riapre da sola a ogni diagramma. Con la matita della libreria la **importi** o la **esporti** come file `.xml`, per conservarla o darla a un collega. **⋯ › Apri libreria da › Dispositivo** apre quella di un altro.
@@ -616,6 +618,16 @@ Il pulsante con il fumetto nella barra in basso apre **Segnalazioni**: un proble
 - **Nuova**: scegli il tipo (**Problema**, **Funzionalità**, **Altro**), scrivi un titolo e una descrizione e premi **Invia** (o `Ctrl/⌘ + Invio` nella descrizione). Si apre su GitHub la segnalazione già compilata: premi **Create** per inviarla (serve un account GitHub gratuito). Con **Includi versione e browser** il testo riporta anche versione di Itaca, browser e sistema operativo; non vengono mai inviati nomi di cartelle, documenti o percorsi.
 - **Le mie**: tutte le segnalazioni inviate da questo browser, con la versione di Itaca da cui le hai mandate e lo **stato** ben visibile: *Da confermare su GitHub* (non hai ancora premuto Create), *Ricevuta*, *In lavorazione*, *Risolta nella X.Y.Z*, *Non prevista* o *Doppione*, più il numero di risposte e il collegamento alla discussione. Se una segnalazione è risolta in una versione più nuova della tua, c’è il collegamento agli **Aggiornamenti**.
 - Lo stato si aggiorna aprendo **Le mie**, con **Aggiorna stato** e, se cerchi gli aggiornamenti all’avvio, anche all’apertura di Itaca. Quando cambia, il pulsante delle segnalazioni ha un pallino e la segnalazione è segnata come **Novità**.
+
+## Documentazione portatile (Esporta in HTML)
+
+**Esporta in HTML** (pulsante sopra l’elenco dei file, o **⋯ › Esporta in HTML…** su un documento, una cartella o una selezione) prepara una documentazione da mandare a chi non ha l’archivio: un collega in trasferta, un tecnico esterno.
+
+- **Documenti**: tutta la cartella oppure **Solo alcuni**, scelti con le caselle (una cartella = tutti i suoi documenti) e un filtro. **Aggiungi i documenti collegati** aggiunge quelli citati dai documenti scelti. I collegamenti a documenti non esportati restano testo, con un suggerimento «non incluso».
+- **Documentazione portatile**: **un unico file HTML** che si apre con un doppio clic in qualsiasi browser, anche senza rete, in sola lettura. Con **Allegati dentro il file** i PDF si vedono nella pagina (con **Apri** e **Scarica**) e gli altri allegati si scaricano con un clic; spento, restano solo le immagini. Gli allegati oltre 25 MB restano fuori; Itaca avvisa se il file supera i 20 MB. Se il browser di chi legge è impostato per scaricare i PDF invece di mostrarli, la pagina lo dice e resta **Scarica**.
+- **Cartella di pagine**: un file HTML per documento, con gli allegati accanto (il vecchio sito statico).
+- **Copertina** con titolo e **nota per chi legge**; **Oscura le password**.
+- Nel risultato: **ricerca** in tutti i documenti (`Ctrl/⌘ + K`, Invio apre il primo), **indice** laterale che si nasconde (`Ctrl + \`), **Precedente**/**Successivo**, tabelle come in Itaca. Un clic su un **percorso di rete** lo copia per incollarlo in Esplora file o nel Finder.
 
 ## Esportare in Word
 
