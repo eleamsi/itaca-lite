@@ -207,11 +207,11 @@
 .font-choice span { font-size: 13px; font-weight: 500; }
 
 /* Interruttore */
-.settings-dialog .switch, .dash-pop .switch, .compare-dialog .switch { appearance: none; position: relative; flex: none; width: 36px; height: 21px; margin: 0; border-radius: 11px; background: color-mix(in srgb, var(--muted) 40%, transparent); cursor: pointer; transition: background-color .15s ease; }
-.settings-dialog .switch::before, .dash-pop .switch::before, .compare-dialog .switch::before { content: ''; position: absolute; top: 2.5px; left: 2.5px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px #0000003d; transition: transform .15s ease; }
-.settings-dialog .switch:checked, .dash-pop .switch:checked, .compare-dialog .switch:checked { background: var(--accent); }
-.settings-dialog .switch:checked::before, .dash-pop .switch:checked::before, .compare-dialog .switch:checked::before { transform: translateX(15px); }
-.settings-dialog .switch:focus-visible, .dash-pop .switch:focus-visible, .compare-dialog .switch:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 11px; }
+.settings-dialog .switch, .dash-pop .switch, .compare-dialog .switch, .screen-recorder .switch { appearance: none; position: relative; flex: none; width: 36px; height: 21px; margin: 0; border-radius: 11px; background: color-mix(in srgb, var(--muted) 40%, transparent); cursor: pointer; transition: background-color .15s ease; }
+.settings-dialog .switch::before, .dash-pop .switch::before, .compare-dialog .switch::before, .screen-recorder .switch::before { content: ''; position: absolute; top: 2.5px; left: 2.5px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px #0000003d; transition: transform .15s ease; }
+.settings-dialog .switch:checked, .dash-pop .switch:checked, .compare-dialog .switch:checked, .screen-recorder .switch:checked { background: var(--accent); }
+.settings-dialog .switch:checked::before, .dash-pop .switch:checked::before, .compare-dialog .switch:checked::before, .screen-recorder .switch:checked::before { transform: translateX(15px); }
+.settings-dialog .switch:focus-visible, .dash-pop .switch:focus-visible, .compare-dialog .switch:focus-visible, .screen-recorder .switch:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 11px; }
 
 /* Scelta dell'angolo: una pagina in miniatura con i quattro angoli cliccabili */
 .corner-picker { display: grid; grid-template-columns: repeat(2, 30px); justify-content: space-between; align-content: space-between; flex: none; width: 92px; height: 66px; padding: 5px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--line-soft); }
@@ -917,9 +917,37 @@ button:disabled { opacity: .4; cursor: default; }
 .app:has(.sidebar:not([hidden])) .work-start.has-index > button { display: none; }
 /* Memo vocali: registratore sopra la barra di formattazione */
 #voiceMemo[aria-pressed='true'] { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
-.voice-recorder { position: absolute; left: 50%; bottom: calc(var(--dock-height, 60px) + 18px); z-index: 30; display: grid; gap: 10px; width: min(440px, calc(100% - 28px)); padding: 12px 14px; transform: translateX(-50%);
+.voice-recorder { position: fixed; left: auto; right: 12px; bottom: 52px; z-index: 60; display: grid; gap: 10px; width: min(440px, calc(100vw - 16px)); padding: 12px 14px; transform-origin: bottom right; animation: rec-pop .18s cubic-bezier(.3, 1.2, .5, 1);
   border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); box-shadow: 0 16px 44px color-mix(in srgb, #000 24%, transparent); font-size: 13.5px; }
 .voice-recorder[hidden] { display: none; }
+@keyframes rec-pop { from { opacity: 0; transform: translateY(6px) scale(.97); } }
+.vr-btn.vr-save:not(:disabled):not(.primary) { color: var(--accent-text); }
+.vr-btn:disabled { opacity: .5; cursor: default; }
+/* Registrazione in corso (memo vocale o schermo): pallino nella barra in basso, come il timer */
+.rec-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 9px; border-radius: 99px; color: var(--ink); font: 650 12px/1 var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap;
+  background: color-mix(in srgb, var(--danger) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 30%, transparent); }
+.rec-chip[hidden] { display: none; }
+.rec-chip:hover { background: color-mix(in srgb, var(--danger) 18%, transparent); }
+.rec-chip .icon { width: 14px; height: 14px; color: var(--muted); }
+.rc-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 calc(var(--level, 0) * 5px) color-mix(in srgb, var(--danger) 30%, transparent); transition: box-shadow 80ms linear; }
+.rec-chip[data-state='live'] .rc-dot { animation: rc-blink 1.4s ease-in-out infinite; }
+@keyframes rc-blink { 50% { opacity: .45; } }
+.rc-time:empty { display: none; }
+.rec-chip:is([data-state='paused'], [data-state='ready']) { background: var(--hover); box-shadow: inset 0 0 0 1px var(--line); }
+.rec-chip:is([data-state='paused'], [data-state='ready']) .rc-dot { background: var(--muted); box-shadow: none; }
+.rec-chip[data-state='paused'] .rc-time { opacity: .65; }
+.rec-chip[data-state='review'] { background: var(--tint); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent); color: var(--accent-text); }
+.rec-chip[data-state='review'] .rc-dot { background: var(--accent); box-shadow: none; }
+.rec-chip[aria-expanded='true'] { outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 1px; }
+.rec-chip.arriving { animation: tc-arrive .45s cubic-bezier(.3, 1.3, .5, 1); }
+.rec-menu { position: fixed; inset: auto; margin: 0; padding: 6px; width: 270px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); box-shadow: var(--floating-shadow, 0 16px 44px #0003); }
+.rec-menu button { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 4px 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none; text-align: left; }
+.rec-menu button:hover, .rec-menu button:focus-visible { background: var(--hover); outline: none; }
+.rec-menu .icon { width: 18px; height: 18px; color: var(--accent-text); }
+.rec-menu b { font-weight: 600; }
+.rec-menu small { grid-column: 2 / 4; color: var(--muted); font-size: 11.5px; }
+.rec-menu kbd { color: var(--muted); font: 600 10.5px/1.4 var(--mono); }
+@media (prefers-reduced-motion: reduce) { .voice-recorder, .rec-chip.arriving { animation: none; } .rec-chip[data-state='live'] .rc-dot { animation: none; } }
 .vr-top { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .vr-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--danger); animation: vr-pulse 1.4s ease-in-out infinite; }
 .voice-recorder:is([data-state='paused'], [data-state='starting']) .vr-dot { animation: none; background: var(--muted); }
@@ -953,6 +981,35 @@ button:disabled { opacity: .4; cursor: default; }
 .vr-hint kbd { padding: 0 4px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; font: 600 10.5px/1.4 var(--mono); }
 @media (prefers-reduced-motion: reduce) { .vr-dot { animation: none; } }
 @media print { .voice-recorder { display: none !important; } }
+/* Registrazione dello schermo: stesso riquadro dei memo vocali, con le opzioni prima di partire */
+#screenRecord[aria-pressed='true'] { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
+.screen-recorder { width: min(480px, calc(100% - 28px)); }
+.screen-recorder .vr-status { flex: 1; }
+.screen-recorder .vr-time { margin-left: 0; }
+.sr-size { color: var(--muted); font: 500 12px/1 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sr-size:empty { display: none; }
+.sr-setup { display: grid; gap: 5px; }
+.sr-opt { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border-radius: 9px; background: var(--canvas); }
+.sr-switch { flex: 1; min-width: 0; display: flex; align-items: center; gap: 11px; cursor: pointer; }
+.sr-switch > span, .sr-label { display: grid; gap: 1px; min-width: 0; }
+.sr-label { flex: 1; }
+.sr-switch b, .sr-label b { font-weight: 600; }
+.sr-switch small, .sr-label small { color: var(--muted); font-size: 11.5px; line-height: 1.3; }
+.sr-device { flex: none; }
+.sr-meter { display: flex; align-items: center; gap: 10px; margin: -1px 10px 3px 57px; }
+.sr-meter-bar { position: relative; flex: none; width: 96px; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.sr-meter-bar::after { position: absolute; inset: 0; border-radius: inherit; background: var(--accent); transform: scaleX(var(--level, 0)); transform-origin: left; transition: transform 60ms linear; content: ''; }
+.sr-meter-label { color: var(--muted); font-size: 11.5px; }
+.sr-quality { flex: none; display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.sr-quality button { min-height: 26px; padding: 2px 10px; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 12.5px; }
+.sr-quality button:hover:not(:disabled) { color: var(--ink); }
+.sr-quality button[aria-checked='true'] { background: var(--tint); color: var(--accent-text); font-weight: 600; }
+.screen-recorder .sr-wave { height: 40px; }
+.sr-preview { display: block; width: 100%; max-height: min(260px, 34vh); border-radius: 9px; background: #000; }
+.sr-mute[aria-pressed='true'] { border-color: var(--danger); color: var(--danger); }
+.screen-recorder .sr-start svg { stroke-width: 1.6; }
+@media (max-width: 520px) { .sr-quality-row { flex-wrap: wrap; } .sr-meter { margin-left: 10px; } }
+@media print { .screen-recorder { display: none !important; } }
 /* Ombre della panoramica: con il tema scuro --ink è chiaro e le ombre diventavano un alone luminoso
    attorno a menu e riquadri; lì si usa il nero. */
 :root { --dash-shade: var(--ink); }
@@ -1885,6 +1942,8 @@ input.tm-time-edit { width: 5.2em; padding: 2px 4px; border: 1px solid var(--tm-
 .i-sunrise { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.5 16a4.5 4.5 0 0 1 9 0M3 19.5h18M12 4v6M9.3 6.7 12 4l2.7 2.7M4.5 11.5l1.4 1M19.5 11.5l-1.4 1'/%3E%3C/svg%3E"); }
 .i-sunset { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.5 16a4.5 4.5 0 0 1 9 0M3 19.5h18M12 10V4M9.3 7.3 12 10l2.7-2.7M4.5 11.5l1.4 1M19.5 11.5l-1.4 1'/%3E%3C/svg%3E"); }
 .i-pin { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-6.5-6.1-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.9 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.8' r='2.3'/%3E%3C/svg%3E"); }
+.i-record { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Ccircle cx='12' cy='12' r='4' fill='%23000' stroke='none'/%3E%3C/svg%3E"); }
+.i-screen-record { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 11.5V6a2 2 0 0 0-2-2h-13a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h7M8.5 21h4M10.5 17v4'/%3E%3Ccircle cx='18.5' cy='17.5' r='3' fill='%23000' stroke='none'/%3E%3C/svg%3E"); }
 .i-mic { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2.5' width='6' height='12' rx='3'/%3E%3Cpath d='M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7'/%3E%3C/svg%3E"); }
 .i-widgets { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='3.5' width='7' height='7' rx='2'/%3E%3Crect x='13.5' y='3.5' width='7' height='7' rx='2'/%3E%3Crect x='3.5' y='13.5' width='7' height='7' rx='2'/%3E%3Cpath d='M17 13.5v7M13.5 17h7'/%3E%3C/svg%3E"); }
 .i-dashboard { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='3.5' width='7' height='9' rx='2'/%3E%3Crect x='13.5' y='3.5' width='7' height='5' rx='2'/%3E%3Crect x='13.5' y='11.5' width='7' height='9' rx='2'/%3E%3Crect x='3.5' y='15.5' width='7' height='5' rx='2'/%3E%3C/svg%3E"); }
@@ -2945,6 +3004,7 @@ dialog .check-option input { width: 16px; height: 16px; margin: 0; accent-color:
 .pdf-options label { display: flex; align-items: center; gap: 9px; min-height: 34px; margin: 0; }
 .pdf-options input[type='checkbox'] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
 .pdf-options .pdf-date { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding-block: 4px; }
+.pdf-options .pdf-date.pdf-secrets select { width: 220px; }
 .pdf-options .pdf-date select { width: 140px; min-height: 34px; padding: 5px 30px 5px 10px; text-overflow: ellipsis; }
 .pdf-options p { margin: 0; }
 .image-preview { width: min(94vw, 1400px); max-width: 94vw; max-height: 96dvh; padding: 10px; }
@@ -4472,6 +4532,7 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
               <button type="button" id="diagram" title="Nuovo diagramma (draw.io)" aria-label="Nuovo diagramma"><i class="icon i-diagram" aria-hidden="true"></i></button>
               <button type="button" id="attach" title="Allega file (anche incollando o trascinando)" aria-label="Allega file"><i class="icon i-attach" aria-hidden="true"></i></button>
               <button type="button" id="voiceMemo" title="Registra un memo vocale (Ctrl/⌘ + Maiusc + M)" aria-label="Registra un memo vocale" aria-pressed="false"><i class="icon i-mic" aria-hidden="true"></i></button>
+              <button type="button" id="screenRecord" title="Registra lo schermo, con il commento a voce (Alt/⌥ + Maiusc + R)" aria-label="Registra lo schermo" aria-pressed="false"><i class="icon i-screen-record" aria-hidden="true"></i></button>
               <button type="button" id="table" title="Inserisci tabella" aria-label="Inserisci tabella"><i class="icon i-table" aria-hidden="true"></i></button>
               <button type="button" id="hrule" title="Linea di separazione" aria-label="Inserisci una linea di separazione"><i class="icon i-hr" aria-hidden="true"></i></button>
               <select id="mkdocsBlock" class="menu-select" title="Inserisci un blocco: riquadro, sezione espandibile, blocchi Material for MkDocs" aria-label="Inserisci un blocco">
@@ -4540,8 +4601,10 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
         <div class="save-status" role="status"><span class="dot" id="dot" aria-hidden="true"></span><span id="status"></span></div>
         <div class="metrics"><span id="words"></span></div>
         <span class="status-version" id="statusVersion" hidden></span>
+        <button type="button" class="rec-chip" id="recChip" hidden aria-haspopup="dialog" aria-expanded="false"><span class="rc-dot" aria-hidden="true"></span><i class="icon i-mic" aria-hidden="true"></i><span class="rc-time"></span></button>
         <div class="status-drawer" id="statusDrawer">
           <div class="sd-items" id="statusDrawerItems" role="group" aria-label="Altri comandi" inert>
+            <button type="button" class="icon-button" id="recordButton" aria-label="Registra" title="Registra un memo vocale o lo schermo" aria-haspopup="menu" aria-expanded="false"><i class="icon i-record" aria-hidden="true"></i></button>
             <button type="button" class="icon-button" id="radioButton" aria-label="Radio" title="Radio online" aria-haspopup="dialog" aria-expanded="false" aria-controls="radioPanel"><i class="icon i-radio" aria-hidden="true"></i></button>
             <button type="button" class="icon-button" id="trashButton" aria-label="Cestino di Itaca" title="Cestino di Itaca: ripristina ciò che hai eliminato e gli allegati non più usati" aria-haspopup="dialog"><i class="icon i-trash" aria-hidden="true"></i></button>
             <button type="button" class="icon-button" id="feedbackButton" aria-label="Segnalazioni" title="Segnala un problema o un’idea" aria-haspopup="dialog"><i class="icon i-feedback" aria-hidden="true"></i></button>
@@ -5045,6 +5108,10 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
           <div class="set-row">
             <label class="set-label" for="setPdfPageNumbers"><b>Numero di pagina</b><small>In basso</small></label>
             <input type="checkbox" class="switch" id="setPdfPageNumbers" name="pdfPageNumbers">
+          </div>
+          <div class="set-row" data-keywords="segreto oscura puntini word html esportazione">
+            <label class="set-label" for="setPdfSecrets"><b>Password</b><small>Anche in Word e HTML. «Come in Itaca adesso» segue l’occhio nella barra in basso (Alt + O)</small></label>
+            <select name="pdfSecrets" id="setPdfSecrets"><option value="auto">Come in Itaca adesso</option><option value="hide">Sempre oscurate</option><option value="show">Sempre visibili</option></select>
           </div>
         </div>
         <p class="settings-foot">Nell’anteprima di stampa scegli «Salva come PDF» e togli «Intestazioni e piè di pagina».</p>
@@ -14057,6 +14124,7 @@ async function inlineEmbeddedText(box) {
   if (!nodes.length) return;
   const before = { html: ed.innerHTML, caret: liveCaretPath() };
   box.replaceWith(...nodes);
+  caretBelowBlocks(nodes);
   configureVisualContent();
   pushLiveUndo(before);
   mark();
@@ -14778,6 +14846,7 @@ async function inlineEmbeddedDocument(box) {
   if (!nodes.length || !box.isConnected) return;
   const before = { html: ed.innerHTML, caret: liveCaretPath() };
   box.replaceWith(...nodes);
+  caretBelowBlocks(nodes);
   configureVisualContent();
   loadImages();
   pushLiveUndo(before);
@@ -16035,6 +16104,28 @@ function insertBlockNodes(nodes, place = null) {
   pushLiveUndo(before);
   mark();
   queueOutline();
+}
+
+// Dopo aver messo dei blocchi al posto di un riquadro (dal suo pulsante «Nel documento»):
+// il fuoco torna nell'editor, con il cursore nella riga sotto. Prima restava sul pulsante
+// tolto (cioè da nessuna parte) e Ctrl/⌘ + Z non arrivava all'annulla di Itaca.
+// Va chiamata PRIMA di pushLiveUndo: la riga vuota eventualmente aggiunta fa parte del passo.
+function caretBelowBlocks(nodes) {
+  const last = nodes.at(-1);
+  if (!last?.isConnected) return;
+  let next = last.nextElementSibling;
+  if (!next || !next.matches('p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote')) {
+    next = Object.assign(document.createElement('p'), { innerHTML: '<br>' });
+    last.after(next);
+  }
+  ed.focus({ preventScroll: true });
+  const caret = document.createRange();
+  caret.selectNodeContents(next);
+  caret.collapse(true);
+  const selection = getSelection();
+  selection.removeAllRanges();
+  selection.addRange(caret);
+  remember();
 }
 
 function renderedPdfEmbed(markdown) {
@@ -17642,7 +17733,7 @@ async function addAttachmentFiles(list, pdfPlace = null) {
 const voiceIcons = {
   close: '<path d="M4 4l8 8M12 4l-8 8"/>', pause: '<path d="M5.5 3.5v9M10.5 3.5v9"/>', resume: '<path d="M8 2.5v6M5 6.5a3 3 0 0 0 6 0M8 11v2.5"/><rect x="6" y="1.5" width="4" height="8" rx="2"/>',
   stop: '<rect x="3.5" y="3.5" width="9" height="9" rx="2"/>', play: '<path d="M5 3.2v9.6L12.8 8z"/>', playing: '<rect x="4" y="3" width="3" height="10" rx="1"/><rect x="9" y="3" width="3" height="10" rx="1"/>',
-  again: '<path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5v3h3"/>', insert: '<path d="M8 3v8M4.5 7.5 8 11l3.5-3.5M3 13.5h10"/>', trash: '<path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/>',
+  again: '<path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5v3h3"/>', save: '<path d="M2.5 4.5a1 1 0 0 1 1-1h3l1.3 1.5h4.7a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/>', insert: '<path d="M8 3v8M4.5 7.5 8 11l3.5-3.5M3 13.5h10"/>', trash: '<path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/>',
 };
 const voiceSvg = name => '<svg viewBox="0 0 16 16" aria-hidden="true">' + voiceIcons[name] + '</svg>';
 var voice = { state: 'idle' };
@@ -17674,9 +17765,10 @@ function ensureVoicePanel() {
       '<button type="button" class="vr-btn vr-stop" title="Termina la registrazione (Ctrl/⌘ + Maiusc + M)">' + voiceSvg('stop') + '<span>Fine</span></button>' +
       '<button type="button" class="vr-btn vr-discard">' + voiceSvg('trash') + '<span>Elimina</span></button>' +
       '<button type="button" class="vr-btn vr-again">' + voiceSvg('again') + '<span>Registra di nuovo</span></button>' +
+      '<button type="button" class="vr-btn vr-save" title="Salva il file nella cartella Registrazioni, senza metterlo in un documento">' + voiceSvg('save') + '<span>Salva in Registrazioni</span></button>' +
       '<button type="button" class="vr-btn primary vr-insert" title="Inserisci nel documento (Invio)">' + voiceSvg('insert') + '<span>Inserisci</span></button></div>' +
     '<p class="vr-hint"></p>';
-  document.querySelector('.document-area').append(voicePanel);
+  document.body.append(voicePanel);
   const $v = selector => voicePanel.querySelector(selector);
   $v('.vr-close').onclick = () => closeVoiceRecorder();
   $v('.vr-pause').onclick = () => toggleVoicePause();
@@ -17684,6 +17776,7 @@ function ensureVoicePanel() {
   $v('.vr-again').onclick = () => confirmVoice($v('.vr-again'), 'Sostituire il memo?', () => startVoiceRecording());
   $v('.vr-discard').onclick = () => confirmVoice($v('.vr-discard'), 'Eliminare il memo?', () => closeVoiceRecorder(true));
   $v('.vr-insert').onclick = () => insertVoiceMemo();
+  $v('.vr-save').onclick = () => saveVoiceMemo();
   $v('.vr-play').onclick = () => toggleVoicePlayback();
   $v('.vr-device').onchange = event => {
     voice.device = event.target.value;
@@ -17706,9 +17799,8 @@ function ensureVoicePanel() {
     if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
-      if (voice.state === 'recording' || voice.state === 'paused') stopVoiceRecording();
-      else if (voice.state !== 'review') closeVoiceRecorder();
-      else ed.focus({ preventScroll: true });
+      if (voice.state === 'recording' || voice.state === 'paused' || voice.state === 'review') collapseRecorder();
+      else closeVoiceRecorder();
     } else if (event.key === ' ' && voice.state === 'review' && !event.target.matches('input, select')) {
       event.preventDefault();
       toggleVoicePlayback();
@@ -17737,7 +17829,7 @@ function confirmVoice(button, label, action) {
 function renderVoicePanel() {
   const panel = ensureVoicePanel();
   const { state } = voice;
-  panel.hidden = state === 'idle';
+  panel.hidden = state === 'idle' || !recorderOpen;
   panel.dataset.state = state;
   const $v = selector => panel.querySelector(selector);
   const recording = state === 'recording' || state === 'paused';
@@ -17750,15 +17842,19 @@ function renderVoicePanel() {
   $v('.vr-discard').hidden = state !== 'review';
   $v('.vr-again').hidden = state !== 'review';
   $v('.vr-insert').hidden = state !== 'review';
+  $v('.vr-save').hidden = state !== 'review';
+  syncRecorderInsert($v('.vr-insert'), $v('.vr-save'));
   $v('.vr-review').hidden = state !== 'review';
   $v('.vr-ext').textContent = '.' + (voice.format?.ext || 'm4a');
   $v('.vr-close').title = recording ? 'Annulla la registrazione' : state === 'review' ? 'Chiudi (il memo non registrato andrà perso)' : 'Chiudi';
   $v('.vr-close').hidden = state === 'review';
-  $v('.vr-hint').innerHTML = recording ? 'Puoi continuare a scrivere mentre registri · ' + (macKeys ? '<kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>M</kbd>' : '<kbd>Ctrl</kbd> <kbd>Maiusc</kbd> <kbd>M</kbd>') + ' termina'
-    : state === 'review' ? (current ? 'Va in «' + escapeHtml(docLabel(current)) + '», dove c’è il cursore · ' : '') + 'il file va in _allegati al salvataggio' : '';
+  $v('.vr-hint').innerHTML = recording ? 'Puoi continuare a scrivere: il pallino rosso nella barra in basso riapre questo riquadro · ' + (macKeys ? '<kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>M</kbd>' : '<kbd>Ctrl</kbd> <kbd>Maiusc</kbd> <kbd>M</kbd>') + ' termina'
+    : state === 'review' ? recorderReviewHint() : '';
   const devices = $v('.vr-device');
   devices.hidden = !(voice.devices?.length > 1) || state === 'review';
   updateVoiceTime();
+  syncRecChip();
+  if (!panel.hidden) placeRecorder(panel);
   const button = $('voiceMemo');
   button.setAttribute('aria-pressed', String(recording));
   button.title = recording ? 'Termina il memo vocale (Ctrl/⌘ + Maiusc + M)' : 'Registra un memo vocale (Ctrl/⌘ + Maiusc + M)';
@@ -17768,16 +17864,14 @@ function updateVoiceTime() {
   if (!voicePanel) return;
   const time = voice.state === 'review' && voice.audio && !voice.audio.paused ? voice.audio.currentTime * 1000 : voice.elapsed?.() || 0;
   voicePanel.querySelector('.vr-time').textContent = formatMediaTime(time / 1000);
+  syncRecChip();
 }
 
 async function openVoiceRecorder() {
   if (voice.state === 'recording' || voice.state === 'paused') return stopVoiceRecording();
-  if (voice.state !== 'idle') {
-    ensureVoicePanel().querySelector(voice.state === 'review' ? '.vr-insert' : '.vr-stop')?.focus();
-    return;
-  }
-  if (!canEditVisual()) {
-    toast('Per registrare un memo vocale passa a Modifica.');
+  if (voice.state !== 'idle') return openRecorderPanel();
+  if (typeof screenRec !== 'undefined' && screenRec.state !== 'idle') {
+    toast('Prima termina la registrazione dello schermo.');
     return;
   }
   if (!root) {
@@ -17788,7 +17882,9 @@ async function openVoiceRecorder() {
     toast('Questo browser non permette di registrare dal microfono.');
     return;
   }
-  remember();
+  if (canEditVisual()) remember();
+  // Durante la richiesta del microfono basta il pallino («Microfono…»): il riquadro non serve.
+  recorderOpen = false;
   startVoiceRecording();
 }
 
@@ -17849,9 +17945,10 @@ async function startVoiceRecording() {
     Object.assign(voice, { context, analyser, samples: new Float32Array(analyser.fftSize), peak: 0, sampledAt: 0 });
   } catch {}
   voice.ticker = setInterval(updateVoiceTime, 250);
+  // Il riquadro si richiude: resta il pallino nella barra in basso (clic = riapre).
+  recorderOpen = false;
   renderVoicePanel();
-  ed.focus({ preventScroll: true });
-  restore();
+  if (canEditVisual()) restore();
   listVoiceDevices();
   voiceFrame();
 }
@@ -17885,6 +17982,7 @@ function voiceFrame() {
     const now = performance.now();
     if (now - voice.sampledAt >= 60) {
       voice.levels.push(Math.min(1, voice.peak * 4.2));
+      setRecChipLevel(voice.levels.at(-1));
       voice.peak = 0;
       voice.sampledAt = now;
     }
@@ -17979,6 +18077,7 @@ function stopVoiceRecording() {
     const pad2 = n => String(n).padStart(2, '0');
     Object.assign(voice, { state: 'review', blob, duration: duration / 1000, elapsed: () => duration,
       name: 'Memo vocale ' + pad2(now.getDate()) + '-' + pad2(now.getMonth() + 1) + '-' + now.getFullYear() + ' ' + pad2(now.getHours()) + '.' + pad2(now.getMinutes()) });
+    recorderOpen = true;
     renderVoicePanel();
     const input = voicePanel.querySelector('.vr-name input');
     input.value = voice.name;
@@ -18041,10 +18140,23 @@ function closeVoiceRecorder() {
   renderVoicePanel();
 }
 
+async function saveVoiceMemo() {
+  if (voice.state !== 'review' || voice.inserting) return;
+  const input = voicePanel.querySelector('.vr-name input');
+  const name = attachmentName(input.value.trim() || voice.name).replace(/\.(m4a|weba|ogg|webm)$/i, '');
+  voice.inserting = true;
+  try {
+    const type = (voice.blob.type || '').split(';')[0] || 'audio/mp4';
+    if (await saveRecordingFile(new File([voice.blob], name + '.' + voice.format.ext, { type, lastModified: Date.now() }))) closeVoiceRecorder();
+  } finally {
+    voice.inserting = false;
+  }
+}
+
 async function insertVoiceMemo() {
   if (voice.state !== 'review' || voice.inserting) return;
-  if (!canEditVisual() || !current) {
-    toast('Per inserire il memo vocale apri un documento in Modifica.');
+  if (!recorderCanInsert()) {
+    toast('Per inserire il memo apri un documento in Modifica, oppure salvalo in Registrazioni.');
     return;
   }
   const input = voicePanel.querySelector('.vr-name input');
@@ -18069,7 +18181,7 @@ $('voiceMemo').addEventListener('click', () => openVoiceRecorder());
 window.addEventListener('keydown', event => {
   if (!(event.ctrlKey || event.metaKey) || !event.shiftKey || event.altKey || event.code !== 'KeyM') return;
   if (document.querySelector('dialog[open]')) return;
-  if (voice.state === 'idle' && !canEditVisual()) return;
+  if (voice.state === 'idle' && !root) return;
   event.preventDefault();
   event.stopPropagation();
   openVoiceRecorder();
@@ -18082,6 +18194,891 @@ window.addEventListener('beforeunload', event => {
 // Uscendo da Modifica la registrazione continua (si può inserire tornando in Modifica);
 // chiudendo la cartella si butta via.
 window.addEventListener('resize', () => { if (voice.state !== 'idle') drawVoiceWave(); });
+// Senza registrazione in corso il riquadro torna chiuso la prossima volta (si riapre da openVoiceRecorder).
+
+// ── Registrazione dello schermo ─────────────────────────────────────────────
+// Registrare una procedura su un altro programma (iFix, SQL Server, Excel…) o su una scheda,
+// con il commento a voce, e metterla nel documento come video incorporato (con gli appunti a
+// tempo). Solo API del browser: getDisplayMedia per lo schermo, getUserMedia per il microfono,
+// Web Audio per unire voce e audio del computer, MediaRecorder per il file. Formato MP4
+// (H.264 + AAC) dove il browser sa registrarlo (Chrome ed Edge recenti): si guarda ovunque e ha
+// la durata; altrimenti WebM. L'audio del computer dipende da browser e sistema: Chrome ed Edge
+// su Windows lo danno condividendo lo schermo intero o una scheda, sul Mac di solito solo per le
+// schede. Stesso riquadro (e stessi stili) dei memo vocali; uno solo dei due alla volta.
+// Fasi: setup (opzioni + prova del microfono) → choosing (finestra di scelta del browser) →
+// recording / paused → stopping → review (anteprima, nome, Inserisci).
+const screenQualities = {
+  light: { label: 'Leggera', width: 1280, height: 720, bits: 1_200_000, hint: '720p, file piccoli' },
+  normal: { label: 'Normale', width: 1920, height: 1080, bits: 2_500_000, hint: '1080p' },
+  high: { label: 'Alta', width: 2560, height: 1440, bits: 5_000_000, hint: 'fino a 1440p, file grandi' },
+};
+const screenSurfaceNames = { monitor: 'Schermo intero', window: 'Finestra', browser: 'Scheda del browser' };
+const screenIcons = {
+  ...voiceIcons,
+  screen: '<rect x="1.8" y="2.8" width="12.4" height="8.4" rx="1.4"/><path d="M5.5 13.6h5M8 11.2v2.4"/>',
+  mic: '<rect x="6" y="1.5" width="4" height="8" rx="2"/><path d="M3.8 7.5a4.2 4.2 0 0 0 8.4 0M8 11.7v2.6"/>',
+  micOff: '<rect x="6" y="1.5" width="4" height="8" rx="2"/><path d="M3.8 7.5a4.2 4.2 0 0 0 8.4 0M8 11.7v2.6M2.5 2.5l11 11"/>',
+};
+const screenSvg = name => '<svg viewBox="0 0 16 16" aria-hidden="true">' + screenIcons[name] + '</svg>';
+var screenRec = { state: 'idle' };
+let screenPanel = null;
+const screenPrefsKey = 'itaca-screen-record';
+
+function screenPrefs() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(screenPrefsKey)) || {}; } catch {}
+  return {
+    mic: saved.mic !== false,
+    system: saved.system === true,
+    quality: screenQualities[saved.quality] ? saved.quality : 'normal',
+    device: typeof saved.device === 'string' ? saved.device : (localStorage.getItem('itaca-voice-device') || ''),
+  };
+}
+function storeScreenPrefs(prefs) {
+  try { localStorage.setItem(screenPrefsKey, JSON.stringify(prefs)); } catch {}
+}
+function screenCanRecord() {
+  return Boolean(navigator.mediaDevices?.getDisplayMedia) && typeof MediaRecorder === 'function';
+}
+// Formati in ordine di preferenza; con la qualità alta serve un livello H.264 più alto.
+function screenFormat(withAudio, quality) {
+  const mp4 = quality === 'high' ? ['avc1.640033', 'avc1.640028'] : ['avc1.640028', 'avc1.42E01F'];
+  const options = [
+    ...mp4.map(codec => ['video/mp4;codecs=' + codec + (withAudio ? ',mp4a.40.2' : ''), 'mp4']),
+    ['video/mp4', 'mp4'],
+    ['video/webm;codecs=vp9' + (withAudio ? ',opus' : ''), 'webm'],
+    ['video/webm;codecs=vp8' + (withAudio ? ',opus' : ''), 'webm'],
+    ['video/webm', 'webm'],
+  ];
+  return options.filter(([type]) => MediaRecorder.isTypeSupported?.(type)).map(([type, ext]) => ({ type, ext }));
+}
+
+function ensureScreenPanel() {
+  if (screenPanel) return screenPanel;
+  screenPanel = document.createElement('section');
+  screenPanel.className = 'voice-recorder screen-recorder';
+  screenPanel.id = 'screenRecorder';
+  screenPanel.setAttribute('role', 'dialog');
+  screenPanel.setAttribute('aria-label', 'Registrazione dello schermo');
+  screenPanel.hidden = true;
+  screenPanel.innerHTML =
+    '<div class="vr-top"><span class="vr-dot" aria-hidden="true"></span><span class="vr-status" aria-live="polite"></span>' +
+      '<span class="sr-size"></span><span class="vr-time">0:00</span>' +
+      '<button type="button" class="vr-close" title="Chiudi">' + screenSvg('close') + '</button></div>' +
+    '<div class="sr-setup">' +
+      '<div class="sr-opt"><label class="sr-switch"><input type="checkbox" class="switch sr-mic"><span><b>Commento a voce</b><small>Dal microfono, mentre registri</small></span></label>' +
+        '<select class="vr-device sr-device" aria-label="Microfono" hidden></select></div>' +
+      '<div class="sr-meter" hidden><span class="sr-meter-bar"></span><small class="sr-meter-label">Parla per provare il microfono</small></div>' +
+      '<div class="sr-opt"><label class="sr-switch"><input type="checkbox" class="switch sr-system"><span><b>Audio del computer</b><small class="sr-system-hint"></small></span></label></div>' +
+      '<div class="sr-opt sr-quality-row"><span class="sr-label"><b>Qualità</b><small class="sr-quality-hint"></small></span>' +
+        '<div class="sr-quality" role="radiogroup" aria-label="Qualità">' + Object.entries(screenQualities).map(([value, item]) =>
+          '<button type="button" role="radio" data-quality="' + value + '" aria-checked="false">' + item.label + '</button>').join('') + '</div></div>' +
+    '</div>' +
+    '<canvas class="vr-wave sr-wave" aria-hidden="true"></canvas>' +
+    '<video class="sr-preview" controls playsinline hidden></video>' +
+    '<div class="vr-review sr-review" hidden><label class="vr-name"><input type="text" spellcheck="false" aria-label="Nome della registrazione"><span class="vr-ext"></span></label></div>' +
+    '<div class="vr-actions">' +
+      '<button type="button" class="vr-btn sr-cancel">Annulla</button>' +
+      '<button type="button" class="vr-btn primary sr-start" title="Scegli la finestra, lo schermo o la scheda da registrare (Alt/⌥ + Maiusc + R)">' + screenSvg('screen') + '<span>Scegli cosa registrare…</span></button>' +
+      '<button type="button" class="vr-btn sr-mute" hidden>' + screenSvg('mic') + '<span>Microfono</span></button>' +
+      '<button type="button" class="vr-btn vr-pause">' + screenSvg('pause') + '<span>Pausa</span></button>' +
+      '<button type="button" class="vr-btn vr-stop" title="Termina la registrazione (Alt/⌥ + Maiusc + R)">' + screenSvg('stop') + '<span>Fine</span></button>' +
+      '<button type="button" class="vr-btn vr-discard">' + screenSvg('trash') + '<span>Elimina</span></button>' +
+      '<button type="button" class="vr-btn vr-again">' + screenSvg('again') + '<span>Registra di nuovo</span></button>' +
+      '<button type="button" class="vr-btn vr-save" title="Salva il video nella cartella Registrazioni, senza metterlo in un documento">' + screenSvg('save') + '<span>Salva in Registrazioni</span></button>' +
+      '<button type="button" class="vr-btn primary vr-insert" title="Inserisci nel documento (Invio)">' + screenSvg('insert') + '<span>Inserisci</span></button></div>' +
+    '<p class="vr-hint"></p>';
+  document.body.append(screenPanel);
+  const $s = selector => screenPanel.querySelector(selector);
+  $s('.vr-close').onclick = () => closeScreenRecorder();
+  $s('.sr-cancel').onclick = () => closeScreenRecorder();
+  $s('.sr-start').onclick = () => startScreenRecording();
+  $s('.vr-pause').onclick = () => toggleScreenPause();
+  $s('.vr-stop').onclick = () => stopScreenRecording();
+  $s('.sr-mute').onclick = () => toggleScreenMute();
+  $s('.vr-again').onclick = () => confirmScreen($s('.vr-again'), 'Sostituire la registrazione?', () => reopenScreenSetup());
+  $s('.vr-discard').onclick = () => confirmScreen($s('.vr-discard'), 'Eliminare la registrazione?', () => closeScreenRecorder());
+  $s('.vr-insert').onclick = () => insertScreenRecording();
+  $s('.vr-save').onclick = () => saveScreenRecording();
+  $s('.sr-mic').onchange = event => {
+    screenRec.prefs.mic = event.target.checked;
+    storeScreenPrefs(screenRec.prefs);
+    if (event.target.checked) openScreenMic();
+    else releaseScreenMic();
+    renderScreenPanel();
+  };
+  $s('.sr-system').onchange = event => {
+    screenRec.prefs.system = event.target.checked;
+    storeScreenPrefs(screenRec.prefs);
+  };
+  $s('.sr-device').onchange = event => {
+    screenRec.prefs.device = event.target.value;
+    storeScreenPrefs(screenRec.prefs);
+    openScreenMic();
+  };
+  $s('.sr-quality').addEventListener('click', event => {
+    const button = event.target.closest('[data-quality]');
+    if (!button || screenRec.state !== 'setup') return;
+    screenRec.prefs.quality = button.dataset.quality;
+    storeScreenPrefs(screenRec.prefs);
+    renderScreenPanel();
+  });
+  $s('.sr-quality').addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    const keys = Object.keys(screenQualities);
+    const index = (keys.indexOf(screenRec.prefs.quality) + (event.key === 'ArrowRight' ? 1 : keys.length - 1)) % keys.length;
+    screenRec.prefs.quality = keys[index];
+    storeScreenPrefs(screenRec.prefs);
+    renderScreenPanel();
+    $s('.sr-quality [aria-checked="true"]')?.focus();
+  });
+  $s('.vr-name input').addEventListener('keydown', event => {
+    if (event.key === 'Enter') { event.preventDefault(); insertScreenRecording(); }
+  });
+  screenPanel.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (screenRec.state === 'setup') closeScreenRecorder();
+    else if (screenRec.state !== 'choosing' && screenRec.state !== 'stopping') collapseRecorder();
+  });
+  return screenPanel;
+}
+
+// Due clic per le azioni che buttano via la registrazione (come per i memo vocali).
+function confirmScreen(button, label, action) {
+  if (button.classList.contains('confirming')) {
+    button.classList.remove('confirming');
+    return action();
+  }
+  const text = button.querySelector('span');
+  const before = text.textContent;
+  button.classList.add('confirming');
+  text.textContent = label;
+  setTimeout(() => {
+    button.classList.remove('confirming');
+    text.textContent = before;
+  }, 3000);
+}
+
+function screenSystemHint() {
+  const mac = /Mac/i.test(navigator.platform);
+  return mac ? 'Sul Mac il browser lo dà di solito solo per le schede' : 'Con lo schermo intero o una scheda: spunta «Condividi l’audio» nella scelta';
+}
+
+function renderScreenPanel() {
+  const panel = ensureScreenPanel();
+  const { state } = screenRec;
+  panel.hidden = state === 'idle' || !recorderOpen;
+  panel.dataset.state = state === 'setup' || state === 'choosing' ? 'starting' : state;
+  panel.dataset.phase = state;
+  const $s = selector => panel.querySelector(selector);
+  const setup = state === 'setup' || state === 'choosing';
+  const recording = state === 'recording' || state === 'paused';
+  const prefs = screenRec.prefs || screenPrefs();
+  const surface = screenSurfaceNames[screenRec.surface] || 'Schermo';
+  $s('.vr-status').textContent = state === 'setup' ? 'Registra lo schermo' : state === 'choosing' ? 'Scegli cosa registrare…'
+    : state === 'recording' ? 'Registrazione · ' + surface : state === 'paused' ? 'In pausa · ' + surface
+    : state === 'stopping' ? 'Preparazione del video…' : 'Registrazione dello schermo';
+  $s('.sr-setup').hidden = !setup;
+  $s('.sr-mic').checked = prefs.mic;
+  $s('.sr-system').checked = prefs.system;
+  $s('.sr-system-hint').textContent = screenSystemHint();
+  $s('.sr-device').hidden = !setup || !prefs.mic || !(screenRec.devices?.length > 1);
+  $s('.sr-meter').hidden = !setup || !prefs.mic;
+  for (const button of panel.querySelectorAll('[data-quality]')) {
+    const on = button.dataset.quality === prefs.quality;
+    button.setAttribute('aria-checked', String(on));
+    button.tabIndex = on ? 0 : -1;
+  }
+  $s('.sr-quality-hint').textContent = screenQualities[prefs.quality].hint;
+  for (const control of panel.querySelectorAll('.sr-setup input, .sr-setup select, .sr-setup button')) control.disabled = state === 'choosing';
+  $s('.sr-wave').hidden = !recording;
+  $s('.sr-preview').hidden = state !== 'review';
+  $s('.sr-review').hidden = state !== 'review';
+  $s('.sr-cancel').hidden = !setup;
+  $s('.sr-start').hidden = !setup;
+  $s('.sr-start').disabled = state === 'choosing';
+  $s('.sr-mute').hidden = !recording || !screenRec.micGain;
+  const muted = Boolean(screenRec.muted);
+  $s('.sr-mute').innerHTML = screenSvg(muted ? 'micOff' : 'mic') + '<span>' + (muted ? 'Microfono spento' : 'Microfono') + '</span>';
+  $s('.sr-mute').setAttribute('aria-pressed', String(muted));
+  $s('.sr-mute').title = muted ? 'Riaccendi il microfono' : 'Spegni il microfono (la registrazione continua)';
+  $s('.vr-pause').hidden = !recording;
+  $s('.vr-pause').innerHTML = screenSvg(state === 'paused' ? 'play' : 'pause') + '<span>' + (state === 'paused' ? 'Riprendi' : 'Pausa') + '</span>';
+  $s('.vr-stop').hidden = !recording && state !== 'stopping';
+  $s('.vr-stop').disabled = state === 'stopping';
+  for (const name of ['.vr-discard', '.vr-again', '.vr-insert', '.vr-save']) $s(name).hidden = state !== 'review';
+  syncRecorderInsert($s('.vr-insert'), $s('.vr-save'));
+  $s('.vr-ext').textContent = '.' + (screenRec.format?.ext || 'mp4');
+  $s('.vr-close').hidden = state === 'review' || state === 'stopping';
+  $s('.vr-close').title = recording ? 'Annulla la registrazione' : 'Chiudi';
+  const keys = (macKeys ? '<kbd>⌥</kbd> <kbd>⇧</kbd>' : '<kbd>Alt</kbd> <kbd>Maiusc</kbd>') + ' <kbd>R</kbd>';
+  $s('.vr-hint').innerHTML = state === 'setup' ? 'Poi scegli la finestra (iFix, Excel, SQL Server…), lo schermo intero o una scheda: il browser porta subito lì.'
+    : state === 'choosing' ? 'Scegli nella finestra del browser che cosa registrare.'
+    : recording ? 'Il pallino rosso nella barra in basso riapre questo riquadro. Per finire: Fine (o ' + keys + '), oppure «Interrompi condivisione» del browser.'
+    : state === 'review' ? recorderReviewHint(true)
+    : '';
+  updateScreenTime();
+  syncRecChip();
+  if (!panel.hidden) placeRecorder(panel);
+  const button = $('screenRecord');
+  button.setAttribute('aria-pressed', String(recording || state === 'stopping'));
+  button.title = recording ? 'Termina la registrazione dello schermo (Alt/⌥ + Maiusc + R)' : 'Registra lo schermo, con il commento a voce (Alt/⌥ + Maiusc + R)';
+}
+
+function updateScreenTime() {
+  if (!screenPanel) return;
+  const shown = screenRec.state === 'recording' || screenRec.state === 'paused' || screenRec.state === 'stopping' || screenRec.state === 'review';
+  screenPanel.querySelector('.vr-time').hidden = !shown;
+  screenPanel.querySelector('.vr-time').textContent = formatMediaTime((screenRec.elapsed?.() || 0) / 1000);
+  const size = screenRec.state === 'review' ? screenRec.blob?.size : screenRec.bytes;
+  screenPanel.querySelector('.sr-size').textContent = shown && size ? formatBytes(size) : '';
+  syncRecChip();
+}
+
+function openScreenRecorder() {
+  if (screenRec.state === 'recording' || screenRec.state === 'paused') return stopScreenRecording();
+  if (screenRec.state === 'setup') return startScreenRecording();
+  if (screenRec.state !== 'idle') return openRecorderPanel();
+  if (voice.state !== 'idle') {
+    toast('Prima termina il memo vocale.');
+    return;
+  }
+  if (!root) {
+    toast(importedFolderName ? 'Per aggiungere una registrazione, apri la cartella con Scegli cartella e autorizza la scrittura.' : 'Apri prima la cartella di lavoro per registrare lo schermo.');
+    return;
+  }
+  if (!screenCanRecord()) {
+    toast('Questo browser non permette di registrare lo schermo: usa Chrome o Edge su computer.');
+    return;
+  }
+  if (canEditVisual()) remember();
+  screenRec = { state: 'setup', prefs: screenPrefs(), devices: screenRec.devices, levels: [] };
+  recorderOpen = true;
+  renderScreenPanel();
+  if (screenRec.prefs.mic) openScreenMic();
+  screenPanel.querySelector('.sr-start').focus({ preventScroll: true });
+}
+
+// Microfono aperto già nella preparazione: si vede che funziona (barra del livello) e la
+// finestra del permesso, se serve, compare qui e non dopo, quando si è già nell'altro programma.
+async function openScreenMic() {
+  releaseScreenMic();
+  const ticket = screenRec.micTicket = (screenRec.micTicket || 0) + 1;
+  const constraints = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+  const device = screenRec.prefs.device;
+  let stream;
+  try {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: device ? { ...constraints, deviceId: { exact: device } } : constraints });
+    } catch (error) {
+      if (!device || error.name !== 'OverconstrainedError' && error.name !== 'NotFoundError') throw error;
+      screenRec.prefs.device = '';
+      stream = await navigator.mediaDevices.getUserMedia({ audio: constraints });
+    }
+  } catch (error) {
+    if (ticket !== screenRec.micTicket || screenRec.state !== 'setup') return;
+    screenRec.prefs.mic = false;
+    renderScreenPanel();
+    toast(error.name === 'NotAllowedError' ? 'Il microfono non è consentito: abilitalo dall’icona nella barra degli indirizzi, poi riaccendi «Commento a voce».'
+      : error.name === 'NotFoundError' ? 'Nessun microfono trovato: la registrazione sarà senza voce.'
+      : error.name === 'NotReadableError' ? 'Il microfono è occupato da un altro programma.'
+      : 'Impossibile usare il microfono: ' + error.message);
+    return;
+  }
+  if (ticket !== screenRec.micTicket || screenRec.state !== 'setup' || !screenRec.prefs.mic) {
+    stream.getTracks().forEach(track => track.stop());
+    return;
+  }
+  screenRec.mic = stream;
+  try {
+    const context = screenRec.meterContext = new AudioContext();
+    const analyser = context.createAnalyser();
+    analyser.fftSize = 1024;
+    context.createMediaStreamSource(stream).connect(analyser);
+    screenRec.meter = { analyser, samples: new Float32Array(analyser.fftSize) };
+  } catch {}
+  listScreenDevices();
+  screenFrame();
+}
+
+function releaseScreenMic() {
+  screenRec.mic?.getTracks().forEach(track => track.stop());
+  screenRec.meterContext?.close().catch(() => {});
+  delete screenRec.mic;
+  delete screenRec.meterContext;
+  delete screenRec.meter;
+}
+
+async function listScreenDevices() {
+  try {
+    const devices = (await navigator.mediaDevices.enumerateDevices()).filter(device => device.kind === 'audioinput' && device.deviceId !== 'communications');
+    screenRec.devices = devices;
+    const select = ensureScreenPanel().querySelector('.sr-device');
+    const used = screenRec.mic?.getAudioTracks()[0]?.getSettings?.().deviceId || screenRec.prefs.device;
+    select.replaceChildren(...devices.map((device, index) => {
+      const label = (device.label || 'Microfono ' + (index + 1)).replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, '');
+      return new Option(device.deviceId === 'default' ? 'Predefinito' : label, device.deviceId, false, device.deviceId === used);
+    }));
+    renderScreenPanel();
+  } catch {}
+}
+
+// Livello del microfono: barra nella preparazione, forma d'onda mentre registra.
+function screenLevel(meter) {
+  if (!meter) return 0;
+  meter.analyser.getFloatTimeDomainData(meter.samples);
+  let sum = 0;
+  for (const value of meter.samples) sum += value * value;
+  return Math.min(1, Math.sqrt(sum / meter.samples.length) * 4.2);
+}
+function screenFrame() {
+  cancelAnimationFrame(screenRec.frame);
+  clearTimeout(screenRec.frameTimer);
+  const { state } = screenRec;
+  if (state === 'setup' && screenRec.meter) {
+    const level = screenLevel(screenRec.meter);
+    screenRec.peak = Math.max(level, (screenRec.peak || 0) * .92);
+    const bar = screenPanel.querySelector('.sr-meter-bar');
+    bar.style.setProperty('--level', screenRec.peak.toFixed(3));
+    if (screenRec.peak > .12) screenPanel.querySelector('.sr-meter-label').textContent = 'Il microfono funziona';
+  } else if (state === 'recording' || state === 'paused') {
+    const now = performance.now();
+    if (now - (screenRec.sampledAt || 0) >= 60) {
+      const level = state === 'recording' && !screenRec.muted ? screenLevel(screenRec.meter) : 0;
+      screenRec.levels.push(level);
+      setRecChipLevel(level);
+      if (screenRec.levels.length > 400) screenRec.levels.splice(0, 100);
+      screenRec.sampledAt = now;
+    }
+    drawScreenWave();
+  } else return;
+  // Con Itaca in secondo piano requestAnimationFrame si ferma: il timer tiene vivi i livelli.
+  if (document.hidden) screenRec.frameTimer = setTimeout(screenFrame, 250);
+  else screenRec.frame = requestAnimationFrame(screenFrame);
+}
+function drawScreenWave() {
+  if (!screenPanel || screenPanel.hidden || document.hidden) return;
+  const canvas = screenPanel.querySelector('.sr-wave');
+  const ratio = devicePixelRatio || 1;
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  if (!width) return;
+  if (canvas.width !== Math.round(width * ratio)) canvas.width = Math.round(width * ratio);
+  if (canvas.height !== Math.round(height * ratio)) canvas.height = Math.round(height * ratio);
+  const draw = canvas.getContext('2d');
+  draw.setTransform(ratio, 0, 0, ratio, 0, 0);
+  draw.clearRect(0, 0, width, height);
+  const style = getComputedStyle(screenPanel);
+  const muted = style.getPropertyValue('--muted').trim() || '#888';
+  const danger = style.getPropertyValue('--danger').trim() || '#b0283f';
+  const step = 5, bar = 3, pad = 8;
+  const count = Math.max(1, Math.floor((width - pad * 2) / step));
+  const bars = screenRec.levels.slice(-count);
+  const offset = count - bars.length;
+  const quiet = screenRec.state === 'paused' || !screenRec.meter || screenRec.muted;
+  for (let i = 0; i < bars.length; i++) {
+    const h = Math.max(3, Math.max(.06, bars[i] || 0) * (height - 12));
+    draw.fillStyle = quiet ? muted : danger;
+    draw.globalAlpha = quiet ? .45 : .55 + .45 * (i / bars.length);
+    draw.beginPath();
+    draw.roundRect(pad + (offset + i) * step, (height - h) / 2, bar, h, 1.5);
+    draw.fill();
+  }
+  draw.globalAlpha = 1;
+}
+
+// La finestra di scelta del browser va aperta subito, nel gesto (clic o tasto).
+async function startScreenRecording() {
+  if (screenRec.state !== 'setup') return;
+  const prefs = screenRec.prefs;
+  const quality = screenQualities[prefs.quality];
+  // L'AudioContext nasce nel gesto: dopo, con Itaca in secondo piano, potrebbe restare sospeso.
+  let context = null;
+  if (prefs.mic || prefs.system) {
+    try { context = new AudioContext(); } catch {}
+  }
+  const controller = typeof CaptureController === 'function' ? new CaptureController() : null;
+  screenRec.state = 'choosing';
+  // Mentre il browser chiede che cosa registrare il riquadro si toglie di mezzo (resta il pallino).
+  recorderOpen = false;
+  renderScreenPanel();
+  let display;
+  try {
+    display = await navigator.mediaDevices.getDisplayMedia({
+      video: { width: { max: quality.width }, height: { max: quality.height }, frameRate: { ideal: 30, max: 30 }, cursor: 'always' },
+      audio: prefs.system ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false, suppressLocalAudioPlayback: false } : false,
+      ...(controller ? { controller } : {}),
+      selfBrowserSurface: 'exclude', surfaceSwitching: 'include', systemAudio: prefs.system ? 'include' : 'exclude', monitorTypeSurfaces: 'include',
+    });
+  } catch (error) {
+    context?.close().catch(() => {});
+    if (screenRec.state !== 'choosing') return;
+    screenRec.state = 'setup';
+    recorderOpen = true;
+    renderScreenPanel();
+    if (error.name !== 'NotAllowedError' && error.name !== 'AbortError') toast('Impossibile registrare lo schermo: ' + error.message);
+    else if (/system|permission denied by system/i.test(error.message)) toast('Il sistema non permette al browser di registrare lo schermo: sul Mac abilitalo in Impostazioni di Sistema › Privacy e sicurezza › Registrazione schermo, poi riavvia il browser.');
+    return;
+  }
+  const video = display.getVideoTracks()[0];
+  const surface = video?.getSettings?.().displaySurface || '';
+  // Finestra o scheda scelta: il browser ci porta subito (va chiesto appena arriva lo stream).
+  if (controller?.setFocusBehavior && surface !== 'monitor') {
+    try { controller.setFocusBehavior('focus-captured-surface'); } catch {}
+  }
+  if (screenRec.state !== 'choosing' || !video) {
+    display.getTracks().forEach(track => track.stop());
+    context?.close().catch(() => {});
+    return;
+  }
+  // Voce e audio del computer in una sola traccia (MediaRecorder ne registra una).
+  const tracks = [video];
+  const systemAudio = display.getAudioTracks()[0] || null;
+  let micGain = null, meter = null;
+  const mic = prefs.mic ? screenRec.mic : null;
+  if (context && (mic || systemAudio)) {
+    try {
+      const destination = context.createMediaStreamDestination();
+      if (mic) {
+        const source = context.createMediaStreamSource(mic);
+        micGain = context.createGain();
+        source.connect(micGain).connect(destination);
+        const analyser = context.createAnalyser();
+        analyser.fftSize = 1024;
+        source.connect(analyser);
+        meter = { analyser, samples: new Float32Array(analyser.fftSize) };
+      }
+      if (systemAudio) context.createMediaStreamSource(new MediaStream([systemAudio])).connect(destination);
+      if (context.state === 'suspended') context.resume().catch(() => {});
+      tracks.push(destination.stream.getAudioTracks()[0]);
+    } catch {}
+  } else context?.close().catch(() => {});
+  const hasAudio = tracks.length > 1;
+  const formats = screenFormat(hasAudio, prefs.quality);
+  const stream = new MediaStream(tracks);
+  // La barra del livello della preparazione non serve più (il microfono resta aperto per la registrazione).
+  screenRec.meterContext?.close().catch(() => {});
+  delete screenRec.meterContext;
+  let total = 0, since = performance.now();
+  Object.assign(screenRec, {
+    state: 'recording', display, stream, context, micGain, meter, surface, chunks: [], bytes: 0, levels: [], muted: false,
+    elapsed: () => total + (screenRec.state === 'recording' ? performance.now() - since : 0),
+    pause: () => { total += performance.now() - since; },
+    resume: () => { since = performance.now(); },
+  });
+  if (!startScreenRecorder(formats, quality, hasAudio)) {
+    releaseScreen(true);
+    renderScreenPanel();
+    return;
+  }
+  // «Interrompi condivisione» del browser (o la finestra chiusa) = Fine.
+  video.addEventListener('ended', () => { if (screenRec.display === display) stopScreenRecording(); });
+  screenRec.ticker = setInterval(updateScreenTime, 500);
+  pauseOtherMedia(null);
+  // Il riquadro si richiude subito: registrando la scheda di Itaca non deve finire nel video.
+  // Resta il pallino rosso nella barra in basso (clic = Pausa, Microfono, Fine).
+  recorderOpen = false;
+  renderScreenPanel();
+  screenFrame();
+  if (prefs.system && !systemAudio) toast('L’audio del computer non è disponibile per ' + (surface === 'window' ? 'una finestra' : 'questa scelta') + (mic ? ': si registra solo la voce.' : ': la registrazione sarà senza audio.'), 'warning');
+}
+
+// Il primo formato che parte davvero; se il codificatore MP4 rifiuta (risoluzione troppo alta
+// per il livello H.264) si riprova con il successivo, di solito WebM.
+function startScreenRecorder(formats, quality, hasAudio) {
+  const format = formats.shift() || { type: '', ext: 'webm' };
+  let recorder;
+  try {
+    recorder = new MediaRecorder(screenRec.stream, { ...(format.type ? { mimeType: format.type } : {}), videoBitsPerSecond: quality.bits, ...(hasAudio ? { audioBitsPerSecond: 128000 } : {}) });
+  } catch (error) {
+    if (formats.length) return startScreenRecorder(formats, quality, hasAudio);
+    toast('Impossibile registrare: ' + error.message, 'error');
+    return false;
+  }
+  screenRec.recorder = recorder;
+  screenRec.format = format;
+  recorder.ondataavailable = event => {
+    if (!event.data?.size || screenRec.recorder !== recorder) return;
+    screenRec.chunks.push(event.data);
+    screenRec.bytes += event.data.size;
+  };
+  recorder.onerror = event => {
+    if (screenRec.recorder !== recorder) return;
+    if (!screenRec.bytes && formats.length) {
+      recorder.ondataavailable = null;
+      startScreenRecorder(formats, quality, hasAudio);
+      return;
+    }
+    toast('Registrazione interrotta: ' + (event.error?.message || 'errore del browser'), 'error');
+    stopScreenRecording();
+  };
+  try {
+    recorder.start(1000);
+  } catch (error) {
+    if (formats.length) return startScreenRecorder(formats, quality, hasAudio);
+    toast('Impossibile registrare: ' + error.message, 'error');
+    return false;
+  }
+  return true;
+}
+
+function toggleScreenPause() {
+  const { recorder } = screenRec;
+  if (!recorder) return;
+  if (screenRec.state === 'recording') {
+    recorder.pause();
+    screenRec.pause();
+    screenRec.state = 'paused';
+  } else if (screenRec.state === 'paused') {
+    recorder.resume();
+    screenRec.resume();
+    screenRec.state = 'recording';
+  }
+  renderScreenPanel();
+}
+
+function toggleScreenMute() {
+  if (!screenRec.micGain) return;
+  screenRec.muted = !screenRec.muted;
+  screenRec.micGain.gain.value = screenRec.muted ? 0 : 1;
+  renderScreenPanel();
+}
+
+function stopScreenRecording() {
+  const { recorder } = screenRec;
+  if (!recorder || (screenRec.state !== 'recording' && screenRec.state !== 'paused')) return;
+  const duration = screenRec.elapsed();
+  if (screenRec.state === 'recording') screenRec.pause();
+  screenRec.state = 'stopping';
+  renderScreenPanel();
+  recorder.onstop = () => {
+    const type = (recorder.mimeType || screenRec.format.type || 'video/webm').split(';')[0];
+    const blob = new Blob(screenRec.chunks, { type });
+    releaseScreen(false, true);
+    if (duration < 1000 || !blob.size) {
+      screenRec = { state: 'idle', devices: screenRec.devices };
+      renderScreenPanel();
+      toast('Registrazione troppo breve: niente video.');
+      return;
+    }
+    const now = new Date();
+    const pad2 = n => String(n).padStart(2, '0');
+    const what = screenRec.surface === 'window' ? 'finestra' : screenRec.surface === 'browser' ? 'scheda' : 'schermo';
+    Object.assign(screenRec, { state: 'review', blob, duration: duration / 1000, elapsed: () => duration,
+      name: 'Registrazione ' + what + ' ' + pad2(now.getDate()) + '-' + pad2(now.getMonth() + 1) + '-' + now.getFullYear() + ' ' + pad2(now.getHours()) + '.' + pad2(now.getMinutes()) });
+    screenRec.url = URL.createObjectURL(blob);
+    const preview = screenPanel.querySelector('.sr-preview');
+    preview.src = screenRec.url;
+    recorderOpen = true;
+    renderScreenPanel();
+    screenPanel.querySelector('.vr-name input').value = screenRec.name;
+    // Itaca era dietro: torna davanti la scheda (il browser lo permette solo se l'utente ci torna).
+    screenPanel.querySelector('.vr-insert').focus({ preventScroll: true });
+    if (document.hidden) toast('Registrazione terminata: torna in Itaca per inserirla nel documento.', 'success');
+  };
+  try { recorder.stop(); } catch { recorder.onstop(); }
+}
+
+// Ferma schermo, microfono e audio. keepBlob: dopo «Fine» la registrazione resta.
+function releaseScreen(dropAll = true, keepBlob = false) {
+  cancelAnimationFrame(screenRec.frame);
+  clearTimeout(screenRec.frameTimer);
+  clearInterval(screenRec.ticker);
+  if (screenRec.recorder && screenRec.recorder.state !== 'inactive' && !keepBlob) {
+    screenRec.recorder.onstop = null;
+    try { screenRec.recorder.stop(); } catch {}
+  }
+  screenRec.display?.getTracks().forEach(track => track.stop());
+  screenRec.stream?.getTracks().forEach(track => track.stop());
+  releaseScreenMic();
+  screenRec.context?.close().catch(() => {});
+  for (const key of ['display', 'stream', 'context', 'micGain', 'meter', 'recorder', 'ticker', 'frame', 'frameTimer']) delete screenRec[key];
+  if (!keepBlob) {
+    const preview = screenPanel?.querySelector('.sr-preview');
+    if (preview) {
+      preview.pause();
+      preview.removeAttribute('src');
+      preview.load();
+    }
+    if (screenRec.url) URL.revokeObjectURL(screenRec.url);
+    delete screenRec.url;
+  }
+  if (dropAll) screenRec = { state: 'idle', devices: screenRec.devices };
+}
+
+function closeScreenRecorder() {
+  releaseScreen(true);
+  renderScreenPanel();
+}
+
+function reopenScreenSetup() {
+  releaseScreen(true);
+  screenRec = { state: 'setup', prefs: screenPrefs(), devices: screenRec.devices, levels: [] };
+  recorderOpen = true;
+  renderScreenPanel();
+  if (screenRec.prefs.mic) openScreenMic();
+  screenPanel.querySelector('.sr-start').focus({ preventScroll: true });
+}
+
+async function saveScreenRecording() {
+  if (screenRec.state !== 'review' || screenRec.inserting) return;
+  const input = screenPanel.querySelector('.vr-name input');
+  const name = attachmentName(input.value.trim() || screenRec.name).replace(/\.(mp4|webm)$/i, '');
+  screenRec.inserting = true;
+  try {
+    if (await saveRecordingFile(new File([screenRec.blob], name + '.' + screenRec.format.ext, { type: screenRec.blob.type || 'video/mp4', lastModified: Date.now() }))) closeScreenRecorder();
+  } finally {
+    screenRec.inserting = false;
+  }
+}
+
+async function insertScreenRecording() {
+  if (screenRec.state !== 'review' || screenRec.inserting) return;
+  if (!recorderCanInsert()) {
+    toast('Per inserire la registrazione apri un documento in Modifica, oppure salvala in Registrazioni.');
+    return;
+  }
+  const input = screenPanel.querySelector('.vr-name input');
+  const name = attachmentName(input.value.trim() || screenRec.name).replace(/\.(mp4|webm)$/i, '');
+  screenRec.inserting = true;
+  try {
+    const file = new File([screenRec.blob], name + '.' + screenRec.format.ext, { type: screenRec.blob.type || 'video/mp4', lastModified: Date.now() });
+    const path = await stageAttachment(file);
+    insertBlockNodes(renderedPdfEmbed(pdfEmbedMarkdown(relative(current, path), name)));
+    loadPdfEmbeds();
+    toast('Registrazione inserita (' + formatBytes(file.size) + '): il file va in _allegati quando salvi. Sotto il video, «Appunto» aggiunge note legate al minuto.', 'success');
+    closeScreenRecorder();
+  } catch (error) {
+    toast('Impossibile inserire la registrazione: ' + error.message, 'error');
+  } finally {
+    screenRec.inserting = false;
+  }
+}
+
+$('screenRecord').addEventListener('click', () => openScreenRecorder());
+window.addEventListener('keydown', event => {
+  if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey || event.code !== 'KeyR' || event.repeat) return;
+  if (document.querySelector('dialog[open]')) return;
+  if (screenRec.state === 'idle' && !root) return;
+  event.preventDefault();
+  event.stopPropagation();
+  openScreenRecorder();
+}, true);
+window.addEventListener('beforeunload', event => {
+  if (screenRec.state === 'idle' || screenRec.state === 'setup') return;
+  event.preventDefault();
+  event.returnValue = true;
+});
+window.addEventListener('resize', () => { if (screenRec.state === 'recording' || screenRec.state === 'paused') drawScreenWave(); });
+document.addEventListener('visibilitychange', () => { if (screenRec.state === 'recording' || screenRec.state === 'paused' || screenRec.state === 'setup') screenFrame(); });
+
+
+// ── Registrazioni: pallino nella barra in basso e riquadro sopra di esso ────
+// Memo vocale e registrazione dello schermo non appartengono a un documento finché non li si
+// inserisce: si possono avviare anche senza documento (pulsante Registra nella barra in basso) e
+// continuano cambiando o chiudendo i documenti. Mentre registrano resta solo il pallino #recChip
+// (tempo, livello della voce): il riquadro si richiude da solo, così registrando la scheda di
+// Itaca non finisce nel video. Clic sul pallino = riquadro (Pausa, Microfono, Fine). Alla fine:
+// «Inserisci» nel documento aperto in Modifica (dove c'è il cursore: si può cliccare nel
+// documento e riaprire dal pallino) oppure «Salva in Registrazioni» (cartella di lavoro).
+var recorderOpen = false;
+function recorderKind() {
+  return voice.state !== 'idle' ? 'voice' : typeof screenRec !== 'undefined' && screenRec.state !== 'idle' ? 'screen' : null;
+}
+function recorderPanel() {
+  const kind = recorderKind();
+  return kind === 'voice' ? voicePanel : kind === 'screen' ? screenPanel : null;
+}
+function renderRecorder() {
+  const kind = recorderKind();
+  if (kind === 'voice') renderVoicePanel();
+  else if (kind === 'screen') renderScreenPanel();
+  else syncRecChip();
+}
+function recorderCanInsert() {
+  return canEditVisual() && Boolean(current) && !(typeof dashOver !== 'undefined' && dashOver);
+}
+function syncRecorderInsert(insert, save) {
+  const can = recorderCanInsert();
+  insert.disabled = !can;
+  insert.title = can ? 'Inserisci in «' + docLabel(current) + '», dove c’è il cursore (Invio)' : 'Apri un documento in Modifica per inserirla qui';
+  insert.classList.toggle('primary', can);
+  save.classList.toggle('primary', !can);
+  save.disabled = !root;
+}
+function recorderReviewHint(video = false) {
+  const notes = video ? ' · sotto il video puoi scrivere gli appunti a tempo' : '';
+  return recorderCanInsert()
+    ? 'Va in «' + escapeHtml(docLabel(current)) + '», dove c’è il cursore: clicca nel documento per scegliere il punto, poi riapri dal pallino in basso' + notes
+    : 'Non è ancora in un documento: aprine uno in Modifica per inserirla, o salvala in Registrazioni (poi la trascini dall’elenco in un documento)';
+}
+function placeRecorder(panel) {
+  const chip = $('recChip');
+  if (!panel || panel.hidden) return;
+  const rect = chip && !chip.hidden ? chip.getBoundingClientRect() : null;
+  const width = panel.offsetWidth;
+  const left = rect && rect.width ? Math.min(Math.max(8, rect.right - width), innerWidth - width - 8) : innerWidth - width - 12;
+  panel.style.left = Math.max(8, left) + 'px';
+  panel.style.right = 'auto';
+  panel.style.bottom = Math.max(8, rect && rect.height ? innerHeight - rect.top + 8 : 52) + 'px';
+}
+function setRecChipLevel(level) {
+  $('recChip')?.style.setProperty('--level', Math.min(1, level || 0).toFixed(2));
+}
+function syncRecChip() {
+  const chip = $('recChip');
+  if (!chip) return;
+  const kind = recorderKind();
+  const wasHidden = chip.hidden;
+  chip.hidden = !kind;
+  if (!kind) {
+    chip.setAttribute('aria-expanded', 'false');
+    return;
+  }
+  const record = kind === 'voice' ? voice : screenRec;
+  const state = record.state;
+  const view = state === 'recording' ? 'live' : state === 'paused' ? 'paused' : state === 'review' ? 'review' : 'ready';
+  if (wasHidden) {
+    chip.classList.remove('arriving');
+    void chip.offsetWidth;
+    chip.classList.add('arriving');
+  }
+  chip.dataset.state = view;
+  chip.querySelector('.icon').className = 'icon ' + (kind === 'voice' ? 'i-mic' : 'i-screen-record');
+  const time = formatMediaTime((record.elapsed?.() || 0) / 1000);
+  chip.querySelector('.rc-time').textContent = view === 'review' ? 'Da salvare' : view !== 'ready' ? time
+    : state === 'starting' ? 'Microfono…' : state === 'choosing' ? 'Scegli…' : state === 'stopping' ? 'Preparo…' : '';
+  const what = kind === 'voice' ? 'Memo vocale' : 'Registrazione dello schermo';
+  chip.title = view === 'live' ? what + ' in corso (' + time + '): clic per Pausa, Microfono e Fine'
+    : view === 'paused' ? what + ' in pausa: clic per riprendere o finire'
+    : view === 'review' ? what + ' da inserire in un documento o salvare: clic per vederla'
+    : what;
+  chip.setAttribute('aria-label', chip.title);
+  if (view !== 'live') setRecChipLevel(0);
+  chip.setAttribute('aria-expanded', String(recorderOpen && Boolean(recorderPanel() && !recorderPanel().hidden)));
+}
+function openRecorderPanel() {
+  if (!recorderKind()) return;
+  recorderOpen = true;
+  renderRecorder();
+  const panel = recorderPanel();
+  panel?.querySelector('.vr-insert:not([hidden]):not(:disabled), .vr-save:not([hidden]), .vr-stop:not([hidden]), .sr-start:not([hidden])')?.focus({ preventScroll: true });
+}
+function collapseRecorder() {
+  recorderOpen = false;
+  renderRecorder();
+  if (canEditVisual()) restore();
+}
+let recChipWasOpen = false;
+$('recChip').addEventListener('pointerdown', () => { recChipWasOpen = recorderOpen; });
+$('recChip').addEventListener('click', () => {
+  if (recChipWasOpen || recorderOpen) {
+    recChipWasOpen = false;
+    collapseRecorder();
+  } else openRecorderPanel();
+});
+// Clic fuori: il riquadro si richiude (la registrazione continua). Nella preparazione dello
+// schermo il microfono è già aperto: lì un clic fuori annulla tutto.
+document.addEventListener('pointerdown', event => {
+  const panel = recorderPanel();
+  if (!recorderOpen || !panel || panel.hidden) return;
+  if (event.target.closest?.('#recChip, #recordButton, #recMenu, .select-menu, #voiceMemo, #screenRecord') || panel.contains(event.target)) return;
+  const kind = recorderKind();
+  const state = kind === 'voice' ? voice.state : screenRec.state;
+  if (state === 'starting' || state === 'choosing' || state === 'stopping') return;
+  if (kind === 'screen' && state === 'setup') closeScreenRecorder();
+  else {
+    recorderOpen = false;
+    renderRecorder();
+  }
+}, true);
+window.addEventListener('resize', () => placeRecorder(recorderPanel()));
+// Il cassetto della barra che si apre o si chiude sposta il pallino: il riquadro lo segue.
+$('statusDrawer')?.addEventListener('transitionend', () => placeRecorder(recorderPanel()));
+$('statusDrawer')?.addEventListener('transitioncancel', () => placeRecorder(recorderPanel()));
+
+// Salva la registrazione nella cartella «Registrazioni» della cartella di lavoro.
+async function saveRecordingFile(file) {
+  if (!root) {
+    toast('Apri la cartella di lavoro per salvare la registrazione.');
+    return false;
+  }
+  try {
+    if (!await allowFolderWrite(root)) return false;
+    const folderName = recordingsFolder;
+    const directory = folderHandles.get(folderName) || await ensureDirectory(root, folderName);
+    folderHandles.set(folderName, directory);
+    const dot = file.name.lastIndexOf('.');
+    const base = file.name.slice(0, dot), extension = file.name.slice(dot);
+    for (let index = 1; ; index++) {
+      const name = index > 1 ? base + ' (' + index + ')' + extension : file.name;
+      const path = folderName + '/' + name;
+      if (files.has(path) || await existingFile(directory, name)) continue;
+      const handle = await writeNewFile(directory, name, file);
+      files.set(path, handle);
+      expandParentFolders(path);
+      renderTree();
+      flashTreePaths([path]);
+      toast('Salvata in «' + path + '» (' + formatBytes(file.size) + '). Per metterla in un documento trascinala dall’elenco.', 'success');
+      return true;
+    }
+  } catch (error) {
+    toast('Impossibile salvare la registrazione: ' + error.message, 'error');
+    return false;
+  }
+}
+
+// Pulsante Registra nella barra in basso: memo vocale o schermo (anche senza documento aperto).
+const recMenu = document.createElement('div');
+recMenu.id = 'recMenu';
+recMenu.className = 'rec-menu';
+recMenu.popover = 'auto';
+recMenu.setAttribute('role', 'menu');
+const recKeys = keys => '<kbd>' + keys.replace(/Mod/g, macKeys ? '⌘' : 'Ctrl').replace(/Alt/g, macKeys ? '⌥' : 'Alt').replace(/Shift/g, macKeys ? '⇧' : 'Maiusc').split(' ').join(macKeys ? ' ' : ' + ') + '</kbd>';
+// (macKeys è dichiarata più avanti nello script: il menu si scrive alla prima apertura)
+const fillRecMenu = () => recMenu.innerHTML =
+  '<button type="button" role="menuitem" data-rec="voice"><i class="icon i-mic" aria-hidden="true"></i><b>Memo vocale</b>' + recKeys('Mod Shift M') + '<small>Solo voce, dal microfono</small></button>' +
+  '<button type="button" role="menuitem" data-rec="screen"><i class="icon i-screen-record" aria-hidden="true"></i><b>Registra lo schermo</b>' + recKeys('Alt Shift R') + '<small>Una finestra, lo schermo intero o una scheda, con la voce</small></button>';
+document.body.append(recMenu);
+// Il cassetto della barra resta aperto finché il menu è aperto (guarda aria-expanded).
+recMenu.addEventListener('toggle', event => {
+  $('recordButton').setAttribute('aria-expanded', String(event.newState === 'open'));
+});
+recMenu.addEventListener('click', event => {
+  const item = event.target.closest('[data-rec]');
+  if (!item) return;
+  recMenu.hidePopover();
+  if (item.dataset.rec === 'voice') openVoiceRecorder();
+  else openScreenRecorder();
+});
+let recMenuWasOpen = false;
+$('recordButton').addEventListener('pointerdown', () => { recMenuWasOpen = recMenu.matches(':popover-open'); });
+$('recordButton').addEventListener('click', () => {
+  if (recorderKind()) return openRecorderPanel();
+  if (recMenuWasOpen) {
+    recMenuWasOpen = false;
+    return;
+  }
+  if (!root) {
+    toast(importedFolderName ? 'Per registrare apri la cartella con Scegli cartella e autorizza la scrittura.' : 'Apri prima la cartella di lavoro per registrare.');
+    return;
+  }
+  if (!recMenu.childElementCount) fillRecMenu();
+  recMenu.showPopover();
+  const rect = $('recordButton').getBoundingClientRect();
+  recMenu.style.left = Math.min(Math.max(8, rect.left + rect.width / 2 - recMenu.offsetWidth / 2), innerWidth - recMenu.offsetWidth - 8) + 'px';
+  recMenu.style.top = 'auto';
+  recMenu.style.bottom = Math.max(8, innerHeight - rect.top + 8) + 'px';
+  recMenu.querySelector('button').focus({ preventScroll: true });
+});
+recMenu.addEventListener('keydown', event => {
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+  event.preventDefault();
+  const items = [...recMenu.querySelectorAll('button')];
+  items[(items.indexOf(document.activeElement) + (event.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus();
+});
 
 // Apre un allegato: i formati che il browser sa mostrare in una nuova scheda,
 // gli altri vengono scaricati con il loro nome.
@@ -20239,6 +21236,7 @@ function syncSettings() {
   settingsForm.pdfDate.value = pdfOptions.date;
   settingsForm.pdfPath.checked = pdfOptions.path;
   settingsForm.pdfPageNumbers.checked = pdfOptions.pageNumbers;
+  settingsForm.pdfSecrets.value = pdfOptions.secrets;
   applyAppearance();
 }
 
@@ -20530,7 +21528,7 @@ $('settingsReset').onclick = async () => {
   preferredPalette = 'laguna';
   preferredTheme = null;
   textScale = 100;
-  pdfOptions = { title: true, date: 'none', path: false, pageNumbers: true, tags: false, secrets: true };
+  pdfOptions = { title: true, date: 'none', path: false, pageNumbers: true, tags: false, secrets: 'auto' };
   applyTheme();
   applyAppearance();
   setCritters(crittersMode(), settings.crittersSize);
@@ -21307,6 +22305,7 @@ settingsForm.addEventListener('change', event => {
       date: settingsForm.pdfDate.value,
       path: settingsForm.pdfPath.checked,
       pageNumbers: settingsForm.pdfPageNumbers.checked,
+      secrets: settingsForm.pdfSecrets.value,
     };
     storeSetting(pdfOptionsKey, JSON.stringify(pdfOptions));
   }
@@ -21800,6 +22799,7 @@ const shortcutGroups = [
     ['Immagine selezionata: elimina', 'Backspace|Delete'],
     ['Immagine selezionata: togli la selezione', 'Esc'],
     ['Memo vocale: avvia / termina la registrazione', 'Mod Shift M'],
+    ['Registrazione dello schermo: prepara, avvia, termina', 'Alt Shift R'],
   ]],
   ['Elenco dei file (con un file o una cartella selezionati)', [
     ['Spostati, apri o chiudi le cartelle', '↑|↓|←|→'],
@@ -21919,7 +22919,8 @@ const glossaryMarkdown = [
     ['File di testo incorporato', 'Come il PDF incorporato, ma con un file di testo (.txt, .log, .csv, .json, .xml, .yaml, codice…): Itaca ne mostra il contenuto con i numeri di riga e i colori della sintassi; i CSV diventano una tabella. Per SVG e HTML si sceglie se vedere l’anteprima (come appare) o il codice. Apri lo mostra in una nuova scheda, Scarica scarica il file. In Modifica: Modifica cambia il contenuto del file (scritto quando salvi il documento, Ctrl/⌘ + Z torna alla versione di prima) e Nel documento porta il testo dentro il documento come blocco di codice (i CSV come tabella), senza più collegamento al file.', '![Configurazione](_allegati/config.yaml)'],
     ['Video incorporato', 'Come il PDF incorporato, ma con un video (.mp4, .mov, .webm, .mkv…): si guarda nel documento con il lettore del browser (schermo intero, velocità). Vale anche per l’indirizzo web di un file video. Le pagine di YouTube e simili restano collegamenti. Alcuni formati (.avi, .wmv) o codifiche il browser non li legge: in quel caso il riquadro lo dice e Scarica apre il file con un altro programma.', '![Presentazione del progetto](_allegati/presentazione.mp4)'],
     ['Appunti a tempo (video e audio)', 'Un elenco subito sotto un video o un audio, con il minuto all’inizio di ogni voce. In Itaca il minuto si clicca e il video va lì; mentre scorre, l’appunto del momento è evidenziato e compare sotto il video, e una linea del tempo mostra dove stanno gli appunti (passa sopra un segno per leggerli, clic per andarci). In Modifica «Appunto» scrive il minuto attuale (e mette in pausa), Invio in fondo a un appunto ne crea uno nuovo con il minuto. Schermo intero (doppio clic sul video): gli appunti a lato o sopra il video, e si scrivono senza uscire (N porta nel campo). In MkDocs resta un elenco.', '![Lezione](_allegati/lezione.mp4)\n\n- 0:00 Introduzione\n- 1:23 **Punto chiave**: la valvola si chiude prima\n- 4:10 Esempio pratico'],
-    ['Memo vocale', 'In Modifica il microfono nella barra (o Ctrl/⌘ + Maiusc + M) registra un memo: forma d’onda dal vivo, pausa, si può continuare a scrivere. Con «Fine» lo si riascolta, gli si dà un nome e «Inserisci» lo mette dove c’è il cursore, come audio incorporato; il file (.m4a dove il browser lo permette) va in _allegati al salvataggio. La prima volta il browser chiede il permesso del microfono.', '![Memo vocale 26-11-2026 14.32](_allegati/Memo%20vocale%2026-11-2026%2014.32.m4a)'],
+    ['Memo vocale', 'Registra nella barra in basso › Memo vocale, il microfono nella barra di Modifica o Ctrl/⌘ + Maiusc + M. Mentre registra resta solo il pallino rosso nella barra in basso, con il tempo (clic = Pausa e Fine); continua anche cambiando o chiudendo i documenti. Alla fine si inserisce nel documento aperto in Modifica oppure «Salva in Registrazioni». Il registratore: forma d’onda dal vivo, pausa, si può continuare a scrivere. Con «Fine» lo si riascolta, gli si dà un nome e «Inserisci» lo mette dove c’è il cursore, come audio incorporato; il file (.m4a dove il browser lo permette) va in _allegati al salvataggio. La prima volta il browser chiede il permesso del microfono.', '![Memo vocale 26-11-2026 14.32](_allegati/Memo%20vocale%2026-11-2026%2014.32.m4a)'],
+    ['Registrazione dello schermo', 'Registra nella barra in basso › Registra lo schermo, il pulsante con lo schermo nella barra di Modifica o Alt/⌥ + Maiusc + R: registra una procedura in un altro programma (iFix, SQL Server, Excel…), sullo schermo intero o in una scheda, con il commento a voce. Prima si sceglie: commento dal microfono (con la barra che mostra se ti sente), audio del computer (dipende da browser e sistema: su Windows con lo schermo intero o una scheda, sul Mac di solito solo con le schede) e qualità. Poi il browser chiede che cosa registrare e porta subito lì. Appena parte il riquadro si chiude e resta solo il pallino rosso nella barra in basso, con il tempo: non finisce nel video nemmeno registrando la scheda di Itaca; un clic lo riapre (Pausa, Microfono, Fine). Per finire anche di nuovo Alt/⌥ + Maiusc + R, oppure «Interrompi condivisione» del browser. Si riguarda, si dà un nome e «Salva in Registrazioni» la mette nella cartella Registrazioni, oppure Inserisci (con un documento in Modifica) la mette dove c’è il cursore come video incorporato (.mp4 dove il browser lo permette, in _allegati al salvataggio); sotto si possono scrivere gli appunti a tempo. Solo Chrome ed Edge su computer.', '![Configurare un allarme in iFix](_allegati/Registrazione%20finestra%2003-12-2026%2010.15.mp4)'],
     ['Audio incorporato', 'Come il video, ma con un file audio (.mp3, .wav, .m4a, .ogg, .flac…): lettore con forma d’onda (clic per spostarsi, frecce ±5 secondi, velocità). Anche l’indirizzo web di un file audio funziona. L’audio continua cambiando documento, nel lettore di Itaca (nella barra laterale, fluttuante o nell’angolo: Impostazioni › Aspetto).', '![Intervista](_allegati/intervista.mp3)'],
     ['Scheda di un file', 'Un collegamento a un file della cartella (ZIP, Excel, presentazione…) da solo su una riga, con { .card } dopo: Itaca lo mostra come una scheda con il tipo, la dimensione e Scarica; per gli ZIP anche il numero di file e Contenuto, l’elenco dei file dell’archivio. In MkDocs resta un collegamento. Incollando o trascinando un file si sceglie Collegamento o Anteprima (Lettore per video e audio).', '[Materiale del corso](_allegati/materiale.zip){ .card }'],
     ['Scheda di una pagina web', 'Un collegamento a una pagina web da solo su una riga, con { .card } dopo: Itaca lo mostra come una scheda (icona del sito, titolo, indirizzo, Apri). Incollando un indirizzo su una riga vuota si sceglie Collegamento o Scheda.', '[Documentazione di Python](https://docs.python.org/3/){ .card }'],
@@ -26252,10 +27253,10 @@ setTimeout(renderEventsChip);
 // cassetto, che si apre da solo, e dal cassetto verso la barra. Ordine in localStorage
 // itaca-statusbar-layout {inside, outside}; Ripristina le impostazioni lo rimette com'era.
 const statusLayoutKey = 'itaca-statusbar-layout';
-const statusMovable = ['radioButton', 'trashButton', 'feedbackButton', 'glossaryButton', 'settingsButton', 'timerChip', 'eventsButton', 'secretsToggle', 'themeToggle'];
+const statusMovable = ['recordButton', 'radioButton', 'trashButton', 'feedbackButton', 'glossaryButton', 'settingsButton', 'timerChip', 'eventsButton', 'secretsToggle', 'themeToggle'];
 // Da sinistra a destra (scelta dell'utente per la 2.0.0): nel cassetto password, cestino, segnalazioni,
 // glossario, radio, timer; fuori conto alla rovescia, impostazioni, tema.
-const statusDefaultLayout = { inside: ['secretsToggle', 'trashButton', 'feedbackButton', 'glossaryButton', 'radioButton', 'timerChip'], outside: ['eventsButton', 'settingsButton', 'themeToggle'] };
+const statusDefaultLayout = { inside: ['recordButton', 'secretsToggle', 'trashButton', 'feedbackButton', 'glossaryButton', 'radioButton', 'timerChip'], outside: ['eventsButton', 'settingsButton', 'themeToggle'] };
 var applyStatusLayout = () => {};
 $('trashButton')?.addEventListener('click', () => showTrash({ tab: 'trash', from: null }));
 (() => {
@@ -27592,6 +28593,8 @@ function setMode(wantSource, readOnlySource = false) {
 
 function renderMode() {
   closeLinkEditor(false);
+  // Registrazione da inserire: «Inserisci» vale solo con un documento in Modifica.
+  if (typeof recorderOpen !== 'undefined' && recorderOpen) queueMicrotask(() => { if (recorderKind()) renderRecorder(); });
   const hasDocument = Boolean(current);
   ed.hidden = !hasDocument || sourceMode;
   $('sourcePaper').hidden = !hasDocument || !sourceMode;
@@ -34146,6 +35149,13 @@ function queueTrashList() {
   trashListTimer = setTimeout(() => { if (root === directory && directory) trashEntries(directory).catch(() => {}); }, 400);
 }
 
+// Registrazioni salvate con «Salva in Registrazioni»: file voluti, non allegati. Non vanno mai
+// nel cestino da sole; compaiono solo tra i «non usati» del cestino, senza spunta, per pulire a mano.
+const recordingsFolder = 'Registrazioni';
+function isRecordingPath(path) {
+  const parts = String(path || '').split('/');
+  return parts.length === 2 && parts[0] === recordingsFolder && !isMD(path);
+}
 function isAttachmentPath(path) {
   return Boolean(path) && !isMD(path) && path.split('/').slice(0, -1).includes(attachmentFolderName);
 }
@@ -34712,12 +35722,12 @@ async function showTrash({ tab = trashView.tab, from = trashView.from } = {}) {
   $('panelBack').hidden = from !== 'settings';
   if (fresh || !trashView.data) {
     body.replaceChildren(Object.assign(document.createElement('p'), { className: 'trash-loading', textContent: 'Lettura dei documenti e del cestino…' }));
-    const all = [...files.keys()].filter(isAttachmentPath);
+    const all = [...files.keys()].filter(path => isAttachmentPath(path) || isRecordingPath(path));
     const [{ used, failed }, trash] = await Promise.all([usedAttachments(all), trashEntries(directory).catch(() => [])]);
     const unused = all.filter(path => !used.has(path));
     const sizes = new Map();
     await forEachLimited(unused, 8, async path => sizes.set(path, await files.get(path)?.getFile().catch(() => null)));
-    trashView.data = { all, unused, failed, sizes, trash, chosen: new Set(unused), filter: '' };
+    trashView.data = { all, unused, failed, sizes, trash, chosen: new Set(unused.filter(path => !isRecordingPath(path))), filter: '' };
   }
   if (!panel.open || root !== directory) return;
   renderTrashView();
@@ -34787,7 +35797,8 @@ function renderTrashView() {
 
   const hint = make('p', 'trash-hint', trashView.tab === 'trash'
     ? 'Documenti e file eliminati da Itaca e allegati non più usati restano qui ' + trashKeepDays + ' giorni. Un allegato torna da solo se un documento lo cita di nuovo.'
-    : 'File in ' + attachmentFolderName + ' che nessun documento o file di testo della cartella nomina.');
+    : 'File in ' + attachmentFolderName + ' che nessun documento o file di testo della cartella nomina.' +
+      (data.unused.some(isRecordingPath) ? ' Le registrazioni in ' + recordingsFolder + ' non sono spuntate: le hai salvate tu, scegli quali buttare.' : ''));
   view.append(hint);
 
   const bar = make('div', 'trash-bar');
@@ -34841,7 +35852,7 @@ function renderTrashView() {
         const file = data.sizes.get(path);
         const text = make('span', 'trash-text');
         text.append(make('span', 'trash-name', path.split('/').pop()),
-          make('small', '', [parent(path), file ? formatBytes(file.size) : '', file ? 'del ' + new Date(file.lastModified).toLocaleDateString('it-IT') : ''].filter(Boolean).join(' · ')));
+          make('small', '', [isRecordingPath(path) ? 'Registrazione salvata' : parent(path), file ? formatBytes(file.size) : '', file ? 'del ' + new Date(file.lastModified).toLocaleDateString('it-IT') : ''].filter(Boolean).join(' · ')));
         const open = make('button', 'trash-action icon-only');
         open.type = 'button';
         open.title = 'Apri «' + path.split('/').pop() + '»';
@@ -36174,13 +37185,31 @@ function renderHighlightedCode(code, text, language) {
 const exportPdfButton = $('exportPdf');
 const pdfDateFormats = [['none', 'Nascosta'], ['date', 'Solo data'], ['date-time', 'Data e ora']];
 const pdfOptionsKey = 'itaca-pdf-options';
-let pdfOptions = { title: true, date: 'none', path: false, pageNumbers: true, tags: false, secrets: true };
+// Password nelle esportazioni (PDF, Word, HTML): 'auto' = come si vedono adesso in Itaca
+// (impostazione «Oscura le password», Alt/⌥ + O), oppure sempre oscurate / sempre visibili.
+const pdfSecretModes = [['auto', 'Come in Itaca adesso'], ['hide', 'Sempre oscurate'], ['show', 'Sempre visibili']];
+function exportHidesSecrets(mode = pdfOptions.secrets) {
+  return mode === 'auto' ? Boolean(settings.hideSecrets) : mode !== 'show';
+}
+function documentHasSecrets() {
+  if (ed.querySelector('code[data-ext-secret]')) return true;
+  return sourceMode && /`\s*\{[^}\n]*\.(?:password|segreto)\b/.test(src.value);
+}
+function secretModeLabel(value) {
+  const label = pdfSecretModes.find(([mode]) => mode === value)?.[1] || '';
+  return value === 'auto' ? 'Come in Itaca: ' + (settings.hideSecrets ? 'oscurate' : 'visibili') : label;
+}
+let pdfOptions = { title: true, date: 'none', path: false, pageNumbers: true, tags: false, secrets: 'auto' };
 try {
   const saved = JSON.parse(localStorage.getItem(pdfOptionsKey));
-  for (const key of ['title', 'path', 'pageNumbers', 'tags', 'secrets']) {
+  for (const key of ['title', 'path', 'pageNumbers', 'tags']) {
     if (typeof saved?.[key] === 'boolean') pdfOptions[key] = saved[key];
   }
   if (pdfDateFormats.some(([value]) => value === saved?.date)) pdfOptions.date = saved.date;
+  // Fino alla 2.1 era una casella spuntata di base (password sempre oscurate): chi l'aveva
+  // tolta le vuole visibili, gli altri seguono da ora la scelta di Itaca.
+  if (saved?.secrets === false) pdfOptions.secrets = 'show';
+  else if (pdfSecretModes.some(([value]) => value === saved?.secrets)) pdfOptions.secrets = saved.secrets;
 } catch {}
 
 function supportsPdfMargins() {
@@ -36218,14 +37247,18 @@ async function choosePdfOptions() {
       <fieldset>
         <legend>Documento</legend>
         <label><input name="tags" type="checkbox" ${pdfOptions.tags ? 'checked' : ''}> Tag sotto il titolo <small>(anche in Word)</small></label>
-        <label><input name="secrets" type="checkbox" ${pdfOptions.secrets ? 'checked' : ''}> Oscura le password <small>(••••••••, anche in Word)</small></label>
+        ${documentHasSecrets() ? `<label class="pdf-date pdf-secrets">Password
+          <select name="secrets">${pdfSecretModes.map(([value]) =>
+            '<option value="' + value + '"' + (pdfOptions.secrets === value ? ' selected' : '') + '>' + secretModeLabel(value) + '</option>').join('')}</select>
+        </label>` : ''}
       </fieldset>
       ${instructions}
     </div>`, 'Apri anteprima');
   $('dialog').dataset.backdrop = 'close';
   const options = await asked;
   if (!options) return null;
-  pdfOptions = { title: Boolean(options.title), date: options.date, path: Boolean(options.path), pageNumbers: Boolean(options.pageNumbers), tags: Boolean(options.tags), secrets: Boolean(options.secrets) };
+  pdfOptions = { title: Boolean(options.title), date: options.date, path: Boolean(options.path), pageNumbers: Boolean(options.pageNumbers), tags: Boolean(options.tags),
+    secrets: pdfSecretModes.some(([value]) => value === options.secrets) ? options.secrets : pdfOptions.secrets };
   try { localStorage.setItem(pdfOptionsKey, JSON.stringify(pdfOptions)); } catch {}
   return pdfOptions;
 }
@@ -36343,7 +37376,7 @@ exportPdfButton.onclick = async () => {
     article.className = 'editor print-document';
     applyLightThemeVariables(article);
     article.append(pdfContent());
-    if (pdfOptions.secrets) obscureSecrets(article);
+    if (exportHidesSecrets()) obscureSecrets(article);
     addExportTags(article);
     decorateCheckboxes(article);
     for (const code of article.querySelectorAll('pre code')) {
@@ -46526,6 +47559,22 @@ ed.addEventListener('keydown', event => {
   liveUndoHandled = true;
   setTimeout(() => { liveUndoHandled = false; }, 0);
 }, true);
+// Ctrl/⌘ + Z (e Ripeti) con il fuoco fuori dall'editor ma nessuna casella in cui scrivere:
+// per esempio dopo un pulsante di un riquadro, un menu, un trascinamento dall'elenco o una
+// finestra appena chiusa. Prima il tasto andava perso (o al browser, che non vedeva i passi di
+// Itaca) e funzionava solo dopo aver cliccato nel documento; ora vale come le frecce della barra.
+window.addEventListener('keydown', event => {
+  if (!(event.metaKey || event.ctrlKey) || event.altKey || event.defaultPrevented) return;
+  const key = event.key.toLowerCase();
+  const undo = key === 'z' && !event.shiftKey;
+  const redo = key === 'z' && event.shiftKey || key === 'y' && !event.shiftKey;
+  if (!undo && !redo) return;
+  const target = event.target instanceof Element ? event.target : document.activeElement;
+  if (target && (ed.contains(target) || target.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""], dialog[open], [popover]:popover-open, .stack-pane:not(.live)'))) return;
+  if (document.querySelector('dialog[open]') || !canEditVisual() || (typeof dashOver !== 'undefined' && dashOver)) return;
+  event.preventDefault();
+  command(undo ? 'undo' : 'redo');
+}, true);
 ed.addEventListener('beforeinput', event => {
   if (event.inputType === 'historyUndo' && (liveUndoHandled || liveUndoSnapshot())) event.preventDefault();
   if (event.inputType === 'historyRedo' && (liveUndoHandled || liveRedoSnapshot())) event.preventDefault();
@@ -54396,7 +55445,7 @@ async function buildWordDocument(content, { title, path, index, keywords = [] })
 function wordContent() {
   const holder = document.createElement('div');
   holder.append(pdfContent());
-  if (pdfOptions.secrets) obscureSecrets(holder);
+  if (exportHidesSecrets()) obscureSecrets(holder);
   addExportTags(holder);
   decorateCheckboxes(holder);
   return holder;
@@ -54415,6 +55464,9 @@ async function exportWord() {
     return;
   }
   exportWordButton.disabled = true;
+  // Word non ha una finestra di opzioni: si dice come sono uscite le password.
+  const wordSecretsNote = documentHasSecrets() ? (exportHidesSecrets() ? ' Password oscurate' : ' Password visibili') +
+    (pdfOptions.secrets === 'auto' ? ', come in Itaca adesso.' : ' (Impostazioni › PDF).') : '';
   let target = null;
   try {
     // Il selettore va aperto subito, finché vale il clic; senza (Safari, Firefox) si scarica.
@@ -54440,7 +55492,7 @@ async function exportWord() {
       const writable = await target.createWritable();
       await writable.write(blob);
       await writable.close();
-      toast('Esportato in Word: «' + target.name + '».', 'success');
+      toast('Esportato in Word: «' + target.name + '».' + wordSecretsNote, 'success');
     } else {
       const url = URL.createObjectURL(blob);
       const link = Object.assign(document.createElement('a'), { href: url, download: name });
@@ -54448,7 +55500,7 @@ async function exportWord() {
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
-      toast('«' + name + '» è nella cartella Download.', 'success');
+      toast('«' + name + '» è nella cartella Download.' + wordSecretsNote, 'success');
     }
   } catch (error) {
     toast('Impossibile esportare in Word: ' + error.message, 'error');
@@ -54471,7 +55523,7 @@ function exportSiteDialog() {
     '<label><input type="radio" name="exportKind" value="single" checked><span><strong>File HTML unico</strong><span>Tutti i documenti e le immagini in un solo file, da inviare per email o caricare su un drive.</span></span></label>' +
     '<label><input type="radio" name="exportKind" value="folder"' + (canWriteFolder ? '' : ' disabled') + '><span><strong>Cartella di pagine HTML</strong><span>Una pagina per documento con le immagini copiate accanto, adatta a un sito o a una cartella condivisa. ' +
     (canWriteFolder ? 'Scegli dove creare la cartella.' : 'Richiede Chrome o Edge su computer.') + '</span></span></label>' +
-    '<label class="export-secrets"><input type="checkbox" name="exportSecrets"' + (pdfOptions.secrets ? ' checked' : '') + '><span><strong>Oscura le password</strong><span>Il testo segnato come password diventa ••••••••.</span></span></label>' +
+    '<label class="export-secrets"><input type="checkbox" name="exportSecrets"' + (exportHidesSecrets() ? ' checked' : '') + '><span><strong>Oscura le password</strong><span>Il testo segnato come password diventa ••••••••.</span></span></label>' +
     (dirty ? '<p>Il documento aperto ha modifiche non salvate: viene esportata la versione nell’editor.</p>' : '') +
     '<div class="export-actions"><button type="button" class="primary" id="exportStart">Esporta</button></div></div>';
   $('exportStart').onclick = () => exportSite(body.querySelector('input[name=exportKind]:checked').value, body.querySelector('input[name=exportSecrets]').checked);
