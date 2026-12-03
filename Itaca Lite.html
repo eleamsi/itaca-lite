@@ -3018,8 +3018,10 @@ dialog .check-option input { width: 16px; height: 16px; margin: 0; accent-color:
   .diagram-header .paint-name { flex: 1; max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) { .diagram-spinner { animation-duration: 3s; } }
-/* Col tema scuro i diagrammi (sfondo trasparente, tratti scuri) stanno su un foglio chiaro, come i PDF */
-:root[data-theme='dark'] img:is([data-src$='.drawio.svg' i], [data-src$='.drawio.png' i], .diagram-paper) { padding: 10px; border-radius: 8px; background: #fff; }
+/* Col tema scuro i diagrammi salvati prima della 2.2 (esportati sempre in chiaro, spesso trasparenti)
+   stanno su un foglio chiaro, come i PDF. Quelli salvati dopo (.diagram-own) hanno l'aspetto scelto
+   dall'autore: chiaro o scuro e il loro sfondo (bianco, colorato o trasparente). */
+:root[data-theme='dark'] img:is([data-src$='.drawio.svg' i], [data-src$='.drawio.png' i], .diagram-paper):not(.diagram-own) { padding: 10px; border-radius: 8px; background: #fff; }
 .diagram-config { width: 100%; min-height: 240px; padding: 10px 12px; resize: vertical; font: 12.5px/1.5 var(--mono); tab-size: 2; }
 .diagram-config-error { min-height: 1em; margin: 0; color: var(--danger); font-size: 12.5px; }
 .diagram-config-error:empty { display: none; }
@@ -5380,7 +5382,7 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
   "origin": "https://embed.diagrams.net",
   "params": { "embed": "1", "proto": "json", "configure": "1", "spin": "1", "libraries": "1", "saveAndExit": "1", "noSaveBtn": "0", "noExitBtn": "1", "lang": "it" },
   "timeoutSeconds": 30,
-  "export": { "border": 10, "theme": "light", "embedImages": true },
+  "export": { "border": 10, "embedImages": true },
   "config": { "compressXml": false, "defaultLibraries": "general;basic;arrows2;flowchart;uml;er" }
 }
 </script>
@@ -16261,11 +16263,20 @@ async function loadEditorImage(image) {
     const file = await documentImage(image);
     if (!image.isConnected || !ed.contains(image) || image.src.startsWith('blob:')) return;
     if (file) {
+      const own = diagramPath(findImagePath(image)) ? await diagramOwnLook(file) : null;
+      if (!image.isConnected || !ed.contains(image) || image.src.startsWith('blob:')) return;
       const url = URL.createObjectURL(file);
       objectUrls.push(url);
-      image.src = url;
-      image.classList.remove('missing');
-      configureEditorImage(image);
+      // Un'immagine appena inserita (diagramma, incolla) si carica dopo il passo di Annulla: il passo
+      // resta valido (prima Ctrl/⌘ + Z non toglieva il diagramma nuovo, perché l'HTML era cambiato).
+      const show = () => {
+        if (own !== null) image.classList.toggle('diagram-own', own);
+        image.src = url;
+        image.classList.remove('missing');
+        configureEditorImage(image);
+      };
+      if (typeof liveUndoStack !== 'undefined') keepUndoAfter(image, show);
+      else show();
       return;
     }
   } catch {}
@@ -21900,7 +21911,7 @@ const glossaryMarkdown = [
     ['Collegamento wiki', 'Solo il nome del documento, cercato in tutta la cartella; dopo | il testo da mostrare. MkDocs da solo non li riconosce: servono plugin come roamlinks.', '[[Glossario]]\n[[Glossario|il glossario]]'],
     ['Collegamento a un sito', 'Indirizzo completo; tra < > se vuoi mostrare l’indirizzo stesso.', '[Material for MkDocs](https://squidfunk.github.io/mkdocs-material/)\n<https://www.mkdocs.org>'],
     ['Immagine', 'Come un collegamento, con ! davanti. Il testo tra parentesi quadre descrive l’immagine. Le immagini incollate finiscono in _allegati.', '![Schema dell’impianto](_allegati/schema.png)'],
-    ['Diagramma (draw.io)', 'Un’immagine .drawio.svg contiene anche il diagramma: in Modifica il doppio clic (o «Modifica diagramma») lo riapre in draw.io. Il pulsante Diagramma della barra ne crea uno nuovo in _allegati.', '![Flusso di approvazione](_allegati/Flusso.drawio.svg)'],
+    ['Diagramma (draw.io)', 'Un’immagine .drawio.svg contiene anche il diagramma: in Modifica il doppio clic (o «Modifica diagramma») lo riapre in draw.io. Il pulsante Diagramma della barra ne crea uno nuovo in _allegati, con lo sfondo bianco (in draw.io, Sfondo lo cambia o lo toglie). Si salva come lo vedi nell’editor: chiaro o scuro, con i suoi colori e il suo sfondo.', '![Flusso di approvazione](_allegati/Flusso.drawio.svg)'],
     ['PDF incorporato', 'Come un’immagine, ma il file è un PDF, da solo su una riga: il PDF si legge dentro il documento (con i comandi del browser: pagine, zoom, scarica, stampa) e il pulsante Apri lo mostra in una nuova scheda. I PDF incollati o trascinati nel documento finiscono in _allegati. In Modifica, «Nel documento» converte il PDF in Markdown al posto del riquadro; dal menu ⋯ di un .pdf nell’elenco, «Converti in Markdown» crea un documento nuovo accanto al file (titoli, paragrafi, elenchi, tabelle, collegamenti e immagini; le pagine scansionate restano immagini).', '![Manuale d’uso](_allegati/manuale.pdf)'],
     ['Documento Word incorporato', 'Come il PDF incorporato, ma con un file .docx: Itaca mostra un’anteprima delle pagine (sola lettura; caratteri e impaginazione possono differire un po’ da Word). Apri la mostra in una nuova scheda, Scarica scarica il file. I vecchi .doc non si possono mostrare: restano un collegamento. In Modifica, «Nel documento» converte il Word in Markdown al posto del riquadro; dal menu ⋯ di un .docx nell’elenco, «Converti in Markdown» crea un documento nuovo accanto al file.', '![Relazione](_allegati/relazione.docx)'],
     ['Foglio Excel incorporato', 'Come il Word incorporato, ma con un file .xlsx o .xlsm: Itaca mostra i fogli come in Excel, con le lettere delle colonne, i numeri delle righe e le schede dei fogli in basso (sola lettura; i valori sono quelli salvati nel file, la formula compare passando sopra la cella; colori e caratteri delle celle non si vedono). I vecchi .xls non si possono mostrare: restano un collegamento.', '![Budget](_allegati/budget.xlsx)'],
@@ -32638,6 +32649,8 @@ async function renderTabPane(tab) {
           image.classList.add('missing');
           continue;
         }
+        await markDiagramLook(image, findImagePath(image, tab.path), file);
+        if (token !== pane.token) return;
         const url = URL.createObjectURL(file);
         pane.urls.push(url);
         image.src = url;
@@ -36596,6 +36609,64 @@ var diagramContent = new Map(); // percorso → {stamp, value}: PNG con il diagr
 const diagramConfigKey = 'itaca-drawio-config';
 const diagramDialog = $('diagramEditor');
 const isDiagramName = path => /\.drawio\.(?:svg|png)$/i.test(path || '');
+// Un diagramma nuovo nasce con lo sfondo bianco (Sfondo in draw.io lo cambia o lo toglie); gli
+// attributi che mancano prendono i valori predefiniti del tema di draw.io (griglia, pagina…).
+const newDiagramXml = '<mxGraphModel background="#ffffff"><root><mxCell id="0"/><mxCell id="1" parent="0"/></root></mxGraphModel>';
+// Difetto di draw.io (tema Semplice, finestra larga): «Testo» e «Rettangolo» nella barra restano
+// con la classe mxDisabled dopo il caricamento e sembrano spenti, anche se funzionano. Sono gli
+// unici con data-sidebar-item, e senza aria-disabled (gli altri pulsanti hanno aria-disabled vero
+// quando sono davvero spenti). La regola li riporta all'aspetto degli altri pulsanti attivi.
+// Tema Semplice: all'apertura draw.io segna con mxDisabled (opacità 0.3 !important) gli strumenti
+// Testo, Rettangolo, Forme e Disegno, che invece funzionano; quelli spenti davvero hanno [disabled].
+const diagramUiFixes = '.geSimple .geToolbarContainer .mxDisabled:not([disabled]) { opacity: .65 !important; cursor: pointer !important; }\n' +
+  '.geSimple .geToolbarContainer .mxDisabled:not([disabled]):hover { opacity: 1 !important; }';
+
+// ── Aspetto salvato ──
+// Il diagramma si salva come l'autore lo vede: chiaro o scuro (i colori di draw.io si adattano al
+// tema, sfumature e sfondo compresi) e con il suo sfondo. Itaca lo segna nel file: attributo
+// data-itaca-look sull'SVG, blocco tEXt «itaca-look» nel PNG. I diagrammi senza segno (salvati prima,
+// sempre in chiaro) col tema scuro restano su un foglio bianco, come prima.
+const diagramLookPattern = /^(?:light|dark)$/;
+
+function diagramLookStamp(text, look) {
+  return text.replace(/(<svg\b)(?:\s+data-itaca-look="[^"]*")?/, '$1 data-itaca-look="' + look + '"');
+}
+
+async function stampDiagramLook(blob, format, look) {
+  if (!diagramLookPattern.test(look)) return blob;
+  if (format !== 'png') return new Blob([diagramLookStamp(await blob.text(), look)], { type: 'image/svg+xml' });
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  // Firma (8 byte) + IHDR (25 byte): il blocco va subito dopo, così si legge dall'inizio del file.
+  if (bytes.length < 41 || String.fromCharCode(...bytes.slice(12, 16)) !== 'IHDR') return blob;
+  const data = new TextEncoder().encode('tEXtitaca-look\0' + look);
+  const chunk = new Uint8Array(12 + data.length - 4);
+  const view = new DataView(chunk.buffer);
+  view.setUint32(0, data.length - 4);
+  chunk.set(data, 4);
+  view.setUint32(4 + data.length, crc32(data));
+  return new Blob([bytes.slice(0, 33), chunk, bytes.slice(33)], { type: 'image/png' });
+}
+
+// Il file ha l'aspetto scelto dall'autore? Basta l'inizio del file (il segno è in testa).
+var diagramLookCache = new WeakMap();   // File → Promise<boolean>
+function diagramOwnLook(file) {
+  if (!file || typeof file.slice !== 'function') return Promise.resolve(false);
+  diagramLookCache ||= new WeakMap();   // può servire prima che questa riga sia eseguita
+  if (!diagramLookCache.has(file)) {
+    diagramLookCache.set(file, file.slice(0, 4096).arrayBuffer().then(buffer => {
+      const head = new TextDecoder('latin1').decode(buffer);
+      return /<svg\s+data-itaca-look="(?:light|dark)"/.test(head) || /tEXtitaca-look\0(?:light|dark)/.test(head);
+    }).catch(() => false));
+  }
+  return diagramLookCache.get(file);
+}
+
+// Da chiamare PRIMA di impostare src: classe e immagine cambiano insieme (niente foglio che lampeggia,
+// e l'HTML dell'editor dopo un inserimento resta quello che Annulla si aspetta).
+async function markDiagramLook(image, path, file) {
+  if (!path || !diagramPath(path)) return;
+  image.classList.toggle('diagram-own', await diagramOwnLook(file));
+}
 
 function plainObject(value) {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -36655,6 +36726,7 @@ function drawioConfiguration(config) {
   const base = plainObject(config.config) ? config.config : {};
   const result = structuredClone(base);
   result.configurationEditor = { config: structuredClone(base), excludedKeys: ['configurationEditor'] };
+  result.css = (typeof base.css === 'string' && base.css ? base.css + '\n' : '') + diagramUiFixes;
   return result;
 }
 
@@ -36732,7 +36804,9 @@ async function openDiagramEditor({ path = '', name = '' } = {}) {
     path, name, format: /\.png$/i.test(path) ? 'png' : 'svg', xml: '', png: '', stamp: null,
     insert: path ? null : selected?.cloneRange() || null, documentVersion: version, documentPath: current,
     iframe: null, timer: 0, loaded: false, exitAfter: false, saving: false, pendingInsert: '', isNew: !path,
+    probe: null, dark: false,
   };
+  if (!path) session.xml = newDiagramXml;
   if (path) {
     if (!editableDiagram(path)) {
       toast(root ? 'Questo file non si può modificare come diagramma.' : 'Per modificare il diagramma, apri la cartella con Scegli cartella e autorizza la scrittura.');
@@ -36783,7 +36857,8 @@ function startDiagramFrame(session) {
   const theme = settings.diagramTheme;
   if (theme === 'auto') params.set('themes', '1');
   else params.set('ui', theme);
-  params.set('dark', document.documentElement.dataset.theme === 'dark' ? '1' : '0');
+  session.dark = document.documentElement.dataset.theme === 'dark';
+  params.set('dark', session.dark ? '1' : '0');
   const iframe = document.createElement('iframe');
   iframe.title = 'Editor dei diagrammi draw.io';
   iframe.allow = 'clipboard-read; clipboard-write';
@@ -36839,14 +36914,21 @@ function handleDiagramMessage(session, message) {
       if (session.saving) break;
       session.saving = true;
       session.exitAfter = Boolean(message.exit);
-      postToDiagram(session, {
-        ...(plainObject(session.config.export) ? session.config.export : {}),
-        // Senza «xml»: draw.io esporta il diagramma aperto (con «xml» lo ricaricherebbe, perdendo la cronologia di annulla).
-        action: 'export', format: session.format === 'png' ? 'xmlpng' : 'xmlsvg', spinKey: 'saving',
+      diagramLookNow(session).then(look => {
+        if (diagramSession !== session) return;
+        session.look = look;
+        postToDiagram(session, {
+          ...(plainObject(session.config.export) ? session.config.export : {}),
+          // Senza «xml»: draw.io esporta il diagramma aperto (con «xml» lo ricaricherebbe, perdendo la cronologia di annulla).
+          action: 'export', format: session.format === 'png' ? 'xmlpng' : 'xmlsvg', spinKey: 'saving',
+          // Come lo vede l'autore: l'SVG con lo schema di colori del momento, il PNG disegnato così.
+          theme: look, keepTheme: true,
+        });
       });
       break;
     case 'export':
-      if (session.saving) saveDiagram(session, message);
+      if (session.probe && message.format === 'svg') session.probe(message);
+      else if (session.saving) saveDiagram(session, message);
       break;
     case 'exit':
       closeDiagramEditor();
@@ -36864,6 +36946,26 @@ function handleDiagramMessage(session, message) {
 }
 
 // ── Salvataggio ──
+// Chiaro o scuro in questo momento? draw.io non avvisa quando si cambia aspetto dentro l'editor, ma
+// un'esportazione SVG con keepTheme porta «color-scheme: light|dark»: è la sonda (piccola, senza
+// immagini). Se non risponde vale l'aspetto con cui l'editor è stato aperto (quello di Itaca).
+function diagramLookNow(session) {
+  const fallback = session.dark ? 'dark' : 'light';
+  return new Promise(resolve => {
+    const timer = setTimeout(() => { session.probe = null; resolve(fallback); }, 4000);
+    session.probe = async message => {
+      clearTimeout(timer);
+      session.probe = null;
+      try {
+        const text = await (await fetch(message.data)).text();
+        const scheme = text.match(/<svg\b[^>]*?color-scheme:\s*(light|dark)\s*[;"]/);
+        resolve(scheme ? scheme[1] : fallback);
+      } catch { resolve(fallback); }
+    };
+    postToDiagram(session, { action: 'export', format: 'svg', keepTheme: true, border: 0, embedImages: false });
+  });
+}
+
 async function diagramStagePath(name) {
   const clean = attachmentName(name).replace(/\.drawio(?:\.svg)?$/i, '') || 'Diagramma';
   const dir = attachmentDirFor(current);
@@ -36882,7 +36984,7 @@ async function saveDiagram(session, message) {
   try {
     if (typeof message.data !== 'string' || !message.data.startsWith('data:image/')) throw new Error('draw.io non ha restituito l’immagine');
     const type = session.format === 'png' ? 'image/png' : 'image/svg+xml';
-    const blob = await (await fetch(message.data)).blob();
+    const blob = await stampDiagramLook(await (await fetch(message.data)).blob(), session.format, session.look);
     if (!session.path) {
       const name = $('diagramName').value.trim();
       if (!name) throw new Error('scrivi un nome per il diagramma');
@@ -36934,11 +37036,13 @@ async function saveDiagram(session, message) {
 }
 
 // Le immagini del documento (e l'anteprima) che mostrano il diagramma salvato si aggiornano subito.
-function refreshDiagramImages(path, file) {
+async function refreshDiagramImages(path, file) {
+  const own = await diagramOwnLook(file);
   for (const image of ed.querySelectorAll('img[data-src]')) {
     if (findImagePath(image) !== path) continue;
     const url = URL.createObjectURL(file);
     objectUrls.push(url);
+    image.classList.toggle('diagram-own', own);
     image.src = url;
     image.classList.remove('missing');
     configureEditorImage(image);
@@ -36947,6 +37051,7 @@ function refreshDiagramImages(path, file) {
     const url = URL.createObjectURL(file);
     if (previewEditedUrl) URL.revokeObjectURL(previewEditedUrl);
     previewEditedUrl = url;
+    previewImage.classList.toggle('diagram-own', own);
     previewImage.src = url;
   }
 }
@@ -38854,6 +38959,7 @@ function showImagePreview(image, path) {
   previewPath = path;
   syncPreviewEditButton(path);
   previewImage.classList.toggle('diagram-paper', diagramPath(path));
+  previewImage.classList.toggle('diagram-own', image.classList.contains('diagram-own'));
   previewSize = { width: image.naturalWidth, height: image.naturalHeight };
   previewZoom = null;
   previewImage.src = image.src;
@@ -52586,8 +52692,9 @@ async function showDocumentVersions(path = current) {
   }
   function loadImages(container) {
     for (const image of container.querySelectorAll('img[data-src]')) {
-      documentImage(image, path).then(file => {
+      documentImage(image, path).then(async file => {
         if (!file || !image.isConnected) return;
+        await markDiagramLook(image, findImagePath(image, path), file);
         const url = URL.createObjectURL(file);
         urls.push(url);
         image.src = url;
@@ -53154,8 +53261,9 @@ async function showGitHistory(options = {}) {
 
   function loadHistoryImages(container, from) {
     for (const image of container.querySelectorAll('img[data-src]')) {
-      documentImage(image, from).then(file => {
+      documentImage(image, from).then(async file => {
         if (!file || !image.isConnected) return;
+        await markDiagramLook(image, findImagePath(image, from), file);
         const url = URL.createObjectURL(file);
         urls.push(url);
         image.src = url;
