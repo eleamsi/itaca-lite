@@ -49,6 +49,7 @@ Con una voce selezionata nell’elenco (clic, oppure `Ctrl/⌘ + Maiusc + E` per
 | `Ctrl/⌘ + X`, `C`, `V` | Taglia o copia, poi incolla nella cartella selezionata |
 | `Ctrl/⌘ + I` | Informazioni |
 | `Ctrl/⌘ + Alt + C` | Copia percorso |
+| `Ctrl/⌘ + Alt + Maiusc + C` | Copia riferimento (vedi **Riferimenti ai documenti**) |
 | `Canc` (`⌘ + ⌫` su Mac) | Elimina |
 
 Le stesse scorciatoie sono indicate a destra nel menu **⋯** e nel **Glossario**. Spostare, copiare, rinominare ed eliminare funzionano con le cartelle aperte con **Apri cartella**; in una copia importata si possono solo aggiungere file, che restano nella copia.
@@ -122,8 +123,11 @@ La casella **Cerca nei documenti…** in alto nella barra laterale (`Ctrl/⌘ + 
 
 - Non distingue maiuscole e accenti: `perche` trova anche «Perché». Più parole valgono prima di tutto come **frase**, senza virgolette: `motore principale` mostra per primi i documenti che contengono proprio «motore principale» (evidenziato per intero), poi quelli che hanno le due parole sparse; sopra i risultati Itaca dice quanti hanno la frase intera. Con le virgolette decidi tu: `"motore principale" pompa` cerca la frase e la parola, ovunque siano.
 - Ogni risultato mostra la sezione in cui si trova (§ titolo), quante volte compare e un estratto. Clic sul risultato per aprirlo sulla prima occorrenza; clic di nuovo per passare alla successiva.
-- Tastiera: **Invio** apre il primo risultato, **↓/↑** scorrono i risultati, **Esc** torna alla casella o la svuota.
+- **I titoli vengono prima**: i documenti e le sezioni il cui titolo corrisponde a quello che cerchi compaiono in cima, poi quelli che hanno le parole solo nel testo. Sotto ogni risultato ci sono fino a due sezioni da cliccare.
+- Tastiera: **Invio** apre il primo risultato (sul titolo giusto), **↓/↑** scorrono i risultati, **Esc** torna alla casella o la svuota.
 - I file cambiati fuori da Itaca (da un altro programma o da un altro utente) vengono riletti alla ricerca successiva.
+- **Indice ricordato**: Itaca ricorda l’indice della ricerca di ogni cartella. Riaprendola rilegge solo i file cambiati, e la cartella è pronta molto prima, soprattutto in rete. Si spegne in **Impostazioni › File › Ricerca**.
+- Incollando un **riferimento** (`itaca:…`) il risultato è il documento indicato: vedi **Riferimenti ai documenti**.
 - **Stato**: `stato:da-revisionare` trova i documenti con quello stato (scrivendo `stato:` compaiono gli stati con il numero di documenti); si può unire al testo e ai tag. Vedi **Stato del documento**.
 - **Tag**: `#stampanti` trova i documenti con quel tag; si può unire al testo (`#stampanti toner`) o ad altri tag (`#stampanti #milano`, servono tutti). I tag con spazi vanno tra virgolette: `#"guasti comuni"`. Scrivendo `#` compaiono i tag esistenti con il numero di documenti; **Tab** completa quello evidenziato. Sotto ogni risultato si vedono i suoi tag. Vedi **Tag**.
 
@@ -434,6 +438,27 @@ Al primo avvio l’indice è nella barra laterale, «Citato da» è spento e il 
 
 Scrivi una password come codice con `{ .password }` dopo, oppure selezionala e premi il pulsante col lucchetto: `` `la-mia-password`{ .password } ``. In Lettura, in presentazione e nelle esportazioni (se scelto nelle opzioni) si vede a puntini; un clic la mostra, un altro la nasconde. `Alt/⌥ + O` o l’icona nella barra in basso le mostrano e nascondono tutte (**Impostazioni › Documenti › Lettura**). In Modifica si vedono, con il lucchetto. Finché sono oscurate la ricerca non le trova. Nelle esportazioni la scelta **Password** (opzioni del PDF, **Impostazioni › PDF**) vale per PDF, Word e HTML: **Come in Itaca adesso** (segue `Alt/⌥ + O`), **Sempre oscurate** o **Sempre visibili**. In MkDocs diventa `<code class="password">`.
 
+## Riferimenti ai documenti
+
+Un **riferimento** è un testo come `itaca:PLC/Avviamento.md#ripristino-allarmi`, da mandare a un collega su Teams o per e-mail. Non si clicca: chi lo riceve lo incolla nella ricerca di Itaca (`Ctrl/⌘ + K`) e con **Invio** si apre il documento, già sulla sezione giusta (il titolo lampeggia).
+
+- **Documento**: **⋯ › Copia riferimento** (anche dal menu ⋯ del file nell’elenco, `Ctrl/⌘ + Alt + Maiusc + C`).
+- **Sezione**: il pulsante **#** che compare passando sopra un titolo, oppure `Alt/⌥ + Maiusc + C` per la sezione in cui sei.
+- Il percorso parte dalla cartella di lavoro, quindi funziona per tutti quelli che aprono la stessa cartella, anche da un livello sopra o sotto. Se il documento è stato spostato, Itaca lo cerca per nome; se la sezione non c’è più apre il documento e lo dice.
+
+## Controllo della documentazione
+
+Il pulsante con la cartellina e la spunta accanto a **Documenti** (o il riquadro nella **panoramica**) controlla tutta la cartella, solo quando lo apri. Usa l’indice della ricerca, quindi è veloce anche in rete, e non manda nulla fuori dal computer. Sei schede:
+
+- **Collegamenti**: rotti o verso sezioni che non ci sono, percorsi assoluti. Quando Itaca trova il file giusto propone **Correggi** (o **Correggi tutti**).
+- **Isolati**: documenti che nessun altro collega (la pagina iniziale e quelli nel menu di `mkdocs.yml` non contano).
+- **Menzioni**: il titolo di un documento scritto in un altro senza collegamento. **Collega** trasforma la prima menzione in collegamento (fuori da titoli, codice e collegamenti già presenti).
+- **Allegati**: mancanti, non usati da nessun documento, pesanti (immagini oltre 2 MB), uguali salvati più volte.
+- **Da aggiornare**: scadenza passata, obsoleti ancora collegati, da rivedere o da finire, fermi da tanto tempo (**Fermo da**: 6 mesi, 1 anno, 2 anni o mai), con TODO o «da completare», vuoti o con sezioni vuote.
+- **Simili**: documenti quasi uguali, uno contenuto nell’altro, molto simili, sezioni copiate in più documenti, stesso titolo. Il confronto è parola per parola, e il testo che sta in tanti documenti (modelli, piè di pagina) non conta. **Confronta** li mette affiancati. **Unisci…** chiede quale tenere e spiega cosa succederà: in fondo a quello che tieni si aggiungono le parti che ha solo l’altro (da sistemare poi a mano), i collegamenti all’altro portano a lui e l’altro va nel **cestino di Itaca**.
+
+L’occhio barrato **ignora** una segnalazione. In una cartella condivisa la scelta vale per tutti: si salva nella cartella nascosta `.itaca-quality` (un file per persona, così due persone non si sovrascrivono) e si vede chi l’ha ignorata e quando. Lì c’è anche l’ultimo controllo, che il riquadro della panoramica mostra anche se l’ha fatto un collega.
+
 ## Confronto affiancato
 
 Due testi uno accanto all’altro, come in WinMerge: righe uguali, cambiate (in giallo, con le parole diverse evidenziate), solo a sinistra (rosso) o solo a destra (verde). Si apre dal pulsante **±** di un blocco di codice, dal menu ⋯ di un file di testo (**Confronta con…**), selezionando due file nell’elenco o dal menu ⋯ del documento (**Confronta testi…**, anche con un testo incollato). In alto si sceglie cosa mettere da ogni lato con un elenco che si può cercare; si possono ignorare spazi e maiuscole, vedere solo le differenze, mandare a capo le righe lunghe; `Alt + ↓/↑` passa da una differenza all’altra.
@@ -625,6 +650,7 @@ Il pulsante con il fumetto nella barra in basso apre **Segnalazioni**: un proble
 
 - **Documenti**: tutta la cartella oppure **Solo alcuni**, scelti con le caselle (una cartella = tutti i suoi documenti) e un filtro. **Aggiungi i documenti collegati** aggiunge quelli citati dai documenti scelti. I collegamenti a documenti non esportati restano testo, con un suggerimento «non incluso».
 - **Documentazione portatile**: **un unico file HTML** che si apre con un doppio clic in qualsiasi browser, anche senza rete, in sola lettura. Con **Allegati dentro il file** i PDF si vedono nella pagina (con **Apri** e **Scarica**) e gli altri allegati si scaricano con un clic; spento, restano solo le immagini. Gli allegati oltre 25 MB restano fuori; Itaca avvisa se il file supera i 20 MB. Se il browser di chi legge è impostato per scaricare i PDF invece di mostrarli, la pagina lo dice e resta **Scarica**.
+- **Prima di salvare** mostra cosa entra nel file (con il peso stimato) e cosa resta fuori, con il motivo: documenti citati ma non scelti (con **Aggiungi**), allegati troppo grandi, file mancanti.
 - **Cartella di pagine**: un file HTML per documento, con gli allegati accanto (il vecchio sito statico).
 - **Copertina** con titolo e **nota per chi legge**; **Oscura le password**.
 - Nel risultato: **ricerca** in tutti i documenti (`Ctrl/⌘ + K`, Invio apre il primo), **indice** laterale che si nasconde (`Ctrl + \`), **Precedente**/**Successivo**, tabelle come in Itaca. Un clic su un **percorso di rete** lo copia per incollarlo in Esplora file o nel Finder.
@@ -647,6 +673,8 @@ Quando salvi un documento della cartella, Itaca può conservare una copia della 
 - Esempio: apri un documento alle 9:00 e salvi alle 9:05, alle 9:12, alle 9:18 e alle 9:24. Restano la versione di quando l’hai aperto e quella delle 9:18. Se alle 9:31 cancelli per sbaglio metà del testo e salvi, la versione intera viene copiata subito.
 
 **⋯ › Versioni precedenti…** (`Alt/⌥ + Maiusc + V`, anche dal menu ⋯ del file nell’elenco) mostra le copie divise per giorno, con l’ora e chi aveva fatto quella versione: **Confronto** con il testo di adesso o con la copia precedente, **Markdown** e **Anteprima**. **Ripristina questa versione** (o **Invio**) la mette nell’editor come modifica da salvare, annullabile con un solo `Ctrl/⌘ + Z`; la versione di adesso resta tra le copie. Le copie si eliminano a mano con la **×** (o `Canc`) e con **Elimina tutte le copie…**, sempre con una conferma. Rinominando o spostando un documento le copie lo seguono. Si spengono in **Impostazioni › File › Copie di sicurezza**; una copia non riuscita non ferma mai il salvataggio. Non portano le copie: l’invio **In un’altra cartella** e le modifiche fatte con altri programmi; le copie dei documenti eliminati restano.
+
+Per riprendere solo un pezzo di una versione vecchia: **Copia blocco** (o **Tutto il punto**) nel **Confronto** e nell’**Anteprima**, **Copia** accanto a ogni punto nella vista **Markdown**. Si copia il Markdown originale, pronto da incollare (vale anche nello storico git).
 
 ## Versioni e confronto con git
 
