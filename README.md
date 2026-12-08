@@ -119,7 +119,7 @@ Itaca funziona anche con le cartelle condivise (`\\server\condivisione`). Se la 
 
 ## Ricerca nei documenti
 
-La casella **Cerca nei documenti…** in alto nella barra laterale (`Ctrl/⌘ + K`) cerca nei nomi, nelle cartelle e nel testo di tutti i documenti della cartella.
+La casella **Cerca nei documenti…** in alto nella barra laterale cerca nei nomi, nelle cartelle e nel testo di tutti i documenti della cartella, e tiene l’elenco completo dei risultati mentre li apri uno dopo l’altro. Per una ricerca al volo c’è **Ricerca e comandi** (`Ctrl/⌘ + K`, vedi sotto), con gli stessi risultati.
 
 - Non distingue maiuscole e accenti: `perche` trova anche «Perché». Più parole valgono prima di tutto come **frase**, senza virgolette: `motore principale` mostra per primi i documenti che contengono proprio «motore principale» (evidenziato per intero), poi quelli che hanno le due parole sparse; sopra i risultati Itaca dice quanti hanno la frase intera. Con le virgolette decidi tu: `"motore principale" pompa` cerca la frase e la parola, ovunque siano.
 - Ogni risultato mostra la sezione in cui si trova (§ titolo), quante volte compare e un estratto. Clic sul risultato per aprirlo sulla prima occorrenza; clic di nuovo per passare alla successiva.
@@ -130,6 +130,17 @@ La casella **Cerca nei documenti…** in alto nella barra laterale (`Ctrl/⌘ + 
 - Incollando un **riferimento** (`itaca:…`) il risultato è il documento indicato: vedi **Riferimenti ai documenti**.
 - **Stato**: `stato:da-revisionare` trova i documenti con quello stato (scrivendo `stato:` compaiono gli stati con il numero di documenti); si può unire al testo e ai tag. Vedi **Stato del documento**.
 - **Tag**: `#stampanti` trova i documenti con quel tag; si può unire al testo (`#stampanti toner`) o ad altri tag (`#stampanti #milano`, servono tutti). I tag con spazi vanno tra virgolette: `#"guasti comuni"`. Scrivendo `#` compaiono i tag esistenti con il numero di documenti; **Tab** completa quello evidenziato. Sotto ogni risultato si vedono i suoi tag. Vedi **Tag**.
+
+### Ricerca e comandi (Ctrl/⌘ + K)
+
+Una finestra in alto da cui raggiungere qualsiasi cosa senza cercare il pulsante. Si apre con **Ctrl/⌘ + K**, con **Cerca…** nella panoramica (o con il pulsante colorato con la lente, a barra laterale aperta), oppure scrivendo `>`, `@` o `?` nella casella vuota della barra laterale.
+
+- **Scrivi e cerchi nei documenti**, come nella barra laterale: frasi, `#tag` (con i suggerimenti, **Tab** completa), `stato:`, `scadenza:`, riferimenti `itaca:`. **Invio** apre il documento sul punto trovato, **Maiusc + Invio** porta tutti i risultati nella barra laterale. Sotto compaiono anche i comandi che corrispondono bene.
+- **`>` comandi**: le azioni di Itaca (esporta in PDF o Word, presenta, confronta, nuovo documento, versioni, inserisci tabella o diagramma…) e tutte le **Impostazioni**: `> tema scuro` cambia subito il tema, gli interruttori si accendono e si spengono. Bastano le iniziali (`> nd` per Nuovo documento).
+- **`@` sezioni**: i titoli del documento aperto; scrivendo, anche quelli degli altri documenti. **Invio** apre il documento già alla sezione.
+- **`?` Glossario**: le voci del Glossario e le scorciatoie; **Invio** apre il Glossario su quella voce.
+- **Tab** apre le scelte della riga evidenziata: le opzioni di un’impostazione (per esempio **Tema** → Automatico, Chiaro, Scuro) o le sezioni di un documento. **Esc** o **Backspace** tornano indietro.
+- A finestra vuota compaiono i documenti e i comandi usati di recente e quelli utili in quel momento (in Lettura, in Modifica, nella panoramica). I comandi che non si possono usare restano grigi e dicono perché.
 
 ## Scrivere in Markdown
 
