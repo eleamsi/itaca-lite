@@ -837,6 +837,9 @@ button:disabled { opacity: .4; cursor: default; }
 .i-info { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5.5M12 7.7v.1'/%3E%3C/svg%3E"); }
 .i-upload { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V4M7.5 8.5 12 4l4.5 4.5M4.5 14.5v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3'/%3E%3C/svg%3E"); }
 .i-duplicate { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8.5' y='8.5' width='12' height='12' rx='2'/%3E%3Cpath d='M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3M14.5 11.5v6M11.5 14.5h6'/%3E%3C/svg%3E"); }
+.i-quality { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='4' width='14' height='17' rx='2'/%3E%3Cpath d='M9 4V2.8h6V4'/%3E%3Cpath d='m9 12.5 2 2 4-4'/%3E%3C/svg%3E"); }
+.i-orphan { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z'/%3E%3Cpath d='M13 3v6h6'/%3E%3Ccircle cx='12' cy='15' r='1.2' fill='black'/%3E%3C/svg%3E"); }
+.i-mention { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8h5v5c0 3-2 5-4.5 6M14 8h5v5c0 3-2 5-4.5 6'/%3E%3C/svg%3E"); }
 .i-ref { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M10 4 8 20M16 4l-2 16M4.5 9h15M4 15h15'/%3E%3C/svg%3E"); }
 .i-copy { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='8.5' y='8.5' width='12' height='12' rx='2'/%3E%3Cpath d='M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3'/%3E%3C/svg%3E"); }
 .save-folder[aria-pressed='true'] { color: var(--accent-text); }
@@ -3830,6 +3833,81 @@ div[data-ext='admonition'] > [data-ext-part='title'] > .adm-tools { right: .6em;
 .link-report li .link-fix button:hover { border-color: var(--accent); color: var(--accent-text); }
 .link-report li .link-fix code { font-size: 11.5px; }
 .report-ok { padding: 30px; text-align: center; font-size: 14px; }
+
+/* Controllo della documentazione */
+.panel-dialog.quality-panel { width: min(1040px, 95vw); }
+.qa-loading { padding: 30px; text-align: center; }
+.qa-view { display: flex; flex-direction: column; gap: 12px; }
+.qa-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.qa-tile { display: grid; gap: 2px; align-content: start; min-height: 96px; padding: 10px 12px 11px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); color: var(--copy); text-align: left; }
+.qa-tile:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: var(--canvas); }
+.qa-tile[aria-selected='true'] { border-color: var(--accent); background: var(--tint); box-shadow: inset 0 0 0 1px var(--accent); }
+.qa-tile:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.qa-tile-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; color: var(--accent-text); }
+.qa-tile-top .icon { width: 18px; height: 18px; }
+.qa-num { min-width: 26px; padding: 0 8px; border-radius: 99px; background: var(--warning-bg); color: var(--warning); font-size: 13px; font-weight: 700; line-height: 22px; text-align: center; }
+.qa-tile.clean .qa-num, .qa-num.qa-done { background: color-mix(in srgb, var(--st-new) 16%, transparent); color: var(--st-new); }
+.qa-tile b { color: var(--ink); font-size: 13.5px; font-weight: 650; }
+.qa-tile small { color: var(--muted); font-size: 11.5px; line-height: 1.35; }
+.qa-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
+.panel-body p.qa-hint { flex: 1 1 380px; margin: 0; font-size: 12.5px; line-height: 1.5; }
+.qa-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.qa-age { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.qa-age select { height: 30px; padding: 0 26px 0 9px; font-size: 12.5px; }
+.qa-again { width: 32px; height: 32px; }
+.qa-groups { display: grid; gap: 12px; }
+.qa-group { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.qa-group h3 { display: flex; align-items: center; gap: 8px; margin: 0; padding: 7px 12px; background: var(--canvas); font-size: 13px; }
+.qa-group h3 > .icon { color: var(--muted); }
+.qa-group h3 .qa-count { margin-left: auto; padding: 0 7px; border-radius: 99px; background: var(--tint); color: var(--accent-text); font-size: 11px; font-weight: 600; line-height: 18px; }
+.qa-doc { display: flex; align-items: baseline; gap: 8px; min-width: 0; padding: 0; color: var(--ink); text-align: left; }
+.qa-doc .icon { align-self: center; color: var(--muted); }
+.qa-doc b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qa-doc small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-weight: 400; }
+.qa-doc:hover b { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+.qa-group ul { margin: 0; padding: 0; list-style: none; }
+.qa-item { display: grid; grid-template-columns: 108px minmax(0, 1fr) auto; align-items: start; gap: 10px; padding: 8px 10px 8px 12px; border-top: 1px solid var(--line-soft); }
+.qa-item:hover { background: color-mix(in srgb, var(--canvas) 60%, transparent); }
+.qa-item.ignored { opacity: .55; }
+.qa-pill { justify-self: start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; padding: 0 8px; border-radius: 99px; background: var(--tint); color: var(--accent-text); font-size: 11px; font-weight: 600; line-height: 19px; white-space: nowrap; }
+.qa-pill[data-tone='late'] { background: color-mix(in srgb, var(--st-old) 15%, transparent); color: var(--st-old); }
+.qa-pill[data-tone='mark'] { background: color-mix(in srgb, var(--st-draft) 16%, transparent); color: var(--st-draft); }
+.qa-main { display: grid; gap: 2px; min-width: 0; }
+.qa-what { overflow-wrap: anywhere; color: var(--ink); font-size: 13px; }
+code.qa-what { font: 12px/1.5 var(--mono); }
+.qa-by { color: var(--muted); font-size: 11px; font-style: italic; }
+.qa-why { overflow-wrap: anywhere; color: var(--muted); font-size: 11.5px; line-height: 1.4; }
+.qa-fix { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; color: var(--muted); font-size: 12px; }
+.qa-fix button { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; }
+.qa-fix button:hover { border-color: var(--accent); color: var(--accent-text); }
+.qa-fix code { font-size: 11.5px; }
+.qa-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; }
+.panel-body .qa-actions .outline { min-height: 28px; padding-inline: 10px; font-size: 12px; }
+.qa-actions .qa-copy { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qa-ignore { width: 28px; height: 28px; color: var(--muted); opacity: .7; }
+.qa-item:hover .qa-ignore, .qa-ignore:focus-visible { opacity: 1; }
+.qa-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 34px 12px; color: var(--muted); font-size: 13.5px; text-align: center; }
+.qa-empty .icon { width: 26px; height: 26px; color: var(--st-new); }
+.panel-body p.qa-foot { display: flex; justify-content: center; gap: 8px; margin: 0; font-size: 12px; }
+.qa-link { padding: 0; color: var(--accent-text); font-size: 12px; text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 640px) {
+  .qa-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .qa-tile { display: flex; align-items: center; gap: 8px; min-height: 0; padding: 8px 10px; }
+  .qa-tile-top { display: contents; }
+  .qa-tile-top .icon { order: 0; flex: none; }
+  .qa-tile b { order: 1; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  .qa-tile .qa-num { order: 2; }
+  .qa-tile small { display: none; }
+  .qa-item { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .qa-pill { justify-self: start; }
+  .qa-actions { justify-content: flex-start; }
+}
+.qa-dash { display: grid; gap: 1px; }
+.qa-dash-row .icon { color: var(--muted); }
+.qa-dash-num { margin-left: auto; min-width: 24px; padding: 0 7px; border-radius: 99px; background: var(--warning-bg); color: var(--warning); font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; }
+.qa-dash-row.clean .qa-dash-num { background: color-mix(in srgb, var(--st-new) 16%, transparent); color: var(--st-new); }
+.qa-dash-when { margin: 6px 2px 0; color: var(--muted); font-size: 11.5px; }
+.qa-dash-run { margin: 4px auto 0; display: flex; }
 .word-warnings { margin: 8px 0 0; padding-left: 1.2em; }
 .word-warnings li { margin: 4px 0; }
 .report-warning { margin: 0; padding: 10px 12px; border-radius: 9px; background: var(--warning-bg); color: var(--warning) !important; }
@@ -4487,7 +4565,7 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
           <h2 id="rootName">Documenti</h2>
           <span class="drafts-badge" id="draftsBadge" title="Le tue bozze personali: nessun altro le vede finché non le pubblichi" hidden>solo tu</span>
           <button type="button" class="icon-button save-folder" id="saveFolder" aria-pressed="false" aria-label="Salva cartella" title="Salva questa cartella tra le cartelle salvate" hidden><i class="icon i-star" aria-hidden="true"></i></button>
-          <button type="button" class="icon-button" id="checkLinks" aria-label="Verifica collegamenti" title="Verifica collegamenti e immagini della cartella e propone le correzioni"><i class="icon i-link" aria-hidden="true"></i></button>
+          <button type="button" class="icon-button" id="checkLinks" aria-label="Controllo della documentazione" title="Controllo della documentazione: collegamenti rotti, documenti isolati, menzioni non collegate, allegati e documenti da aggiornare"><i class="icon i-quality" aria-hidden="true"></i></button>
           <button type="button" class="icon-button" id="exportSite" aria-label="Esporta in HTML" title="Esporta in HTML: tutta la cartella o solo alcuni documenti, anche in un solo file da inviare"><i class="icon i-book" aria-hidden="true"></i></button>
           <button type="button" class="icon-button" id="refresh" aria-label="Aggiorna cartella" title="Aggiorna cartella · l’elenco si aggiorna anche da solo"><i class="icon i-refresh" aria-hidden="true"></i></button>
         </div>
@@ -21208,6 +21286,7 @@ const settingChoices = {
   deleteToTrash: [true, false],
   versionCopies: [true, false],
   rememberIndex: [true, false],
+  qualityAge: [12, 6, 24, 0],
   updateLinks: [true, false],
   pdfAsk: [true, false],
   sidebarSide: ['left', 'right'],
@@ -21253,7 +21332,7 @@ const paperWidths = { narrow: '700px', medium: '860px', wide: '1100px', full: '1
 // documento, sta nel loro stesso angolo. panelOrder = ordine tra quelli nello stesso posto.
 const panelKeys = ['outline', 'backlinks', 'graph'];
 const panelPlaceNames = ['sidebar', 'top-right', 'bottom-right', 'top-left', 'bottom-left'];
-const defaultSettings = { docFont: 'serif', paperWidth: 'medium', openMode: 'read', autosave: 0, deleteConfirm: 'double', attachmentTrash: true, deleteToTrash: true, versionCopies: true, rememberIndex: true, showDeadlines: true, showEvents: true, showTimer: true, updateLinks: true, quickInsert: false, treeLabels: 'name', treeOrder: 'title', liveMarkdown: true, tableTools: true, autoPair: false, spellcheck: false, hideSecrets: true, openDocs: 'single', updateCheck: 'startup', pdfAsk: true, showOutline: true, showBacklinks: false, sidebarSide: 'left', showGraph: true, graphScope: 'local', graphTags: false, showSimilar: true, critters: 'off', crittersSize: 'normal', audioPlayer: 'docked', radio: true, diagramTheme: 'simple',
+const defaultSettings = { docFont: 'serif', paperWidth: 'medium', openMode: 'read', autosave: 0, deleteConfirm: 'double', attachmentTrash: true, deleteToTrash: true, versionCopies: true, rememberIndex: true, qualityAge: 12, showDeadlines: true, showEvents: true, showTimer: true, updateLinks: true, quickInsert: false, treeLabels: 'name', treeOrder: 'title', liveMarkdown: true, tableTools: true, autoPair: false, spellcheck: false, hideSecrets: true, openDocs: 'single', updateCheck: 'startup', pdfAsk: true, showOutline: true, showBacklinks: false, sidebarSide: 'left', showGraph: true, graphScope: 'local', graphTags: false, showSimilar: true, critters: 'off', crittersSize: 'normal', audioPlayer: 'docked', radio: true, diagramTheme: 'simple',
   brandSize: 'normal', brandTarget: 'both', versionPlacement: 'below', logoMotion: true, welcomePage: true, dashboard: true, startView: 'document',
   navPlacement: 'sidebar', navCorner: 'top-right', graphPlacement: 'document', graphCorner: 'top-right', panelOrder: [...panelKeys] };
 const settings = structuredClone(defaultSettings);
@@ -23086,6 +23165,7 @@ const glossaryMarkdown = [
     ['Presenta il documento', 'Menu ⋯ › Presenta, oppure Ctrl/⌘ + Invio: il documento a schermo intero, una diapositiva alla volta, a partire dalla sezione che stai leggendo. Le diapositive sono le sezioni (titoli 1 e 2), oppure i pezzi separati da righe --- se il documento ne ha. Una sezione troppo lunga prima si rimpicciolisce un poco, poi si divide ai sottotitoli e poi tra i paragrafi («segue»); elenchi e tabelle lunghi continuano nella diapositiva dopo. Frecce, Spazio o clic per andare avanti e indietro, G per vederle tutte, B per lo schermo nero, Esc per uscire: il documento torna alla sezione dove eri arrivato.', '# Titolo della presentazione\n\nSottotitolo\n\n## Prima diapositiva\n\n- Un punto\n- Un altro punto\n\n## Seconda diapositiva\n\nTesto.'],
   ]],
   ['Strumenti', [
+    ['Controllo della documentazione', 'Il pulsante con la cartellina e la spunta accanto a «Documenti» (o il riquadro nella panoramica): cinque controlli sull’intera cartella, fatti solo quando lo apri. Collegamenti rotti o verso sezioni che non ci sono (con la correzione quando Itaca trova il file giusto); documenti isolati, che nessun altro collega; menzioni, cioè il titolo di un documento scritto in un altro senza collegarlo («Collega» lo trasforma in collegamento); allegati mancanti, non usati, pesanti o salvati due volte; documenti da aggiornare (scadenza passata, obsoleti ancora collegati, da rivedere o da finire, fermi da tanto tempo, con TODO, vuoti o con sezioni vuote). L’occhio barrato ignora una segnalazione: nelle cartelle condivise vale per tutti quelli che le usano (si vede chi l’ha ignorata) e il riquadro della panoramica mostra l’ultimo controllo, anche se l’ha fatto un collega.'],
     ['Riferimento a un documento o a una sezione', 'Un testo come itaca:PLC/Avviamento.md#ripristino-allarmi da mandare a un collega (Teams, e-mail): non si clicca, si incolla nella ricerca di Itaca (Ctrl/⌘ + K) e con Invio si apre il documento alla sezione, che lampeggia un attimo. Per il documento: menu ⋯ › Copia riferimento (anche dall’elenco dei file, Ctrl/⌘ + Alt/⌥ + Maiusc + C). Per una sezione: il pulsante # che compare accanto al titolo passandoci sopra, oppure Alt/⌥ + Maiusc + C (la sezione dove sei). Il percorso parte dalla cartella di lavoro, quindi vale anche per chi la apre da un’altra strada; se il titolo è stato rinumerato Itaca lo ritrova, se la sezione non c’è più apre il documento e lo dice.'],
     ['Documentazione portatile (Esporta in HTML)', 'Il pulsante con il libro accanto a «Documenti», o ⋯ › Esporta in HTML… su un documento o una cartella dell’elenco (vale anche per più righe selezionate): tutta la cartella o solo i documenti spuntati, con l’interruttore «Aggiungi i documenti collegati» per portare anche quelli citati. Sotto, «Prima di salvare» dice cosa entra (documenti, immagini, allegati e dimensione stimata del file) e cosa resta fuori e perché: documenti citati ma non spuntati (con «Aggiungi» per includerli uno per uno, anche quelli citati dai documenti collegati), allegati oltre 25 MB, allegati lasciati fuori dall’interruttore, file che non ci sono. «Documentazione portatile» crea un solo file .html di sola lettura, con copertina (titolo e nota per chi legge), indice, ricerca nel testo (Ctrl + K), precedente/successivo, immagini e allegati dentro (PDF visibili nella pagina, gli altri file da aprire o scaricare; l’interruttore «Allegati dentro il file» li lascia fuori per un file più leggero), indice a lato da nascondere (Ctrl + \\) e percorsi di rete che si copiano con un clic: si apre con qualsiasi browser anche senza rete, da mandare a un collega in trasferta o a un tecnico esterno senza dare tutto l’archivio. I collegamenti a documenti non esportati restano testo con il suggerimento «non incluso». «Cartella di pagine HTML» crea invece una pagina per documento, per un sito o una cartella condivisa.'],
     ['Guide con le schermate', 'Nell’editor delle immagini, il gruppo Guide: Passaggio numerato (N; i numeri si aggiornano da soli, trascinando una linea indica il punto), Riflettore (S; scurisce tutto tranne le zone scelte), Lente d’ingrandimento (Z; premi sul dettaglio e trascina dove mettere la lente, 2×, 3× o 4×) e Oscura (X). L’oscuramento è definitivo: salvando, i pixel coperti vengono cancellati dal file (Itaca lo ricontrolla prima di scrivere), niente metadati dell’originale e niente copia in .itaca-backup.'],
@@ -33019,7 +33099,7 @@ function dashSitesWidget() {
 }
 
 const dashWidgetDefs = [dashFolderWidget(), dashCalendarWidget(), dashTodoWidget(), dashTimerWidget(), dashClockWidget(), dashFavoritesWidget(), dashFoldersWidget(), dashSitesWidget(), dashRecentWidget(),
-  dashPeopleWidget(), dashRadioWidget(), dashZonesWidget(), dashSunWidget(), dashTagsWidget()];
+  dashPeopleWidget(), dashRadioWidget(), dashZonesWidget(), dashSunWidget(), dashTagsWidget(), dashQualityWidget()];
 const dashDefs = new Map(dashWidgetDefs.map(def => [def.id, def]));
 
 // Chi ha salvato il file così com'è (dal registro .itaca-edits): solo per le righe mostrate.
@@ -35520,7 +35600,7 @@ function foldReference(text) {
 }
 
 // Quali dei percorsi dati sono ancora nominati da qualche parte. failed = un file non si è letto.
-async function usedAttachments(paths) {
+async function usedAttachments(paths, { indexed = null } = {}) {
   const wanted = paths.map(path => [path, foldReference(path.split('/').pop())]).filter(([, name]) => name);
   const used = new Set(paths.filter(path => !foldReference(path.split('/').pop())));
   // Il titolo di un blocco di codice (```py title="x.py") è solo un'etichetta: un file portato
@@ -35557,7 +35637,20 @@ async function usedAttachments(paths) {
   // Il documento aperto e le schede con modifiche non ancora salvate contano già.
   if (current && isMD(current)) check(sourceMode ? src.value : getMarkdown(), current);
   for (const tab of Array.isArray(docTabs) ? docTabs : []) if (tab.draft?.text) check(tab.draft.text, tab.path);
-  const sources = [...files].filter(([path]) => referenceTextFiles.test(path));
+  // Documenti già letti dall'indice (controllo della documentazione): collegamenti risolti e testo,
+  // senza rileggerli dalla cartella. Il documento aperto è già stato guardato sopra.
+  if (indexed) {
+    for (const [path, { info, content }] of indexed) {
+      if (path === current) continue;
+      for (const link of info.links || []) {
+        const target = resolveLink(link, path, index);
+        if (target.path && candidates.has(target.path)) used.add(target.path);
+      }
+      const folded = foldReference(content.text || '');
+      for (const [item, name] of wanted) if (!used.has(item) && folded.includes(name)) used.add(item);
+    }
+  }
+  const sources = [...files].filter(([path]) => referenceTextFiles.test(path) && !(indexed?.has(path) || (indexed && path === current)));
   let failed = false;
   await forEachLimited(sources, 8, async ([path, handle]) => {
     if (failed || used.size >= paths.length) return;
@@ -50270,143 +50363,816 @@ async function runLinkFixes(fixes, all) {
   if (panel.open) checkFolderLinks();
 }
 
-async function checkFolderLinks() {
-  if (!hasWorkspaceFolder() || folderAccessPending) {
-    toast('Apri una cartella di lavoro per verificare i collegamenti.');
-    return;
+// La vecchia «Verifica collegamenti» ora è una scheda del controllo della documentazione.
+function checkFolderLinks() {
+  return showQualityCheck(panel.open && panel.classList.contains('quality-panel') ? qualityView.tab : 'links', true);
+}
+
+// ── Controllo della documentazione ──────────────────────────────────────────
+// Una finestra con cinque controlli sull'intera cartella, tutti locali e solo quando la si apre
+// (niente lavoro in sottofondo): collegamenti rotti e sezioni che non ci sono, documenti isolati
+// (nessuno li collega), menzioni di un documento senza collegamento, allegati (mancanti, non usati,
+// pesanti, doppi) e documenti da aggiornare. Usa l'indice di ricerca e le informazioni dei
+// collegamenti che Itaca ha già: niente seconde letture dei documenti.
+const qualityTabs = [
+  { id: 'links', icon: 'link', title: 'Collegamenti', sub: 'rotti o verso sezioni che non ci sono', ok: 'Tutti i collegamenti tra i documenti funzionano.',
+    hint: 'Collegamenti che non portano da nessuna parte: documenti spostati o rinominati, sezioni il cui titolo è cambiato, percorsi assoluti che valgono solo su un computer. Quando Itaca trova il file giusto propone la correzione.' },
+  { id: 'orphans', icon: 'orphan', title: 'Isolati', sub: 'nessun documento li collega', ok: 'Ogni documento è collegato da almeno un altro.',
+    hint: 'Documenti a cui non porta nessun collegamento: si trovano solo cercandoli. Collegali da un indice o da un documento vicino. La pagina iniziale non conta.' },
+  { id: 'mentions', icon: 'mention', title: 'Menzioni', sub: 'nominati ma non collegati', ok: 'Nessun documento nomina un altro senza collegarlo.',
+    hint: 'Documenti che scrivono il titolo di un altro documento senza collegarlo. «Collega» trasforma la prima menzione in un collegamento (fuori da titoli, codice e collegamenti già presenti).' },
+  { id: 'attachments', icon: 'attach', title: 'Allegati', sub: 'mancanti, non usati, pesanti, doppi', ok: 'Nessun problema con immagini e allegati.',
+    hint: 'Immagini e file citati che non ci sono, allegati che nessun documento usa più, immagini molto pesanti (rallentano l’apertura, soprattutto in rete) e file uguali salvati più volte.' },
+  { id: 'updates', icon: 'clock', title: 'Da aggiornare', sub: 'scaduti, vecchi, da completare', ok: 'Nessun documento sembra da aggiornare.',
+    hint: 'Scadenze passate, documenti obsoleti ancora collegati, segnati da rivedere o da finire, fermi da tanto tempo, con TODO o da completare, vuoti o con sezioni vuote.' },
+];
+var qualityView = { tab: 'links', data: null, showIgnored: false, run: 0 };
+// Dimensioni degli allegati (immagini pesanti, file doppi): in rete chiederle costa, per 10 minuti bastano quelle lette.
+var qualitySizes = new WeakMap();
+const qualityIgnoredKey = 'itaca-quality-ignored', qualitySummaryKey = 'itaca-quality-summary';
+const qualityImageLimit = 2 * 1024 * 1024, qualityFileLimit = 50 * 1024 * 1024;
+const qualityMarkers = /(?<![\p{L}\p{N}])(todo|fixme|tbd|da completare|da definire|da verificare|in costruzione|work in progress)(?![\p{L}\p{N}])/gu;
+// Titoli troppo comuni per dire «questo documento parla di quello».
+const qualityGenericTitles = new Set(['indice', 'index', 'readme', 'note', 'appunti', 'introduzione', 'panoramica', 'documentazione', 'procedura', 'procedure', 'manuale', 'verbale', 'riepilogo', 'sommario', 'novita', 'changelog', 'bozza', 'senza titolo', 'nuovo documento']);
+
+function qualityFolderKey() {
+  return dashFolderName?.() || root?.name || importedFolderName || '';
+}
+function qualityStore(key) {
+  try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch { return {}; }
+}
+// Cartella condivisa: «Ignora» e l'ultimo controllo valgono per tutti. Stanno nella cartella
+// nascosta .itaca-quality: un file per persona (ignorati-<id>.json, la scrive solo lei, così due
+// colleghi non si sovrascrivono mai) e riepilogo.json (l'ultimo controllo, di chiunque). Per ogni
+// segnalazione vale la scelta più recente fra tutti i file (ignorata o di nuovo da mostrare).
+// Cartelle importate o senza permesso di scrittura: le scelte restano su questo computer.
+const qualityDirName = '.itaca-quality';
+var qualityShared = { root: null, entries: new Map(), summary: null, loadedAt: 0, loading: null };
+function qualitySharedOn() {
+  return Boolean(root && !importedFolderName && root.kind === 'directory');
+}
+function qualityPersonId() {
+  let id = '';
+  try { id = localStorage.getItem('itaca-person-id') || ''; } catch {}
+  if (!/^[a-z0-9]{8,40}$/.test(id)) {
+    id = (globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24);
+    try { localStorage.setItem('itaca-person-id', id); } catch {}
   }
-  flushMark();
-  const body = openPanel('Verifica collegamenti', 'Lettura dei documenti…');
-  const all = await listWorkspaceFiles();
+  return id;
+}
+async function qualityDir(create) {
+  try { return await withTimeout(root.getDirectoryHandle(qualityDirName, { create }), 8000); } catch { return null; }
+}
+function loadQualityShared(force = false) {
+  if (!qualitySharedOn()) return Promise.resolve();
+  const directory = root;
+  if (!force && qualityShared.root === directory && (qualityShared.loading || Date.now() - qualityShared.loadedAt < 60000)) return qualityShared.loading || Promise.resolve();
+  const loading = (async () => {
+    const entries = new Map();
+    let summary = null;
+    const folder = await qualityDir(false);
+    if (folder) {
+      const list = [];
+      try {
+        for await (const [name, handle] of folder.entries()) if (handle.kind === 'file' && /\.json$/i.test(name)) list.push([name, handle]);
+      } catch {}
+      await forEachLimited(list, 6, async ([name, handle]) => {
+        try {
+          const data = JSON.parse(await withTimeout((await handle.getFile()).text(), 8000));
+          if (name === 'riepilogo.json') { summary = data; return; }
+          for (const [key, entry] of Object.entries(data?.entries || {})) {
+            if (!entry || typeof entry.time !== 'number') continue;
+            const old = entries.get(key);
+            if (!old || entry.time > old.time) entries.set(key, entry);
+          }
+        } catch {}
+      });
+    }
+    if (root === directory) qualityShared = { root: directory, entries, summary, loadedAt: Date.now(), loading: null };
+  })();
+  qualityShared = { ...qualityShared, root: directory, loading };
+  return loading;
+}
+function qualityLocalIgnored() {
+  const list = qualityStore(qualityIgnoredKey)[qualityFolderKey()];
+  return new Set(Array.isArray(list) ? list : []);
+}
+function qualityIgnored() {
+  const set = qualityLocalIgnored();
+  if (qualitySharedOn() && qualityShared.root === root) {
+    for (const [key, entry] of qualityShared.entries) {
+      if (entry.on) set.add(key);
+      else if (entry.time > 0) set.delete(key);
+    }
+  }
+  return set;
+}
+// Chi ha ignorato una segnalazione e quando (solo nelle cartelle condivise).
+function qualityIgnoredBy(key) {
+  const entry = qualitySharedOn() && qualityShared.root === root ? qualityShared.entries.get(key) : null;
+  if (!entry?.on) return '';
+  const who = entry.id === qualityPersonId() ? 'da te' : entry.by ? 'da ' + entry.by : 'da un collega';
+  return 'Ignorata ' + who + ' ' + dashAgo(entry.time);
+}
+function setLocalQualityIgnored(keys, on) {
+  const all = qualityStore(qualityIgnoredKey);
+  const set = qualityLocalIgnored();
+  for (const key of keys) on ? set.add(key) : set.delete(key);
+  all[qualityFolderKey()] = [...set].slice(-800);
+  try { localStorage.setItem(qualityIgnoredKey, JSON.stringify(all)); } catch {}
+}
+// Scrive le proprie scelte nel proprio file (riletto prima: un'altra scheda può averlo cambiato).
+async function writeOwnQualityChoices(keys, on) {
+  const folder = await qualityDir(true);
+  if (!folder) return false;
+  const id = qualityPersonId();
+  const handle = await withTimeout(folder.getFileHandle('ignorati-' + id + '.json', { create: true }), 8000);
+  let data = {};
+  try { data = JSON.parse(await withTimeout((await handle.getFile()).text(), 8000) || '{}') || {}; } catch {}
+  const entries = data.entries && typeof data.entries === 'object' ? data.entries : {};
+  const time = Date.now();
+  for (const key of keys) entries[key] = { on, time, by: userName || '', id };
+  // Le scelte «di nuovo da mostrare» servono solo a battere quelle vecchie degli altri: dopo un anno si tolgono.
+  for (const [key, entry] of Object.entries(entries)) if (!entry.on && time - entry.time > 365 * 86400000) delete entries[key];
+  const writer = await withTimeout(handle.createWritable(), 8000);
+  await writer.write(JSON.stringify({ by: userName || '', id, updated: time, entries }, null, 1));
+  await withTimeout(writer.close(), 15000);
+  for (const key of keys) qualityShared.entries.set(key, entries[key]);
+  return true;
+}
+async function setQualityIgnored(keys, on) {
+  keys = [].concat(keys);
+  if (qualitySharedOn() && qualityShared.root === root) {
+    // Subito a schermo; poi nella cartella, perché valga anche per i colleghi.
+    const before = keys.map(key => [key, qualityShared.entries.get(key)]);
+    const time = Date.now();
+    for (const key of keys) qualityShared.entries.set(key, { on, time, by: userName || '', id: qualityPersonId() });
+    setLocalQualityIgnored(keys, false);
+    let permitted = false;
+    try {
+      permitted = await root.queryPermission(writeAccess) === 'granted' || await allowFolderWrite(root);
+      if (permitted && await writeOwnQualityChoices(keys, on)) return true;
+    } catch {}
+    for (const [key, entry] of before) entry ? qualityShared.entries.set(key, entry) : qualityShared.entries.delete(key);
+    // Senza permesso lo dice già allowFolderWrite; qui solo se la scrittura non è riuscita.
+    toast(permitted ? 'Non riesco a scrivere nella cartella: la scelta vale solo su questo computer.' : 'La scelta vale solo su questo computer (manca il permesso di scrivere nella cartella).', 'warning');
+  }
+  setLocalQualityIgnored(keys, on);
+  return false;
+}
+function qualitySummary() {
+  const local = qualityStore(qualitySummaryKey)[qualityFolderKey()] || null;
+  const shared = qualitySharedOn() && qualityShared.root === root ? qualityShared.summary : null;
+  return shared && (!local || shared.time > local.time) ? shared : local;
+}
+function storeQualitySummary(data) {
+  const summary = { time: data.time, docs: data.docs, counts: qualityCounts(data), by: userName || '', id: qualityPersonId() };
+  const all = qualityStore(qualitySummaryKey);
+  all[qualityFolderKey()] = summary;
+  try { localStorage.setItem(qualitySummaryKey, JSON.stringify(all)); } catch {}
+  if (qualitySharedOn() && qualityShared.root === root) {
+    qualityShared.summary = summary;
+    // Solo se si può già scrivere: per un riepilogo non si chiede il permesso.
+    (async () => {
+      if (await root.queryPermission(writeAccess) !== 'granted') return;
+      const folder = await qualityDir(true);
+      const handle = folder && await withTimeout(folder.getFileHandle('riepilogo.json', { create: true }), 8000);
+      if (!handle) return;
+      const writer = await withTimeout(handle.createWritable(), 8000);
+      await writer.write(JSON.stringify(summary));
+      await withTimeout(writer.close(), 15000);
+    })().catch(() => {});
+  }
+  if (typeof dashboard !== 'undefined') dashRefresh?.('quality');
+}
+function qualityCounts(data, ignored = qualityIgnored()) {
+  const counts = Object.fromEntries(qualityTabs.map(tab => [tab.id, 0]));
+  for (const item of data.items) if (!ignored.has(item.key)) counts[item.cat]++;
+  return counts;
+}
+
+// Testo dell'indice di un documento (lo legge se manca: di solito c'è già).
+async function qualityContent(path) {
+  let content = getSearchContent(path);
+  if (content === undefined && files.get(path)) {
+    const reading = indexReadFor(path, files.get(path));
+    if (reading) await reading.catch?.(() => {});
+    content = getSearchContent(path);
+  }
+  return content || null;
+}
+
+async function analyzeDocumentation(progress) {
+  const started = Date.now();
+  // File cambiati fuori da Itaca dall'ultima lettura: si rileggono (data e dimensione).
+  searchValidatedAt = 0;
+  const shared = loadQualityShared(true).catch(() => {});
+  await revalidateSearchIndex().catch(() => {});
+  // L'elenco dei file è quello che Itaca tiene già aggiornato (prima la cartella si rielencava
+  // tutta: in rete 10-20 secondi). Le cartelle importate hanno il loro.
+  const all = new Set(root ? files.keys() : await listWorkspaceFiles());
   if (current) all.add(current);
   for (const path of draftImages.keys()) all.add(path);
   const folders = workspaceFolders(all);
   const docs = [...new Set([...files.keys(), current].filter(path => path && isMD(path)))]
     .sort((a, b) => a.localeCompare(b, 'it', { numeric: true }));
-  const infos = new Map();
+  const infos = new Map(), contents = new Map();
   let read = 0;
   await forEachLimited(docs, 6, async path => {
-    infos.set(path, await documentInfo(path));
-    if (++read % 20 === 0) $('panelStatus').textContent = 'Lettura dei documenti… ' + read + ' di ' + docs.length;
+    infos.set(path, await documentInfo(path, linkInfoRelaxedMs).catch(() => null));
+    contents.set(path, await qualityContent(path).catch(() => null));
+    if (++read % 20 === 0) progress('Lettura dei documenti… ' + read + ' di ' + docs.length);
   });
-  if (!panel.open) return;
-  let total = 0;
-  const report = [];
+  const items = [];
+  const add = item => items.push(item);
+
+  // Collegamenti (e immagini/file mancanti, che vanno tra gli allegati).
+  let linkTotal = 0;
+  const incoming = new Map(docs.map(path => [path, new Set()]));
+  const linked = new Map(docs.map(path => [path, new Set()]));
   for (const path of docs) {
     const info = infos.get(path);
     if (!info) continue;
-    const problems = [];
-    for (const link of info.links) {
-      total++;
+    const seen = new Map();
+    for (const link of info.links || []) {
+      linkTotal++;
+      const nth = (seen.get(link.dest) || 0);
+      seen.set(link.dest, nth + 1);
+      const key = path + '|' + link.kind + '|' + link.dest + '|' + nth;
       const target = resolveLink(link, path, all);
+      const attachmentLink = link.kind === 'image' || (target.path ? !isMD(target.path) : /\.[a-z0-9]{1,5}$/i.test(target.clean || '') && !isMD(target.clean || ''));
+      const cat = attachmentLink ? 'attachments' : 'links';
+      if (target.path && target.path !== path) {
+        incoming.get(target.path)?.add(path);
+        linked.get(path).add(target.path);
+      }
       if (target.external) {
-        // Percorso assoluto di un file della cartella: funziona solo finché la cartella
-        // resta lì e su questo computer. Si propone il collegamento relativo.
         const candidates = absoluteFileLink(link) ? linkFixCandidates(link, path, all) : [];
-        if (candidates.length) problems.push({ link, candidates, reason: 'Percorso assoluto: smette di funzionare se sposti la cartella o la apri da un altro computer' });
+        if (candidates.length) add({ cat: candidates.every(isMD) ? 'links' : 'attachments', group: 'missing', key: 'link|' + key, path, link, candidates, pill: 'Assoluto',
+          what: link.dest, why: 'Percorso assoluto: smette di funzionare se sposti la cartella o la apri da un altro computer' });
         continue;
       }
       if (target.self) {
-        if (target.anchor && !hasHeading(info.headings, target.anchor, info.anchors)) problems.push({ link, reason: 'Sezione «' + decodeSafe(target.anchor) + '» non trovata nel documento' });
+        if (target.anchor && !hasHeading(info.headings, target.anchor, info.anchors)) add({ cat: 'links', key: 'link|' + key, path, link, pill: 'Sezione',
+          what: '#' + decodeSafe(target.anchor), why: 'La sezione «' + decodeSafe(target.anchor) + '» non c’è in questo documento' });
         continue;
       }
       if (target.missing) {
         if (!link.wiki && link.kind !== 'image' && folders.has(resolvePath(target.clean, path))) continue;
-        problems.push({ link, candidates: linkFixCandidates(link, path, all), reason: target.ambiguous ? 'Nome ambiguo: più documenti hanno questo nome' :
-          link.kind === 'image' ? 'Immagine non trovata' : 'File non trovato' });
+        add({ cat, group: 'missing', key: 'link|' + key, path, link, candidates: linkFixCandidates(link, path, all),
+          pill: link.kind === 'image' ? 'Immagine' : cat === 'attachments' ? 'File' : 'Documento', what: link.dest + (link.wiki && link.anchor ? '#' + link.anchor : ''),
+          why: target.ambiguous ? 'Nome ambiguo: più documenti hanno questo nome' : link.kind === 'image' ? 'Immagine non trovata' : cat === 'attachments' ? 'File non trovato' : 'Documento non trovato' });
         continue;
       }
       const targetInfo = target.anchor && isMD(target.path) ? infos.get(target.path) : null;
       if (targetInfo && !hasHeading(targetInfo.headings, target.anchor, targetInfo.anchors)) {
-        problems.push({ link, reason: 'Sezione «' + decodeSafe(target.anchor) + '» non trovata in ' + target.path.split('/').pop() });
+        add({ cat: 'links', key: 'link|' + key, path, link, pill: 'Sezione', what: link.dest,
+          why: 'La sezione «' + decodeSafe(target.anchor) + '» non c’è in «' + docLabel(target.path) + '»', target: target.path });
       }
     }
-    if (problems.length) report.push({ path, problems });
   }
-  const broken = report.reduce((sum, entry) => sum + entry.problems.length, 0);
-  $('panelStatus').textContent = docs.length + ' documenti · ' + total + ' collegamenti e immagini · ' +
-    (broken ? broken + (broken === 1 ? ' problema' : ' problemi') : 'nessun problema');
-  if (!report.length) {
-    body.innerHTML = '<p class="report-ok">Tutti i collegamenti e le immagini della cartella funzionano.</p>';
+  progress('Controllo di documenti isolati e menzioni…');
+  await new Promise(resolve => setTimeout(resolve));
+
+  // Il menu del sito (nav di mkdocs.yml) porta ai documenti che elenca: non sono isolati.
+  for (const [path, handle] of files) {
+    if (!/(?:^|\/)mkdocs\.ya?ml$/i.test(path)) continue;
+    try {
+      const yaml = await withTimeout((await handle.getFile()).text(), fileReadTimeoutMs);
+      for (const match of yaml.matchAll(/[^\s:'"\[\]{}]+\.(?:md|markdown)\b/gi)) {
+        const wanted = match[0].replace(/^\.?\//, '').toLowerCase();
+        for (const doc of docs) if (doc.toLowerCase() === wanted || doc.toLowerCase().endsWith('/' + wanted)) incoming.get(doc).add(path);
+      }
+    } catch {}
+  }
+  // Documenti isolati: nessun altro documento li collega (la pagina iniziale non conta).
+  const start = chosenStartDocument();
+  const home = path => path === start || /^(?:index|readme)\.(?:md|markdown)$/i.test(path);
+  for (const path of docs) {
+    if (home(path) || incoming.get(path)?.size) continue;
+    add({ cat: 'orphans', key: 'orphan|' + path, path, pill: 'Isolato', what: docLabel(path), why: parent(path) ? 'In «' + parent(path).split('/').join(' › ') + '»' : 'Nella cartella principale' });
+  }
+
+  // Menzioni: il titolo (o il nome) di un documento scritto in un altro che non lo collega.
+  const phrases = new Map();
+  for (const path of docs) {
+    const name = path.split('/').pop().replace(/\.(md|markdown)$/i, '').replace(/[-_]+/g, ' ');
+    for (const text of new Set([contents.get(path)?.title || '', name])) {
+      const key = searchTitleKey(text);
+      const words = key.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+      if (!((words.length >= 2 && key.length >= 8) || (words.length === 1 && key.length >= 10)) || qualityGenericTitles.has(key)) continue;
+      if (!phrases.has(key)) phrases.set(key, { key, words, targets: new Set(), label: text.trim() });
+      phrases.get(key).targets.add(path);
+    }
+  }
+  const usable = [...phrases.values()].filter(phrase => phrase.targets.size === 1).map(phrase => ({ ...phrase, target: [...phrase.targets][0] }));
+  let mentionCount = 0;
+  for (const path of docs) {
+    const content = contents.get(path);
+    if (!content?.folded || mentionCount > 400) continue;
+    const words = new Set(content.folded.split(/[^\p{L}\p{N}]+/u));
+    const shown = new Set();
+    for (const phrase of usable) {
+      if (phrase.target === path || linked.get(path).has(phrase.target) || shown.has(phrase.target) || !phrase.words.every(word => words.has(word))) continue;
+      const hits = qualityPhraseHits(content.folded, phrase.key);
+      if (!hits) continue;
+      shown.add(phrase.target);
+      mentionCount++;
+      add({ cat: 'mentions', key: 'mention|' + path + '|' + phrase.target, path, target: phrase.target, phrase: phrase.key, pill: hits > 1 ? hits + ' volte' : '1 volta',
+        what: phrase.label, why: 'È il titolo di «' + phrase.target + '», che questo documento non collega' });
+    }
+  }
+
+  // Allegati: non usati, pesanti, doppi (i mancanti sono già sopra).
+  progress('Controllo degli allegati…');
+  const others = [...files.keys()].filter(path => !isMD(path));
+  if (root && !importedFolderName) {
+    const candidates = others.filter(path => isAttachmentPath(path));
+    if (candidates.length) {
+      const indexed = new Map(docs.filter(path => infos.get(path) && contents.get(path)).map(path => [path, { info: infos.get(path), content: contents.get(path) }]));
+      const { used, failed } = await usedAttachments(candidates, { indexed });
+      if (!failed) for (const path of candidates) if (!used.has(path)) add({ cat: 'attachments', group: 'unused', key: 'unused|' + path, path, pill: 'Non usato', what: path, why: 'Nessun documento lo usa' });
+    }
+  }
+  const sizes = new Map();
+  let checked = 0;
+  await forEachLimited(others, 8, async path => {
+    const handle = files.get(path), known = qualitySizes.get(handle);
+    if (known && Date.now() - known.at < 600000) { sizes.set(path, known.size); return; }
+    try {
+      const size = (await withTimeout(handle.getFile(), fileReadTimeoutMs)).size;
+      sizes.set(path, size);
+      qualitySizes.set(handle, { size, at: Date.now() });
+    } catch {}
+    if (++checked % 50 === 0) progress('Controllo degli allegati… ' + checked + ' di ' + others.length);
+  });
+  for (const [path, size] of sizes) {
+    if (size >= (isImage(path) ? qualityImageLimit : qualityFileLimit)) add({ cat: 'attachments', group: 'heavy', key: 'heavy|' + path + '|' + size, path, size, pill: formatBytes(size), what: path,
+      why: isImage(path) ? 'Immagine pesante: rallenta l’apertura dei documenti, soprattutto in rete' : 'File molto grande' });
+  }
+  const unusedPaths = new Set(items.filter(item => item.group === 'unused').map(item => item.path));
+  const bySize = new Map();
+  for (const [path, size] of sizes) if (size >= 1024 && size <= 40 * 1024 * 1024) bySize.set(size, [...(bySize.get(size) || []), path]);
+  const same = [...bySize.values()].filter(list => list.length > 1);
+  let hashed = 0;
+  for (const list of same) {
+    const prints = new Map();
+    await forEachLimited(list, 4, async path => {
+      if (hashed > 400 * 1024 * 1024) return;
+      try {
+        const file = await withTimeout(files.get(path).getFile(), fileReadTimeoutMs);
+        hashed += file.size;
+        prints.set(path, await qualityFingerprint(await withTimeout(file.arrayBuffer(), fileReadTimeoutMs)));
+      } catch {}
+    });
+    const groups = new Map();
+    for (const [path, print] of prints) groups.set(print, [...(groups.get(print) || []), path]);
+    for (const group of groups.values()) {
+      if (group.length < 2) continue;
+      group.sort((a, b) => a.localeCompare(b, 'it', { numeric: true }));
+      add({ cat: 'attachments', group: 'twins', key: 'twins|' + group.join('|'), path: group[0], copies: group, size: sizes.get(group[0]), pill: group.length + ' copie',
+        what: group[0].split('/').pop(), why: 'Stesso contenuto (' + formatBytes(sizes.get(group[0])) + ') in: ' + group.map(path => path + (unusedPaths.has(path) ? ' (non usata)' : '')).join(', ') });
+    }
+  }
+
+  // Da aggiornare.
+  const now = Date.now();
+  const ageMonths = settings.qualityAge;
+  for (const path of docs) {
+    const content = contents.get(path);
+    const status = documentStatus(path);
+    const info = statusInfo(status);
+    const deadline = deadlineState(documentDeadline(path));
+    if (deadline && deadline.days < 0) add({ cat: 'updates', key: 'late|' + path + '|' + documentDeadline(path), path, pill: 'Scaduto', tone: 'late', what: deadline.when, why: 'La scadenza del documento è passata' });
+    if (info?.id === 'deprecated' && incoming.get(path)?.size) {
+      const from = [...incoming.get(path)];
+      add({ cat: 'updates', key: 'deprecated|' + path, path, pill: 'Obsoleto', tone: 'late', what: 'Ancora collegato da ' + (from.length === 1 ? '1 documento' : from.length + ' documenti'),
+        why: from.slice(0, 4).map(docLabel).join(', ') + (from.length > 4 ? '…' : ''), from });
+    }
+    if (info && (info.id === 'da-revisionare' || info.id === 'da-finire')) add({ cat: 'updates', key: 'status|' + path + '|' + info.id, path, pill: info.label, tone: 'mark', what: 'Segnato «' + info.label + '»', why: 'Dallo stato del documento' });
+    const modified = searchIndex.entries.get(path)?.modified;
+    if (ageMonths && modified && now - modified > ageMonths * 30.44 * 86400000 && !(info?.id === 'deprecated')) {
+      const months = Math.floor((now - modified) / (30.44 * 86400000));
+      add({ cat: 'updates', key: 'old|' + path + '|' + modified, path, pill: months >= 24 ? Math.floor(months / 12) + ' anni' : months + ' mesi', what: 'Non modificato da ' + (months >= 24 ? Math.floor(months / 12) + ' anni' : months + ' mesi'),
+        why: 'Ultima modifica il ' + new Date(modified).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) });
+    }
+    if (!content?.folded) continue;
+    const markers = new Map();
+    for (const match of content.folded.matchAll(qualityMarkers)) markers.set(match[1], (markers.get(match[1]) || 0) + 1);
+    if (markers.size) {
+      const list = [...markers].map(([word, count]) => (word.length <= 5 ? word.toUpperCase() : '«' + word + '»') + (count > 1 ? ' ×' + count : ''));
+      add({ cat: 'updates', key: 'todo|' + path + '|' + [...markers.keys()].join(','), path, pill: 'Da completare', what: list.join(', '), why: 'Parti segnate come da fare nel testo', terms: [...markers.keys()] });
+    }
+    const title = searchTitleKey(content.title || '');
+    const body = content.folded.replace(title && content.folded.startsWith(title) ? title : '', '').trim();
+    if (body.length < 30) add({ cat: 'updates', key: 'empty|' + path, path, pill: 'Vuoto', what: 'Documento quasi vuoto', why: body.length ? 'Solo ' + body.length + ' caratteri oltre al titolo' : 'Solo il titolo' });
+    else {
+      const headings = content.headings || [];
+      const empty = [];
+      headings.forEach(([at, text, level], index) => {
+        const next = headings[index + 1];
+        const end = at + foldSearch(text).length;
+        if ((next ? next[0] : content.folded.length) - end <= 2 && (!next || next[2] <= level)) empty.push(text);
+      });
+      if (empty.length) add({ cat: 'updates', key: 'emptysec|' + path + '|' + empty.join('|'), path, pill: empty.length === 1 ? 'Sezione vuota' : empty.length + ' sezioni vuote',
+        what: empty.slice(0, 3).map(text => '«' + text + '»').join(', ') + (empty.length > 3 ? '…' : ''), why: 'Titoli senza testo sotto', terms: [foldSearch(empty[0])] });
+    }
+  }
+  await shared;
+  return { time: Date.now(), took: Date.now() - started, docs: docs.length, links: linkTotal, attachments: others.length, items, all };
+}
+
+// Quante volte la frase compare come parole intere (non dentro un'altra parola).
+function qualityPhraseHits(folded, phrase) {
+  let hits = 0;
+  for (let at = folded.indexOf(phrase); at !== -1 && hits < 99; at = folded.indexOf(phrase, at + phrase.length)) {
+    const before = folded[at - 1], after = folded[at + phrase.length];
+    if ((!before || !/[\p{L}\p{N}]/u.test(before)) && (!after || !/[\p{L}\p{N}]/u.test(after))) hits++;
+  }
+  return hits;
+}
+async function qualityFingerprint(buffer) {
+  if (crypto?.subtle) {
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', buffer));
+    return [...digest].map(byte => byte.toString(16).padStart(2, '0')).join('');
+  }
+  // Senza crypto.subtle: due somme FNV-1a sui byte (bastano per dire «uguali»).
+  const bytes = new Uint8Array(buffer);
+  let a = 0x811c9dc5, b = 0x01000193;
+  for (let i = 0; i < bytes.length; i++) {
+    a = Math.imul(a ^ bytes[i], 16777619) >>> 0;
+    b = Math.imul(b ^ bytes[bytes.length - 1 - i], 2246822519) >>> 0;
+  }
+  return a.toString(16) + b.toString(16) + bytes.length;
+}
+
+// La prima menzione nel Markdown, fuori da intestazione, titoli, codice, collegamenti e HTML:
+// [inizio, fine] nel testo, oppure null.
+function qualityMentionRange(text, phrase) {
+  const blocked = [];
+  const block = (from, to) => blocked.push([from, to]);
+  const [metadata] = frontSplit(text);
+  if (metadata) block(0, metadata.length);
+  let fence = null, offset = 0, previous = null;
+  for (const line of text.split('\n')) {
+    const marker = /^\s*(`{3,}|~{3,})/.exec(line);
+    if (fence !== null) {
+      if (marker && marker[1][0] === text[fence.at] && marker[1].length >= fence.size) { block(fence.start, offset + line.length); fence = null; }
+    } else if (marker) fence = { start: offset, at: offset + line.indexOf(marker[1]), size: marker[1].length };
+    else if (/^ {0,3}#{1,6}\s/.test(line)) block(offset, offset + line.length);
+    // Titolo sottolineato («====» o «----» sotto una riga di testo): anche la riga sopra.
+    else if (/^ {0,3}(?:=+|-+)\s*$/.test(line) && previous?.text.trim()) block(previous.start, offset + line.length);
+    previous = { start: offset, text: line };
+    offset += line.length + 1;
+  }
+  if (fence) block(fence.start, text.length);
+  for (const pattern of [/`[^`\n]+`/g, /!?\[[^\]\n]*\]\([^)\n]*\)/g, /\[\[[^\]\n]*\]\]/g, /<[^>\n]+>/g, /\b(?:https?|file):\/\/\S+/g, /^ {0,3}\[[^\]\n]+\]:.*$/gm]) {
+    for (const match of text.matchAll(pattern)) block(match.index, match.index + match[0].length);
+  }
+  // Testo ripiegato carattere per carattere, con la posizione originale di ognuno.
+  let folded = '';
+  const map = [];
+  for (let i = 0; i < text.length; i++) {
+    const piece = foldSearch(text[i]);
+    for (let k = 0; k < piece.length; k++) { folded += piece[k]; map.push(i); }
+  }
+  const spaced = folded.replace(/[ \t]+/g, ' ');
+  if (spaced.length !== folded.length) {
+    // Spazi multipli: si confronta con spazi singoli tenendo la mappa allineata.
+    const keep = [];
+    let squeezed = '';
+    for (let i = 0; i < folded.length; i++) {
+      if ((folded[i] === ' ' || folded[i] === '\t') && (squeezed.endsWith(' '))) continue;
+      squeezed += folded[i] === '\t' ? ' ' : folded[i];
+      keep.push(map[i]);
+    }
+    folded = squeezed;
+    map.length = 0;
+    map.push(...keep);
+  }
+  for (let at = folded.indexOf(phrase); at !== -1; at = folded.indexOf(phrase, at + 1)) {
+    const before = folded[at - 1], after = folded[at + phrase.length];
+    if ((before && /[\p{L}\p{N}]/u.test(before)) || (after && /[\p{L}\p{N}]/u.test(after))) continue;
+    const start = map[at], end = map[at + phrase.length - 1] + 1;
+    if (blocked.some(([from, to]) => start < to && end > from)) continue;
+    // Dentro grassetto/corsivo va bene; dentro una parola formattata a metà no.
+    if (/[*_~=]/.test(text.slice(start, end).replace(/^[*_~=]+|[*_~=]+$/g, ''))) continue;
+    return [start, end];
+  }
+  return null;
+}
+
+// Modifiche a più documenti: changes = Map percorso → (testo) => { text, count }. Come la correzione
+// dei collegamenti: salta i documenti in modifica da altri o cambiati, il documento aperto con
+// modifiche si corregge nell'editor (si salva con Salva).
+async function editFolderDocuments(changes) {
+  const result = { count: 0, documents: 0, failed: [] };
+  if ([...changes.keys()].some(path => path !== current || files.has(path)) && !await allowFolderWrite(root)) return result;
+  for (const [path, change] of changes) {
+    try {
+      if (path === current && (dirty || !files.has(path))) {
+        const { text, count } = change(getMarkdown());
+        if (!count) continue;
+        if (sourceMode) src.value = text;
+        else { showVisual(text); renderMode(); }
+        mark();
+        result.count += count;
+        result.documents++;
+        continue;
+      }
+      const lock = await readLock(path);
+      if (lockLiveFor(lock)) throw new Error(lockOwnerName(lock) + ' lo sta modificando');
+      const handle = files.get(path);
+      const file = await handle.getFile();
+      const { text, count } = change(await file.text());
+      if (!count) continue;
+      const latest = await handle.getFile();
+      if (latest.lastModified !== file.lastModified || latest.size !== file.size) throw new Error('Documento modificato');
+      await writeSavedFile(handle, text);
+      invalidateSearchPath(path);
+      if (path === current) applyMovedLinksToEditor(path, path, new Map(), new Set(files.keys()), new Set(files.keys()), text);
+      result.count += count;
+      result.documents++;
+    } catch {
+      result.failed.push(path.split('/').pop());
+    }
+  }
+  invalidateLinkIndex();
+  return result;
+}
+async function linkQualityMentions(items) {
+  if (!root || importedFolderName) return toast('Collegare si può solo nelle cartelle aperte dal disco.');
+  const byDoc = new Map();
+  for (const item of items) byDoc.set(item.path, [...(byDoc.get(item.path) || []), item]);
+  const changes = new Map([...byDoc].map(([path, list]) => [path, text => {
+    let output = text, count = 0;
+    for (const item of list) {
+      const range = qualityMentionRange(output, item.phrase);
+      if (!range) continue;
+      const [start, end] = range;
+      output = output.slice(0, start) + '[' + output.slice(start, end) + '](' + linkPath(path, item.target) + ')' + output.slice(end);
+      count++;
+    }
+    return { text: output, count };
+  }]));
+  const result = await editFolderDocuments(changes);
+  const skipped = items.length - result.count;
+  toast((result.count ? (result.count === 1 ? '1 menzione collegata' : result.count + ' menzioni collegate') : 'Nessuna menzione collegata') +
+    (skipped > result.failed.length && !result.failed.length ? '. ' + skipped + ' solo in titoli, codice o collegamenti: lì non si tocca.' : '') +
+    (result.failed.length ? '. Non cambiati: ' + result.failed.join(', ') + ' (in uso o cambiati nel frattempo).' : '.'), result.failed.length ? 'warning' : result.count ? 'success' : undefined);
+  showQualityCheck(qualityView.tab, true);
+}
+
+async function showQualityCheck(tab = null, keepScroll = false) {
+  if (!hasWorkspaceFolder() || folderAccessPending) {
+    toast('Apri una cartella di lavoro per controllare la documentazione.');
     return;
   }
-  const container = document.createElement('div');
-  container.className = 'link-report';
-  const canFix = Boolean(root) && !importedFolderName;
-  const sure = canFix ? report.flatMap(({ path, problems }) => problems.filter(item => item.candidates?.length === 1)
-    .map(item => ({ path, link: item.link, target: item.candidates[0] }))) : [];
-  if (sure.length) {
-    const bar = document.createElement('div');
-    bar.className = 'link-report-actions';
-    const note = document.createElement('span');
-    note.textContent = sure.length === 1 ? 'Per 1 collegamento c’è una sola correzione possibile.' :
-      'Per ' + sure.length + ' collegamenti c’è una sola correzione possibile.';
-    const fixAll = document.createElement('button');
-    fixAll.type = 'button';
-    fixAll.className = 'primary';
-    fixAll.textContent = sure.length === 1 ? 'Correggi' : 'Correggi tutti (' + sure.length + ')';
-    fixAll.onclick = () => runLinkFixes(sure, all);
-    bar.append(note, fixAll);
-    container.append(bar);
-  }
-  for (const { path, problems } of report) {
-    const section = document.createElement('section');
-    const heading = document.createElement('h3');
-    heading.append(icon('file'), path);
-    const count = document.createElement('small');
-    count.textContent = problems.length === 1 ? '1 problema' : problems.length + ' problemi';
-    heading.append(count);
-    const list = document.createElement('ul');
-    for (const { link, reason } of problems) {
-      const item = document.createElement('li');
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.title = 'Mostra nel documento';
-      const line = document.createElement('span');
-      line.className = 'kind';
-      line.textContent = 'Riga ' + link.line;
-      const kind = document.createElement('span');
-      kind.className = 'kind';
-      kind.textContent = link.kind === 'image' ? 'Immagine' : link.wiki ? 'Link wiki' : 'Link';
-      const target = document.createElement('span');
-      const code = document.createElement('code');
-      code.textContent = link.dest + (link.wiki && link.anchor ? '#' + link.anchor : '');
-      const why = document.createElement('span');
-      why.className = 'reason';
-      why.textContent = reason;
-      target.append(code, why);
-      button.append(line, kind, target);
-      button.onclick = async () => {
-        panel.close();
-        if (path !== current && !await openPath(path)) return;
-        revealLinkProblem(link);
-      };
-      item.append(button);
-      const candidates = canFix ? problems.find(problem => problem.link === link).candidates || [] : [];
-      if (candidates.length) {
-        const fix = document.createElement('div');
-        fix.className = 'link-fix';
-        const label = document.createElement('span');
-        label.textContent = candidates.length === 1 ? 'Forse è:' : 'Forse è uno di questi:';
-        fix.append(label);
-        for (const candidate of candidates) {
-          const choice = document.createElement('button');
-          choice.type = 'button';
-          choice.title = 'Il collegamento punterà a ' + candidate;
-          const code = document.createElement('code');
-          code.textContent = candidate;
-          choice.append('Correggi → ', code);
-          choice.onclick = () => runLinkFixes([{ path, link, target: candidate }], all);
-          fix.append(choice);
-        }
-        item.append(fix);
-      }
-      list.append(item);
+  flushMark();
+  const scroll = keepScroll && panel.open ? $('panelBody').scrollTop : 0;
+  const reopening = panel.open && panel.classList.contains('quality-panel');
+  if (tab) qualityView.tab = tab;
+  const body = reopening ? $('panelBody') : openPanel('Controllo della documentazione', 'Lettura dei documenti…');
+  panel.classList.add('quality-panel');
+  if (!reopening) body.replaceChildren(Object.assign(document.createElement('p'), { className: 'qa-loading', textContent: 'Controllo della cartella…' }));
+  else $('panelStatus').textContent = 'Controllo di nuovo…';
+  const run = ++qualityView.run;
+  let data;
+  try {
+    data = await analyzeDocumentation(status => { if (run === qualityView.run && panel.open) $('panelStatus').textContent = status; });
+  } catch (error) {
+    if (run === qualityView.run && panel.open) {
+      $('panelStatus').textContent = '';
+      body.replaceChildren(Object.assign(document.createElement('p'), { className: 'qa-loading', textContent: 'Il controllo non è riuscito: ' + (error?.message || error) }));
     }
-    section.append(heading, list);
+    return;
+  }
+  if (run !== qualityView.run || !panel.open || !panel.classList.contains('quality-panel')) return;
+  qualityView.data = data;
+  const counts = qualityCounts(data);
+  if (!tab && !counts[qualityView.tab]) qualityView.tab = qualityTabs.find(item => counts[item.id])?.id || qualityView.tab;
+  storeQualitySummary(data);
+  renderQualityView();
+  if (scroll) $('panelBody').scrollTop = scroll;
+}
+
+function renderQualityView() {
+  const data = qualityView.data;
+  if (!data) return;
+  const ignored = qualityIgnored();
+  const counts = qualityCounts(data, ignored);
+  const tab = qualityTabs.find(item => item.id === qualityView.tab) || qualityTabs[0];
+  const problems = Object.values(counts).reduce((sum, value) => sum + value, 0);
+  $('panelStatus').textContent = data.docs + ' documenti · ' + data.links + ' collegamenti · ' + data.attachments + ' allegati · ' +
+    (problems ? problems + (problems === 1 ? ' cosa da guardare' : ' cose da guardare') : 'tutto a posto');
+  const view = dashEl('div', 'qa-view');
+  const tiles = dashEl('div', 'qa-tiles');
+  tiles.setAttribute('role', 'tablist');
+  tiles.setAttribute('aria-label', 'Controlli');
+  for (const item of qualityTabs) {
+    const tile = dashButton('qa-tile', '', item.title + ': ' + item.sub, () => { qualityView.tab = item.id; renderQualityView(); $('panelBody').scrollTop = 0; });
+    tile.setAttribute('role', 'tab');
+    tile.setAttribute('aria-selected', item.id === tab.id);
+    tile.dataset.tab = item.id;
+    tile.classList.toggle('clean', !counts[item.id]);
+    const top = dashEl('span', 'qa-tile-top');
+    top.append(dashIcon(item.icon), counts[item.id] ? dashEl('span', 'qa-num', String(counts[item.id])) : dashEl('span', 'qa-num qa-done', '✓'));
+    tile.append(top, dashEl('b', '', item.title), dashEl('small', '', item.sub));
+    tiles.append(tile);
+  }
+  tiles.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    const index = qualityTabs.findIndex(item => item.id === qualityView.tab);
+    qualityView.tab = qualityTabs[(index + (event.key === 'ArrowRight' ? 1 : qualityTabs.length - 1)) % qualityTabs.length].id;
+    renderQualityView();
+    $('panelBody').querySelector('.qa-tile[aria-selected="true"]')?.focus();
+  });
+  const head = dashEl('div', 'qa-head');
+  head.append(dashEl('p', 'qa-hint', tab.hint));
+  if (tab.id === 'orphans' && data.docs >= 10 && counts.orphans > data.docs / 2) {
+    head.firstChild.append(' ', dashEl('b', '', 'Qui quasi nessun documento è collegato da un altro: è normale se vi muovete dall’elenco dei file o dalla ricerca. Se vi va bene così, «Ignora tutti» e vedrete solo i documenti isolati nuovi.'));
+  }
+  const tools = dashEl('div', 'qa-tools');
+  const list = data.items.filter(item => item.cat === tab.id && (qualityView.showIgnored || !ignored.has(item.key)));
+  const canWrite = Boolean(root) && !importedFolderName;
+  if (canWrite && (tab.id === 'links' || tab.id === 'attachments')) {
+    const sure = list.filter(item => item.candidates?.length === 1 && !ignored.has(item.key));
+    if (sure.length) tools.append(dashButton('primary', sure.length === 1 ? 'Correggi' : 'Correggi tutti (' + sure.length + ')', 'Corregge i collegamenti per cui c’è una sola proposta',
+      () => qualityFixLinks(sure.map(item => ({ path: item.path, link: item.link, target: item.candidates[0] })))));
+  }
+  if (canWrite && tab.id === 'mentions') {
+    const open = list.filter(item => !ignored.has(item.key));
+    if (open.length > 1) tools.append(dashButton('primary', 'Collega tutte (' + open.length + ')', 'Trasforma in collegamento la prima menzione di ogni riga', () => linkQualityMentions(open)));
+  }
+  if (tab.id === 'orphans' && !qualityView.showIgnored && list.length >= 5) {
+    tools.append(dashButton('outline', 'Ignora tutti (' + list.length + ')', 'Non segnalare più questi documenti: compariranno solo quelli nuovi' + (qualitySharedOn() ? ' (vale per tutti quelli che usano questa cartella)' : ''), async () => {
+      const done = setQualityIgnored(list.map(item => item.key), true);
+      renderQualityView();
+      await done;
+      renderQualityView();
+      storeQualitySummary(qualityView.data);
+    }));
+  }
+  if (tab.id === 'attachments' && canWrite && list.some(item => item.group === 'unused')) {
+    tools.append(dashButton('outline', 'Rivedi i non usati…', 'Apre «Allegati non usati»: li sposti nel cestino di Itaca, da cui si possono riprendere', () => showTrash({ tab: 'unused' })));
+  }
+  if (tab.id === 'updates') {
+    const label = dashEl('label', 'qa-age');
+    const select = document.createElement('select');
+    for (const [value, text] of [[6, '6 mesi'], [12, '1 anno'], [24, '2 anni'], [0, 'mai']]) select.append(new Option(text, value, false, settings.qualityAge === value));
+    select.title = 'Dopo quanto tempo senza modifiche un documento va riguardato';
+    select.onchange = () => { settings.qualityAge = Number(select.value); storeSettings(); showQualityCheck('updates', true); };
+    label.append(dashEl('span', '', 'Fermo da'), select);
+    tools.append(label);
+  }
+  tools.append(dashButton('icon-button qa-again', '', 'Controlla di nuovo', () => showQualityCheck(qualityView.tab, true), 'refresh'));
+  head.append(tools);
+  view.append(tiles, head);
+  view.append(list.length ? renderQualityList(tab, list, ignored) : Object.assign(dashEmpty('check', tab.ok), { className: 'qa-empty' }));
+  const hidden = data.items.filter(item => item.cat === tab.id && ignored.has(item.key)).length;
+  if (hidden) {
+    const foot = dashEl('p', 'qa-foot');
+    foot.append(dashEl('span', '', (hidden === 1 ? '1 segnalazione ignorata' : hidden + ' segnalazioni ignorate') + (qualitySharedOn() ? ' (da te o dai colleghi)' : '')),
+      dashButton('qa-link', qualityView.showIgnored ? 'Nascondile' : 'Mostrale', '', () => { qualityView.showIgnored = !qualityView.showIgnored; renderQualityView(); }));
+    view.append(foot);
+  }
+  $('panelBody').replaceChildren(view);
+}
+
+const qualityGroupNames = { missing: 'Mancanti', unused: 'Non usati da nessun documento', heavy: 'Pesanti', twins: 'Uguali salvati più volte' };
+function renderQualityList(tab, list, ignored) {
+  const groups = new Map();
+  for (const item of list) {
+    const group = tab.id === 'attachments' ? item.group : tab.id === 'orphans' ? parent(item.path) || '' : item.path;
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(item);
+  }
+  const order = tab.id === 'attachments' ? ['missing', 'heavy', 'twins', 'unused'] : [...groups.keys()].sort((a, b) => a.localeCompare(b, 'it', { numeric: true }));
+  const container = dashEl('div', 'qa-groups');
+  for (const group of order) {
+    const items = groups.get(group);
+    if (!items) continue;
+    const section = dashEl('section', 'qa-group');
+    const heading = dashEl('h3');
+    if (tab.id === 'attachments') heading.append(dashIcon(group === 'missing' ? 'image' : group === 'heavy' ? 'download' : group === 'twins' ? 'duplicate' : 'attach'), dashEl('span', '', qualityGroupNames[group]));
+    else if (tab.id === 'orphans') heading.append(dashIcon('folder'), dashEl('span', '', group ? group.split('/').join(' › ') : 'Cartella principale'));
+    else {
+      const open = dashButton('qa-doc', '', 'Apri ' + group, () => qualityOpen(group), 'file');
+      open.append(dashEl('b', '', docLabel(group)), dashEl('small', '', group));
+      heading.append(open);
+    }
+    heading.append(dashEl('small', 'qa-count', String(items.length)));
+    const rows = dashEl('ul');
+    for (const item of items) rows.append(qualityRow(item, ignored.has(item.key)));
+    section.append(heading, rows);
     container.append(section);
   }
-  body.replaceChildren(container);
+  return container;
+}
+
+function qualityRow(item, isIgnored) {
+  const row = dashEl('li', 'qa-item' + (isIgnored ? ' ignored' : ''));
+  const pill = dashEl('span', 'qa-pill', item.pill);
+  if (item.tone) pill.dataset.tone = item.tone;
+  const main = dashEl('div', 'qa-main');
+  const what = item.link || item.group === 'unused' || item.group === 'heavy' ? dashEl('code', 'qa-what', item.what) : dashEl('span', 'qa-what', item.what);
+  main.append(what, dashEl('small', 'qa-why', item.why));
+  const canWrite = Boolean(root) && !importedFolderName;
+  if (canWrite && item.candidates?.length) {
+    const fix = dashEl('div', 'qa-fix');
+    fix.append(dashEl('span', '', item.candidates.length === 1 ? 'Forse è:' : 'Forse è uno di questi:'));
+    for (const candidate of item.candidates) {
+      const choice = dashButton('', '', 'Il collegamento punterà a ' + candidate, () => qualityFixLinks([{ path: item.path, link: item.link, target: candidate }]));
+      choice.append('Correggi → ', dashEl('code', '', candidate));
+      fix.append(choice);
+    }
+    main.append(fix);
+  }
+  const actions = dashEl('div', 'qa-actions');
+  if (item.cat === 'mentions' && canWrite) actions.append(dashButton('outline', 'Collega', 'Trasforma la prima menzione in un collegamento a «' + item.target + '»', () => linkQualityMentions([item])));
+  if (item.group === 'unused' || item.group === 'heavy') actions.append(dashButton('outline', 'Apri', 'Apri ' + item.path, () => qualityOpenFile(item.path)));
+  else if (item.group === 'twins') {
+    for (const copy of item.copies.slice(0, 3)) actions.append(dashButton('outline qa-copy', copy.split('/').slice(-2).join('/'), 'Apri ' + copy, () => qualityOpenFile(copy)));
+  } else actions.append(dashButton('outline', 'Apri', item.link ? 'Mostra il collegamento nel documento' : item.cat === 'mentions' ? 'Mostra la menzione nel documento' : 'Apri il documento', () => qualityOpen(item.path, item)));
+  const shared = qualitySharedOn();
+  actions.append(dashButton('icon-button qa-ignore', '', isIgnored ? 'Non ignorare più' + (shared ? ' (torna a comparire anche ai colleghi)' : '') :
+    'Ignora: non segnalarlo più ' + (shared ? '(vale per tutti quelli che usano questa cartella)' : '(su questo computer)'), async () => {
+    const done = setQualityIgnored(item.key, !isIgnored);
+    const scroll = $('panelBody').scrollTop;
+    renderQualityView();
+    $('panelBody').scrollTop = scroll;
+    await done;
+    renderQualityView();
+    $('panelBody').scrollTop = scroll;
+    storeQualitySummary(qualityView.data);
+  }, isIgnored ? 'eye' : 'eye-off'));
+  if (isIgnored) {
+    const by = qualityIgnoredBy(item.key);
+    if (by) main.append(dashEl('small', 'qa-by', by));
+  }
+  row.append(pill, main, actions);
+  return row;
+}
+
+async function qualityOpen(path, item = null) {
+  panel.close();
+  if (path !== current && !await openPath(path, false, '', null, 'new')) return;
+  if (current !== path || !item) return;
+  if (item.link) revealLinkProblem(item.link);
+  else if (item.phrase) revealSearchMatch([item.phrase]);
+  else if (item.terms) revealSearchMatch(item.terms);
+}
+async function qualityOpenFile(path) {
+  panel.close();
+  if (isImage(path)) await openLinkedImage(path);
+  else await openAttachment(path);
+}
+async function qualityFixLinks(fixes) {
+  const all = qualityView.data?.all || await listWorkspaceFiles();
+  const result = await fixFolderLinks(fixes, all);
+  const done = result.links ? (result.links === 1 ? '1 collegamento corretto' : result.links + ' collegamenti corretti') +
+    ' in ' + (result.documents === 1 ? '1 documento' : result.documents + ' documenti') : 'Nessun collegamento cambiato';
+  toast(done + (result.failed.length ? '. Non corretti: ' + result.failed.join(', ') + ' (in uso o cambiati nel frattempo).' : '.'),
+    result.failed.length ? 'warning' : result.links ? 'success' : undefined);
+  showQualityCheck(qualityView.tab, true);
+}
+panel.addEventListener('close', () => {
+  panel.classList.remove('quality-panel');
+  qualityView.run++;
+});
+
+// Riquadro della panoramica: il riepilogo dell'ultimo controllo (nessun controllo in sottofondo).
+function dashQualityWidget() {
+  return {
+    id: 'quality', title: 'Controllo della documentazione', icon: 'quality', size: 2, sizes: [1, 2], data: true,
+    desc: 'Collegamenti rotti, documenti isolati, menzioni, allegati e documenti da aggiornare',
+    mount(ctx) {
+      ctx.tools.append(dashButton('icon-button', '', 'Controlla adesso', () => showQualityCheck(), 'refresh'));
+    },
+    update(ctx) {
+      // L'ultimo controllo può essere di un collega: si legge dalla cartella (al massimo ogni minuto).
+      if (qualitySharedOn() && (qualityShared.root !== root || Date.now() - qualityShared.loadedAt > 60000) && !qualityShared.loading) {
+        loadQualityShared().then(() => dashRefresh?.('quality')).catch(() => {});
+      }
+      const summary = qualitySummary();
+      const list = dashEl('div', 'qa-dash');
+      if (!summary) {
+        ctx.body.replaceChildren(dashEmpty('quality', 'Non hai ancora controllato questa cartella.'), dashButton('outline qa-dash-run', 'Controlla adesso', 'Apre il controllo della documentazione', () => showQualityCheck()));
+        return;
+      }
+      for (const tab of qualityTabs) {
+        const count = summary.counts?.[tab.id] || 0;
+        const row = dashButton('dash-row qa-dash-row' + (count ? '' : ' clean'), '', tab.title + ': ' + tab.sub, () => showQualityCheck(tab.id));
+        const name = dashEl('span', 'dash-name');
+        name.append(dashEl('b', '', tab.title), dashEl('small', '', tab.sub));
+        row.append(dashIcon(tab.icon), name, dashEl('span', 'qa-dash-num', count ? String(count) : '✓'));
+        list.append(row);
+      }
+      const who = summary.id && summary.id !== qualityPersonId() ? (summary.by ? ' da ' + summary.by : ' da un collega') : '';
+      const when = dashEl('p', 'qa-dash-when', 'Controllato' + who + ' ' + dashAgo(summary.time) + ' · ' + summary.docs + ' documenti');
+      ctx.body.replaceChildren(list, when);
+    },
+  };
 }
 
 // ── Appunti a tempo per video e audio (issue #22) ───────────────────────────
@@ -59139,7 +59905,7 @@ function renderExtendedControls() {
   }
 }
 
-$('checkLinks').onclick = checkFolderLinks;
+$('checkLinks').onclick = () => showQualityCheck();
 $('attachmentCleanupOpen').onclick = () => showTrash({ tab: 'trash', from: 'settings' });
 $('exportSite').onclick = () => exportSiteDialog();
 $('gitHistory').onclick = () => showGitHistory();
