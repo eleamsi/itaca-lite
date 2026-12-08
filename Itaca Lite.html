@@ -785,7 +785,8 @@ button:disabled { opacity: .4; cursor: default; }
 .breadcrumb { display: flex; align-items: center; gap: 6px; min-width: 0; margin-left: 4px; white-space: nowrap; color: var(--muted); font-size: 12px; }
 .breadcrumb .icon { width: 15px; height: 15px; }
 .breadcrumb span:not(.slash), .breadcrumb strong { overflow: hidden; text-overflow: ellipsis; }
-.breadcrumb #crumbParent { display: flex; align-items: center; gap: 6px; flex: 0 3 auto; min-width: 0; }
+/* Le cartelle si accorciano prima del nome del file (peso alto: il restringimento si divide in proporzione). */
+.breadcrumb #crumbParent { display: flex; align-items: center; gap: 6px; flex: 0 100000 auto; min-width: 0; }
 .breadcrumb .crumb-root { flex: 0 4 auto; min-width: 1.5em; padding-right: 4px; }
 .breadcrumb .crumb-sep { flex: none; overflow: visible !important; color: color-mix(in srgb, var(--muted) 60%, transparent); }
 /* Ogni «/» del percorso ha 8 px per lato: 6 di gap − 2 qui + i 4 px interni del nome (o della radice). */
@@ -2952,7 +2953,15 @@ code[data-ext-secret]::before { content: ''; display: inline-block; width: .95em
    Se lo script si fermasse, ricompaiono comunque dopo 3 s. */
 @keyframes boot-show { to { visibility: visible; } }
 .booting #workStart, .booting .statusbar > :is(#statusDrawer, #recordButton, #radioButton, #trashButton, #feedbackButton, #glossaryButton, #settingsButton, #timerChip, #eventsButton, #secretsToggle, #themeToggle) { visibility: hidden; animation: boot-show 0s 3s forwards; }
-.statusbar { min-height: 38px; flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-top: 1px solid var(--line-soft); background: var(--paper); color: var(--muted); font-size: 12px; }
+/* Barra di stato stretta (VIS-04), secondo la sua larghezza e non quella della finestra:
+   prima resta solo la cartella del file, poi sparisce la scritta dello stato (resta il pallino,
+   la scritta va nel suggerimento), poi il conteggio delle parole e l'icona, infine la cartella;
+   il nome del file resta (il percorso intero è nel suggerimento). */
+@container statusbar (max-width: 640px) { .save-status #status { display: none; } }
+@container statusbar (max-width: 560px) { .statusbar .metrics { display: none; } .statusbar .save-status { margin-right: auto; } .breadcrumb > .icon { display: none; } }
+@container statusbar (max-width: 700px) { #crumbParent:has(> .crumb-part) > :is(.crumb-root, .crumb-sep, .crumb-part:not(:last-child)) { display: none; } }
+@container statusbar (max-width: 420px) { .breadcrumb :is(#crumbParent, #crumbSlash) { display: none; } }
+.statusbar { container: statusbar / inline-size; min-height: 38px; flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-top: 1px solid var(--line-soft); background: var(--paper); color: var(--muted); font-size: 12px; }
 .statusbar .icon-button { width: 28px; height: 28px; }
 .metrics { font-variant-numeric: tabular-nums; }
 .save-status, .metrics { display: flex; align-items: center; gap: 8px; }
@@ -3603,6 +3612,15 @@ dialog .check-option input { width: 16px; height: 16px; margin: 0; accent-color:
   .toolbar.more-right { mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
   .toolbar.more-left { mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); }
   .toolbar.more-left.more-right { mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+  /* ‹ › sui bordi quando ci sono altri comandi: un clic scorre di quasi una barra (anche la rotella scorre). */
+  .toolbar-scroll { position: absolute; bottom: 9px; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--panel); color: var(--ink); box-shadow: 0 1px 4px #17212b24; transition: background-color .15s ease, transform .15s ease; }
+  .toolbar-scroll[hidden] { display: none; }
+  .toolbar-scroll[data-dir='-1'] { left: 2px; }
+  .toolbar-scroll[data-dir='1'] { right: 2px; }
+  .toolbar-scroll[data-dir='-1'] .icon { transform: rotate(180deg); }
+  .toolbar-scroll .icon { width: 13px; height: 13px; }
+  .toolbar-scroll:hover { background: var(--tint); }
+  .toolbar-scroll:active { transform: scale(.94); }
   .mode-switch button span, .edit-lock span { display: none; }
   .mode-switch button { padding-inline: 8px; }
 }
@@ -4856,6 +4874,8 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
               <button type="button" data-cmd="redo" title="Ripeti" aria-label="Ripeti"><i class="icon i-redo" aria-hidden="true"></i></button>
             </div>
           </div>
+          <button type="button" class="toolbar-scroll" data-dir="-1" tabindex="-1" aria-label="Mostra i comandi a sinistra" title="Altri comandi" hidden><i class="icon i-chevron" aria-hidden="true"></i></button>
+          <button type="button" class="toolbar-scroll" data-dir="1" tabindex="-1" aria-label="Mostra gli altri comandi" title="Altri comandi" hidden><i class="icon i-chevron" aria-hidden="true"></i></button>
         </div>
       </div>
       <div class="hint" id="hint" role="status"></div>
@@ -10396,6 +10416,7 @@ function applyDirtyState(changed, complete = true) {
   $('dot').classList.toggle('dirty', changed);
   $('dot').hidden = !current && !hasWorkspaceFolder();
   $('status').textContent = changed ? 'Modifiche non salvate' : importedFolderName ? 'Cartella importata' : current ? 'File aperto' : root ? 'Cartella aperta' : '';
+  $('status').parentElement.title = $('status').textContent;   // a barra stretta resta solo il pallino
   document.title = windowTitleText(changed);
   if (!complete) return;
   const countWords = text => text.replaceAll(caretBoundary, '').trim().split(/\s+/).filter(Boolean).length;
@@ -23080,8 +23101,25 @@ function markToolbarOverflow() {
   const hidden = bar.scrollWidth - bar.clientWidth;
   bar.classList.toggle('more-left', hidden > 2 && bar.scrollLeft > 2);
   bar.classList.toggle('more-right', hidden > 2 && bar.scrollLeft < hidden - 2);
+  for (const button of document.querySelectorAll('.toolbar-scroll')) {
+    button.hidden = !bar.classList.contains(button.dataset.dir === '1' ? 'more-right' : 'more-left');
+  }
 }
 $('toolbar').addEventListener('scroll', markToolbarOverflow, { passive: true });
+for (const button of document.querySelectorAll('.toolbar-scroll')) {
+  button.addEventListener('mousedown', event => event.preventDefault());   // non toglie il cursore dal documento
+  button.addEventListener('click', () => {
+    const bar = $('toolbar');
+    bar.scrollBy({ left: button.dataset.dir * Math.max(120, bar.clientWidth * .7), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+}
+// Rotella verticale sulla barra che scorre: la fa scorrere in orizzontale (col mouse non c'è altro modo).
+$('toolbar').addEventListener('wheel', event => {
+  const bar = event.currentTarget;
+  if (bar.scrollWidth <= bar.clientWidth + 2 || Math.abs(event.deltaX) > Math.abs(event.deltaY) || event.ctrlKey) return;
+  event.preventDefault();
+  bar.scrollLeft += event.deltaY * (event.deltaMode === 1 ? 16 : 1);
+}, { passive: false });
 
 
 // ── Scorciatoie da tastiera (Impostazioni › Scorciatoie, sola consultazione) ──
