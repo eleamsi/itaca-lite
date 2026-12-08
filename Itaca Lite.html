@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it">
+<html lang="it" class="booting">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -148,6 +148,7 @@
 .settings-tabs button[aria-selected='true'] { background: var(--paper); color: var(--ink); font-weight: 620; box-shadow: 0 0 0 1px var(--line-soft), 0 1px 2px #17212b14; }
 .settings-tabs button[aria-selected='true'] .icon { color: var(--accent-text); }
 .settings-search { margin: 0 0 12px; }
+.settings-nav .settings-search { margin: 0 0 8px; }
 #settings .settings-search input, #glossary .settings-search input { height: 32px; padding: 0 34px 0 31px; font-size: 12.5px; }
 .settings-tabs .search-count { margin-left: auto; padding: 0 6px; border-radius: 9px; background: var(--tint); color: var(--accent-text); font-size: 11px; font-weight: 620; font-variant-numeric: tabular-nums; line-height: 18px; }
 .settings-dialog.searching .settings-tabs button[aria-selected] { background: none; box-shadow: none; font-weight: 500; }
@@ -666,7 +667,7 @@ button:disabled { opacity: .4; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .editor :is(h1, h2, h3, h4, h5, h6).ref-flash { animation-duration: .01s; background: var(--tint); } }
 .tree-file > .file-actions-button { width: 27px; height: auto; margin: 3px; border-radius: 5px; }
 .i-more { background: radial-gradient(circle, currentColor 1.15px, transparent 1.5px) left center / 33.333% 100% repeat-x; mask: none; width: 15px; }
-.file-menu { position: fixed; inset: auto; width: 214px; margin: 0; padding: 4px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--floating-shadow); }
+.file-menu { position: fixed; inset: auto; width: 214px; margin: 0; padding: 4px; overflow-y: auto; overscroll-behavior: contain; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--floating-shadow); }
 .file-menu button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 7px 9px; text-align: left; font-size: 13px; }
 .file-menu button .icon { width: 15px; height: 15px; }
 .file-menu .menu-key { margin-left: auto; padding: 0; border: 0; background: none; box-shadow: none; color: var(--muted); font: 500 11px var(--sans); letter-spacing: .02em; }
@@ -733,6 +734,8 @@ button:disabled { opacity: .4; cursor: default; }
 .outline-nav { margin: 0; padding: 8px var(--side-x) 6px; border-top: 1px solid var(--line); }
 .outline-nav summary { display: flex; flex: none; align-items: center; gap: 8px; min-height: 30px; padding: 5px 8px; border-radius: 6px; color: var(--ink); font-size: 12.5px; font-weight: 600; list-style: none; }
 .outline-nav summary::-webkit-details-marker { display: none; }
+.outline-nav summary > span:not(.nav-count) { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.outline-nav summary > .nav-count { flex: none; margin-left: 0; }
 .outline-nav summary .i-index { color: var(--muted); width: 15px; height: 15px; }
 .outline-nav summary .i-chevron { width: 11px; height: 11px; margin-left: auto; color: var(--muted); transition: transform .15s ease; }
 .outline-nav[open] summary .i-chevron { transform: rotate(90deg); }
@@ -768,7 +771,10 @@ button:disabled { opacity: .4; cursor: default; }
 @keyframes doc-loading-bar { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 @keyframes doc-spin { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) { .doc-loading-bar::before { animation-duration: 2.4s; } .doc-spinner { animation-duration: 1.6s; } }
-.document-area::after { position: absolute; inset: auto 0 0; height: calc(var(--dock-height, 128px) + 12px); background: linear-gradient(transparent, color-mix(in srgb, var(--paper) 80%, transparent) 60%, var(--paper)); pointer-events: none; content: ''; }
+.document-area::after { position: absolute; inset: auto 0 0; height: calc(var(--dock-height, 14px) + 12px); background: linear-gradient(transparent, color-mix(in srgb, var(--paper) 80%, transparent) 60%, var(--paper)); pointer-events: none; content: ''; }
+/* In Modifica il fondo è pieno sotto la barra di formattazione (e dietro la sua metà inferiore):
+   prima tra la barra e la barra di stato restava una striscia di testo tagliato. */
+.document-area:has(> .dock > .toolbar:not([hidden]))::after { background: linear-gradient(transparent, color-mix(in srgb, var(--paper) 80%, transparent) 40%, var(--paper) calc(100% - 34px)); }
 .dock { position: absolute; z-index: 1; inset: auto 12px 14px; display: grid; justify-items: center; gap: 10px; pointer-events: none; }
 .dock > * { max-width: 100%; pointer-events: auto; }
 .document-actions, .toolbar { border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--panel) 92%, transparent); backdrop-filter: blur(8px); box-shadow: var(--floating-shadow); }
@@ -779,9 +785,11 @@ button:disabled { opacity: .4; cursor: default; }
 .breadcrumb { display: flex; align-items: center; gap: 6px; min-width: 0; margin-left: 4px; white-space: nowrap; color: var(--muted); font-size: 12px; }
 .breadcrumb .icon { width: 15px; height: 15px; }
 .breadcrumb span:not(.slash), .breadcrumb strong { overflow: hidden; text-overflow: ellipsis; }
-.breadcrumb #crumbParent { display: flex; align-items: center; gap: 3px; flex: 0 3 auto; min-width: 0; }
-.breadcrumb .crumb-root { flex: 0 4 auto; min-width: 1.5em; }
+.breadcrumb #crumbParent { display: flex; align-items: center; gap: 6px; flex: 0 3 auto; min-width: 0; }
+.breadcrumb .crumb-root { flex: 0 4 auto; min-width: 1.5em; padding-right: 4px; }
 .breadcrumb .crumb-sep { flex: none; overflow: visible !important; color: color-mix(in srgb, var(--muted) 60%, transparent); }
+/* Ogni «/» del percorso ha 8 px per lato: 6 di gap − 2 qui + i 4 px interni del nome (o della radice). */
+.breadcrumb .crumb-sep, .breadcrumb .slash { margin: 0 -2px; }
 .breadcrumb.renaming #crumbParent { flex-shrink: 1; }
 .breadcrumb.renaming #crumb { flex-shrink: 4; }
 .breadcrumb strong { flex: 0 1 auto; color: var(--ink); font-weight: 600; }
@@ -878,7 +886,9 @@ button:disabled { opacity: .4; cursor: default; }
 .saved-folder-menu .menu-actions button:disabled { opacity: .5; }
 #saveImportedFolder { color: var(--accent-text); font-weight: 600; }
 #savedFoldersButton .files-chevron { width: 12px; height: 12px; margin-left: auto; transform: rotate(-90deg); }
-.doc-menu { width: 210px; }
+.doc-menu { width: max-content; min-width: 210px; max-width: calc(100vw - 16px); }
+.doc-menu button { white-space: nowrap; }
+.doc-menu .menu-key { padding-left: 14px; }
 .doc-menu button small { margin-left: auto; color: var(--muted); font-size: 11px; }
 .doc-menu button:disabled { opacity: .5; }
 .i-eye { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 3C4.4 3 1.7 5.3.6 8c1.1 2.7 3.8 5 7.4 5s6.3-2.3 7.4-5C14.3 5.3 11.6 3 8 3zm0 1.5c2.6 0 4.7 1.5 5.8 3.5-1.1 2-3.2 3.5-5.8 3.5S3.3 10 2.2 8C3.3 6 5.4 4.5 8 4.5zM8 5.6a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8z'/%3E%3C/svg%3E"); }
@@ -2937,6 +2947,11 @@ code[data-ext-secret]::before { content: ''; display: inline-block; width: .95em
 .hint { display: none; padding: 8px 23px; border-top: 1px solid var(--warning-line); color: var(--warning); background: var(--warning-bg); font-size: 12px; }
 .main.source-mode .hint { display: none !important; }
 
+/* Avvio: finché lo script non ha rimesso le icone della barra in basso al loro posto (ordine salvato,
+   conto alla rovescia) e scritto la pagina iniziale, restano invisibili: niente salti nel primo disegno.
+   Se lo script si fermasse, ricompaiono comunque dopo 3 s. */
+@keyframes boot-show { to { visibility: visible; } }
+.booting #workStart, .booting .statusbar > :is(#statusDrawer, #recordButton, #radioButton, #trashButton, #feedbackButton, #glossaryButton, #settingsButton, #timerChip, #eventsButton, #secretsToggle, #themeToggle) { visibility: hidden; animation: boot-show 0s 3s forwards; }
 .statusbar { min-height: 38px; flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-top: 1px solid var(--line-soft); background: var(--paper); color: var(--muted); font-size: 12px; }
 .statusbar .icon-button { width: 28px; height: 28px; }
 .metrics { font-variant-numeric: tabular-nums; }
@@ -4678,7 +4693,7 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
           <section class="work-start" id="workStart" aria-labelledby="startTitle">
             <i class="icon i-folder-open" aria-hidden="true"></i>
             <h1 id="startTitle">Cartella di lavoro</h1>
-            <p id="startDescription"></p>
+            <p id="startDescription">Seleziona la cartella dei documenti Markdown.</p>
             <button type="button" class="primary" id="startAction">Scegli cartella</button>
             <div class="dashboard" id="dashboard" aria-label="Panoramica della cartella" hidden></div>
           </section>
@@ -45191,10 +45206,16 @@ function showFileMenu(item, trigger) {
   fileMenu.showPopover();
   const button = trigger.getBoundingClientRect();
   const gap = 5;
+  fileMenu.style.maxHeight = '';
   const menuWidth = fileMenu.offsetWidth;
   const menuHeight = fileMenu.offsetHeight;
-  const top = button.bottom + gap + menuHeight > innerHeight ? button.top - gap - menuHeight : button.bottom + gap;
-  fileMenu.style.top = Math.max(gap, top) + 'px';
+  // Sotto se ci sta, altrimenti sopra; se non ci sta da nessuna parte, dal lato più ampio
+  // con lo scorrimento (prima finiva sopra il pulsante che lo aveva aperto).
+  const below = innerHeight - button.bottom - 2 * gap, above = button.top - 2 * gap;
+  const down = menuHeight <= below || (menuHeight > above && below >= above);
+  if (menuHeight > (down ? below : above)) fileMenu.style.maxHeight = Math.max(120, down ? below : above) + 'px';
+  const height = Math.min(menuHeight, fileMenu.offsetHeight);
+  fileMenu.style.top = (down ? button.bottom + gap : Math.max(gap, button.top - gap - height)) + 'px';
   fileMenu.style.left = Math.max(gap, Math.min(button.right - menuWidth, innerWidth - menuWidth - gap)) + 'px';
   fileMenu.querySelector('button').focus({ preventScroll: true });
 }
@@ -61472,6 +61493,7 @@ restoreDraft().then(restored => {
   if (!restored) restoreFolder();
 }).catch(() => restoreFolder());
 showWelcome();
+document.documentElement.classList.remove('booting');
 </script>
 </body>
 </html>
