@@ -653,6 +653,17 @@ button:disabled { opacity: .4; cursor: default; }
 @media (hover: none) { .tree-file > .file-actions-button { opacity: 1; } }
 .tree-file:has(.current) { background: var(--tint); }
 .tree-file > .tree-row { flex: 1; min-width: 0; width: auto; }
+.reference-result .row-label { display: grid; gap: 1px; }
+.reference-result .reference-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.reference-result .reference-path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 11px; }
+.reference-result > .i-ref { color: var(--accent-text); }
+.reference-missing { text-wrap: pretty; }
+.heading-ref { position: fixed; z-index: 30; width: 26px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--muted); box-shadow: 0 2px 8px rgb(0 0 0 / .08); }
+.heading-ref:hover, .heading-ref:focus-visible { color: var(--accent-text); border-color: var(--accent); background: var(--tint); }
+.heading-ref .icon { width: 14px; height: 14px; }
+.editor :is(h1, h2, h3, h4, h5, h6).ref-flash { animation: ref-flash 2.1s ease-out; border-radius: 6px; }
+@keyframes ref-flash { 0%, 30% { background: var(--tint); box-shadow: 0 0 0 6px var(--tint); } 100% { background: transparent; box-shadow: 0 0 0 6px transparent; } }
+@media (prefers-reduced-motion: reduce) { .editor :is(h1, h2, h3, h4, h5, h6).ref-flash { animation-duration: .01s; background: var(--tint); } }
 .tree-file > .file-actions-button { width: 27px; height: auto; margin: 3px; border-radius: 5px; }
 .i-more { background: radial-gradient(circle, currentColor 1.15px, transparent 1.5px) left center / 33.333% 100% repeat-x; mask: none; width: 15px; }
 .file-menu { position: fixed; inset: auto; width: 214px; margin: 0; padding: 4px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--floating-shadow); }
@@ -826,6 +837,7 @@ button:disabled { opacity: .4; cursor: default; }
 .i-info { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5.5M12 7.7v.1'/%3E%3C/svg%3E"); }
 .i-upload { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V4M7.5 8.5 12 4l4.5 4.5M4.5 14.5v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3'/%3E%3C/svg%3E"); }
 .i-duplicate { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8.5' y='8.5' width='12' height='12' rx='2'/%3E%3Cpath d='M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3M14.5 11.5v6M11.5 14.5h6'/%3E%3C/svg%3E"); }
+.i-ref { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M10 4 8 20M16 4l-2 16M4.5 9h15M4 15h15'/%3E%3C/svg%3E"); }
 .i-copy { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='8.5' y='8.5' width='12' height='12' rx='2'/%3E%3Cpath d='M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3'/%3E%3C/svg%3E"); }
 .save-folder[aria-pressed='true'] { color: var(--accent-text); }
 .save-folder[aria-pressed='true'] .i-star { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3.5l2.6 5.3 5.9.86-4.25 4.14 1 5.85L12 16.9l-5.25 2.75 1-5.85L3.5 9.66l5.9-.86z'/%3E%3C/svg%3E"); }
@@ -4778,6 +4790,7 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
     <button type="button" role="menuitem" id="docVersions" aria-haspopup="dialog" title="Le copie che Itaca ha messo da parte: guardale, confrontale con adesso, ripristinale"><i class="icon i-history" aria-hidden="true"></i>Versioni precedenti…<kbd class="menu-key" data-keys="Alt Shift V"></kbd></button>
     <button type="button" role="menuitem" id="gitHistory" aria-haspopup="dialog" hidden><i class="icon i-history" aria-hidden="true"></i>Versioni e confronto…</button>
     <button type="button" role="menuitem" id="gitBlame" aria-haspopup="dialog" hidden title="Chi ha scritto o cambiato per ultimo la riga dove si trova il cursore"><i class="icon i-git-blame" aria-hidden="true"></i>Chi ha modificato questo punto…</button>
+    <button type="button" role="menuitem" id="docReference" title="Un testo da mandare a un collega (Teams, e-mail): incollato nella ricerca di Itaca apre questo documento. Per una sezione: il pulsante # accanto al titolo o Alt/⌥ + Maiusc + C"><i class="icon i-ref" aria-hidden="true"></i>Copia riferimento</button>
     <button type="button" role="menuitem" id="moveTabLeft" hidden><i class="icon i-arrow-left" aria-hidden="true"></i><span>Sposta a sinistra</span></button>
     <button type="button" role="menuitem" id="moveTabRight" hidden><i class="icon i-arrow-right" aria-hidden="true"></i><span>Sposta a destra</span></button>
     <button type="button" role="menuitem" id="showDashboard"><i class="icon i-dashboard" aria-hidden="true"></i>Panoramica<kbd class="menu-key" data-keys="Alt P"></kbd></button>
@@ -4808,6 +4821,7 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
     <hr>
     <button type="button" data-file-action="info"><i class="icon i-info" aria-hidden="true"></i>Informazioni<kbd class="menu-key" data-keys="Mod I"></kbd></button>
     <button type="button" data-file-action="copy"><i class="icon i-copy" aria-hidden="true"></i>Copia percorso<kbd class="menu-key" data-keys="Mod Alt C"></kbd></button>
+    <button type="button" data-file-action="reference" title="Un testo da mandare a un collega: incollato nella ricerca di Itaca apre questo documento"><i class="icon i-ref" aria-hidden="true"></i>Copia riferimento<kbd class="menu-key" data-keys="Mod Alt Shift C"></kbd></button>
     <button type="button" data-file-action="start"><i class="icon i-book" aria-hidden="true"></i><span id="startActionLabel">Apri all’avvio</span></button>
     <button type="button" data-file-action="favorite"><i class="icon i-star" aria-hidden="true"></i><span id="favoriteActionLabel">Aggiungi ai preferiti</span></button>
     <button type="button" data-file-action="versions" title="Le copie che Itaca ha messo da parte di questo documento"><i class="icon i-history" aria-hidden="true"></i>Versioni precedenti…</button>
@@ -5123,6 +5137,13 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
           <div class="set-row" id="deleteConfirmRow">
             <span class="set-label" id="deleteConfirmLabel"><b>Prima di eliminare</b><small>Senza cestino l’eliminazione è definitiva</small></span>
             <div class="segmented" role="radiogroup" aria-labelledby="deleteConfirmLabel"><label><input type="radio" name="deleteConfirm" value="double"><span>Digita il nome</span></label><label><input type="radio" name="deleteConfirm" value="simple"><span>Solo conferma</span></label></div>
+          </div>
+        </div>
+        <h4>Ricerca</h4>
+        <div class="set-card">
+          <div class="set-row" data-keywords="indice ricerca veloce velocità apertura cartella rete memoria ricorda cache">
+            <label class="set-label" for="setRememberIndex"><b>Ricorda l’indice di ricerca</b><small>Alla riapertura della cartella Itaca rilegge solo i documenti cambiati: ricerca, grafo e titoli sono pronti prima, soprattutto sulle cartelle di rete. Il testo dei documenti resta solo su questo computer; spegnendolo si cancella</small></label>
+            <input type="checkbox" class="switch" id="setRememberIndex" name="rememberIndex">
           </div>
         </div>
         <h4>Copie di sicurezza</h4>
@@ -21186,6 +21207,7 @@ const settingChoices = {
   attachmentTrash: [true, false],
   deleteToTrash: [true, false],
   versionCopies: [true, false],
+  rememberIndex: [true, false],
   updateLinks: [true, false],
   pdfAsk: [true, false],
   sidebarSide: ['left', 'right'],
@@ -21231,7 +21253,7 @@ const paperWidths = { narrow: '700px', medium: '860px', wide: '1100px', full: '1
 // documento, sta nel loro stesso angolo. panelOrder = ordine tra quelli nello stesso posto.
 const panelKeys = ['outline', 'backlinks', 'graph'];
 const panelPlaceNames = ['sidebar', 'top-right', 'bottom-right', 'top-left', 'bottom-left'];
-const defaultSettings = { docFont: 'serif', paperWidth: 'medium', openMode: 'read', autosave: 0, deleteConfirm: 'double', attachmentTrash: true, deleteToTrash: true, versionCopies: true, showDeadlines: true, showEvents: true, showTimer: true, updateLinks: true, quickInsert: false, treeLabels: 'name', treeOrder: 'title', liveMarkdown: true, tableTools: true, autoPair: false, spellcheck: false, hideSecrets: true, openDocs: 'single', updateCheck: 'startup', pdfAsk: true, showOutline: true, showBacklinks: false, sidebarSide: 'left', showGraph: true, graphScope: 'local', graphTags: false, showSimilar: true, critters: 'off', crittersSize: 'normal', audioPlayer: 'docked', radio: true, diagramTheme: 'simple',
+const defaultSettings = { docFont: 'serif', paperWidth: 'medium', openMode: 'read', autosave: 0, deleteConfirm: 'double', attachmentTrash: true, deleteToTrash: true, versionCopies: true, rememberIndex: true, showDeadlines: true, showEvents: true, showTimer: true, updateLinks: true, quickInsert: false, treeLabels: 'name', treeOrder: 'title', liveMarkdown: true, tableTools: true, autoPair: false, spellcheck: false, hideSecrets: true, openDocs: 'single', updateCheck: 'startup', pdfAsk: true, showOutline: true, showBacklinks: false, sidebarSide: 'left', showGraph: true, graphScope: 'local', graphTags: false, showSimilar: true, critters: 'off', crittersSize: 'normal', audioPlayer: 'docked', radio: true, diagramTheme: 'simple',
   brandSize: 'normal', brandTarget: 'both', versionPlacement: 'below', logoMotion: true, welcomePage: true, dashboard: true, startView: 'document',
   navPlacement: 'sidebar', navCorner: 'top-right', graphPlacement: 'document', graphCorner: 'top-right', panelOrder: [...panelKeys] };
 const settings = structuredClone(defaultSettings);
@@ -21334,6 +21356,7 @@ function syncSettings() {
   settingsForm.attachmentTrash.checked = settings.attachmentTrash;
   settingsForm.deleteToTrash.checked = settings.deleteToTrash;
   settingsForm.versionCopies.checked = settings.versionCopies;
+  settingsForm.rememberIndex.checked = settings.rememberIndex;
   $('deleteConfirmRow').hidden = settings.deleteToTrash;
   settingsForm.quickInsert.checked = settings.quickInsert;
   settingsForm.showDeadlines.checked = settings.showDeadlines;
@@ -22374,6 +22397,7 @@ settingsForm.addEventListener('change', event => {
     settings[name] = value;
     storeSettings();
     if (name === 'autosave') scheduleAutosave();
+    if (name === 'rememberIndex' && !settings.rememberIndex) forgetSearchIndexes();
     if (name === 'navPlacement' || name === 'navCorner' || name.startsWith('show') || name === 'graphPlacement' || name === 'graphCorner') placeDocumentNav();
     if (name === 'showGraph') refreshGraph();
     if (name === 'showSimilar') queueSimilarDocs();
@@ -22850,6 +22874,7 @@ const shortcutGroups = [
     ['Panoramica della cartella (anche clic sul logo) / di nuovo per tornare ai documenti', 'Alt P'],
     ['Presenta il documento (a schermo intero, una sezione alla volta)', 'Mod Enter'],
     ['Versioni precedenti del documento (copie di sicurezza)', 'Alt Shift V'],
+    ['Copia riferimento alla sezione dove sei (in cima: al documento)', 'Alt Shift C'],
     ['Mostra o nascondi le password (Lettura e presentazione)', 'Alt O'],
     ['Modalità discreta: nasconde animazioni e radio (Panic Key)', 'Ctrl Shift H'],
     ['Chiudi il documento (la scheda o la colonna attiva)', 'Alt W'],
@@ -22927,6 +22952,7 @@ const shortcutGroups = [
     ['Taglia / copia / incolla', 'Mod X|Mod C|Mod V'],
     ['Informazioni', 'Mod I'],
     ['Copia percorso', 'Mod Alt C'],
+    ['Copia riferimento (da incollare nella ricerca di Itaca)', 'Mod Alt Shift C'],
     ['Elimina', macKeys ? 'Mod Backspace' : 'Delete'],
     ['Sposta / copia con il mouse', 'trascina|Alt trascina'],
     ['Selezione multipla: aggiungi o togli un elemento', 'Mod clic'],
@@ -23060,6 +23086,7 @@ const glossaryMarkdown = [
     ['Presenta il documento', 'Menu ⋯ › Presenta, oppure Ctrl/⌘ + Invio: il documento a schermo intero, una diapositiva alla volta, a partire dalla sezione che stai leggendo. Le diapositive sono le sezioni (titoli 1 e 2), oppure i pezzi separati da righe --- se il documento ne ha. Una sezione troppo lunga prima si rimpicciolisce un poco, poi si divide ai sottotitoli e poi tra i paragrafi («segue»); elenchi e tabelle lunghi continuano nella diapositiva dopo. Frecce, Spazio o clic per andare avanti e indietro, G per vederle tutte, B per lo schermo nero, Esc per uscire: il documento torna alla sezione dove eri arrivato.', '# Titolo della presentazione\n\nSottotitolo\n\n## Prima diapositiva\n\n- Un punto\n- Un altro punto\n\n## Seconda diapositiva\n\nTesto.'],
   ]],
   ['Strumenti', [
+    ['Riferimento a un documento o a una sezione', 'Un testo come itaca:PLC/Avviamento.md#ripristino-allarmi da mandare a un collega (Teams, e-mail): non si clicca, si incolla nella ricerca di Itaca (Ctrl/⌘ + K) e con Invio si apre il documento alla sezione, che lampeggia un attimo. Per il documento: menu ⋯ › Copia riferimento (anche dall’elenco dei file, Ctrl/⌘ + Alt/⌥ + Maiusc + C). Per una sezione: il pulsante # che compare accanto al titolo passandoci sopra, oppure Alt/⌥ + Maiusc + C (la sezione dove sei). Il percorso parte dalla cartella di lavoro, quindi vale anche per chi la apre da un’altra strada; se il titolo è stato rinumerato Itaca lo ritrova, se la sezione non c’è più apre il documento e lo dice.'],
     ['Documentazione portatile (Esporta in HTML)', 'Il pulsante con il libro accanto a «Documenti», o ⋯ › Esporta in HTML… su un documento o una cartella dell’elenco (vale anche per più righe selezionate): tutta la cartella o solo i documenti spuntati, con l’interruttore «Aggiungi i documenti collegati» per portare anche quelli citati. Sotto, «Prima di salvare» dice cosa entra (documenti, immagini, allegati e dimensione stimata del file) e cosa resta fuori e perché: documenti citati ma non spuntati (con «Aggiungi» per includerli uno per uno, anche quelli citati dai documenti collegati), allegati oltre 25 MB, allegati lasciati fuori dall’interruttore, file che non ci sono. «Documentazione portatile» crea un solo file .html di sola lettura, con copertina (titolo e nota per chi legge), indice, ricerca nel testo (Ctrl + K), precedente/successivo, immagini e allegati dentro (PDF visibili nella pagina, gli altri file da aprire o scaricare; l’interruttore «Allegati dentro il file» li lascia fuori per un file più leggero), indice a lato da nascondere (Ctrl + \\) e percorsi di rete che si copiano con un clic: si apre con qualsiasi browser anche senza rete, da mandare a un collega in trasferta o a un tecnico esterno senza dare tutto l’archivio. I collegamenti a documenti non esportati restano testo con il suggerimento «non incluso». «Cartella di pagine HTML» crea invece una pagina per documento, per un sito o una cartella condivisa.'],
     ['Guide con le schermate', 'Nell’editor delle immagini, il gruppo Guide: Passaggio numerato (N; i numeri si aggiornano da soli, trascinando una linea indica il punto), Riflettore (S; scurisce tutto tranne le zone scelte), Lente d’ingrandimento (Z; premi sul dettaglio e trascina dove mettere la lente, 2×, 3× o 4×) e Oscura (X). L’oscuramento è definitivo: salvando, i pixel coperti vengono cancellati dal file (Itaca lo ricontrolla prima di scrivere), niente metadati dell’originale e niente copia in .itaca-backup.'],
     ['Versioni precedenti', 'Menu ⋯ › Versioni precedenti (o Alt/⌥ + Maiusc + V): le copie che Itaca mette da parte quando salvi un documento (al massimo una ogni 15 minuti; subito se il documento si accorcia di almeno un quinto o se l’ultima versione l’ha scritta un’altra persona), divise per giorno, con chi aveva fatto quella versione. Per ognuna: Confronto con adesso (verde aggiunto, rosso tolto) o con la copia precedente, Markdown, Anteprima. «Copia blocco» (al passaggio del mouse su un blocco del Confronto o dell’Anteprima) copia solo quel blocco, per esempio una checklist cancellata, con il suo Markdown com’era scritto: lo incolli tu dove serve, senza perdere le modifiche fatte dopo; nella vista Markdown «Copia» prende le righe di un punto cambiato. «Ripristina questa versione» invece rimette tutto il documento nell’editor come modifica da salvare (si annulla con Ctrl/⌘ + Z) e la versione di adesso resta tra le copie. Restano sempre le ultime 20; delle più vecchie una all’ora per 2 giorni, una al giorno per un mese e una al mese per un anno. Valgono uguali per tutti quelli che lavorano sulla cartella. Si possono eliminare a mano (la × al passaggio del mouse), ma di solito non serve. Stanno nella cartella nascosta .itaca-versions; si spengono in Impostazioni › File.'],
@@ -25164,6 +25191,77 @@ function invalidateSearchPath(path) {
   linkInfoCache.delete(path);
 }
 
+// ── Indice di ricerca ricordato ──────────────────────────────────────────────
+// Ogni apertura della cartella rileggeva e ridisegnava tutti i documenti per la ricerca (e per
+// grafo, «Citato da», tag, stati, titoli). Ora quello che l'indice ha ricavato si conserva in
+// IndexedDB per cartella (le ultime 5): alla riapertura basta chiedere data e dimensione di ogni
+// file (getFile, veloce anche in parallelo sulla rete) e si rilegge solo ciò che è cambiato.
+// Resta solo su questo computer, come le bozze; spegnendo l'impostazione si cancella.
+const searchStorePrefix = 'itaca-search-index:', searchStoreNamesKey = 'itaca-search-indexes', searchStoreKeep = 5;
+var searchStoreLoads = new WeakMap();   // cartella → Promise<Map percorso → {modified, size, content, info}>
+var searchStoreTimer = 0, searchStoreWaits = 0;
+function searchStoreFolder() {
+  return settings.rememberIndex && root && !importedFolderName && root.kind === 'directory' ? root : null;
+}
+function rememberedSearchIndex(directory) {
+  if (!directory) return Promise.resolve(null);
+  let load = searchStoreLoads.get(directory);
+  if (load) return load;
+  load = (async () => {
+    const stored = new Map();
+    try {
+      const record = await withTimeout(workspaceRecord(searchStorePrefix + directory.name), 4000);
+      // Un'altra versione di Itaca può ricavare dai documenti cose diverse: si riparte da capo.
+      if (!record || record.version !== APP_VERSION || !Array.isArray(record.entries) || record.root?.kind !== 'directory') return stored;
+      if (record.root !== directory && !await withTimeout(directory.isSameEntry(record.root), 3000)) return stored;
+      for (const [path, modified, size, content, info] of record.entries) {
+        if (typeof path !== 'string' || !content || typeof content.text !== 'string') continue;
+        content.folded = foldSearch(content.text);
+        stored.set(path, { modified, size, content, info });
+      }
+    } catch {}
+    return stored;
+  })();
+  searchStoreLoads.set(directory, load);
+  return load;
+}
+// Dopo le letture dell'indice (non durante): una scrittura sola, qualche secondo dopo l'ultima.
+function queueSearchStore(directory) {
+  clearTimeout(searchStoreTimer);
+  searchStoreTimer = setTimeout(() => storeSearchIndex(directory), 4000);
+}
+async function storeSearchIndex(directory) {
+  if (directory !== searchStoreFolder()) return;
+  if ((searchIndex.active || searchIndex.queue.length) && searchStoreWaits++ < 30) return queueSearchStore(directory);
+  searchStoreWaits = 0;
+  const stored = await rememberedSearchIndex(directory);
+  if (!stored || directory !== searchStoreFolder()) return;
+  const entries = [];
+  for (const [path, saved] of stored) {
+    // I file tolti dalla cartella escono anche dalla memoria.
+    if (!files.has(path)) { stored.delete(path); continue; }
+    const { folded, ...content } = saved.content;
+    entries.push([path, saved.modified, saved.size, content, saved.info]);
+  }
+  try {
+    await withTimeout(workspaceRecord(searchStorePrefix + directory.name, { root: directory, version: APP_VERSION, saved: Date.now(), entries }), 15000);
+    let names = [];
+    try { names = JSON.parse(localStorage.getItem(searchStoreNamesKey) || '[]'); } catch {}
+    names = [directory.name, ...(Array.isArray(names) ? names : []).filter(name => typeof name === 'string' && name !== directory.name)];
+    for (const old of names.slice(searchStoreKeep)) workspaceRecord(searchStorePrefix + old, undefined, true).catch(() => {});
+    localStorage.setItem(searchStoreNamesKey, JSON.stringify(names.slice(0, searchStoreKeep)));
+  } catch {}
+}
+// Impostazione spenta: si cancella tutto quello che era stato ricordato.
+function forgetSearchIndexes() {
+  clearTimeout(searchStoreTimer);
+  searchStoreLoads = new WeakMap();
+  let names = [];
+  try { names = JSON.parse(localStorage.getItem(searchStoreNamesKey) || '[]'); } catch {}
+  for (const name of Array.isArray(names) ? names : []) workspaceRecord(searchStorePrefix + name, undefined, true).catch(() => {});
+  localStorage.removeItem(searchStoreNamesKey);
+}
+
 function queueSearchRender() {
   if (searchRenderTimer !== undefined) return;
   searchRenderTimer = setTimeout(() => {
@@ -25173,7 +25271,7 @@ function queueSearchRender() {
 }
 
 function pumpSearchIndex(index) {
-  while (index === searchIndex && index.active < 4 && index.queue.length) startIndexRead(index, index.queue.pop());
+  while (index === searchIndex && index.active < 6 && index.queue.length) startIndexRead(index, index.queue.pop());
 }
 // Grafo e «Citato da» all'apertura della cartella chiedono gli stessi documenti che l'indice
 // sta leggendo: invece di una seconda lettura (prima ogni .md veniva letto due volte, con la
@@ -25197,16 +25295,32 @@ function startIndexRead(index, path) {
     index.active++;
     (async () => {
       try {
+        const directory = searchStoreFolder();
+        const remembered = rememberedSearchIndex(directory);
         // Su una cartella di rete una lettura può non tornare mai: senza limite il posto resterebbe occupato.
         const file = await withTimeout(handle.getFile(), fileReadTimeoutMs);
         record.modified = file.lastModified;
         record.size = file.size;
-        const markdown = await withTimeout(file.text(), fileReadTimeoutMs);
-        if (index === searchIndex && index.entries.get(path) === record) {
-          record.content = indexMarkdown(markdown);
-          // Collegamenti e titoli per il grafo e «Citato da»: così non rileggono lo stesso file.
-          if (files.get(path) === handle) linkInfoCache.set(path, { handle, modified: file.lastModified, size: file.size, checked: Date.now(),
-            links: scanMarkdownLinks(markdown), ...headingInfo(markdown), tags: tagsFromFront(frontSplit(markdown)[0]) });
+        const stored = await remembered;
+        const saved = stored?.get(path);
+        if (saved && saved.modified === file.lastModified && saved.size === file.size) {
+          // Uguale a quando è stato letto l'ultima volta: niente lettura né analisi del testo.
+          if (index === searchIndex && index.entries.get(path) === record) {
+            record.content = saved.content;
+            if (files.get(path) === handle) linkInfoCache.set(path, { handle, modified: file.lastModified, size: file.size, checked: Date.now(), ...saved.info });
+          }
+        } else {
+          const markdown = await withTimeout(file.text(), fileReadTimeoutMs);
+          if (index === searchIndex && index.entries.get(path) === record) {
+            record.content = indexMarkdown(markdown);
+            // Collegamenti e titoli per il grafo e «Citato da»: così non rileggono lo stesso file.
+            const info = { links: scanMarkdownLinks(markdown), ...headingInfo(markdown), tags: tagsFromFront(frontSplit(markdown)[0]) };
+            if (files.get(path) === handle) linkInfoCache.set(path, { handle, modified: file.lastModified, size: file.size, checked: Date.now(), ...info });
+            if (stored && directory === searchStoreFolder()) {
+              stored.set(path, { modified: file.lastModified, size: file.size, content: record.content, info });
+              queueSearchStore(directory);
+            }
+          }
         }
         searchIndexRevision++;
       } catch {
@@ -28186,8 +28300,10 @@ function renderTree() {
   const statusFilter = queryParts.status || '';
   const deadlineFilter = queryParts.deadline;
   const searching = terms.length > 0 || Boolean(tagFilter) || Boolean(statusFilter) || deadlineFilter !== null;
-  const renderKey = searching ? searchRenderKey(query) : null;
-  if (searching && !resetSearchScroll && sameSearchRender(renderKey, lastSearchRender) && tree.querySelector('.search-result')) {
+  const referenceNodes = document.createDocumentFragment();
+  const referenceShown = renderReferenceResult(referenceNodes);
+  const renderKey = searching && !referenceShown ? searchRenderKey(query) : null;
+  if (searching && !referenceShown && !resetSearchScroll && sameSearchRender(renderKey, lastSearchRender) && tree.querySelector('.search-result')) {
     markTreeCurrent();
     updateHistoryButtons();
     return;
@@ -28326,10 +28442,12 @@ function renderTree() {
     if (sectionRows) nodes.append(sectionRows);
   }
 
-  searchStatus.hidden = !searching;
-  if (!searching) $('searchTagManage').hidden = true;
+  if (!referenceShown) searchStatus.hidden = !searching;
+  if (!searching && !referenceShown) $('searchTagManage').hidden = true;
   let emptyMessage = hasWorkspaceFolder() ? 'La cartella è vuota.' : '';
-  if (searching) {
+  if (referenceShown) {
+    nodes.append(referenceNodes);
+  } else if (searching) {
     const { matches, pending, unreadable } = searchMatches(docs, terms, phrase, tagFilter, statusFilter, deadlineFilter);
     // Solo scadenze cercate: dalla più vicina (le scadute in cima).
     if (deadlineFilter !== null && !terms.length) {
@@ -43816,6 +43934,278 @@ async function copyText(text, label) {
 }
 $('copyPath').onclick = () => copyAbsolutePath(current);
 
+// ── Riferimenti ai documenti (itaca:cartella/documento.md#sezione) ─────────
+// Un riferimento si manda a un collega (Teams, e-mail) e si incolla nella ricerca di Itaca: non è
+// un link da cliccare. Il percorso è relativo alla cartella di lavoro, così vale anche per chi apre
+// la stessa cartella da un'altra strada (o un livello più su o più giù); la sezione è l'ancora del
+// titolo, la stessa dei collegamenti interni (doc.md#sezione, titoli uguali «_1», «_2»).
+const referencePrefix = 'itaca:';
+function documentReference(path, anchor = '') {
+  const encode = text => text.replace(/[%#\s]/g, character => character === ' ' ? ' ' : encodeURIComponent(character));
+  return referencePrefix + encode(path) + (anchor ? '#' + encodeURIComponent(anchor).replace(/%2F/gi, '/') : '');
+}
+// Il riferimento anche dentro una frase («vedi itaca:PLC/Avvio.md#x, grazie»): il percorso finisce
+// con .md, la sezione al primo spazio; i segni di punteggiatura in coda non contano.
+function parseDocumentReference(text) {
+  const match = /itaca:\s*<?\s*([^<>"\n\r]*?\.(?:md|markdown))(?:#([^\s<>"'«»]*))?(?=$|[\s<>"'«»).,;:!?\]])/i.exec(String(text || ''));
+  if (!match) return null;
+  let path = match[1].trim().replace(/\\/g, '/');
+  if (/%[0-9a-f]{2}/i.test(path)) path = decodeSafe(path);
+  path = path.replace(/^(?:\.?\/)+/, '').replace(/\/{2,}/g, '/');
+  const anchor = decodeSafe((match[2] || '').replace(/[).,;:!?\]]+$/, ''));
+  return path ? { path, anchor, text: match[0] } : null;
+}
+// Il documento del riferimento in questa cartella: percorso uguale (anche maiuscole diverse), poi
+// la cartella aperta a un altro livello (si tolgono le cartelle iniziali del riferimento, oppure il
+// mio percorso finisce con il suo), infine lo stesso nome altrove (documento spostato).
+function resolveReferencePath(wanted) {
+  const docs = (folderAccessPending ? rememberedPaths : [...files.keys()]).filter(isMD);
+  const fold = path => path.normalize('NFC').toLowerCase();
+  const key = fold(wanted);
+  const exact = docs.find(path => path === wanted) || docs.find(path => fold(path) === key);
+  if (exact) return { path: exact, moved: false };
+  const parts = key.split('/');
+  for (let start = 1; start < parts.length; start++) {
+    const tail = parts.slice(start).join('/');
+    const hits = docs.filter(path => fold(path) === tail);
+    if (hits.length === 1) return { path: hits[0], moved: false };
+  }
+  const longer = docs.filter(path => fold(path).endsWith('/' + key));
+  if (longer.length === 1) return { path: longer[0], moved: false };
+  // Stesso nome: vince quello che ha in comune con il riferimento più cartelle finali.
+  const name = parts.at(-1);
+  const same = docs.filter(path => fold(path).split('/').pop() === name);
+  if (!same.length) return null;
+  const shared = path => {
+    const mine = fold(path).split('/');
+    let count = 0;
+    while (count < Math.min(mine.length, parts.length) && mine[mine.length - 1 - count] === parts[parts.length - 1 - count]) count++;
+    return count;
+  };
+  same.sort((a, b) => shared(b) - shared(a));
+  if (same.length > 1 && shared(same[0]) === shared(same[1])) return { path: null, ambiguous: same };
+  return { path: same[0], moved: true };
+}
+// Titolo di una sezione per mostrarlo prima di aprire il documento (dalle informazioni già lette).
+function referenceSectionTitle(path, anchor) {
+  if (!anchor) return '';
+  const info = linkInfoCache.get(path);
+  if (info?.anchors && info.headings) {
+    const index = anchorMatches(info.anchors, info.headings, anchor);
+    if (index >= 0 && info.headings[index]) return info.headings[index];
+  }
+  const words = anchor.replace(/_\d+$/, '').replace(/[-_]+/g, ' ').trim();
+  return words ? words[0].toUpperCase() + words.slice(1) : anchor;
+}
+// Il titolo nel documento aperto: ancora esatta, altrimenti lo stesso titolo con un'altra
+// numerazione («3.2 Ripristino allarmi» diventato «3.4 …»: l'ancora cambia, il titolo no).
+function referenceHeading(anchor) {
+  const exact = headingAtAnchor(ed, anchor);
+  if (exact) return { heading: exact, exact: true };
+  const bare = slug => slug.replace(/_\d+$/, '').replace(/^(?:\d+-)+/, '');
+  const wanted = headingSlug(decodeSafe(anchor));
+  const key = bare(wanted);
+  if (!key) return null;
+  const entries = editorHeadingEntries(ed).filter(entry => bare(entry.anchor) === key || bare(headingSlug(entry.text)) === key);
+  if (!entries.length) return null;
+  const nth = Number(/_(\d+)$/.exec(wanted)?.[1] || 0);
+  return { heading: (entries[nth] || entries[0]).heading, exact: false };
+}
+function flashReferenceHeading(heading) {
+  heading.scrollIntoView({ block: 'start' });
+  outlinePinned = heading;
+  outlineActive = -1;
+  markCurrentHeading();
+  heading.classList.remove('ref-flash');
+  void heading.offsetWidth;
+  heading.classList.add('ref-flash');
+  setTimeout(() => heading.classList.remove('ref-flash'), 2200);
+}
+
+async function openDocumentReference(reference, found) {
+  const path = found.path;
+  if (folderAccessPending && rememberedPaths.includes(path)) {
+    await chooseFolder(true, path);
+    if (current !== path || !root) return;
+  } else if (path !== current) {
+    if (!await openPath(path, false, '', null, 'new')) return;
+  } else closeSidebarOnNarrow(true);
+  if (current !== path) return;
+  search.value = '';
+  search.dispatchEvent(new Event('input'));
+  const moved = found.moved ? ' (trovato in «' + parent(path) + '»: forse è stato spostato)' : '';
+  if (!reference.anchor) {
+    if (moved) toast('Documento aperto' + moved);
+    return;
+  }
+  if (sourceMode) setMode(false);
+  const hit = referenceHeading(reference.anchor);
+  if (!hit) {
+    workspace.scrollTop = 0;
+    toast('La sezione «' + referenceSectionTitle(path, reference.anchor) + '» non c’è più in questo documento: l’ho aperto dall’inizio' + moved + '.');
+    return;
+  }
+  flashReferenceHeading(hit.heading);
+  if (!hit.exact) toast('Il titolo della sezione è cambiato: ho aperto «' + headingPlainText(hit.heading) + '»' + moved + '.');
+  else if (moved) toast('Sezione aperta' + moved + '.');
+}
+
+// Riga unica nei risultati quando nella ricerca c'è un riferimento. Restituisce false se non lo è.
+function renderReferenceResult(nodes) {
+  const reference = parseDocumentReference(search.value);
+  if (!reference) return false;
+  searchStatus.hidden = false;
+  $('searchTagManage').hidden = true;
+  const empty = text => {
+    const message = document.createElement('p');
+    message.className = 'empty-tree reference-missing';
+    message.textContent = text;
+    nodes.append(message);
+  };
+  if (!hasWorkspaceFolder() && !folderAccessPending) {
+    searchStatus.textContent = 'Riferimento di Itaca';
+    empty('Apri la cartella di lavoro per usare il riferimento a «' + reference.path + '».');
+    return true;
+  }
+  const found = resolveReferencePath(reference.path);
+  if (!found?.path) {
+    searchStatus.textContent = 'Riferimento di Itaca · documento non trovato';
+    empty(found?.ambiguous
+      ? 'In questa cartella ci sono più documenti «' + reference.path.split('/').pop() + '» e non so quale sia: ' + found.ambiguous.slice(0, 4).join(', ') + (found.ambiguous.length > 4 ? '…' : '') + '.'
+      : 'Il documento «' + reference.path + '» non c’è in questa cartella: forse è stato rinominato, eliminato, oppure il riferimento è di un’altra cartella di lavoro.');
+    return true;
+  }
+  const path = found.path;
+  searchStatus.textContent = 'Riferimento di Itaca · Invio per aprire';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'tree-row search-result reference-result';
+  button.dataset.path = path;
+  button.style.setProperty('--indent', '8px');
+  button.title = 'Apri ' + path + (reference.anchor ? ' alla sezione' : '');
+  const label = document.createElement('span');
+  label.className = 'row-label';
+  const title = documentTitle(path) || path.split('/').pop().replace(/\.(md|markdown)$/i, '');
+  const name = Object.assign(document.createElement('span'), { className: 'reference-title', textContent: title });
+  const where = Object.assign(document.createElement('small'), { className: 'reference-path', textContent: path + (found.moved ? ' · spostato?' : '') });
+  label.append(name, where);
+  button.append(icon('ref'), label);
+  button.onclick = () => openDocumentReference(reference, found);
+  const row = document.createElement('div');
+  row.className = 'tree-file';
+  row.append(button);
+  nodes.append(row);
+  if (reference.anchor) {
+    const sections = document.createElement('div');
+    sections.className = 'result-sections';
+    sections.style.setProperty('--indent', '8px');
+    const section = document.createElement('button');
+    section.type = 'button';
+    section.className = 'search-section';
+    section.dataset.path = path;
+    section.title = 'Apri il documento a questa sezione';
+    section.append(Object.assign(document.createElement('span'), { className: 'section-mark', textContent: '§' }),
+      Object.assign(document.createElement('span'), { className: 'section-name', textContent: referenceSectionTitle(path, reference.anchor) }));
+    section.onclick = () => openDocumentReference(reference, found);
+    sections.append(section);
+    nodes.append(sections);
+  }
+  // Titoli delle sezioni non ancora letti: si leggono e la riga si aggiorna.
+  if (reference.anchor && !linkInfoCache.get(path)?.anchors && !folderAccessPending) {
+    documentInfo(path)?.then?.(() => { if (parseDocumentReference(search.value)?.anchor === reference.anchor) { lastSearchRender = null; renderTree(); } }).catch?.(() => {});
+  }
+  return true;
+}
+
+async function copyDocumentReference(path, anchor = '', sectionTitle = '') {
+  if (!path || !isMD(path)) return;
+  if (!hasWorkspaceFolder()) return toast('Il riferimento vale dentro una cartella di lavoro: apri prima la cartella.');
+  if (path === current && pendingNewDocument) return toast('Salva prima il documento: il riferimento usa il suo percorso.');
+  const text = documentReference(path, anchor);
+  if (!await copyCodeText(text)) return toast('Impossibile copiare il riferimento.');
+  toast((sectionTitle ? 'Riferimento a «' + sectionTitle + '» copiato' : 'Riferimento copiato') + ': incollalo nella ricerca di Itaca (Ctrl/⌘ + K) e premi Invio');
+}
+// Sezione: il titolo indicato, oppure quello dove sta il cursore (Modifica) o che si sta leggendo.
+function copySectionReference(heading = null) {
+  if (!current || !isMD(current)) return;
+  if (sourceMode && !heading) return copyDocumentReference(current);
+  const entries = editorHeadingEntries(ed);
+  if (!heading) {
+    const selection = getSelection();
+    const node = selection.rangeCount && ed.contains(selection.anchorNode) && document.activeElement === ed ? selection.anchorNode : null;
+    if (node) {
+      for (const entry of entries) {
+        if (entry.heading === node || entry.heading.contains(node) || entry.heading.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) heading = entry.heading;
+        else break;
+      }
+    } else heading = headings[outlineActive] || null;
+  }
+  const index = entries.findIndex(entry => entry.heading === heading);
+  // Il titolo del documento (primo titolo di livello 1) = il documento intero.
+  if (index < 0 || (index === 0 && heading.tagName === 'H1')) return copyDocumentReference(current);
+  copyDocumentReference(current, entries[index].anchor, entries[index].text);
+}
+
+// Pulsante «#» accanto al titolo sotto il mouse (Lettura e Modifica): copia il riferimento alla sezione.
+const headingRefButton = document.createElement('button');
+headingRefButton.type = 'button';
+headingRefButton.className = 'icon-button heading-ref';
+headingRefButton.hidden = true;
+headingRefButton.title = 'Copia riferimento alla sezione (da incollare nella ricerca di Itaca)';
+headingRefButton.setAttribute('aria-label', 'Copia riferimento alla sezione');
+headingRefButton.append(icon('ref'));
+document.body.append(headingRefButton);
+let headingRefTarget = null;
+function hideHeadingRef() {
+  headingRefButton.hidden = true;
+  headingRefTarget = null;
+}
+function placeHeadingRef(heading) {
+  const box = heading.getBoundingClientRect(), area = workspace.getBoundingClientRect();
+  const size = 26;
+  const top = box.top + Math.min(box.height, 40) / 2 - size / 2;
+  if (top < area.top || top + size > area.bottom) return hideHeadingRef();
+  headingRefTarget = heading;
+  const gutter = box.left - area.left;
+  const left = gutter >= size + 8 ? box.left - size - 4 : Math.min(box.right, area.right - 14) - size;
+  headingRefButton.style.top = top + 'px';
+  headingRefButton.style.left = left + 'px';
+  headingRefButton.hidden = false;
+}
+document.addEventListener('pointermove', event => {
+  if (event.pointerType === 'touch' || event.buttons) return;
+  if (event.target === headingRefButton || headingRefButton.contains(event.target)) return;
+  const heading = event.target.closest?.('h1, h2, h3, h4, h5, h6');
+  if (!heading || !ed.contains(heading) || !current || !isMD(current) || !hasWorkspaceFolder() || sourceMode || !heading.textContent.trim()) {
+    // Il tragitto dal titolo al pulsante passa sul margine: lì il pulsante resta (fascia alta quanto
+    // il titolo, dal pulsante al titolo, con qualche pixel di tolleranza).
+    if (headingRefTarget && !headingRefButton.hidden && headingRefTarget.isConnected) {
+      const box = headingRefTarget.getBoundingClientRect(), button = headingRefButton.getBoundingClientRect();
+      const left = Math.min(box.left, button.left) - 6, right = Math.max(box.right, button.right) + 6;
+      const top = Math.min(box.top, button.top) - 6, bottom = Math.max(box.bottom, button.bottom) + 6;
+      if (event.clientX >= left && event.clientX <= right && event.clientY >= top && event.clientY <= bottom) return;
+    }
+    if (headingRefTarget) hideHeadingRef();
+    return;
+  }
+  if (heading !== headingRefTarget || headingRefButton.hidden) placeHeadingRef(heading);
+}, { passive: true });
+workspace.addEventListener('scroll', () => { if (headingRefTarget) hideHeadingRef(); }, { passive: true });
+document.addEventListener('keydown', () => { if (headingRefTarget) hideHeadingRef(); }, true);
+headingRefButton.addEventListener('pointerdown', event => event.preventDefault());
+headingRefButton.onclick = () => {
+  const heading = headingRefTarget;
+  hideHeadingRef();
+  if (heading?.isConnected) copySectionReference(heading);
+};
+$('docReference').onclick = () => copyDocumentReference(current);
+window.addEventListener('keydown', event => {
+  if (event.code !== 'KeyC' || !event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey || event.repeat) return;
+  if (document.querySelector('dialog[open]') || !current) return;
+  event.preventDefault();
+  copySectionReference();
+}, true);
+
 folderInput.onchange = async () => {
   const selection = [...folderInput.files];
   folderInput.value = '';
@@ -43892,6 +44282,7 @@ function showFileMenu(item, trigger) {
   favoriteButton.title = favorite ? 'Toglilo dal riquadro Preferiti della panoramica' : 'Lo trovi nel riquadro Preferiti della panoramica';
   $('startActionLabel').textContent = isStart ? 'Non aprire più all’avvio' : 'Apri all’avvio';
   startButton.title = isStart ? 'Torna a index.md come documento iniziale' : 'Itaca si aprirà su questo documento';
+  fileMenu.querySelector('[data-file-action="reference"]').hidden = item.isFolder || !isMD(item.path);
   fileMenu.querySelector('[data-file-action="versions"]').hidden = item.isFolder || !isMD(item.path) || !root || Boolean(importedFolderName) || !settings.versionCopies;
   const toMarkdown = fileMenu.querySelector('[data-file-action="markdown"]');
   const markdownSource = !item.isFolder && markdownSourceOf(item.path);
@@ -44411,6 +44802,7 @@ function runFileAction(item, action) {
   if (action === 'new-folder') return newFolder(folderOfItem(item));
   if (action === 'add-files') return pickFilesFor(folderOfItem(item));
   if (action === 'copy') return copyAbsolutePath(item.path);
+  if (action === 'reference') return copyDocumentReference(item.path);
   if (action === 'info') return showEntryInfo(item);
   if (action === 'versions') return showDocumentVersions(item.path);
   if (action === 'start') {
@@ -44461,6 +44853,7 @@ $('tree').addEventListener('keydown', event => {
   else if (mod && !event.shiftKey && !event.altKey && code === 'KeyD') runFileAction(item, 'duplicate');
   else if (mod && !event.shiftKey && !event.altKey && code === 'KeyI') runFileAction(item, 'info');
   else if (mod && event.altKey && !event.shiftKey && code === 'KeyC') runFileAction(item, 'copy');
+  else if (mod && event.altKey && event.shiftKey && code === 'KeyC') { if (!item.isFolder && isMD(item.path)) runFileAction(item, 'reference'); }
   else if (mod && !event.shiftKey && !event.altKey && (code === 'KeyX' || code === 'KeyC')) {
     if (!canChangeFiles()) return;
     treeClipboard = { ...item, cut: code === 'KeyX' };
