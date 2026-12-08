@@ -10588,11 +10588,61 @@ function pdfEmbedToken(src) {
   return { type: 'pdfEmbed', raw: match[0], dest, wiki, label };
 }
 
+// «start» delle estensioni a blocchi di marked: dove può cominciare il prossimo blocco. marked lo chiede
+// a ogni paragrafo passando tutto il testo che resta: cercare ogni volta fino in fondo costava il
+// quadrato della lunghezza (guida da 400 KB: ~1,8 s per aprirla, e altrettanto per indicizzarla).
+// Ora si cerca una volta sola per ogni testo che marked legge (il documento e quelli annidati: elenchi,
+// citazioni, note…) e per il testo che resta si prende la prima posizione dopo il suo inizio.
+// Il risultato è identico a prima: la posizione 0 (dove «^» vale anche a metà riga) si prova sempre a
+// parte; le altre sono inizi di riga sia nel testo intero sia in quello che resta.
+var blockStartFrames = [];
+{
+  const blockTokens = marked.Lexer.prototype.blockTokens;
+  marked.Lexer.prototype.blockTokens = function (src, ...rest) {
+    blockStartFrames.push({ src, pedantic: Boolean(this.options.pedantic), text: null, hits: new Map() });
+    try { return blockTokens.call(this, src, ...rest); } finally { blockStartFrames.pop(); }
+  };
+}
+function blockStartScanner(pattern, accept = null) {
+  const flags = pattern.flags.replace(/[gy]/g, '');
+  const all = new RegExp(pattern.source, flags + 'g');
+  const head = new RegExp(pattern.source, flags + 'y');
+  const fits = text => !accept || accept(text);
+  const scan = src => {
+    head.lastIndex = 0;
+    if (head.test(src) && fits(src)) return 0;
+    const frame = blockStartFrames.at(-1);
+    if (frame && frame.text === null) {
+      // Lo stesso testo su cui lavora blockTokens, che all'inizio cambia i tab in spazi.
+      frame.text = frame.pedantic ? String(frame.src).replace(/\t/g, '    ').replace(/^ +$/gm, '')
+        : String(frame.src).replace(/^( *)(\t+)/gm, (_, leading, tabs) => leading + '    '.repeat(tabs.length));
+    }
+    const from = frame ? frame.text.length - src.length : -1;
+    // Fuori da blockTokens (non succede) o testo diverso: la ricerca di una volta, completa.
+    if (from < 0 || frame.text[from] !== src[0]) {
+      for (const match of src.matchAll(all)) if (match.index && fits(src.slice(match.index))) return match.index;
+      return undefined;
+    }
+    let hits = frame.hits.get(scan);
+    if (!hits) {
+      hits = [];
+      for (const match of frame.text.matchAll(all)) if (match.index && fits(frame.text.slice(match.index))) hits.push(match.index);
+      frame.hits.set(scan, hits);
+    }
+    let low = 0, high = hits.length;
+    while (low < high) {
+      const mid = (low + high) >> 1;
+      if (hits[mid] <= from) low = mid + 1;
+      else high = mid;
+    }
+    return low < hits.length ? hits[low] - from : undefined;
+  };
+  return scan;
+}
+
 marked.use({ extensions: [{
   name: 'pdfEmbed', level: 'block',
-  start(src) {
-    for (const match of src.matchAll(/^ {0,3}!?\[/gm)) if (pdfEmbedToken(src.slice(match.index))) return match.index;
-  },
+  start: blockStartScanner(/^ {0,3}!?\[/m, rest => pdfEmbedToken(rest)),
   tokenizer: pdfEmbedToken,
   renderer(token) {
     return '<div data-ext="pdf" data-ext-raw="' + escapeHtml(token.raw.trim()) + '" data-ext-src="' + escapeHtml(token.dest) + '"' +
@@ -59186,7 +59236,7 @@ function indentedBlock(src, start) {
   return { raw: src.slice(0, used), body: body.join('\n') };
 }
 
-const lineStart = pattern => src => pattern.exec(src)?.index;
+const lineStart = pattern => blockStartScanner(pattern);
 
 marked.use({ extensions: [
   {
