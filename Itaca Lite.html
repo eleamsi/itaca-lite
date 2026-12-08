@@ -611,6 +611,15 @@ button:disabled { opacity: .4; cursor: default; }
 .result-snippet { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; white-space: normal; overflow-wrap: anywhere; overflow: hidden; }
 .search-result mark { background: var(--warning-bg); color: var(--warning); border-radius: 2px; font-weight: 680; }
 .result-meta { color: var(--accent-text); font-size: 11px; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Sezioni sotto un risultato: rientrate come il nome, cliccabili */
+.result-sections { display: grid; gap: 1px; margin: -3px 0 5px; padding-left: calc(var(--indent, 8px) + 22px); }
+.search-section { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 25px; padding: 3px 8px 3px 7px; border: 0; border-left: 2px solid var(--line); border-radius: 0 6px 6px 0; background: transparent; color: var(--copy); font: 500 12px/1.35 var(--sans); text-align: left; cursor: pointer; }
+.search-section:hover, .search-section:focus-visible { border-left-color: var(--accent); background: var(--hover); color: var(--ink); }
+.search-section:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.search-section .section-mark { flex: none; color: var(--accent-text); font-weight: 650; }
+.search-section .section-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search-section mark { background: var(--warning-bg); color: var(--warning); border-radius: 2px; font-weight: 680; }
+.search-section .section-count { flex: none; padding: 0 6px; border-radius: 99px; background: var(--tint); color: var(--accent-text); font-size: 10.5px; font-weight: 600; line-height: 16px; }
 .search-more { display: block; margin: 4px auto; color: var(--accent-text); font-size: 12px; }
 .tree-file { display: flex; align-items: stretch; border-radius: 6px; }
 /* Selezione multipla nell'elenco */
@@ -3979,6 +3988,21 @@ label.trash-pick { cursor: pointer; }
 /* righe del Markdown */
 .diff-lines { padding: 6px 0; font: 12.5px/1.6 var(--mono); }
 .diff-line { display: grid; grid-template-columns: 44px 44px minmax(0, 1fr); }
+.diff-line.hunk-start { position: relative; }
+.hunk-copy, .block-copy > button { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--copy); font: 550 11.5px/1 var(--sans); white-space: nowrap; box-shadow: 0 1px 3px rgb(0 0 0 / .08); cursor: pointer; }
+.hunk-copy .icon, .block-copy .icon { width: 13px; height: 13px; }
+.hunk-copy:hover, .block-copy > button:hover { border-color: var(--accent); color: var(--accent-text); background: var(--tint); }
+.hunk-copy:focus-visible, .block-copy > button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.hunk-copy { position: absolute; top: 0; right: 8px; height: 21px; opacity: .78; }
+.diff-line.hunk-start:hover .hunk-copy, .hunk-copy:focus-visible { opacity: 1; }
+.block-copy-host { position: relative; }
+.block-copy { position: absolute; right: 10px; z-index: 2; display: flex; gap: 4px; transform: translateY(-50%); }
+.block-copy > button[hidden] { display: none; }
+.diff-view > .block-copy { right: -12px; }
+.block-copy[hidden] { display: none; }
+.block-copied { animation: block-copied 1.1s ease; }
+@keyframes block-copied { 0%, 40% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 4px; } 100% { box-shadow: 0 0 0 3px transparent; } }
+@media (prefers-reduced-motion: reduce) { .block-copied { animation: none; } }
 .diff-line .ln, .blame .ln { padding-right: 8px; color: var(--muted); font-size: 11px; text-align: right; user-select: none; opacity: .8; }
 .diff-line .tx { padding: 0 14px 0 20px; text-indent: -14px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .diff-line .tx::before { content: attr(data-sign); display: inline-block; width: 14px; text-indent: 0; color: var(--muted); font-weight: 700; }
@@ -4079,7 +4103,7 @@ label.trash-pick { cursor: pointer; }
 .export-view .ex-filter input { height: 30px; padding: 0 9px 0 31px; font-size: 12.5px; }
 .ex-mini { flex: none; height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--copy); font: 550 12px/1 var(--sans); white-space: nowrap; }
 .ex-mini:hover { color: var(--ink); background: var(--hover); }
-.ex-list { height: clamp(160px, 34dvh, 300px); overflow: auto; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.ex-list { height: clamp(140px, 28dvh, 260px); overflow: auto; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
 .ex-row { display: flex; align-items: center; gap: 7px; min-height: 28px; padding: 2px 8px 2px calc(8px + var(--depth, 0) * 18px); border-radius: 6px; color: var(--copy); font-size: 12.5px; cursor: pointer; }
 .ex-row:hover { background: var(--hover); }
 .ex-row[hidden] { display: none; }
@@ -4105,7 +4129,31 @@ label.trash-pick { cursor: pointer; }
 .ex-field small { color: var(--muted); font-weight: 400; }
 .ex-field input, .ex-field textarea { width: 100%; font: 13px/1.45 var(--sans); }
 .ex-field textarea { min-height: 54px; resize: vertical; }
-.ex-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 12px 20px; border-top: 1px solid var(--line); background: var(--panel); }
+.ex-check { grid-column: 1 / -1; display: grid; gap: 8px; padding: 12px 20px 14px; border-top: 1px solid var(--line); }
+.ex-check-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.ex-check-in { margin: 0; color: var(--copy); font-size: 12.5px; }
+.ex-in-label, .ex-out-title { color: var(--muted); font-size: 11px; font-weight: 650; letter-spacing: .05em; text-transform: uppercase; }
+.ex-check-body { display: grid; gap: 6px; min-width: 0; }
+.ex-check-wait, .ex-check-ok { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--muted); font-size: 12.5px; }
+.ex-check-ok .icon { width: 15px; height: 15px; color: var(--success, var(--accent)); }
+.ex-check-warn { margin: 0; padding: 7px 10px; border-radius: 8px; background: var(--warning-bg); color: var(--warning) !important; font-size: 12px; line-height: 1.45; }
+.ex-out-title { display: flex; align-items: center; gap: 6px; margin: 2px 0 0; }
+.ex-out-count { padding: 0 7px; border-radius: 99px; background: var(--warning-bg); color: var(--warning); font-size: 10.5px; letter-spacing: 0; line-height: 17px; }
+.ex-out { display: grid; gap: 2px; max-height: min(20dvh, 168px); margin: 0; padding: 3px; overflow: auto; list-style: none; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.ex-out-row { display: flex; align-items: center; gap: 9px; min-height: 34px; padding: 3px 6px 3px 9px; border-radius: 7px; }
+.ex-out-row:hover { background: var(--hover); }
+.ex-out-row > .icon { flex: none; width: 15px; height: 15px; color: var(--muted); }
+.ex-out-text { display: grid; flex: 1; min-width: 0; }
+.ex-out-text b, .ex-out-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ex-out-text b { color: var(--ink); font-size: 12.5px; font-weight: 600; }
+.ex-out-text small { color: var(--muted); font-size: 11.5px; }
+.ex-reason { flex: none; padding: 1px 8px; border-radius: 99px; background: var(--tint); color: var(--accent-text); font-size: 10.5px; font-weight: 600; white-space: nowrap; }
+.ex-out-row[data-reason='big'] .ex-reason { background: var(--warning-bg); color: var(--warning); }
+.ex-out-row[data-reason='off'] .ex-reason { background: color-mix(in srgb, var(--muted) 16%, transparent); color: var(--copy); }
+.ex-out-row[data-reason='missing'] .ex-reason { background: color-mix(in srgb, var(--danger) 13%, transparent); color: var(--danger-text); }
+.ex-add { height: 26px; padding-inline: 9px; }
+@media (max-width: 520px) { .ex-out-row { flex-wrap: wrap; } .ex-out-text { flex-basis: calc(100% - 30px); } .ex-out-row .ex-reason { margin-left: 24px; } }
+.ex-foot { grid-column: 1 / -1; position: sticky; bottom: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 12px 20px; border-top: 1px solid var(--line); background: var(--panel); }
 .ex-summary { flex: 1; min-width: 0; margin: 0; color: var(--muted) !important; font-size: 12.5px; }
 .ex-summary b { color: var(--ink); font-weight: 620; }
 .ex-dirty { flex-basis: 100%; order: 3; margin: 0; color: var(--warning) !important; font-size: 12px; }
@@ -22888,7 +22936,8 @@ const shortcutGroups = [
     ['Annulla la selezione', 'Esc'],
   ]],
   ['Ricerca nella barra laterale', [
-    ['Passa ai risultati e scorrili', '↓|↑'],
+    ['Apri il primo risultato alla sezione giusta', 'Invio'],
+    ['Passa ai risultati (e alle loro sezioni) e scorrili', '↓|↑'],
     ['Torna alla casella / svuotala', 'Esc'],
     ['Togli l’evidenza del punto trovato nel documento', 'Esc|clic'],
   ]],
@@ -23011,14 +23060,15 @@ const glossaryMarkdown = [
     ['Presenta il documento', 'Menu ⋯ › Presenta, oppure Ctrl/⌘ + Invio: il documento a schermo intero, una diapositiva alla volta, a partire dalla sezione che stai leggendo. Le diapositive sono le sezioni (titoli 1 e 2), oppure i pezzi separati da righe --- se il documento ne ha. Una sezione troppo lunga prima si rimpicciolisce un poco, poi si divide ai sottotitoli e poi tra i paragrafi («segue»); elenchi e tabelle lunghi continuano nella diapositiva dopo. Frecce, Spazio o clic per andare avanti e indietro, G per vederle tutte, B per lo schermo nero, Esc per uscire: il documento torna alla sezione dove eri arrivato.', '# Titolo della presentazione\n\nSottotitolo\n\n## Prima diapositiva\n\n- Un punto\n- Un altro punto\n\n## Seconda diapositiva\n\nTesto.'],
   ]],
   ['Strumenti', [
-    ['Documentazione portatile (Esporta in HTML)', 'Il pulsante con il libro accanto a «Documenti», o ⋯ › Esporta in HTML… su un documento o una cartella dell’elenco (vale anche per più righe selezionate): tutta la cartella o solo i documenti spuntati, con l’interruttore «Aggiungi i documenti collegati» per portare anche quelli citati. «Documentazione portatile» crea un solo file .html di sola lettura, con copertina (titolo e nota per chi legge), indice, ricerca nel testo (Ctrl + K), precedente/successivo, immagini e allegati dentro (PDF visibili nella pagina, gli altri file da aprire o scaricare; l’interruttore «Allegati dentro il file» li lascia fuori per un file più leggero), indice a lato da nascondere (Ctrl + \\) e percorsi di rete che si copiano con un clic: si apre con qualsiasi browser anche senza rete, da mandare a un collega in trasferta o a un tecnico esterno senza dare tutto l’archivio. I collegamenti a documenti non esportati restano testo con il suggerimento «non incluso». «Cartella di pagine HTML» crea invece una pagina per documento, per un sito o una cartella condivisa.'],
+    ['Documentazione portatile (Esporta in HTML)', 'Il pulsante con il libro accanto a «Documenti», o ⋯ › Esporta in HTML… su un documento o una cartella dell’elenco (vale anche per più righe selezionate): tutta la cartella o solo i documenti spuntati, con l’interruttore «Aggiungi i documenti collegati» per portare anche quelli citati. Sotto, «Prima di salvare» dice cosa entra (documenti, immagini, allegati e dimensione stimata del file) e cosa resta fuori e perché: documenti citati ma non spuntati (con «Aggiungi» per includerli uno per uno, anche quelli citati dai documenti collegati), allegati oltre 25 MB, allegati lasciati fuori dall’interruttore, file che non ci sono. «Documentazione portatile» crea un solo file .html di sola lettura, con copertina (titolo e nota per chi legge), indice, ricerca nel testo (Ctrl + K), precedente/successivo, immagini e allegati dentro (PDF visibili nella pagina, gli altri file da aprire o scaricare; l’interruttore «Allegati dentro il file» li lascia fuori per un file più leggero), indice a lato da nascondere (Ctrl + \\) e percorsi di rete che si copiano con un clic: si apre con qualsiasi browser anche senza rete, da mandare a un collega in trasferta o a un tecnico esterno senza dare tutto l’archivio. I collegamenti a documenti non esportati restano testo con il suggerimento «non incluso». «Cartella di pagine HTML» crea invece una pagina per documento, per un sito o una cartella condivisa.'],
     ['Guide con le schermate', 'Nell’editor delle immagini, il gruppo Guide: Passaggio numerato (N; i numeri si aggiornano da soli, trascinando una linea indica il punto), Riflettore (S; scurisce tutto tranne le zone scelte), Lente d’ingrandimento (Z; premi sul dettaglio e trascina dove mettere la lente, 2×, 3× o 4×) e Oscura (X). L’oscuramento è definitivo: salvando, i pixel coperti vengono cancellati dal file (Itaca lo ricontrolla prima di scrivere), niente metadati dell’originale e niente copia in .itaca-backup.'],
-    ['Versioni precedenti', 'Menu ⋯ › Versioni precedenti (o Alt/⌥ + Maiusc + V): le copie che Itaca mette da parte quando salvi un documento (al massimo una ogni 15 minuti; subito se il documento si accorcia di almeno un quinto o se l’ultima versione l’ha scritta un’altra persona), divise per giorno, con chi aveva fatto quella versione. Per ognuna: Confronto con adesso (verde aggiunto, rosso tolto) o con la copia precedente, Markdown, Anteprima. «Ripristina questa versione» la mette nell’editor come modifica da salvare (si annulla con Ctrl/⌘ + Z) e la versione di adesso resta tra le copie. Restano sempre le ultime 20; delle più vecchie una all’ora per 2 giorni, una al giorno per un mese e una al mese per un anno. Valgono uguali per tutti quelli che lavorano sulla cartella. Si possono eliminare a mano (la × al passaggio del mouse), ma di solito non serve. Stanno nella cartella nascosta .itaca-versions; si spengono in Impostazioni › File.'],
+    ['Versioni precedenti', 'Menu ⋯ › Versioni precedenti (o Alt/⌥ + Maiusc + V): le copie che Itaca mette da parte quando salvi un documento (al massimo una ogni 15 minuti; subito se il documento si accorcia di almeno un quinto o se l’ultima versione l’ha scritta un’altra persona), divise per giorno, con chi aveva fatto quella versione. Per ognuna: Confronto con adesso (verde aggiunto, rosso tolto) o con la copia precedente, Markdown, Anteprima. «Copia blocco» (al passaggio del mouse su un blocco del Confronto o dell’Anteprima) copia solo quel blocco, per esempio una checklist cancellata, con il suo Markdown com’era scritto: lo incolli tu dove serve, senza perdere le modifiche fatte dopo; nella vista Markdown «Copia» prende le righe di un punto cambiato. «Ripristina questa versione» invece rimette tutto il documento nell’editor come modifica da salvare (si annulla con Ctrl/⌘ + Z) e la versione di adesso resta tra le copie. Restano sempre le ultime 20; delle più vecchie una all’ora per 2 giorni, una al giorno per un mese e una al mese per un anno. Valgono uguali per tutti quelli che lavorano sulla cartella. Si possono eliminare a mano (la × al passaggio del mouse), ma di solito non serve. Stanno nella cartella nascosta .itaca-versions; si spengono in Impostazioni › File.'],
     ['Confronto affiancato', 'Due testi uno accanto all’altro, come in WinMerge: righe uguali bianche, cambiate in giallo con le parole diverse evidenziate, solo a sinistra in rosso, solo a destra in verde. Si apre dal pulsante ± di un blocco di codice (con due soli blocchi li confronta subito), dal menu ⋯ di un file di testo («Confronta con…»), selezionando due file nell’elenco (Ctrl/⌘ + clic) o dal menu ⋯ del documento («Confronta testi…», anche con un testo incollato). In alto si sceglie cosa mettere a sinistra e a destra da un elenco con la ricerca. Si possono ignorare spazi e maiuscole, mostrare solo le differenze, decidere se le righe lunghe vanno a capo (altrimenti una barra in basso scorre insieme i due lati) e se, passando da una differenza all’altra, lo scorrimento è naturale o istantaneo; Alt + ↓/↑ passa da una all’altra, la striscia a destra mostra dove sono.'],
     ['Impostazioni su un altro PC', 'Impostazioni › Su un altro PC › Esporta crea un file con tema, impostazioni, barra in basso e panoramica, preferiti e le tue cose da fare. Sull’altro computer: Importa. I preferiti si aggiungono ai tuoi, il resto prende il posto di quello di prima. Le cartelle vanno riaperte (il browser le dà solo a chi le sceglie).'],
   ]],
   ['Panoramica', [
     ['Panoramica della cartella', 'Clic sul logo di Itaca (o Alt/⌥ + P) per vederla in qualsiasi momento: i documenti aperti restano com’erano sotto, anche con modifiche non salvate, e «Torna al documento» (o di nuovo Alt/⌥ + P) li riporta dove eri. Si vede anche quando nessun documento è aperto (o all’apertura, se in Impostazioni › Documenti › Apertura scegli «Panoramica»): riquadri alti quanto il loro contenuto, da spostare trascinandone l’intestazione e da allargare trascinando il bordo destro (doppio clic: larghezza successiva). Il menu ⋯ di ogni riquadro cambia larghezza e opzioni o lo nasconde; il pulsante a quadretti con il + (Personalizza) mostra la disposizione in miniatura e i riquadri da aggiungere. La disposizione resta in questo browser.'],
+    ['Cercare nei documenti', 'La casella in cima alla barra laterale (Ctrl/⌘ + K). Vengono prima i documenti con il titolo uguale alla ricerca, poi quelli con una sezione che ha quel titolo, poi i titoli che contengono tutte le parole e infine il testo. Sotto un documento compaiono fino a due sezioni (§) da aprire direttamente, con il numero di occorrenze; Invio apre il primo risultato già alla sezione giusta e un nuovo clic sul risultato passa all’occorrenza successiva. Valgono le frasi tra virgolette, #tag, stato: e scadenza:.'],
     ['Cercare dalla panoramica', 'Con la barra laterale chiusa, in alto c’è una casella di ricerca (Ctrl/⌘ + K): i risultati compaiono subito sotto e il clic apre il documento sul punto trovato, senza aprire la barra. Valgono le frasi, #tag, stato: e scadenza: come nella barra laterale.'],
     ['La cartella e Recenti', 'Documenti in scadenza, da rivedere, da finire o pianificati (clic su un numero per vederli), la barra dello stato di tutti, i modificati di recente con chi li ha salvati e quelli che hai aperto tu.'],
     ['Calendario', 'Mese o anno intero con i numeri delle settimane, le feste italiane (anche il santo patrono, dal menu ⋯), i ponti a righe, le scadenze dei documenti, i conti alla rovescia e le cose da fare con una data. Clic su un giorno per vedere cosa c’è e aggiungere un’attività.', '---\nscadenza: 2026-12-15\n---'],
@@ -24465,9 +24515,9 @@ search.addEventListener('keydown', event => {
 });
 // Frecce su/giù tra i risultati; Esc torna alla casella di ricerca.
 $('tree').addEventListener('keydown', event => {
-  const result = event.target.closest?.('.search-result');
+  const result = event.target.closest?.('.search-result, .search-section');
   if (!result) return;
-  const results = [...$('tree').querySelectorAll('.search-result')];
+  const results = [...$('tree').querySelectorAll('.search-result, .search-section')];
   const index = results.indexOf(result);
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     event.preventDefault();
@@ -24879,6 +24929,12 @@ function foldSearch(text) {
   return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 }
 
+// Titolo pronto per il confronto con la ricerca: senza accenti, senza numerazione («3.2 Reset allarmi»)
+// né punteggiatura finale.
+function searchTitleKey(text) {
+  return foldSearch(String(text || '')).replace(/\s+/g, ' ').trim().replace(/^(?:\d+(?:[.)]\d+)*[.)]?|[-–•·]) +/, '').replace(/[\s:;.,!?]+$/, '');
+}
+
 function searchTerms(query) {
   return [...new Set([...query.matchAll(/"([^"]+)"|[^"\s]+/g)]
     .map(match => foldSearch((match[1] || match[0]).trim().replace(/\s+/g, ' ')))
@@ -24962,7 +25018,8 @@ function indexMarkdown(markdown) {
     const title = normalizedSearchText(heading.textContent);
     const at = title ? folded.indexOf(foldSearch(title), from) : -1;
     if (at === -1) continue;
-    headings.push([at, title]);
+    // [posizione, titolo, livello, chiave per il confronto con la ricerca]
+    headings.push([at, title, +heading.tagName[1], searchTitleKey(title)]);
     from = at + 1;
   }
   return { text, folded, secrets, headings, tags: tagsFromFront(metadata), status: statusFromFront(metadata), deadline: deadlineFromFront(metadata), title: contentTitle(metadata, content) };
@@ -25083,8 +25140,13 @@ function revealSearchMatch(terms, nth = 0) {
       }
     }
   }
+  // Trovato in un titolo: la sezione si apre dall'inizio, col titolo in alto.
+  const heading = !viewer && before.node.parentElement?.closest('h1, h2, h3, h4, h5, h6');
   const rect = range.getClientRects()[0];
-  if (rect) workspace.scrollTop += rect.top - workspace.getBoundingClientRect().top - workspace.clientHeight * .4;
+  if (heading && ed.contains(heading)) {
+    const padding = parseFloat(getComputedStyle(workspace).scrollPaddingTop) || 0;
+    workspace.scrollTop += heading.getBoundingClientRect().top - workspace.getBoundingClientRect().top - padding - 8;
+  } else if (rect) workspace.scrollTop += rect.top - workspace.getBoundingClientRect().top - workspace.clientHeight * .4;
   return offsets;
 }
 
@@ -25238,6 +25300,11 @@ function searchMatches(docs, terms, phrase = '', tagFilter = null, statusFilter 
   const matches = [];
   let pending = 0;
   let unreadable = 0;
+  // Quanto conta DOVE compare: prima i titoli esatti (del documento, poi di una sezione), poi i titoli
+  // che contengono tutte le parole, infine il testo. Così «reset allarmi» porta prima alla procedura
+  // con la sezione «Reset allarmi» che al verbale che cita la stessa frase.
+  const queryKey = searchTitleKey(phrase || terms.join(' '));
+  const titleHas = key => Boolean(key) && (phrase ? key.includes(phrase) : terms.every(term => key.includes(term)));
   for (const path of docs) {
     const content = shownSearchContent(getSearchContent(path));
     if (hasWorkspaceFolder() && content === undefined) pending++;
@@ -25249,7 +25316,22 @@ function searchMatches(docs, terms, phrase = '', tagFilter = null, statusFilter 
     const name = key.split('/').pop().replace(/\.(md|markdown)$/, '');
     // Con i titoli nell'elenco il titolo pesa quanto il nome del file.
     const titleKey = treeTitlesOn() ? foldSearch(documentTitle(path)) : '';
-    let score = name === terms.join(' ') || (titleKey && titleKey === terms.join(' ')) ? 30 : 0;
+    const ownTitle = searchTitleKey(content?.title || '');
+    let score = 0;
+    let sectionTitle = 0;
+    if (terms.length) {
+      if ([searchTitleKey(name), searchTitleKey(titleKey), ownTitle].includes(queryKey)) score = 200;
+      else {
+        for (const heading of content?.headings || []) {
+          const key = heading[3] ?? searchTitleKey(heading[1]);
+          if (key === queryKey) { sectionTitle = 2; break; }
+          if (!sectionTitle && titleHas(key)) sectionTitle = 1;
+        }
+        if (sectionTitle === 2) score = 150;
+        else if (titleHas(name) || titleHas(titleKey) || titleHas(ownTitle)) score = 100;
+        else if (sectionTitle) score = 80;
+      }
+    }
     let first = Infinity;
     let matched = true;
     const inText = [];
@@ -25276,17 +25358,69 @@ function searchMatches(docs, terms, phrase = '', tagFilter = null, statusFilter 
       if (phraseAt !== -1) {
         first = phraseAt;
         const count = searchHits(content.folded, [phrase], 1000).length;
-        matches.push({ path, score: score + Math.min(count, 20) / 40, first, content, count, terms: [phrase], phrase: true, tagFilter });
+        matches.push({ path, score: score + Math.min(count, 20) / 40, first, content, count, terms: [phrase], phrase: true, tagFilter, sectionTitle, queryKey, titleWords: phrase ? [phrase] : terms });
         continue;
       }
     }
     const count = inText.length ? searchHits(content.folded, inText, 1000).length : 0;
     // A parità di nome, prima i documenti con più occorrenze.
     score += Math.min(count, 20) / 40;
-    matches.push({ path, score, first, content, count, terms: phrase && key.includes(phrase) ? [phrase, ...terms] : terms, tagFilter });
+    matches.push({ path, score, first, content, count, terms: phrase && key.includes(phrase) ? [phrase, ...terms] : terms, tagFilter, sectionTitle, queryKey, titleWords: phrase ? [phrase] : terms });
   }
   matches.sort((a, b) => b.score - a.score);
   return { matches, pending, unreadable };
+}
+
+// Fino a due sezioni da mostrare sotto un risultato. Prima quelle col titolo uguale alla ricerca o che
+// contiene tutte le parole (contano anche le sottosezioni), poi quelle con più occorrenze nel testo.
+// `nth` = l'occorrenza da cui partire aprendo il documento (la numerazione di revealSearchMatch).
+// Calcolate solo per i risultati mostrati e ricordate nel risultato.
+function searchSections(match) {
+  if (match.sections) return match.sections;
+  match.sections = [];
+  const content = match.content;
+  const headings = content?.headings || [];
+  if (!headings.length || !Number.isFinite(match.first) || !match.titleWords) return match.sections;
+  const hits = searchHits(content.folded, match.terms, 1000);
+  if (!hits.length) return match.sections;
+  const firstHit = at => {
+    let low = 0, high = hits.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (hits[middle][0] < at) low = middle + 1; else high = middle;
+    }
+    return low;
+  };
+  // Il titolo del documento (di solito il primo # Titolo) non è una sezione da proporre.
+  const own = new Set([searchTitleKey(content.title || ''), searchTitleKey(match.path.split('/').pop().replace(/\.(md|markdown)$/i, ''))]);
+  const candidates = [];
+  headings.forEach(([at, title, level = 2, key = searchTitleKey(title)], index) => {
+    if (own.has(key)) return;
+    const titleScore = key === match.queryKey ? 2 : key && match.titleWords.every(word => key.includes(word)) ? 1 : 0;
+    let end = headings[index + 1]?.[0] ?? content.folded.length;
+    if (titleScore) {
+      // Una sezione trovata per il titolo comprende le sue sottosezioni.
+      const next = headings.slice(index + 1).find(item => (item[2] ?? 2) <= level);
+      end = next ? next[0] : content.folded.length;
+    }
+    const nth = firstHit(at);
+    const count = firstHit(end) - nth;
+    if (count > 0) candidates.push({ at, end, title, titleScore, count, nth, hitAt: hits[nth][0] });
+  });
+  candidates.sort((a, b) => b.titleScore - a.titleScore || b.count - a.count || a.at - b.at);
+  for (const item of candidates) {
+    if (match.sections.some(other => item.at < other.end && other.at < item.end)) continue;
+    match.sections.push(item);
+    if (match.sections.length === 2) break;
+  }
+  // Una sola sezione trovata nel testo basta la riga «§ sezione» del risultato.
+  match.sectionsShown = Boolean(match.sections[0]?.titleScore) || match.sections.length > 1;
+  return match.sections;
+}
+// Occorrenza da mostrare aprendo il risultato: il titolo della sezione migliore, se la ricerca è lì.
+function searchStartHit(match) {
+  const best = searchSections(match)[0];
+  return best?.titleScore ? best.nth : 0;
 }
 
 function highlightSearch(node, value, terms, start = 0, end, folded = foldSearch(value)) {
@@ -25338,9 +25472,12 @@ function searchResultLabel(label, path, match, terms) {
   if (Number.isFinite(match.first)) {
     const { headings = [] } = match.content;
     let { text, folded } = match.content;
-    const section = headings.filter(([at]) => at <= match.first).pop()?.[1];
+    const sections = searchSections(match);
+    // Lo spezzone mostra il punto che si apre (la sezione col titolo giusto, se c'è).
+    const focus = sections[0]?.titleScore ? sections[0].hitAt : match.first;
+    const section = match.sectionsShown ? '' : headings.filter(([at]) => at <= focus).pop()?.[1];
     const details = [];
-    if (section && foldSearch(section) !== foldSearch(path.split('/').pop().replace(/\.(md|markdown)$/i, '')) && foldSearch(section) !== foldSearch(title)) details.push('§ ' + section);
+    if (section && ![path.split('/').pop().replace(/\.(md|markdown)$/i, ''), title, match.content.title || ''].some(other => foldSearch(section) === foldSearch(other))) details.push('§ ' + section);
     if (match.count > 1) details.push((match.count >= 1000 ? '1000+' : match.count) + ' occorrenze');
     if (details.length) {
       const meta = document.createElement('span');
@@ -25349,15 +25486,15 @@ function searchResultLabel(label, path, match, terms) {
       label.append(meta);
     }
     // Lo spezzone parte e finisce a inizio/fine parola.
-    let start = Math.max(0, match.first - 40);
+    let start = Math.max(0, focus - 40);
     if (start > 0) {
       const space = folded.indexOf(' ', start);
-      if (space !== -1 && space < match.first) start = space + 1;
+      if (space !== -1 && space < focus) start = space + 1;
     }
     let end = Math.min(folded.length, start + 160);
     if (end < folded.length) {
       const space = folded.lastIndexOf(' ', end);
-      if (space > match.first + 20) end = space;
+      if (space > focus + 20) end = space;
     }
     const snippet = document.createElement('span');
     snippet.className = 'result-snippet';
@@ -28071,6 +28208,7 @@ function renderTree() {
   }
 
   function add(path, depth, isFolder, match) {
+    let sectionRows = null;
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.path = path;
@@ -28122,7 +28260,8 @@ function renderTree() {
         const deadline = deadlineMark(path, Boolean(match) && deadlineFilter !== null);
         if (deadline) button.append(deadline);
       }
-      button.onclick = async () => {
+      // section: una delle sezioni mostrate sotto il risultato (si apre al suo titolo o alla prima occorrenza).
+      const openResult = async section => {
         if (!isMD(path)) {
           // Immagini in anteprima; gli altri file in una nuova scheda o scaricati.
           if (isImage(path)) await openLinkedImage(path);
@@ -28140,11 +28279,32 @@ function renderTree() {
         }
         if (!match || searchQueryRevision !== queryRevision || search.value !== query) return;
         // Un nuovo clic sullo stesso risultato porta all'occorrenza successiva.
-        const again = wasCurrent && lastSearchReveal?.path === path && lastSearchReveal.query === query;
-        const shown = revealSearchMatch(match.terms || terms, again ? lastSearchReveal.index + 1 : 0);
+        const again = !section && wasCurrent && lastSearchReveal?.path === path && lastSearchReveal.query === query;
+        const shown = revealSearchMatch(match.terms || terms, section ? section.nth : again ? lastSearchReveal.index + 1 : searchStartHit(match));
         lastSearchReveal = shown ? { path, query, index: shown.index } : null;
-        if (shown?.count > 1) toast('Occorrenza ' + (shown.index + 1) + ' di ' + shown.count + ' · clic di nuovo sul risultato per la successiva');
+        if (shown?.count > 1 && !section) toast('Occorrenza ' + (shown.index + 1) + ' di ' + shown.count + ' · clic di nuovo sul risultato per la successiva');
       };
+      button.onclick = () => openResult();
+      if (match?.sectionsShown) {
+        // Le sezioni più adatte, cliccabili: si apre il documento già al punto giusto.
+        sectionRows = document.createElement('div');
+        sectionRows.className = 'result-sections';
+        sectionRows.style.setProperty('--indent', (8 + Math.min(depth, 8) * 13) + 'px');
+        for (const section of match.sections) {
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'search-section';
+          row.dataset.path = path;
+          row.title = section.titleScore ? 'Apri «' + section.title + '»' : 'Apri la sezione «' + section.title + '» alla prima occorrenza';
+          const mark = Object.assign(document.createElement('span'), { className: 'section-mark', textContent: '§' });
+          const name = Object.assign(document.createElement('span'), { className: 'section-name' });
+          highlightSearch(name, section.title, match.terms || terms);
+          row.append(mark, name);
+          if (section.count > 1) row.append(Object.assign(document.createElement('span'), { className: 'section-count', textContent: section.count >= 1000 ? '1000+' : section.count, title: section.count + ' occorrenze in questa sezione' }));
+          row.onclick = () => openResult(section);
+          sectionRows.append(row);
+        }
+      }
     }
     if (!root) {
       nodes.append(button);
@@ -28163,6 +28323,7 @@ function renderTree() {
       row.append(button, actions);
       nodes.append(row);
     }
+    if (sectionRows) nodes.append(sectionRows);
   }
 
   searchStatus.hidden = !searching;
@@ -28953,7 +29114,7 @@ function dashRunSearch(box) {
       dashCloseSearch(box);
       dashSearchQuery = '';
       await openPath(match.path, false, '', null, 'new');
-      if (current === match.path && (match.terms || terms).length) revealSearchMatch(match.terms || terms, 0);
+      if (current === match.path && (match.terms || terms).length) revealSearchMatch(match.terms || terms, searchStartHit(match));
     };
     return hit;
   });
@@ -52172,18 +52333,53 @@ function diffContainer(element) {
   return /^(DIV|LI|DD)$/.test(element.tagName) && [...element.children].some(child => diffBlockChild.test(child.tagName));
 }
 
-function renderedVersion(text) {
+// sources (WeakMap facoltativa): per ogni blocco di primo livello le sue righe nel Markdown della
+// versione {lines, from, to}, come per il Markdown originale dell'editor (parseDocumentSource).
+// Serve a «Copia blocco»: si copia il Markdown così com'era scritto, non una riscrittura.
+function renderedVersion(text, sources = null) {
   const box = document.createElement('div');
-  box.append(enhanceRendered(sanitize(parseDocumentMarkdown(frontSplit(text)[1]))));
+  const body = frontSplit(text)[1];
+  if (sources) {
+    let parsed = null, fragment = null, groups = [];
+    try {
+      parsed = parseDocumentSource(body);
+      sourceChunkMarker = parsed.marker;
+      fragment = sanitize(parsed.html);
+      groups = takeSourceGroups(fragment, parsed);
+    } catch {
+      fragment = null;
+    } finally {
+      sourceChunkMarker = '';
+    }
+    if (fragment) {
+      box.append(enhanceRendered(fragment));
+      const lines = parsed.ranges?.lines;
+      for (const group of lines ? groups : []) {
+        let from = Infinity, to = -1;
+        for (let i = group.first; i <= group.last; i++) {
+          const range = parsed.ranges.ranges[i];
+          if (range) { from = Math.min(from, range.from); to = Math.max(to, range.to); }
+        }
+        if (to < 0 || group.inline) continue;
+        for (const element of group.elements) if (element.parentNode === box) sources.set(element, { lines, from, to });
+      }
+      return box;
+    }
+  }
+  box.append(enhanceRendered(sanitize(parseDocumentMarkdown(body))));
   return box;
 }
 
+// Coppie dei blocchi di primo livello del confronto (blocco mostrato → blocco della versione «da»),
+// raccolte solo mentre visualDiff ne ha bisogno.
+var diffTopPairs = null;
 function goneCopy(element) {
   const copy = element.cloneNode(true);
   copy.removeAttribute('id');
   for (const item of copy.querySelectorAll('[id]')) item.removeAttribute('id');
   copy.classList.add('diff-gone');
   copy.title = 'Tolto';
+  diffTopPairs?.set(copy, element);
   return copy;
 }
 
@@ -52207,6 +52403,7 @@ function diffElements(before, after) {
       const x = removed[r];
       const y = added[s];
       if (x.tagName === y.tagName && (x.tagName !== 'TR' || x.children.length === y.children.length)) {
+        diffTopPairs?.set(y, x);
         diffPair(x, y);
         r++;
         s++;
@@ -52225,8 +52422,10 @@ function diffElements(before, after) {
     added = [];
   };
   for (const item of items) {
-    if (item.type === 'same') flush(b[item.b]);
-    else if (item.type === 'del') removed.push(a[item.a]);
+    if (item.type === 'same') {
+      diffTopPairs?.set(b[item.b], a[item.a]);
+      flush(b[item.b]);
+    } else if (item.type === 'del') removed.push(a[item.a]);
     else added.push(b[item.b]);
   }
   flush(null);
@@ -52245,6 +52444,7 @@ function diffPair(before, after) {
     if (before.querySelector(media) || after.querySelector(media)) {
       after.parentNode.insertBefore(goneCopy(before), after);
       after.classList.add('diff-new');
+      diffTopPairs?.delete(after);
     } else {
       after.classList.add('diff-format');
       after.title = 'Cambiata solo la formattazione';
@@ -52254,6 +52454,7 @@ function diffPair(before, after) {
   if (wordSimilarity(segments) < .35) {
     after.parentNode.insertBefore(goneCopy(before), after);
     after.classList.add('diff-new');
+    diffTopPairs?.delete(after);
     return;
   }
   markInlineDiff(after, segments);
@@ -52261,10 +52462,23 @@ function diffPair(before, after) {
 }
 
 // Disegna «to» con le differenze rispetto a «from». Restituisce {view, changes}.
-function visualDiff(fromText, toText) {
-  const before = renderedVersion(fromText);
-  const after = renderedVersion(toText);
-  diffElements(before, after);
+// copySide ('from' | 'to'): la versione scelta nella finestra; i suoi blocchi si possono copiare
+// col Markdown originale («Copia blocco»), compresi quelli tolti dopo.
+function visualDiff(fromText, toText, copySide = null) {
+  const fromSources = copySide === 'from' ? new WeakMap() : null;
+  const toSources = copySide === 'to' ? new WeakMap() : null;
+  const before = renderedVersion(fromText, fromSources);
+  const after = renderedVersion(toText, toSources);
+  const pairs = fromSources ? new Map() : null;
+  diffTopPairs = pairs;
+  try { diffElements(before, after); } finally { diffTopPairs = null; }
+  const blockSources = new Map();
+  if (copySide) {
+    for (const element of after.children) {
+      const source = toSources ? toSources.get(element) : fromSources.get(pairs.get(element));
+      if (source) blockSources.set(element, source);
+    }
+  }
   after.className = 'diff-view';
   decorateCheckboxes(after);
   for (const code of after.querySelectorAll('pre code')) {
@@ -52311,11 +52525,91 @@ function visualDiff(fromText, toText) {
     }
   });
   skip(null);
+  if (blockSources.size) {
+    // I blocchi di primo livello di ogni punto modificato, per «Copia tutto il punto»: della versione
+    // scelta solo quelli che dopo non ci sono più (o, se è la più recente, quelli nuovi o cambiati), così
+    // le correzioni fatte nel frattempo non vengono ricopiate con il testo vecchio.
+    const groups = new Map();
+    const own = element => copySide === 'from' ? element.classList.contains('diff-gone') : !element.classList.contains('diff-gone');
+    for (const change of changes) {
+      const tops = [...new Set(change.map(element => {
+        while (element.parentElement !== after) element = element.parentElement;
+        return element;
+      }))].filter(own);
+      for (const element of tops) groups.set(element, tops);
+    }
+    enableBlockCopy(after, element => blockSources.get(element), element => groups.get(element));
+  }
   return { view: after, changes };
 }
 
+// «Copia blocco da questa versione»: un pulsante che compare sul blocco sotto il puntatore (e sul punto
+// modificato scelto con le frecce) e copia negli appunti le sue righe di Markdown così come erano
+// scritte. Non reinserisce niente: si incolla dove serve (in Modifica il Markdown diventa formattato).
+// groupOf (facoltativo): i blocchi dello stesso punto modificato → «Copia tutto il punto» prende le
+// righe dal primo all'ultimo (con i commenti e le righe vuote che c'erano in mezzo).
+function enableBlockCopy(host, sourceOf, groupOf = null) {
+  host.classList.add('block-copy-host');
+  const bar = document.createElement('div');
+  bar.className = 'block-copy';
+  bar.hidden = true;
+  const one = document.createElement('button');
+  one.type = 'button';
+  one.append(icon('copy'), 'Copia blocco');
+  one.title = 'Copia questo blocco com’era in questa versione (Markdown originale), per incollarlo dove vuoi';
+  const all = document.createElement('button');
+  all.type = 'button';
+  bar.append(one, all);
+  let target = null, group = [];
+  const place = element => {
+    const source = element && sourceOf(element);
+    if (!source || element.classList.contains('diff-far') && host.classList.contains('diff-only')) {
+      if (!bar.matches(':hover, :focus-within')) bar.hidden = true;
+      return;
+    }
+    target = element;
+    group = (groupOf?.(element) || []).filter(item => sourceOf(item));
+    all.hidden = group.length < 2;
+    all.textContent = 'Tutto il punto (' + group.length + ' blocchi)';
+    all.title = 'Copia insieme i ' + group.length + ' blocchi vicini di questo punto modificato, com’erano in questa versione';
+    bar.hidden = false;
+    bar.style.top = Math.max(0, element.offsetTop) + 'px';
+  };
+  const topLevel = node => {
+    while (node && node !== host && node.parentElement !== host) node = node.parentElement;
+    return node && node !== host && node !== bar ? node : null;
+  };
+  host.addEventListener('pointerover', event => {
+    if (event.target.closest?.('.block-copy')) return;
+    place(topLevel(event.target));
+  });
+  host.addEventListener('pointerleave', event => {
+    if (!bar.contains(event.relatedTarget)) bar.hidden = true;
+  });
+  const copy = async elements => {
+    const sources = elements.map(sourceOf).filter(Boolean);
+    if (!sources.length) return;
+    const from = Math.min(...sources.map(source => source.from));
+    const to = Math.max(...sources.map(source => source.to));
+    const markdown = sources[0].lines.slice(from, to + 1).join('\n');
+    if (!await copyCodeText(markdown)) return toast('Copia non riuscita: seleziona il testo nella vista Markdown', 'error');
+    for (const element of elements) {
+      element.classList.remove('block-copied');
+      void element.offsetWidth;
+      element.classList.add('block-copied');
+    }
+    const lines = to - from + 1;
+    toast((elements.length > 1 ? elements.length + ' blocchi copiati' : 'Blocco copiato') + ' (' + lines + (lines === 1 ? ' riga' : ' righe') + ' di Markdown): incollali dove vuoi nel documento', 'success');
+  };
+  one.onclick = () => target && copy([target]);
+  all.onclick = () => target && copy(group);
+  host.showBlockCopy = place;
+  host.append(bar);
+}
+
 // Differenze del Markdown riga per riga, con le parole cambiate evidenziate.
-function linesDiffView(fromText, toText) {
+// copySide ('from' | 'to'): ogni punto cambiato ha «Copia» per le righe della versione scelta.
+function linesDiffView(fromText, toText, copySide = null) {
   const items = lineDiff(splitLines(fromText), splitLines(toText));
   const output = document.createElement('div');
   output.className = 'diff-lines';
@@ -52367,6 +52661,37 @@ function linesDiffView(fromText, toText) {
     if (item.type === 'same') return;
     for (let k = Math.max(0, index - 3); k <= Math.min(items.length - 1, index + 3); k++) keep[k] = 1;
   });
+  // Righe della versione scelta in ogni punto cambiato (in ordine), per il pulsante «Copia».
+  const hunkLines = new Map();
+  if (copySide) {
+    const side = copySide === 'from' ? 'del' : 'add';
+    for (let i = 0; i < items.length;) {
+      if (items[i].type === 'same') { i++; continue; }
+      const start = i;
+      const lines = [];
+      while (i < items.length && items[i].type !== 'same') {
+        if (items[i].type === side) lines.push(items[i].text);
+        i++;
+      }
+      // Le righe vuote ai bordi del punto non servono.
+      while (lines.length && !lines[0].trim()) lines.shift();
+      while (lines.length && !lines.at(-1).trim()) lines.pop();
+      if (lines.length) hunkLines.set(items[start], lines);
+    }
+  }
+  const hunkCopy = (line, lines) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'hunk-copy';
+    button.append(icon('copy'), 'Copia');
+    button.title = 'Copia ' + (lines.length === 1 ? 'la riga' : 'le ' + lines.length + ' righe') + (copySide === 'from' ? ' in rosso' : ' in verde') + ' di questo punto, com’erano in questa versione';
+    button.onclick = async () => {
+      if (!await copyCodeText(lines.join('\n'))) return toast('Copia non riuscita', 'error');
+      toast((lines.length === 1 ? 'Riga copiata' : lines.length + ' righe copiate') + ': incollale dove vuoi nel documento', 'success');
+    };
+    line.classList.add('hunk-start');
+    line.append(button);
+  };
   let hidden = [];
   const flush = () => {
     if (!hidden.length) return;
@@ -52385,7 +52710,9 @@ function linesDiffView(fromText, toText) {
       return;
     }
     flush();
-    output.append(row(item, inline.get(item)?.()));
+    const line = row(item, inline.get(item)?.());
+    if (hunkLines.has(item)) hunkCopy(line, hunkLines.get(item));
+    output.append(line);
   });
   flush();
   return {
@@ -53754,11 +54081,13 @@ async function showDocumentVersions(path = current) {
       if (state.token !== token || !alive()) return;
       if (text === null) return showError(content);
       content.className = 'history-content editor';
-      const fragment = renderedVersion(text);
+      const sources = selected.now ? null : new WeakMap();
+      const fragment = renderedVersion(text, sources);
       decorateCheckboxes(fragment);
       for (const code of fragment.querySelectorAll('pre code')) renderHighlightedCode(code, code.textContent, codeLanguage(code));
       for (const input of fragment.querySelectorAll('input')) input.disabled = true;
       content.replaceChildren(...fragment.childNodes);
+      if (sources) enableBlockCopy(content, element => sources.get(element));
       loadImages(content);
       content.scrollTop = 0;
       return;
@@ -53791,14 +54120,16 @@ async function showDocumentVersions(path = current) {
     try { [fromText, toText] = await Promise.all([from ? textOf(from) : '', textOf(to)]); } catch { fromText = null; }
     if (state.token !== token || !alive()) return;
     if (fromText === null) return showError(content);
+    // I blocchi della versione scelta si copiano col loro Markdown («Copia blocco»).
+    const copySide = selected.now ? null : from === selected ? 'from' : to === selected ? 'to' : null;
     if (state.mode === 'visual') {
-      const { view: diffView, changes } = visualDiff(fromText, toText);
+      const { view: diffView, changes } = visualDiff(fromText, toText, copySide);
       content.className = 'history-content editor';
       content.replaceChildren(diffView);
       loadImages(content);
       changeNavigation(content, diffView, changes, navigation);
     } else {
-      const result = linesDiffView(fromText, toText);
+      const result = linesDiffView(fromText, toText, copySide);
       content.replaceChildren(result.view);
       if (result.added || result.removed) navigation.append(
         Object.assign(document.createElement('span'), { className: 'diff-count add', textContent: '+' + result.added, title: 'Righe aggiunte' }),
@@ -53838,6 +54169,9 @@ async function showDocumentVersions(path = current) {
       label.textContent = (index + 1) + ' / ' + changes.length;
       const box = changes[index][0].getBoundingClientRect();
       content.scrollTop += box.top - content.getBoundingClientRect().top - content.clientHeight / 4;
+      let top = changes[index][0];
+      while (top && top.parentElement !== diffView) top = top.parentElement;
+      diffView.showBlockCopy?.(top);
     };
     const previous = iconButton('arrow-up', '', 'icon-button');
     const next = iconButton('arrow-down', '', 'icon-button');
@@ -54235,14 +54569,15 @@ async function showGitHistory(options = {}) {
       bar.append(compare, pills, Object.assign(document.createElement('span'), { className: 'spacer' }), navigation);
       const [fromText, toText] = await Promise.all([from ? versionText(from) : '', versionText(to)]);
       if (doc.token !== token || !alive()) return;
+      const copySide = selected.working ? null : from === selected ? 'from' : to === selected ? 'to' : null;
       if (doc.mode === 'visual') {
-        const { view: diffView, changes } = visualDiff(fromText, toText);
+        const { view: diffView, changes } = visualDiff(fromText, toText, copySide);
         content.className = 'history-content editor';
         content.replaceChildren(diffView);
         loadHistoryImages(content, doc.path);
         setupChangeNavigation(content, diffView, changes, navigation);
       } else {
-        const result = linesDiffView(fromText, toText);
+        const result = linesDiffView(fromText, toText, copySide);
         content.replaceChildren(result.view);
         if (result.added || result.removed) {
           navigation.append(
@@ -54272,11 +54607,13 @@ async function showGitHistory(options = {}) {
       const text = await versionText(selected);
       if (doc.token !== token || !alive()) return;
       content.className = 'history-content editor';
-      const fragment = renderedVersion(text);
+      const sources = selected.working ? null : new WeakMap();
+      const fragment = renderedVersion(text, sources);
       decorateCheckboxes(fragment);
       for (const code of fragment.querySelectorAll('pre code')) renderHighlightedCode(code, code.textContent, codeLanguage(code));
       for (const input of fragment.querySelectorAll('input')) input.disabled = true;
       content.replaceChildren(...fragment.childNodes);
+      if (sources) enableBlockCopy(content, element => sources.get(element));
       loadHistoryImages(content, doc.path);
     }
     content.scrollTop = 0;
@@ -54298,6 +54635,9 @@ async function showGitHistory(options = {}) {
       label.textContent = (index + 1) + ' / ' + changes.length;
       const box = changes[index][0].getBoundingClientRect();
       content.scrollTop += box.top - content.getBoundingClientRect().top - content.clientHeight / 4;
+      let top = changes[index][0];
+      while (top && top.parentElement !== diffView) top = top.parentElement;
+      diffView.showBlockCopy?.(top);
     };
     label.textContent = changes.length === 1 ? '1 modifica' : changes.length + ' modifiche';
     const previous = iconButton('arrow-up', '', 'icon-button');
@@ -55694,6 +56034,8 @@ function exportSiteDialog(preset = null) {
     '<label class="ex-field"><span>Nota per chi legge <small>facoltativa</small></span><textarea name="exNote" rows="2" maxlength="600" placeholder="Per esempio: procedure per l’intervento in centrale, aggiornate a oggi"></textarea></label>' +
     '<label class="ex-switch-row"><input type="checkbox" class="switch" name="exportSecrets"' + (exportHidesSecrets() ? ' checked' : '') + '><span><b>Oscura le password</b><small>Il testo segnato come password diventa ••••••••.</small></span></label>' +
     '</section>' +
+    '<section class="ex-check" aria-labelledby="exCheckTitle"><div class="ex-check-head"><h3 id="exCheckTitle">Prima di salvare</h3><p class="ex-check-in"></p></div>' +
+    '<div class="ex-check-body" aria-live="polite"></div></section>' +
     '<footer class="ex-foot"><p class="ex-summary" role="status"></p>' +
     (dirty ? '<p class="ex-dirty">Il documento aperto ha modifiche non salvate: viene esportata la versione nell’editor.</p>' : '') +
     '<button type="button" class="primary" id="exportStart"><i class="icon i-export" aria-hidden="true"></i>Esporta</button></footer></div>';
@@ -55730,6 +56072,74 @@ function exportSiteDialog(preset = null) {
   const docsIn = folder => docs.filter(path => inFolder(path, folder));
 
   const exported = () => state.scope === 'all' ? docs : docs.filter(path => state.chosen.has(path) || (state.linkedOn && state.linked.has(path)));
+  // Controllo prima di salvare: cosa entra e cosa resta fuori, e perché. I collegamenti si leggono
+  // dall'indice che Itaca ha già (documentInfo); le dimensioni degli allegati con un getFile ciascuno.
+  state.check = null;
+  const sizes = new Map();
+  const sizeOf = path => {
+    if (!sizes.has(path)) sizes.set(path, withTimeout(workspaceFile(path), fileReadTimeoutMs).then(file => file ? file.size : null).catch(() => null));
+    return sizes.get(path);
+  };
+  const checkBody = view.querySelector('.ex-check-body');
+  const paintCheck = () => {
+    const check = state.check;
+    const head = view.querySelector('.ex-check-in');
+    if (!check) {
+      head.textContent = '';
+      checkBody.innerHTML = '<p class="ex-check-wait">Controllo dei collegamenti…</p>';
+      return;
+    }
+    const kind = view.querySelector('[name=exportKind]:checked').value;
+    const single = kind === 'single';
+    const attachments = view.querySelector('[name=exAttachments]').checked;
+    const out = [];
+    let images = 0, others = 0, bytes = check.docBytes;
+    for (const asset of check.assets) {
+      const image = isImage(asset.path);
+      let reason = '';
+      if (single && !image && !attachments) reason = 'off';
+      else if (single && asset.size > 25e6) reason = 'big';
+      if (reason) out.push({ ...asset, reason });
+      else {
+        if (image) images++; else others++;
+        bytes += (asset.size || 0) * (single ? 1.34 : 1);
+      }
+    }
+    out.unshift(...check.docs, ...check.missing);
+    const plural = (count, one, many) => count + ' ' + (count === 1 ? one : many);
+    const inside = [plural(check.count, 'documento', 'documenti')];
+    if (images) inside.push(plural(images, 'immagine', 'immagini'));
+    if (others) inside.push(plural(others, 'allegato', 'allegati'));
+    head.innerHTML = '<span class="ex-in-label">Entra</span> ' + escapeHtml(inside.join(' · ')) + (single ? ' · <span title="Stima: il file finale può essere un po’ diverso">circa ' + escapeHtml(formatBytes(Math.round(bytes))) + '</span>' : '');
+    const big = single && bytes > 20 * 1048576 ? '<p class="ex-check-warn">Il file verrà grande: molti servizi di posta accettano al massimo 20–25 MB. Puoi condividerlo da un drive, togliere qualche documento o spegnere «Allegati dentro il file».</p>' : '';
+    if (!out.length) {
+      checkBody.innerHTML = big + '<p class="ex-check-ok"><i class="icon i-check" aria-hidden="true"></i>Entra tutto: ogni collegamento dei documenti esportati porta a qualcosa che c’è nel file.</p>';
+      return;
+    }
+    const reasons = {
+      doc: ['Non spuntato', 'Documento citato ma non esportato: il collegamento resterà senza destinazione'],
+      big: ['Oltre 25 MB', 'Troppo grande per il file unico: resterà solo il nome. Con «Cartella di pagine» viene copiato accanto alle pagine'],
+      off: ['Allegati spenti', 'Con «Allegati dentro il file» spento degli allegati resta solo il nome'],
+      missing: ['Non trovato', 'Il collegamento porta a un file che non c’è nella cartella'],
+    };
+    checkBody.innerHTML = big + '<p class="ex-out-title">Resta fuori <span class="ex-out-count">' + out.length + '</span></p><ul class="ex-out">' + out.map(item => {
+      const [pill, why] = reasons[item.reason];
+      const from = item.from.length ? 'citato da ' + item.from.slice(0, 2).map(path => '«' + docLabel(path) + '»').join(', ') + (item.from.length > 2 ? ' e altri ' + (item.from.length - 2) : '') : '';
+      const detail = [from, item.size ? formatBytes(item.size) : ''].filter(Boolean).join(' · ');
+      const name = item.reason === 'doc' ? docLabel(item.path) : item.path.split('/').pop();
+      return '<li class="ex-out-row" data-reason="' + item.reason + '" title="' + escapeHtml(item.path + '\n' + why) + '"><i class="icon ' + (item.reason === 'doc' ? 'i-file' : item.reason === 'missing' ? 'i-link' : 'i-' + fileIconName(item.path)) + '" aria-hidden="true"></i>' +
+        '<span class="ex-out-text"><b>' + escapeHtml(name) + '</b><small>' + escapeHtml(detail) + '</small></span><span class="ex-reason">' + pill + '</span>' +
+        (item.reason === 'doc' && docs.includes(item.path) ? '<button type="button" class="ex-mini ex-add" data-add="' + escapeHtml(item.path) + '" title="Esporta anche questo documento">Aggiungi</button>' : '') + '</li>';
+    }).join('') + '</ul>';
+  };
+  checkBody.addEventListener('click', event => {
+    const path = event.target.closest('[data-add]')?.dataset.add;
+    if (!path) return;
+    state.chosen.add(path);
+    paint();
+    refreshLinked();
+    toast('«' + docLabel(path) + '» aggiunto all’esportazione', 'success');
+  });
   const paint = () => {
     view.dataset.scope = state.scope;
     for (const row of rowEls) {
@@ -55763,30 +56173,64 @@ function exportSiteDialog(preset = null) {
     let common = picked.length ? parent(picked[0]) : '';
     for (const path of picked) while (common && !inFolder(path, common)) common = parent(common);
     titleInput.placeholder = picked.length === 1 ? docLabel(picked[0]) : common ? common.split('/').pop() : folderName;
+    paintCheck();
   };
   // I documenti citati da quelli spuntati (un livello: abbastanza perché i collegamenti
-  // funzionino senza trascinarsi dietro mezzo archivio).
+  // funzionino senza trascinarsi dietro mezzo archivio); poi il controllo di tutto quello che
+  // si esporta: documenti citati che restano fuori, allegati e file mancanti.
+  const docSet = new Set(docs);
   const refreshLinked = async () => {
     const token = ++state.linkToken;
-    if (!state.linkedOn || state.scope !== 'chosen' || !state.chosen.size) {
-      state.linked = new Set();
-      paint();
-      return;
-    }
     const index = new Set(files.keys());
     if (current) index.add(current);
+    for (const path of draftImages.keys()) index.add(path);
+    const targets = async path => {
+      const { links } = await documentInfo(path, linkInfoRelaxedMs).catch(() => ({ links: [] }));
+      return links.map(link => ({ link, target: resolveLink(link, path, index) }));
+    };
     const found = new Set();
-    await forEachLimited([...state.chosen], 6, async path => {
-      const { links } = await documentInfo(path, linkInfoRelaxedMs);
-      for (const link of links) {
-        if (link.kind === 'image') continue;
-        const target = resolveLink(link, path, index).path;
-        if (target && isMD(target) && docs.includes(target)) found.add(target);
+    if (state.linkedOn && state.scope === 'chosen' && state.chosen.size) {
+      await forEachLimited([...state.chosen], 6, async path => {
+        for (const { link, target } of await targets(path)) {
+          if (link.kind !== 'image' && target.path && isMD(target.path) && docSet.has(target.path)) found.add(target.path);
+        }
+      });
+      if (token !== state.linkToken || !list.isConnected) return;
+    }
+    state.linked = found;
+    state.check = null;
+    paint();
+    const paths = exported();
+    const inside = new Set(paths);
+    const outDocs = new Map(), assets = new Map(), missing = new Map();
+    const note = (map, key, from, extra) => {
+      if (!map.has(key)) map.set(key, { path: key, from: [], ...extra });
+      const item = map.get(key);
+      if (!item.from.includes(from)) item.from.push(from);
+    };
+    let docBytes = 0;
+    await forEachLimited(paths, 6, async path => {
+      const info = await documentInfo(path, linkInfoRelaxedMs).catch(() => ({ links: [] }));
+      docBytes += (path === current ? getMarkdown().length : info.size || 0) * 1.6;
+      for (const link of info.links || []) {
+        const target = resolveLink(link, path, index);
+        if (target.external || target.self) continue;
+        if (target.path) {
+          if (!isMD(target.path)) note(assets, target.path, path);
+          else if (!inside.has(target.path)) note(outDocs, target.path, path, { reason: 'doc' });
+        } else if (target.missing && target.clean && !target.clean.endsWith('/')) {
+          const where = link.wiki ? target.clean : resolvePath(target.clean, path);
+          // Un collegamento a una cartella non è un file mancante.
+          if (where && !folderHandles.has(where)) note(missing, where, path, { reason: 'missing' });
+        }
       }
     });
     if (token !== state.linkToken || !list.isConnected) return;
-    state.linked = found;
-    paint();
+    await forEachLimited([...assets.values()], 6, async asset => { asset.size = await sizeOf(asset.path); });
+    if (token !== state.linkToken || !list.isConnected) return;
+    const byName = (a, b) => exportCompare(a.path, b.path);
+    state.check = { count: paths.length, docBytes: docBytes + 32000, docs: [...outDocs.values()].sort(byName), assets: [...assets.values()].sort(byName), missing: [...missing.values()].sort(byName) };
+    paintCheck();
   };
   const setScope = scope => {
     state.scope = scope;
@@ -55801,6 +56245,7 @@ function exportSiteDialog(preset = null) {
       state.linkedOn = target.checked;
       return refreshLinked();
     }
+    if (target.name === 'exportKind' || target.name === 'exAttachments') return paint();
     const row = target.closest('.ex-row');
     if (row) {
       for (const path of row.hasAttribute('data-folder') ? docsIn(row.dataset.path) : [row.dataset.path]) {
