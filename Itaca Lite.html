@@ -16824,15 +16824,19 @@ function restoreReadingPlace(scroll, place) {
     if (Math.abs(delta) > 1) workspace.scrollTop += delta;
   };
   const observer = new ResizeObserver(apply);
-  const types = ['wheel', 'pointerdown', 'keydown', 'touchstart'];
+  // Rotella solo sul documento; clic, tocco e tasti in TUTTA la pagina: un salto dall'Indice,
+  // da Ctrl/⌘ + K o da un risultato di ricerca nasce fuori dall'area del documento e non va annullato.
+  const workspaceTypes = ['wheel'], pageTypes = ['pointerdown', 'keydown', 'touchstart'];
   const timer = setTimeout(() => stop(), 4000);
   function stop() {
     observer.disconnect();
     clearTimeout(timer);
-    for (const type of types) workspace.removeEventListener(type, stop, true);
+    for (const type of workspaceTypes) workspace.removeEventListener(type, stop, true);
+    for (const type of pageTypes) document.removeEventListener(type, stop, true);
     if (readingPlaceHold === stop) readingPlaceHold = null;
   }
-  for (const type of types) workspace.addEventListener(type, stop, { capture: true, passive: true });
+  for (const type of workspaceTypes) workspace.addEventListener(type, stop, { capture: true, passive: true });
+  for (const type of pageTypes) document.addEventListener(type, stop, { capture: true, passive: true });
   readingPlaceHold = stop;
   apply();
   observer.observe(ed);
@@ -25183,13 +25187,18 @@ function renderStartSuggestions() {
   startList.replaceChildren(...rows);
   startList.hidden = !rows.length;
   // Col campo in fondo alla zona visibile delle Impostazioni la lista finiva sotto il bordo:
-  // si apre sopra il campo se sotto non ci sta e sopra c'è più spazio.
+  // si apre sopra il campo se sotto non ci sta e sopra c'è più spazio, e in ogni caso non è più
+  // alta dello spazio del suo lato (altrimenti la prima voce, quella scelta con Invio, restava nascosta).
   startList.classList.remove('above');
+  startList.style.maxHeight = '';
   const area = startInput.closest('.settings-body');
   if (rows.length && area) {
     const field = startInput.getBoundingClientRect(), box = area.getBoundingClientRect();
-    const below = box.bottom - field.bottom, above = field.top - box.top;
-    startList.classList.toggle('above', startList.offsetHeight + 8 > below && above > below);
+    const below = box.bottom - field.bottom - 8, above = field.top - box.top - 8;
+    const up = startList.offsetHeight > below && above > below;
+    startList.classList.toggle('above', up);
+    const room = Math.floor(up ? above : below);
+    if (startList.offsetHeight > room) startList.style.maxHeight = Math.max(room, 72) + 'px';
   }
   startInput.setAttribute('aria-expanded', String(Boolean(startItems.length)));
   markStartSuggestion(startActive);
@@ -34919,16 +34928,20 @@ docTabsBar.addEventListener('auxclick', event => {
     else closeTab(Number(item.dataset.index));
   }
 });
-docTabsBar.addEventListener('keydown', event => {
+docTabsBar.addEventListener('keydown', async event => {
   const label = event.target.closest('.doc-tab-label');
   if (!label) return;
   // Canc (o ⌫ su Mac) sulla scheda col focus la chiude: la × non è raggiungibile con Tab.
   if ((event.key === 'Delete' || event.key === 'Backspace') && !event.ctrlKey && !event.metaKey && !event.altKey) {
     event.preventDefault();
     const item = label.closest('.doc-tab');
-    if (item.classList.contains('single')) closeAllDocuments();
-    else closeTab(Number(item.dataset.index));
-    requestAnimationFrame(() => docTabsBar.querySelector('.doc-tab.active .doc-tab-label')?.focus());
+    if (item.classList.contains('single')) return closeAllDocuments();
+    // Il focus si sposta solo a chiusura finita: chiudendo la scheda attiva prima si apre la
+    // successiva e la barra viene ridisegnata (spostato subito, il focus finiva sulla pagina).
+    await closeTab(Number(item.dataset.index));
+    const focused = document.activeElement;
+    if (focused && focused !== document.body && !docTabsBar.contains(focused) && !ed.contains(focused)) return;
+    docTabsBar.querySelector('.doc-tab.active .doc-tab-label')?.focus();
     return;
   }
   const labels = [...docTabsBar.querySelectorAll('.doc-tab-label')];
