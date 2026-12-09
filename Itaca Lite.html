@@ -3638,10 +3638,13 @@ dialog .check-option input { width: 16px; height: 16px; margin: 0; accent-color:
   .toolbar { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .toolbar::-webkit-scrollbar { display: none; }
   .toolbar .tools { flex: none; }
-  .toolbar.more-right { mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
-  .toolbar.more-left { mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); }
-  .toolbar.more-left.more-right { mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
-  /* ‹ › sui bordi quando ci sono altri comandi: un clic scorre di quasi una barra (anche la rotella scorre). */
+  /* Quando i comandi non ci stanno la barra si stringe e lascia ai lati il posto per ‹ ›: le frecce
+     stanno accanto alla barra, mai sopra un comando (che resterebbe coperto anche col focus). */
+  .toolbar.scrolls { max-width: calc(100% - 64px); scroll-padding-inline: 22px; }
+  .toolbar.more-right { mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent); }
+  .toolbar.more-left { mask-image: linear-gradient(to left, #000 calc(100% - 22px), transparent); }
+  .toolbar.more-left.more-right { mask-image: linear-gradient(to right, transparent, #000 22px, #000 calc(100% - 22px), transparent); }
+  /* ‹ › ai lati quando ci sono altri comandi: un clic scorre di quasi una barra (anche la rotella scorre). */
   .toolbar-scroll { position: absolute; bottom: 9px; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--panel); color: var(--ink); box-shadow: var(--shadow-2); transition: background-color var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out); }
   .toolbar-scroll[hidden] { display: none; }
   .toolbar-scroll[data-dir='-1'] { left: 2px; }
@@ -17262,13 +17265,27 @@ window.addEventListener('focus', () => autoRefreshSoon());
 const docLoading = $('docLoading');
 let docLoadingTimer = 0, docLoadingDepth = 0;
 // «Pesante» = la sua preparazione bloccherà la pagina più di ~180 ms su questo computer: solo allora
-// l'avviso si disegna prima (altrimenti sarebbe un lampo). Il costo per carattere si impara dalle
-// aperture precedenti (su un PC lento cresce); si parte da quello di un computer veloce.
-var openCostPerChar = .0015;
-const heavyDocument = text => text.length * openCostPerChar > 180;
+// l'avviso si disegna prima (altrimenti sarebbe un lampo). Il peso non è solo la lunghezza: ogni «|»
+// diventa (circa) una cella di tabella e ogni riga un blocco, che costano più del testo — una tabella
+// di 4 colonne × 4 000 righe ha 40 KB ma 20 000 elementi (~1 s). Il costo per unità di peso si impara
+// dalle aperture precedenti (su un PC lento cresce); si parte da quello di un computer veloce.
+var openCostPerChar = .0015, openWeightMemo = ['', 0];
+function openWeight(text) {
+  if (openWeightMemo[0] === text) return openWeightMemo[1];
+  let pipes = 0, lines = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    if (c === 124) pipes++;
+    else if (c === 10) lines++;
+  }
+  openWeightMemo = [text, text.length + pipes * 30 + lines * 4];
+  return openWeightMemo[1];
+}
+const heavyDocument = text => openWeight(text) * openCostPerChar > 180;
 function learnOpenCost(text, started) {
-  if (text.length < 20000) return;
-  const cost = (performance.now() - started) / text.length;
+  const weight = openWeight(text);
+  if (weight < 20000) return;
+  const cost = (performance.now() - started) / weight;
   if (cost > 0) openCostPerChar = Math.min(.05, Math.max(.0005, openCostPerChar * .5 + cost * .5));
 }
 function startLoading(message, delay = 300) {
@@ -23208,6 +23225,9 @@ new ResizeObserver(() => {
 // Su schermi stretti la barra è una riga che scorre: sfuma i bordi dove ci sono altri comandi.
 function markToolbarOverflow() {
   const bar = $('toolbar');
+  // Posto per le frecce solo se i comandi non ci starebbero nemmeno senza (64 px = i due lati riservati).
+  const reserved = bar.classList.contains('scrolls') ? 64 : 0;
+  bar.classList.toggle('scrolls', !bar.hidden && bar.scrollWidth - bar.clientWidth - reserved > 2);
   const hidden = bar.scrollWidth - bar.clientWidth;
   bar.classList.toggle('more-left', hidden > 2 && bar.scrollLeft > 2);
   bar.classList.toggle('more-right', hidden > 2 && bar.scrollLeft < hidden - 2);
