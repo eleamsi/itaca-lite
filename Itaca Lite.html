@@ -218,6 +218,7 @@
 .start-doc-field { position: relative; flex: 0 0 220px; min-width: 0; }
 .start-doc-field input { width: 100%; min-height: 32px; padding: 5px 10px; }
 .start-doc-field .start-doc-suggestions { position: absolute; z-index: 6; top: calc(100% + 4px); right: 0; width: min(380px, 80vw); max-height: 236px; margin: 0; padding: 4px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); box-shadow: var(--shadow-2); font-size: var(--fs-md); }
+.start-doc-field .start-doc-suggestions.above { top: auto; bottom: calc(100% + 4px); }
 .set-row > .segmented { flex: none; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; min-width: 0; }
 .set-row > select, .set-row > input[type='text'] { flex: 0 0 210px; width: 220px !important; min-width: 0; min-height: 32px; padding: 5px 10px !important; }
 .settings-dialog .segmented label { margin: 0; }
@@ -698,6 +699,10 @@ button:disabled { opacity: .4; cursor: default; }
 .file-menu button .icon { width: 15px; height: 15px; }
 .file-menu .menu-key { margin-left: auto; padding: 0; border: 0; background: none; box-shadow: none; color: var(--muted); font: 500 var(--fs-2xs) var(--sans); letter-spacing: .02em; }
 .file-menu hr { margin: 4px 7px; border: 0; border-top: 1px solid var(--line-soft); }
+/* Menu più alto dello spazio libero (scorre): sfumatura in fondo finché restano voci sotto.
+   Senza scorrimento la timeline è inattiva e la sfumatura resta spenta. */
+.file-menu::after { content: ''; position: sticky; bottom: -4px; display: block; height: 28px; margin: -28px -4px 0; border-radius: 0 0 var(--r-lg) var(--r-lg); background: linear-gradient(transparent, var(--panel) 85%); opacity: 0; pointer-events: none; animation: menu-more linear both; animation-timeline: scroll(nearest); animation-range: calc(100% - 28px) 100%; }
+@keyframes menu-more { from { opacity: 1; } to { opacity: 0; } }
 .entry-info-head { display: flex; align-items: center; gap: 10px; margin: -2px 0 14px; color: var(--ink); font-weight: 650; overflow-wrap: anywhere; }
 .entry-info-head .icon { width: 24px; height: 24px; color: var(--folder-color, var(--accent-text)); }
 .entry-info { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 7px 18px; margin: 0; font-size: var(--fs-md); }
@@ -25177,6 +25182,15 @@ function renderStartSuggestions() {
   }
   startList.replaceChildren(...rows);
   startList.hidden = !rows.length;
+  // Col campo in fondo alla zona visibile delle Impostazioni la lista finiva sotto il bordo:
+  // si apre sopra il campo se sotto non ci sta e sopra c'è più spazio.
+  startList.classList.remove('above');
+  const area = startInput.closest('.settings-body');
+  if (rows.length && area) {
+    const field = startInput.getBoundingClientRect(), box = area.getBoundingClientRect();
+    const below = box.bottom - field.bottom, above = field.top - box.top;
+    startList.classList.toggle('above', startList.offsetHeight + 8 > below && above > below);
+  }
   startInput.setAttribute('aria-expanded', String(Boolean(startItems.length)));
   markStartSuggestion(startActive);
 }
