@@ -16754,6 +16754,55 @@ async function loadEditorImage(image) {
     image.title = 'Immagine non disponibile offline: ' + image.dataset.src;
   }
 }
+// ── Posizione di lettura (indietro/avanti, schede) ──────────────────────────
+// scrollTop da solo non basta: subito dopo il ritorno le immagini vicine alla vista passano dal
+// segnaposto (6em) all'altezza vera e il testo si spostava di centinaia di px (guida: il titolo che
+// era in cima finiva 500 px più in basso). Si ricorda anche il blocco del documento in cima alla
+// vista e quanto ne era già passato; al ritorno, per qualche secondo, ogni cambio d'altezza del
+// documento rimette quel blocco al suo posto, finché l'utente non scorre, clicca o scrive.
+function workspaceViewTop() {
+  return workspace.getBoundingClientRect().top + (parseFloat(getComputedStyle(workspace).scrollPaddingTop) || 0);
+}
+function readingPlace() {
+  if (ed.hidden || !ed.isConnected || !workspace.scrollTop) return null;
+  const box = ed.getBoundingClientRect(), top = workspaceViewTop();
+  for (let y = top + 2; y < top + 120; y += 12) {
+    let block = document.elementFromPoint(box.left + box.width / 2, y);
+    while (block && block.parentElement !== ed) block = block.parentElement;
+    if (!block) continue;
+    return { block: [...ed.children].indexOf(block), offset: top - block.getBoundingClientRect().top, count: ed.children.length };
+  }
+  return null;
+}
+var readingPlaceHold = null;
+function stopReadingPlace() {
+  readingPlaceHold?.();
+}
+function restoreReadingPlace(scroll, place) {
+  stopReadingPlace();
+  workspace.scrollTop = scroll || 0;
+  const block = place && ed.children.length === place.count ? ed.children[place.block] : null;
+  if (!block) return;
+  const apply = () => {
+    if (!block.isConnected) return stop();
+    const delta = block.getBoundingClientRect().top + place.offset - workspaceViewTop();
+    if (Math.abs(delta) > 1) workspace.scrollTop += delta;
+  };
+  const observer = new ResizeObserver(apply);
+  const types = ['wheel', 'pointerdown', 'keydown', 'touchstart'];
+  const timer = setTimeout(() => stop(), 4000);
+  function stop() {
+    observer.disconnect();
+    clearTimeout(timer);
+    for (const type of types) workspace.removeEventListener(type, stop, true);
+    if (readingPlaceHold === stop) readingPlaceHold = null;
+  }
+  for (const type of types) workspace.addEventListener(type, stop, { capture: true, passive: true });
+  readingPlaceHold = stop;
+  apply();
+  observer.observe(ed);
+}
+
 // Ogni nuovo disegno dell'editor (altro documento, scheda, ritorno dal Markdown) ha il suo numero:
 // i passi di Annulla di Itaca valgono solo per il disegno in cui sono nati (prima un annulla fatto
 // in A poteva applicarsi a B, se i due avevano lo stesso aspetto).
@@ -16874,7 +16923,11 @@ function getMarkdown() {
 function resetDoc(text, path, handle = null, startEditing = false, historyTarget = null, applyOpenMode = true) {
   if (typeof dashOver !== 'undefined' && dashOver) setDashOver(false);
   const previous = documentHistory[historyPosition];
-  if (previous) previous.scroll = workspace.scrollTop;
+  stopReadingPlace();
+  if (previous) {
+    previous.scroll = workspace.scrollTop;
+    previous.place = previous.path === current ? readingPlace() : null;
+  }
   if (historyTarget !== null) historyPosition = historyTarget;
   else if (path && (!previous || previous.path !== path || !hasWorkspaceFolder() && (previous.handle !== handle || !handle))) {
     documentHistory.splice(historyPosition + 1, Infinity, { path, handle, text: handle ? null : text, scroll: 0 });
@@ -16897,7 +16950,8 @@ function resetDoc(text, path, handle = null, startEditing = false, historyTarget
   mark(false);
   renderPath();
   renderTree();
-  workspace.scrollTop = historyTarget === null ? 0 : documentHistory[historyTarget].scroll;
+  if (historyTarget === null) workspace.scrollTop = 0;
+  else restoreReadingPlace(documentHistory[historyTarget].scroll, documentHistory[historyTarget].place);
   closeSidebarOnNarrow(true);
   // Impostazioni › Apertura dei documenti
   if (applyOpenMode && path && !startEditing && settings.openMode !== 'read') {
@@ -34494,6 +34548,7 @@ function stashActiveTab() {
   if (!tab || tab.path !== current) return null;
   flushMark();
   tab.scroll = workspace.scrollTop;
+  tab.place = !sourceMode ? readingPlace() : null;
   tab.mode = sourceMode ? 'source' : editingEnabled ? 'edit' : 'read';
   syncTextDrafts();
   tab.draft = dirty ? { text: getMarkdown(), original, images: [...draftImages], pendingNewDocument, textFiles: [...(textDraftsByDoc.get(current) || [])] } : null;
@@ -34545,7 +34600,7 @@ async function activateTab(index, anchor = '', keep = true) {
   let previous = null;
   try {
     previous = await leaveActiveTab(keep);
-    const wanted = { scroll: tab.scroll, mode: tab.mode, hadDraft: Boolean(tab.draft) };
+    const wanted = { scroll: tab.scroll, place: tab.place, mode: tab.mode, hadDraft: Boolean(tab.draft) };
     tabIntent = index;
     const opened = tab.draft ? restoreTabDraft(tab) : await openPathHere(tab.path, true, anchor);
     if (!opened || current !== tab.path) {
@@ -34555,7 +34610,7 @@ async function activateTab(index, anchor = '', keep = true) {
     }
     tab.draft = null;
     if (!wanted.hadDraft && wanted.mode && wanted.mode !== (sourceMode ? 'source' : editingEnabled ? 'edit' : 'read')) await applyDocumentMode(wanted.mode);
-    if (!anchor) workspace.scrollTop = wanted.scroll;
+    if (!anchor) restoreReadingPlace(wanted.scroll, wanted.mode === 'source' ? null : wanted.place);
     if (previous) await renderTabPane(previous);
     renderDocTabs();
     revealActiveTab();
