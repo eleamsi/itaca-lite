@@ -16771,6 +16771,17 @@ function showVisual(markdown) {
   let parsed = null, fragment = null, groups = [];
   try {
     parsed = parseDocumentSource(text);
+    // Lo stesso HTML senza i segnaposti dei blocchi è quello di parseDocumentMarkdown (provato su tutti
+    // i documenti di prova): l'indice di ricerca del documento appena aperto lo riusa invece di riconvertire.
+    openedDocumentParse = null;
+    if (text.length > 20000) {
+      const source = parsed;
+      openedDocumentParse = { text, get html() {
+        const html = source.html.replace(new RegExp('<!--' + source.marker + '\\d+-->', 'g'), '');
+        Object.defineProperty(this, 'html', { value: html });
+        return html;
+      } };
+    }
     sourceChunkMarker = parsed.marker;
     fragment = sanitize(parsed.html);
     groups = takeSourceGroups(fragment, parsed);
@@ -17176,7 +17187,16 @@ window.addEventListener('focus', () => autoRefreshSoon());
 // browser un fotogramma per disegnarlo prima che la pagina resti occupata.
 const docLoading = $('docLoading');
 let docLoadingTimer = 0, docLoadingDepth = 0;
-const heavyDocument = text => text.length > 30000;
+// «Pesante» = la sua preparazione bloccherà la pagina più di ~180 ms su questo computer: solo allora
+// l'avviso si disegna prima (altrimenti sarebbe un lampo). Il costo per carattere si impara dalle
+// aperture precedenti (su un PC lento cresce); si parte da quello di un computer veloce.
+var openCostPerChar = .0015;
+const heavyDocument = text => text.length * openCostPerChar > 180;
+function learnOpenCost(text, started) {
+  if (text.length < 20000) return;
+  const cost = (performance.now() - started) / text.length;
+  if (cost > 0) openCostPerChar = Math.min(.05, Math.max(.0005, openCostPerChar * .5 + cost * .5));
+}
 function startLoading(message, delay = 300) {
   docLoadingDepth++;
   $('docLoadingText').textContent = message;
@@ -17254,7 +17274,9 @@ async function openPathHere(path, skip = false, anchor = '', historyTarget = nul
     if (historyTarget === null && path === current && !dirty && text === original) {
       closeSidebarOnNarrow(true);
     } else {
+      const started = performance.now();
       resetDoc(text, path, handle, false, historyTarget);
+      learnOpenCost(text, started);
     }
     if (anchor) jump(anchor);
     return true;
@@ -29157,7 +29179,9 @@ function renderOutline() {
   // Come si vede nel documento: senza gli attributi { #avvio } e i numeri delle note.
   const labels = headings.map(heading => headingPlainText(heading) || heading.textContent.trim());
   const key = JSON.stringify([levels, labels]);
-  if (key === outlineKey) return markCurrentHeading();
+  // Il titolo corrente si cerca al fotogramma dopo: misurare i titoli adesso forzerebbe un secondo
+  // layout dell'intero documento nello stesso task (all'apertura, subito dopo quello del browser).
+  if (key === outlineKey) return queueCurrentHeading();
   outlineKey = key;
   const firstLevel = Math.min(...levels);
   $('outlineList').replaceChildren(...labels.map((label, index) => {
@@ -29176,7 +29200,10 @@ function renderOutline() {
     return button;
   }));
   outlineActive = -1;
-  markCurrentHeading();
+  queueCurrentHeading();
+}
+function queueCurrentHeading() {
+  if (!outlineSpyFrame) outlineSpyFrame = requestAnimationFrame(markCurrentHeading);
 }
 
 // Evidenzia nell'indice il titolo della sezione che si sta leggendo.
@@ -34045,6 +34072,10 @@ function renderWorkStart() {
 }
 
 function updateFormatButtons() {
+  // Aggiorna solo la barra di formattazione: nascosta (Lettura, Markdown) non serve, e leggere la
+  // selezione subito dopo aver sostituito il documento forza un layout completo (centinaia di ms sui
+  // documenti lunghi). renderMode la richiama dopo aver mostrato la barra.
+  if ($('toolbar').hidden) return;
   const selection = getSelection();
   const node = selection?.anchorNode;
   const inside = ed.contains(node);
@@ -35690,7 +35721,12 @@ class LinkGraphView {
     else this.tick();
     if (!this.userView && !this.drag) this.fitNow(.22);
     this.draw();
-    if (this.alpha > .002 || this.drag?.node) this.start();
+    // Fermo appena i nodi non si muovono più a vista (8 fotogrammi sotto 0,03): prima la simulazione
+    // continuava ~2 s in più ridisegnando ogni fotogramma, anche mentre si scriveva nel documento.
+    let moving = 0;
+    for (const node of this.nodes) moving = Math.max(moving, Math.abs(node.vx), Math.abs(node.vy));
+    this.calm = moving < .03 && !this.alphaTarget ? (this.calm || 0) + 1 : 0;
+    if ((this.alpha > .002 && this.calm < 8) || this.drag?.node) this.start();
     else this.alpha = 0;
   }
 
@@ -37921,11 +37957,21 @@ function codeBlockText(block) {
   return rendered ? rendered.textContent : (block.querySelector('code') || block).textContent.replace(/\n$/, '');
 }
 
+// L'HTML dipende solo dal testo: si ricorda l'ultima conversione, così lo stesso documento aperto e poi
+// indicizzato (o indicizzato da grafo, «Citato da» e ricerca) non si converte due volte. Solo testi
+// lunghi: per quelli corti il confronto non serve. Confrontare due stringhe uguali costa poco.
+// Due posti: l'ultima conversione e il documento aperto (che l'indice, convertendo altri file, non scalza).
+var lastDocumentParse = null, openedDocumentParse = null;
 function parseDocumentMarkdown(text) {
+  if (lastDocumentParse && lastDocumentParse.text === text) return lastDocumentParse.html;
+  if (openedDocumentParse && openedDocumentParse.text === text) return openedDocumentParse.html;
+  const source = text;
   text = prepareExtendedMarkdown(text);
   const safe = protectLeadingTabs(text);
-  const html = marked.parse(safe.text);
-  return safe.marker ? html.replaceAll(safe.marker, '\t') : html;
+  let html = marked.parse(safe.text);
+  if (safe.marker) html = html.replaceAll(safe.marker, '\t');
+  if (source.length > 20000) lastDocumentParse = { text: source, html };
+  return html;
 }
 
 function protectLeadingTabs(text) {
@@ -48556,9 +48602,14 @@ ed.addEventListener('input', event => {
 // Chrome mette gli elenchi creati da un paragrafo dentro il <p> (<p><ul>…</ul></p>): dopo Invio
 // le voci e le caselle finivano fuori dall'elenco. I blocchi annidati in un <p> tornano fratelli.
 const nestedBlockSelector = 'ul, ol, p, div, blockquote, pre, table, h1, h2, h3, h4, h5, h6, hr, details, dl';
+// Gira a ogni tasto: un selettore nativo trova subito i blocchi annidati (prima: tutti i <p> del
+// documento scorsi in JS), poi i loro <p> nell'ordine del documento, come prima.
+const nestedBlockQuery = nestedBlockSelector.split(', ').map(tag => 'p > ' + tag).join(', ');
 function unnestEditorBlocks() {
-  const wrappers = [...ed.querySelectorAll('p')].filter(p => [...p.children].some(child => child.matches(nestedBlockSelector)));
-  if (!wrappers.length) return;
+  const nested = ed.querySelectorAll(nestedBlockQuery);
+  if (!nested.length) return;
+  const wrappers = [...new Set([...nested].map(child => child.parentElement))]
+    .sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
   const selection = getSelection();
   const caret = selection.rangeCount ? [selection.anchorNode, selection.anchorOffset, selection.focusNode, selection.focusOffset] : null;
   for (const wrapper of wrappers.reverse()) {
@@ -59437,6 +59488,9 @@ marked.use({ extensions: [
   {
     name: 'pymdownBlock', level: 'block', start: lineStart(/^\/\/\/[ \t]*[\w-]/m), childTokens: ['tokens'],
     tokenizer(src) {
+      // Con il flag m la regex cercherebbe un /// in tutto il testo che resta, a ogni blocco del
+      // documento (costo quadratico); vale solo una corrispondenza in testa: si controlla prima quella.
+      if (!/^\/\/\/[ \t]*[\w-]/.test(src)) return;
       const match = /^(\/\/\/[ \t]*([\w-]+)[^\n]*)\n([\s\S]*?)(?:^|\n)\/\/\/[ \t]*(?:\n|$)/m.exec(src);
       if (!match || match.index) return;
       return { type: 'pymdownBlock', raw: match[0], head: match[1].trimEnd(), kind: match[2].toLowerCase(), tokens: this.lexer.blockTokens(match[3], []) };
