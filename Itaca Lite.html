@@ -37,6 +37,7 @@
   --warning-bg: #fbf4e2;
   --warning-line: #eadcb8;
   --dirty: #b0701f;
+  --dirty-text: #93601a; /* --dirty per testo piccolo: 5,3:1 sul bianco (--dirty 4,05:1 va bene solo per pallini e icone) */
   --danger: #b0283f;
   --danger-hover: #8f1f33;
   --danger-text: #a3243b;
@@ -92,6 +93,7 @@
   --warning-bg: #352816;
   --warning-line: #715832;
   --dirty: #eeb66b;
+  --dirty-text: var(--dirty);
   --danger: #ad2944;
   --danger-hover: #c43754;
   --danger-text: #ffadc0;
@@ -358,6 +360,7 @@
 .cmp-body { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 16px; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
 .cmp-view { position: relative; overflow: auto; overscroll-behavior: contain; background: var(--paper); font: var(--fs-sm)/1.6 var(--mono); scrollbar-width: thin; }
 .cmp-view:focus { outline: none; }
+.cmp-view:focus-visible { box-shadow: inset 0 0 0 2px var(--focus); }
 .cmp-row { display: grid; grid-template-columns: 3.8em minmax(0, 1fr) 3.8em minmax(0, 1fr); }
 .cmp-num { padding: 0 9px 0 4px; color: color-mix(in srgb, var(--muted) 80%, transparent); text-align: right; user-select: none; font-variant-numeric: tabular-nums; background: color-mix(in srgb, var(--muted) 5%, var(--paper)); }
 .cmp-num:nth-of-type(2) { border-left: 1px solid var(--line); }
@@ -837,7 +840,7 @@ button:disabled { opacity: .4; cursor: default; }
 .doc-tab:only-child .doc-tab-label { padding-right: 10px; }
 .doc-tab-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .doc-tab.changed .doc-tab-label::after, .stack-pane.changed .pane-title::after { flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .7; content: ''; }
-.doc-tab-close { display: grid; place-items: center; flex: none; width: 22px; height: 22px; margin-right: 4px; padding: 0; border: 0; border-radius: var(--r-sm); background: none; color: inherit; opacity: 0; }
+.doc-tab-close { display: grid; place-items: center; flex: none; width: 24px; height: 24px; margin-right: 3px; padding: 0; border: 0; border-radius: var(--r-sm); background: none; color: inherit; opacity: 0; }
 .doc-tab-close .icon { width: 13px; height: 13px; }
 .doc-tab:hover .doc-tab-close, .doc-tab.active .doc-tab-close, .doc-tab-close:focus-visible { opacity: .75; }
 .doc-tab-close:hover { opacity: 1; background: color-mix(in srgb, var(--ink) 9%, transparent); }
@@ -1087,10 +1090,12 @@ button:disabled { opacity: .4; cursor: default; }
 :root.dash-over .document-area::after { display: none; }
 .dash-actions .dash-back.unsaved::after { width: 7px; height: 7px; margin-left: 2px; border-radius: 50%; background: var(--dirty); box-shadow: 0 0 0 2px var(--panel); content: ''; }
 /* Il logo porta alla panoramica */
-.brand[role='button'] { cursor: pointer; -webkit-user-select: none; user-select: none; outline: none; }
-.brand[role='button']:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); border-radius: var(--r-xl); }
-.brand[role='button'] .brand-name { transition: color var(--dur-2) var(--ease-out); }
-.brand[role='button']:hover .brand-name, .brand[aria-pressed='true'] .brand-name { color: var(--accent-text); }
+/* Il pulsante per la panoramica è il nome «Itaca» (fratello della versione e della ×, non loro contenitore);
+   col mouse si può cliccare tutta l'intestazione, l'anello di focus la circonda tutta. */
+.brand.is-link { cursor: pointer; -webkit-user-select: none; user-select: none; }
+.brand.is-link .brand-name { outline: none; transition: color var(--dur-2) var(--ease-out); }
+.brand:has(.brand-name:focus-visible) { box-shadow: inset 0 0 0 2px var(--accent); border-radius: var(--r-xl); }
+.brand.is-link:hover .brand-name, .brand .brand-name[aria-pressed='true'] { color: var(--accent-text); }
 .dashboard { container: dash / inline-size; display: grid; gap: 18px; max-width: 1240px; margin: 0 auto; padding: 4px 2px 56px; color: var(--ink); --dw-radius: 12px; }
 .dashboard[hidden] { display: none; }
 .dash-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; }
@@ -1154,8 +1159,9 @@ dialog .cmdk-field input#cmdkInput, dialog .cmdk-field input#cmdkInput:focus { f
 .cmdk-item[aria-selected=true] { background: var(--tint); }
 .cmdk-item > .icon { flex: none; width: 16px; height: 16px; color: var(--muted); }
 .cmdk-item[aria-selected=true] > .icon { color: var(--accent-text); }
-.cmdk-item .status-dot { margin-top: 5px; }
-.cmdk-item .status-dot.none { background: transparent; box-shadow: inset 0 0 0 1.4px color-mix(in srgb, var(--muted) 45%, transparent); }
+/* Documenti: l'icona del file come nell'elenco; con uno stato, il pallino del suo colore (centrato nello stesso spazio). */
+.cmdk-item.cmdk-doc > .icon { margin-top: 1px; }
+.cmdk-item .status-dot { margin: 5px 4px 0; }
 .cmdk-text { display: grid; flex: 1; gap: 1px; min-width: 0; }
 .cmdk-title, .cmdk-sub { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .cmdk-title { font-size: var(--fs-md); }
@@ -3128,6 +3134,7 @@ dialog .check-option input { width: 16px; height: 16px; margin: 0; accent-color:
 .image-preview::backdrop { background: var(--image-overlay); backdrop-filter: blur(6px); }
 .image-preview figure { margin: 0; }
 .preview-viewport { display: flex; height: min(78dvh, 900px); padding: 14px; box-sizing: border-box; overflow: auto; overscroll-behavior: contain; background: color-mix(in srgb, var(--canvas) 75%, var(--ink) 6%); border-radius: var(--r-md); scrollbar-width: thin; scrollbar-color: var(--scrollbar) transparent; outline: none; }
+.preview-viewport:focus-visible { box-shadow: inset 0 0 0 2px var(--focus); }
 .preview-viewport.is-zoomed { cursor: grab; }
 .preview-viewport.is-dragging { cursor: grabbing; }
 .preview-surface { flex: none; margin: auto; box-shadow: 0 1px 3px #0000002e, 0 10px 30px #0000002a; }
@@ -3779,7 +3786,7 @@ dialog .check-option input { width: 16px; height: 16px; margin: 0; accent-color:
 
 /* Documento in modifica da un altro utente */
 .i-lock { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM6 7h4V5a2 2 0 0 0-4 0z'/%3E%3C/svg%3E"); }
-.edit-lock { display: flex; align-items: center; gap: 6px; max-width: 230px; min-height: 32px; padding: 6px 9px; border-radius: var(--r-md); color: var(--dirty); font-size: var(--fs-sm); font-weight: 550; white-space: nowrap; }
+.edit-lock { display: flex; align-items: center; gap: 6px; max-width: 230px; min-height: 32px; padding: 6px 9px; border-radius: var(--r-md); color: var(--dirty-text); font-size: var(--fs-sm); font-weight: 550; white-space: nowrap; }
 .edit-lock .icon { flex: none; width: 14px; height: 14px; }
 .edit-lock span { overflow: hidden; text-overflow: ellipsis; }
 .edit-lock:hover { background: var(--hover); }
@@ -3799,7 +3806,7 @@ dialog .check-option input { width: 16px; height: 16px; margin: 0; accent-color:
 .find-options button[aria-pressed='true'] { border-color: var(--accent); background: var(--tint); color: var(--accent-text); }
 .find-note { color: var(--muted); font-size: var(--fs-xs); }
 .editor::highlight(find-match) { background: color-mix(in srgb, var(--dirty) 28%, transparent); }
-.editor::highlight(find-current) { background: var(--dirty); color: var(--paper); }
+.editor::highlight(find-current) { background: var(--dirty-text); color: var(--paper); }
 @media (max-width: 760px) { .find-bar { inset: 58px 10px auto 10px; width: auto; } }
 
 /* Riquadri (callout) e sezioni espandibili */
@@ -4581,7 +4588,7 @@ html.welcome-pending #app { visibility: hidden; animation: welcome-reveal 0s 4s 
 @keyframes welcome-reveal { to { visibility: visible; } }
 #welcome {
   --wl-sky1: #f6f1e6; --wl-sky2: #efe5d0; --wl-sky3: #e6dcc3; --wl-sea1: #e9e0c8; --wl-sea2: #d9d3b8; --wl-cloud: #fbf8f1;
-  --wl-text: #3e4130; --wl-muted: #7a7b62; --wl-btn: #535540; --wl-btn-text: #f6f1e6; --wl-chip: #53554014; --wl-chip-hover: #53554024;
+  --wl-text: #3e4130; --wl-muted: #62644c; --wl-btn: #535540; --wl-btn-text: #f6f1e6; --wl-chip: #53554014; --wl-chip-hover: #53554024;
   position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0;
   border: 0; border-radius: 0; box-shadow: none; overflow: hidden; isolation: isolate; cursor: pointer; user-select: none;
   color: var(--wl-text); background: none; font-family: var(--sans);
@@ -23277,6 +23284,7 @@ const shortcutGroups = [
     ['Modalità discreta: nasconde animazioni e radio (Panic Key)', 'Ctrl Shift H'],
     ['Chiudi il documento (la scheda o la colonna attiva)', 'Alt W'],
     ['Chiudi tutti i documenti', 'Alt Shift W'],
+    ['Chiudi la scheda che ha il focus (spostati tra le schede con ← →)', 'Delete|Backspace'],
     ['Cambia l’ordine di schede e colonne (scheda o dorso)', 'trascina'],
     ['Sposta le icone della barra in basso, anche dentro e fuori da ‹', 'trascina'],
     ['Chiudi finestre e menu', 'Esc'],
@@ -30014,7 +30022,8 @@ function cmdkRow(item, index) {
   if (item.off) row.setAttribute('aria-disabled', 'true');
   if (item.level) row.style.setProperty('--cmdk-indent', Math.min(item.level, 4) * 14 + 'px');
   if (item.kind === 'doc') {
-    row.append(dashDot(statusInfo(documentStatus(item.path))));
+    const status = statusInfo(documentStatus(item.path));
+    row.append(status ? dashDot(status) : icon('file'));
     const label = document.createElement('span');
     label.className = 'ds-label';
     if (item.match) searchResultLabel(label, item.path, item.match, item.terms);
@@ -34812,8 +34821,12 @@ function singleDocTab() {
   const close = document.createElement('button');
   close.type = 'button';
   close.className = 'doc-tab-close';
+  label.setAttribute('aria-keyshortcuts', 'Delete');
   close.setAttribute('aria-label', 'Chiudi «' + tabName(current) + '»');
   close.title = 'Chiudi il documento (' + closeTabKey + ')';
+  // In un tablist possono stare solo schede: la × resta per il mouse, da tastiera si chiude con Canc.
+  close.tabIndex = -1;
+  close.setAttribute('aria-hidden', 'true');
   close.append(icon('close'));
   item.append(label, close);
   return item;
@@ -34838,6 +34851,8 @@ function renderDocTabs() {
       label.className = 'doc-tab-label';
       label.setAttribute('role', 'tab');
       label.setAttribute('aria-selected', index === activeTab);
+      label.setAttribute('aria-keyshortcuts', 'Delete');
+      label.tabIndex = index === activeTab ? 0 : -1;
       label.title = tab.path + (tabHasChanges(tab, index) ? ' · modifiche non salvate' : '') + (docTabs.length > 1 ? '\nTrascina per spostarla' : '');
       label.append(Object.assign(document.createElement('span'), { className: 'doc-tab-name', textContent: tabName(tab.path) }));
       item.append(label);
@@ -34847,6 +34862,8 @@ function renderDocTabs() {
         close.className = 'doc-tab-close';
         close.setAttribute('aria-label', 'Chiudi «' + tabName(tab.path) + '»');
         close.title = 'Chiudi (' + closeTabKey + ')';
+        close.tabIndex = -1;
+        close.setAttribute('aria-hidden', 'true');
         close.append(icon('close'));
         item.append(close);
       }
@@ -34889,12 +34906,25 @@ docTabsBar.addEventListener('auxclick', event => {
   }
 });
 docTabsBar.addEventListener('keydown', event => {
-  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-  if (!step || !event.target.closest('.doc-tab-label')) return;
-  event.preventDefault();
+  const label = event.target.closest('.doc-tab-label');
+  if (!label) return;
+  // Canc (o ⌫ su Mac) sulla scheda col focus la chiude: la × non è raggiungibile con Tab.
+  if ((event.key === 'Delete' || event.key === 'Backspace') && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    event.preventDefault();
+    const item = label.closest('.doc-tab');
+    if (item.classList.contains('single')) closeAllDocuments();
+    else closeTab(Number(item.dataset.index));
+    requestAnimationFrame(() => docTabsBar.querySelector('.doc-tab.active .doc-tab-label')?.focus());
+    return;
+  }
   const labels = [...docTabsBar.querySelectorAll('.doc-tab-label')];
-  const index = labels.indexOf(event.target);
-  labels[(index + step + labels.length) % labels.length]?.focus();
+  const index = labels.indexOf(label);
+  const target = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: labels.length - 1 }[event.key];
+  if (target === undefined) return;
+  event.preventDefault();
+  const next = labels[(target + labels.length) % labels.length];
+  for (const other of labels) other.tabIndex = other === next ? 0 : -1;
+  next?.focus();
 });
 function placeDocTabs() {
   const actions = $('documentActions').offsetWidth;
@@ -46354,22 +46384,24 @@ function syncDashboardButton() {
   const brand = document.querySelector('.brand');
   if (!brand) return;
   const showing = Boolean(dashboardEl && !dashboardEl.hidden);
-  brand.setAttribute('aria-pressed', String(showing));
+  brand.querySelector('.brand-name').setAttribute('aria-pressed', String(showing));
   brand.title = dashOver ? 'Sei nella panoramica · ' + menuKeyLabel('Alt P') + ' torna al documento'
     : 'Panoramica della cartella (' + menuKeyLabel('Alt P') + ')';
 }
 $('showDashboard').onclick = showDashboard;
 {
   const brand = document.querySelector('.brand');
-  brand.setAttribute('role', 'button');
-  brand.tabIndex = 0;
-  brand.setAttribute('aria-label', 'Itaca: panoramica della cartella');
+  const name = brand.querySelector('.brand-name');
+  brand.classList.add('is-link');
+  name.setAttribute('role', 'button');
+  name.tabIndex = 0;
+  name.setAttribute('aria-label', 'Itaca: panoramica della cartella');
   brand.addEventListener('click', event => {
-    if (event.target.closest('.app-version')) return;
+    if (event.target.closest('.app-version, .close-sidebar')) return;
     showDashboard();
   });
-  brand.addEventListener('keydown', event => {
-    if (event.target !== brand || (event.key !== 'Enter' && event.key !== ' ')) return;
+  name.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();
     showDashboard();
   });
