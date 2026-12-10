@@ -17,7 +17,7 @@ Dopo un aggiornamento importante un breve **tour illustrato** mostra le novità 
 
 ## File della cartella
 
-La barra laterale mostra **tutti i file** della cartella, non solo i documenti Markdown. Ogni tipo ha un’icona e un colore propri per riconoscerlo a colpo d’occhio: immagini, PDF, documenti di testo (Word, ODT, RTF), fogli di calcolo (Excel, CSV), presentazioni, archivi (ZIP, RAR, 7z), audio, video, codice e configurazioni (JS, Python, HTML, JSON, YAML…) e testo semplice; gli altri hanno un’icona generica.
+La barra laterale mostra **tutti i file** della cartella, non solo i documenti Markdown. Ogni tipo ha un’icona e un colore propri per riconoscerlo a colpo d’occhio: immagini, PDF, documenti di testo (Word, ODT, RTF), fogli di calcolo (Excel, CSV), presentazioni, archivi (ZIP, RAR, 7z), audio, video, codice e configurazioni (JS, Python, HTML, JSON, YAML…), messaggi email (EML, MSG) e testo semplice; gli altri hanno un’icona generica. Word, Excel e PowerPoint si riconoscono dalla lettera W, X o P, PDF e archivi dall’etichetta «PDF» o «ZIP», i file di testo e di codice dall’estensione in primo piano (MD, TXT, CSV, CSS, JSON…).
 
 - Clic su un documento Markdown: si apre in Itaca. Clic su un’immagine: anteprima. Clic su PDF, Word, Excel, PowerPoint, testo, audio o video: si apre in una nuova scheda. Gli altri file (ZIP, vecchi .xls e .ppt, programmi…) non si scaricano subito: una finestra mostra tipo, dimensione e, per gli ZIP, l’elenco dei file contenuti, e il file si scarica solo con **Scarica**.
 - Il menu **⋯** permette di rinominare (l’estensione resta se non ne scrivi un’altra), spostare, duplicare, eliminare, copiare il percorso e vedere le **Informazioni** di qualsiasi file o cartella (vedi **Gestire file e cartelle**).
@@ -119,7 +119,7 @@ Itaca funziona anche con le cartelle condivise (`\\server\condivisione`). Se la 
 
 ## Ricerca nei documenti
 
-La casella **Cerca nei documenti…** in alto nella barra laterale cerca nei nomi, nelle cartelle e nel testo di tutti i documenti della cartella, e tiene l’elenco completo dei risultati mentre li apri uno dopo l’altro. Per una ricerca al volo c’è **Ricerca e comandi** (`Ctrl/⌘ + K`, vedi sotto), con gli stessi risultati.
+La casella **Cerca nei documenti…** in alto nella barra laterale cerca nei nomi, nelle cartelle e nel testo di tutti i documenti della cartella, e tiene l’elenco completo dei risultati mentre li apri uno dopo l’altro. Sotto i documenti, in **Altri file**, compaiono anche PDF, Excel, CSV, immagini e gli altri file il cui nome corrisponde (solo il nome, non il contenuto). Per una ricerca al volo c’è **Ricerca e comandi** (`Ctrl/⌘ + K`, vedi sotto), con gli stessi risultati.
 
 - Non distingue maiuscole e accenti: `perche` trova anche «Perché». Più parole valgono prima di tutto come **frase**, senza virgolette: `motore principale` mostra per primi i documenti che contengono proprio «motore principale» (evidenziato per intero), poi quelli che hanno le due parole sparse; sopra i risultati Itaca dice quanti hanno la frase intera. Con le virgolette decidi tu: `"motore principale" pompa` cerca la frase e la parola, ovunque siano.
 - Ogni risultato mostra la sezione in cui si trova (§ titolo), quante volte compare e un estratto. Clic sul risultato per aprirlo sulla prima occorrenza; clic di nuovo per passare alla successiva.
@@ -135,7 +135,7 @@ La casella **Cerca nei documenti…** in alto nella barra laterale cerca nei nom
 
 Una finestra in alto da cui raggiungere qualsiasi cosa senza cercare il pulsante. Si apre con **Ctrl/⌘ + K**, con **Cerca…** nella panoramica (o con il pulsante colorato con la lente, a barra laterale aperta), oppure scrivendo `>`, `@` o `?` nella casella vuota della barra laterale.
 
-- **Scrivi e cerchi nei documenti**, come nella barra laterale: frasi, `#tag` (con i suggerimenti, **Tab** completa), `stato:`, `scadenza:`, riferimenti `itaca:`. **Invio** apre il documento sul punto trovato, **Maiusc + Invio** porta tutti i risultati nella barra laterale. Sotto compaiono anche i comandi che corrispondono bene.
+- **Scrivi e cerchi nei documenti**, come nella barra laterale: frasi, `#tag` (con i suggerimenti, **Tab** completa), `stato:`, `scadenza:`, riferimenti `itaca:`. **Invio** apre il documento sul punto trovato, **Maiusc + Invio** porta tutti i risultati nella barra laterale. In **Altri file** compaiono anche PDF, Excel, CSV, immagini e gli altri file della cartella il cui nome corrisponde (solo il nome, non il contenuto): **Invio** li apre come dalla barra laterale, e la ricerca resta aperta: chiudendo l’anteprima di un’immagine si torna ai risultati. Sotto compaiono anche i comandi che corrispondono bene.
 - **`>` comandi**: le azioni di Itaca (esporta in PDF o Word, presenta, confronta, nuovo documento, versioni, inserisci tabella o diagramma…) e tutte le **Impostazioni**: `> tema scuro` cambia subito il tema, gli interruttori si accendono e si spengono. Bastano le iniziali (`> nd` per Nuovo documento).
 - **`@` sezioni**: i titoli del documento aperto; scrivendo, anche quelli degli altri documenti. **Invio** apre il documento già alla sezione.
 - **`?` Glossario**: le voci del Glossario e le scorciatoie; **Invio** apre il Glossario su quella voce.
@@ -159,6 +159,7 @@ In **Modifica** puoi usare la barra di formattazione oppure scrivere direttament
 - **Documenti che non esistono**: un collegamento a un documento mancante è tratteggiato; un clic (in Lettura, o `Ctrl/⌘ + clic` in Modifica) crea il documento nella stessa cartella e lo apre.
 - **Chiudi automaticamente** (Impostazioni › Documenti, spento all'inizio): scrivendo `*`, `_`, `` ` ``, `[` o `(` viene aggiunta subito la chiusura e il cursore resta in mezzo; scrivendo la chiusura la si scavalca, e `Backspace` su una coppia vuota la cancella tutta. Uno spazio subito dopo `*` o `` ` `` toglie la chiusura aggiunta (così `* ` a inizio riga resta un elenco), e ` ```js ` o `***` funzionano come senza chiusura automatica. Con del testo selezionato, il segno lo racchiude (anche `=` e `~`; un secondo `*` fa il grassetto) e la formattazione compare appena sposti il cursore.
 - **Incolla**: un testo in Markdown (per esempio da un editor di codice) viene mostrato già formattato; **Incolla senza formattazione** lo lascia com'è.
+- **Immagini incollate**: Itaca tiene sempre la copia migliore che c’è negli appunti (da Teams o Outlook prima arrivava una miniatura sgranata). Le **schermate** si vedono alla grandezza che avevano sullo schermo, nitide anche su uno schermo Retina o ingrandito, mentre il file resta a piena risoluzione (si spegne in **Impostazioni › Documenti › Schermate nitide**).
 
 **Lettura** serve solo a leggere; **Markdown** mostra e modifica il sorgente, senza anteprima. Si disattiva in **Impostazioni › Documenti › Markdown mentre scrivi**.
 
@@ -168,7 +169,7 @@ I messaggi (documento salvato, errori, avvisi) compaiono in alto al centro del d
 
 ## Barra di formattazione
 
-Compare in basso quando sei in **Modifica**. I comandi delle tabelle (righe, colonne, allineamento) compaiono solo con il cursore in una tabella; **Blocchi** contiene riquadro, sezione espandibile e i blocchi Material for MkDocs. Il pulsante **Linea di separazione** inserisce una riga orizzontale (`---`) dopo il paragrafo in cui si trova il cursore. I titoli non hanno più una linea automatica sopra: le separazioni le metti tu dove servono. Il pulsante **Casella da spuntare** aggiunge o toglie la casella sulla riga: fuori da una tabella crea una voce di elenco con la casella (`- [ ]`), in una cella di tabella mette la casella nella cella. Sugli schermi stretti la barra è una sola riga che scorre in orizzontale, con il bordo sfumato dove ci sono altri comandi.
+Compare in basso quando sei in **Modifica**. I comandi delle tabelle (righe, colonne, allineamento) compaiono solo con il cursore in una tabella; **Blocchi** contiene riquadro, sezione espandibile e i blocchi Material for MkDocs. Il pulsante **Linea di separazione** inserisce una riga orizzontale (`---`) dopo il paragrafo in cui si trova il cursore. I titoli non hanno più una linea automatica sopra: le separazioni le metti tu dove servono. La freccina accanto ad **A** apre i **colori del testo**: quelli classici già pronti (il primo, barrato, toglie il colore dal testo selezionato) e **I miei colori**: con **+** ne crei uno nuovo nella tavolozza stessa (quadrato, tonalità o codice come `#1A56C4`) e resta salvato; **A** colora con l’ultimo colore usato. Accanto c’è l’**evidenziatore**: evidenzia il testo selezionato con l’ultimo colore usato, e la sua freccina apre la stessa tavolozza con i colori dell’evidenziatore (pronti, **I miei colori** e **+**). Il giallo è l’evidenziato di MkDocs (`==testo==`), gli altri sono sfondi semitrasparenti, leggibili anche con il tema scuro; il primo, barrato, toglie l’evidenziatore. Copiando e incollando dentro Itaca colori ed evidenziatore restano. Il pulsante **Blocco di codice** trasforma il testo selezionato in codice anche dentro una citazione, un riquadro o una voce d’elenco (il codice resta nella voce), e un solo `Ctrl/⌘ + Z` lo riporta al testo. Il pulsante **Casella da spuntare** aggiunge o toglie la casella sulla riga: fuori da una tabella crea una voce di elenco con la casella (`- [ ]`), in una cella di tabella mette la casella nella cella. Sugli schermi stretti la barra è una sola riga che scorre in orizzontale, con il bordo sfumato dove ci sono altri comandi.
 
 ## Collegamenti
 
@@ -377,6 +378,16 @@ Come i PDF, il blocco di codice si cancella in due tempi: `Backspace` dalla riga
 
 **Copia** copia il codice senza i numeri di riga; `Maiusc + clic` su **Copia** copia solo le righe evidenziate.
 
+**Scrivere codice.** In **Modifica** nel blocco si scrive come in un editor di codice:
+
+- `Tab` e `Maiusc + Tab` rientrano o tolgono il rientro, anche di più righe selezionate. Un blocco già rientrato continua con il suo rientro (spazi o tabulazioni); in uno nuovo `Tab` aggiunge 4 spazi, o 2 (**Impostazioni › Documenti › Rientro nel codice**). `Backspace` nel rientro torna indietro di un livello.
+- Andando a capo il rientro resta, con un livello in più dopo `{` `[` `(` (e dopo `:` in Python e YAML); tra `{` e `}` la chiusura va sulla riga sotto.
+- Parentesi e virgolette si chiudono da sole (con del testo selezionato lo racchiudono); scrivendo la chiusura che c’è già il cursore la scavalca.
+- Mentre scrivi compaiono le **parole già usate nel blocco** e quelle del linguaggio: `↑ ↓` per scegliere, `Tab` o `Invio` per usarla, `Esc` per chiudere.
+- `Ctrl/⌘ + D` duplica la riga, `Alt + ↑/↓` la sposta, `Ctrl/⌘ + /` commenta o toglie il commento alle righe (con il simbolo giusto per il linguaggio: `//`, `#`, `--`, `'`…).
+
+Per uscire dal blocco: `Esc` oppure le frecce dalla prima o dall’ultima riga. Suggerimenti, chiusure e rientro a capo si spengono in **Impostazioni › Documenti › Aiuti nel codice**.
+
 ## Tag
 
 I **tag** dicono di cosa parla un documento: `stampanti`, `procedure`, `milano`. Stanno nel file, nell’intestazione all’inizio del documento (la stessa che usa il plugin dei tag di Material per MkDocs):
@@ -413,6 +424,7 @@ Oltre ai tag, un documento può avere **uno stato**, che dice a che punto è il 
 - In **Modifica** si sceglie con **+ Stato** sopra il documento (o con un clic sullo stato già messo); **Nessuno stato** lo toglie. In **Lettura** un clic mostra tutti i documenti con lo stesso stato.
 - Nell’elenco dei file un **pallino colorato** accanto al nome mostra lo stato di ogni documento; lo stato compare anche in **Informazioni**. I pallini compaiono appena apri la cartella: Itaca ricorda gli stati dell’ultima volta e li aggiorna leggendo i documenti in sottofondo.
 - Si cerca con `stato:` (vedi **Ricerca nei documenti**).
+- **Stati tuoi**: con **Nuovo stato…** nel menu dello stato crei uno stato per la cartella (per esempio *Da unire*), con nome, spiegazione e colore; la matita accanto lo rinomina, gli cambia colore o lo elimina. Gli stati creati valgono per **tutti quelli che aprono la cartella** con Itaca, anche in una cartella di rete condivisa: ognuno scrive solo il suo file nella cartella nascosta `.itaca-stati`, così nessuno sovrascrive le modifiche degli altri, e vale sempre l’ultima modifica. Nei documenti c’è solo il nome breve (`status: da-unire`): rinominare lo stato non tocca i documenti. Eliminando uno stato, i documenti che lo avevano lo tengono con un pallino grigio. Senza permesso di scrivere nella cartella (o in una cartella importata) lo stato vale solo su questo computer.
 - Sta nell’intestazione come `status: da-revisionare`, la stessa chiave che usa Material per MkDocs: `new` e `deprecated` (Nuovo e Obsoleto) il sito li mostra già con un’icona; per gli altri stati basta aggiungerli in `extra.status` di `mkdocs.yml`.
 
 ### Scadenza e conto alla rovescia
@@ -509,7 +521,7 @@ In alto a destra, da sinistra a destra:
 
 - **Lettura · Modifica · Markdown**: come vedi il documento. In **Lettura** non si può modificare; **Modifica** apre l’editor visuale con la barra di formattazione; **Markdown** modifica il sorgente e compare solo quando sei in **Modifica**. Nelle finestre strette restano solo le icone. `Ctrl/⌘ + E` passa da **Lettura** a **Modifica** e viceversa (dal **Markdown** torna a **Modifica**).
 - **Cerca** (`Ctrl/⌘ + F`; il pulsante della barra apre anche la sostituzione): trova e sostituisci nel documento. La stessa scorciatoia la chiude (se intanto hai selezionato un altro testo nel documento, cerca quello).
-- **⋯ Altre azioni**: **Esporta PDF…** (anche con `Ctrl/⌘ + P`: si stampa solo il documento), **Esporta in Word…** (vedi [Esportare in Word](#esportare-in-word)), **Presenta** (`Ctrl/⌘ + Invio`, vedi [Presentazione](#presentazione)), se la cartella è un repository git **Versioni e confronto…** e **Chi ha modificato questo punto…** (vedi [Versioni e confronto con git](#versioni-e-confronto-con-git)), **Chiudi documento** (`Alt + W`, `⌥W` sul Mac) e, con più documenti aperti, **Chiudi tutti** (`Alt + Maiusc + W`, `⌥⇧W` sul Mac). Chiuso l’ultimo documento resta la schermata della cartella: scegline un altro dalla barra laterale.
+- **⋯ Altre azioni**: **Esporta PDF…** (anche con `Ctrl/⌘ + P`: si stampa solo il documento; nel PDF i collegamenti a Internet e alla posta si aprono con un clic, quelli a file e cartelle di rete sono link `file://` con il percorso scritto accanto, da copiare, e quelli a una sezione dello stesso documento portano a quel titolo (quelli ad altri documenti restano testo); su Windows scegli **Salva come PDF**, perché «Microsoft Print to PDF» toglie i collegamenti), **Esporta in Word…** (vedi [Esportare in Word](#esportare-in-word)), **Presenta** (`Ctrl/⌘ + Invio`, vedi [Presentazione](#presentazione)), se la cartella è un repository git **Versioni e confronto…** e **Chi ha modificato questo punto…** (vedi [Versioni e confronto con git](#versioni-e-confronto-con-git)), **Chiudi documento** (`Alt + W`, `⌥W` sul Mac) e, con più documenti aperti, **Chiudi tutti** (`Alt + Maiusc + W`, `⌥⇧W` sul Mac). Chiuso l’ultimo documento resta la schermata della cartella: scegline un altro dalla barra laterale.
 - **Salva** (`Ctrl/⌘ + S`): compare quando modifichi o quando ci sono modifiche non salvate.
 
 Nella barra in basso il percorso del documento è modificabile: un clic sul **nome del documento** o su una delle sue **cartelle** lo trasforma in una casella (con un percorso lungo ogni cartella si accorcia ma resta cliccabile; il nome completo è nel suggerimento); **Invio** rinomina e aggiorna i collegamenti (come indicato in **Impostazioni › File › Aggiorna i collegamenti**), **Esc** o un clic altrove annullano. L’estensione `.md` resta da sola.
@@ -518,7 +530,7 @@ A destra della barra in basso ci sono il timer, il conto alla rovescia e il tema
 
 ## Panoramica della cartella
 
-Quando nessun documento è aperto (oppure all’apertura, se in **Impostazioni › Documenti › Apertura** scegli **Panoramica**), Itaca mostra una griglia di riquadri: **La cartella** (scadenze e stati), **Calendario** (settimane, feste italiane e santo patrono, ponti, scadenze, eventi e cose da fare), **Da fare**, **Timer e pomodoro**, **Orologio** (digitale, analogico o i quadranti Cifra, Orbita, Duna, Paletta e Atlante), **Preferiti** (anche file fuori dalla cartella), **Siti**, **Recenti**, **Al lavoro adesso**, **Radio**, **Fusi orari**, **Alba e tramonto**, **Tag**. I riquadri si spostano trascinandone l’intestazione, si allargano dal bordo destro e si nascondono dal menu ⋯; **Personalizza** mostra la disposizione in miniatura e i riquadri da aggiungere. Un clic sul **logo** (o `Alt/⌥ + P`) mostra la panoramica **sopra i documenti aperti**, che restano come li hai lasciati (modifiche non salvate, annulla, cursore): **Torna al documento**, `Alt/⌥ + P`, `Ctrl/⌘ + E` o aprire un documento li riportano in primo piano. Il riquadro **Cartelle di lavoro** mostra le cartelle salvate e le bozze: un clic apre la cartella, si riordinano trascinandole, si rinominano con la matita e si tolgono con la ×. Riquadri, cose da fare e preferiti restano in questo browser; **Impostazioni › Su un altro PC** li porta su un altro computer, insieme a tema e impostazioni.
+Quando nessun documento è aperto (oppure all’apertura, se in **Impostazioni › Documenti › Apertura** scegli **Panoramica**), Itaca mostra una griglia di riquadri: **La cartella** (scadenze e stati), **Calendario** (settimane, feste italiane e santo patrono, ponti, scadenze, eventi e cose da fare), **Da fare**, **Timer e pomodoro**, **Orologio** (digitale, analogico o i quadranti Cifra, Orbita, Duna, Paletta e Atlante), **Preferiti** (documenti e qualsiasi altro file, anche fuori dalla cartella, con le icone dell’elenco), **Siti**, **Recenti**, **Al lavoro adesso**, **Radio**, **Fusi orari**, **Alba e tramonto**, **Tag**. I riquadri si spostano trascinandone l’intestazione, si allargano dal bordo destro e si nascondono dal menu ⋯; **Personalizza** mostra la disposizione in miniatura e i riquadri da aggiungere. Un clic sul **logo** (o `Alt/⌥ + P`) mostra la panoramica **sopra i documenti aperti**, che restano come li hai lasciati (modifiche non salvate, annulla, cursore): **Torna al documento**, `Alt/⌥ + P`, `Ctrl/⌘ + E` o aprire un documento li riportano in primo piano. Il riquadro **Cartelle di lavoro** mostra le cartelle salvate e le bozze: un clic apre la cartella, si riordinano trascinandole, si rinominano con la matita e si tolgono con la ×. Riquadri, cose da fare e preferiti restano in questo browser; **Impostazioni › Su un altro PC** li porta su un altro computer, insieme a tema e impostazioni.
 
 ## Presentazione
 
@@ -531,6 +543,16 @@ Avanti con **→**, **Spazio**, **PagGiù** o un clic; indietro con **←**, **M
 ## Caricamento
 
 Se un’operazione richiede un momento, sul documento compare **Apertura di «Nome»…** con una barra che scorre in alto. Succede quando apri un documento molto grande, passi tra Lettura e Modifica in un documento grande, o apri una cartella con molti file. Le aperture veloci non mostrano nulla.
+
+## Confronto tra immagini
+
+Per mostrare com’era e com’è (due schermate di un programma, una procedura cambiata, una foto prima e dopo) metti le due immagini in un **confronto**: in **Modifica** selezionale e scegli **Blocchi › Confronto tra immagini** (senza selezione il blocco nasce vuoto: incolla o trascina dentro le due immagini). La prima immagine è «prima», la seconda «dopo»; le etichette sono i loro testi alternativi. Il confronto è sempre tra due immagini: se nel blocco ce ne sono di più, Itaca lo segnala e usa le prime due.
+
+- **Cursore**: una linea divide le due immagini; trascinala (o usa le frecce della tastiera) per scoprire l’una o l’altra.
+- **Sovrapposte**: la seconda immagine sopra la prima, con l’opacità da regolare tra «Prima» e «Dopo».
+- **Affiancate**: una accanto all’altra, con la seconda a destra, sotto, a sinistra o sopra.
+
+In **Modifica** il modo scelto resta nel documento (lo vede così anche chi lo apre dopo); **Immagini** mostra le due immagini per cambiarle. In **Lettura** si può guardare in un altro modo senza cambiare il documento. Nel file è un blocco `<div class="confronto-immagini" data-modo="cursore" markdown>` con le due immagini Markdown dentro: MkDocs le mostra una sotto l’altra, il PDF e Word affiancate con la didascalia, la documentazione portatile con lo stesso confronto di Itaca.
 
 ## Immagini allineate
 
