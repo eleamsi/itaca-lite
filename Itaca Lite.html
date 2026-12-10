@@ -26925,7 +26925,7 @@ function searchResultLabel(label, path, match, terms) {
 let searchIndexRevision = 0;
 let lastSearchRender = null;
 function searchRenderKey(query) {
-  return { query, index: searchIndexRevision, limit: searchLimit, files, size: files.size, pending: folderAccessPending,
+  return { query, index: searchIndexRevision, limit: searchLimit, fileLimit: fileSearchLimit, files, size: files.size, pending: folderAccessPending,
     edits: dirty ? current + ':' + editRevision + ':' + version : '', root: hasWorkspaceFolder() || current, editing: editingEnabled, titles: settings.treeLabels, secrets: settings.hideSecrets };
 }
 function sameSearchRender(a, b) {
@@ -31152,7 +31152,8 @@ function cmdkFindDocuments(raw, items) {
 // Il testo dentro non si legge: la ricerca nel contenuto resta per i documenti. Serve sia a
 // Ctrl/⌘ + K sia alla casella della barra laterale.
 function otherFileMatches(text, paths = files.keys()) {
-  const terms = cmdkFold(text || '').split(/\s+/).filter(Boolean);
+  // Le parole come nella ricerca dei documenti: "frase tra virgolette" vale come un pezzo unico.
+  const terms = searchTerms(text || '');
   if (!terms.length) return [];
   const found = [];
   for (const path of paths) {
