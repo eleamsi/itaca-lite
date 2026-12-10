@@ -521,7 +521,7 @@ In alto a destra, da sinistra a destra:
 
 - **Lettura · Modifica · Markdown**: come vedi il documento. In **Lettura** non si può modificare; **Modifica** apre l’editor visuale con la barra di formattazione; **Markdown** modifica il sorgente e compare solo quando sei in **Modifica**. Nelle finestre strette restano solo le icone. `Ctrl/⌘ + E` passa da **Lettura** a **Modifica** e viceversa (dal **Markdown** torna a **Modifica**).
 - **Cerca** (`Ctrl/⌘ + F`; il pulsante della barra apre anche la sostituzione): trova e sostituisci nel documento. La stessa scorciatoia la chiude (se intanto hai selezionato un altro testo nel documento, cerca quello).
-- **⋯ Altre azioni**: **Esporta PDF…** (anche con `Ctrl/⌘ + P`: si stampa solo il documento; nel PDF i collegamenti a Internet e alla posta si aprono con un clic, quelli a file e cartelle di rete sono link `file://` con il percorso scritto accanto, da copiare; su Windows scegli **Salva come PDF**, perché «Microsoft Print to PDF» toglie i collegamenti), **Esporta in Word…** (vedi [Esportare in Word](#esportare-in-word)), **Presenta** (`Ctrl/⌘ + Invio`, vedi [Presentazione](#presentazione)), se la cartella è un repository git **Versioni e confronto…** e **Chi ha modificato questo punto…** (vedi [Versioni e confronto con git](#versioni-e-confronto-con-git)), **Chiudi documento** (`Alt + W`, `⌥W` sul Mac) e, con più documenti aperti, **Chiudi tutti** (`Alt + Maiusc + W`, `⌥⇧W` sul Mac). Chiuso l’ultimo documento resta la schermata della cartella: scegline un altro dalla barra laterale.
+- **⋯ Altre azioni**: **Esporta PDF…** (anche con `Ctrl/⌘ + P`: si stampa solo il documento; nel PDF i collegamenti a Internet e alla posta si aprono con un clic, quelli a file e cartelle di rete sono link `file://` con il percorso scritto accanto, da copiare, e quelli a una sezione dello stesso documento portano a quel titolo (quelli ad altri documenti restano testo); su Windows scegli **Salva come PDF**, perché «Microsoft Print to PDF» toglie i collegamenti), **Esporta in Word…** (vedi [Esportare in Word](#esportare-in-word)), **Presenta** (`Ctrl/⌘ + Invio`, vedi [Presentazione](#presentazione)), se la cartella è un repository git **Versioni e confronto…** e **Chi ha modificato questo punto…** (vedi [Versioni e confronto con git](#versioni-e-confronto-con-git)), **Chiudi documento** (`Alt + W`, `⌥W` sul Mac) e, con più documenti aperti, **Chiudi tutti** (`Alt + Maiusc + W`, `⌥⇧W` sul Mac). Chiuso l’ultimo documento resta la schermata della cartella: scegline un altro dalla barra laterale.
 - **Salva** (`Ctrl/⌘ + S`): compare quando modifichi o quando ci sono modifiche non salvate.
 
 Nella barra in basso il percorso del documento è modificabile: un clic sul **nome del documento** o su una delle sue **cartelle** lo trasforma in una casella (con un percorso lungo ogni cartella si accorcia ma resta cliccabile; il nome completo è nel suggerimento); **Invio** rinomina e aggiorna i collegamenti (come indicato in **Impostazioni › File › Aggiorna i collegamenti**), **Esc** o un clic altrove annullano. L’estensione `.md` resta da sola.
@@ -543,6 +543,16 @@ Avanti con **→**, **Spazio**, **PagGiù** o un clic; indietro con **←**, **M
 ## Caricamento
 
 Se un’operazione richiede un momento, sul documento compare **Apertura di «Nome»…** con una barra che scorre in alto. Succede quando apri un documento molto grande, passi tra Lettura e Modifica in un documento grande, o apri una cartella con molti file. Le aperture veloci non mostrano nulla.
+
+## Confronto tra immagini
+
+Per mostrare com’era e com’è (due schermate di un programma, una procedura cambiata, una foto prima e dopo) metti le due immagini in un **confronto**: in **Modifica** selezionale e scegli **Blocchi › Confronto tra immagini** (senza selezione il blocco nasce vuoto: incolla o trascina dentro le due immagini). La prima immagine è «prima», la seconda «dopo»; le etichette sono i loro testi alternativi. Il confronto è sempre tra due immagini: se nel blocco ce ne sono di più, Itaca lo segnala e usa le prime due.
+
+- **Cursore**: una linea divide le due immagini; trascinala (o usa le frecce della tastiera) per scoprire l’una o l’altra.
+- **Sovrapposte**: la seconda immagine sopra la prima, con l’opacità da regolare tra «Prima» e «Dopo».
+- **Affiancate**: una accanto all’altra, con la seconda a destra, sotto, a sinistra o sopra.
+
+In **Modifica** il modo scelto resta nel documento (lo vede così anche chi lo apre dopo); **Immagini** mostra le due immagini per cambiarle. In **Lettura** si può guardare in un altro modo senza cambiare il documento. Nel file è un blocco `<div class="confronto-immagini" data-modo="cursore" markdown>` con le due immagini Markdown dentro: MkDocs le mostra una sotto l’altra, il PDF e Word affiancate con la didascalia, la documentazione portatile con lo stesso confronto di Itaca.
 
 ## Immagini allineate
 
