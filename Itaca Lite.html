@@ -58034,40 +58034,44 @@ async function showHeadingChange() {
 // Riscrive l'ancora dei collegamenti che puntavano ai titoli di prima. mapping: indice del titolo
 // di prima → indice del titolo nuovo.
 // Si riscrivono solo i collegamenti che l'avviso ha mostrato: uno corretto a mano nel frattempo
-// (da te o da un collega) resta com'è. Ognuno si riconosce da indirizzo di allora e testo del
-// collegamento («primo», «secondo»): se adesso ce ne sono tanti quanti allora si prendono in ordine,
-// altrimenti (uno tolto, aggiunto o cambiato) non si sa quale sia e restano tutti come sono, da
-// controllare: skipped li conta.
+// (da te o da un collega) resta com'è.
+// - Se quei collegamenti sono ancora tutti com'erano (indirizzo, testo, riga, posto nella riga e
+//   quanti ne ha la riga), si aggiornano tutti.
+// - Se qualcosa è cambiato, si aggiorna solo un collegamento riconoscibile con certezza: il suo
+//   testo era unico fra quelli mostrati ed è ancora unico, con lo stesso indirizzo di allora. Gli
+//   altri (testi uguali come due «Manuale», collegamenti senza testo noto) restano come sono e
+//   skipped li conta, per dirlo nel messaggio.
 const headingLinkKey = link => (link.wiki ? 'w\u0001' + link.dest + '#' + (link.anchor ?? '') : link.dest);
 function headingHitLinks(change, from, links) {
   const hits = change.hits.filter(hit => hit.path === from);
-  // Senza il testo dei collegamenti (non si è potuto rileggere) vale una regola più severa: tutti
-  // ancora con indirizzo, riga e posto nella riga di allora.
   const labelled = hits.every(hit => 'label' in hit.link);
   const print = link => headingLinkKey(link) + (labelled ? '\u0002' + (link.label ?? '') : '');
-  const seen = new Map(), now = new Map(), chosen = new Set(), perLine = new Map();
-  let skipped = 0;
-  // place: riga, posto nella riga e quanti collegamenti ha la riga.
-  for (const hit of hits) {
-    const key = print(hit.link);
-    seen.set(key, [...(seen.get(key) || []), hit.link.line + ':' + (hit.slot ?? -1) + ':' + (hit.lineCount ?? -1)]);
-  }
+  const perLine = new Map();
   const slots = links.map(link => {
     const slot = perLine.get(link.line) || 0;
     perLine.set(link.line, slot + 1);
     return slot;
   });
-  links.forEach((link, index) => {
-    const key = print(link);
-    if (seen.has(key)) now.set(key, [...(now.get(key) || []), { link, place: link.line + ':' + slots[index] + ':' + perLine.get(link.line) }]);
-  });
-  for (const [key, places] of seen) {
-    const list = now.get(key) || [];
-    const sure = list.length === places.length && (labelled || list.every(item => places.includes(item.place)));
-    if (sure) list.forEach(item => chosen.add(item.link));
-    else skipped += list.length;
+  const seen = new Set(hits.map(hit => print(hit.link)));
+  const relevant = links.flatMap((link, index) => seen.has(print(link)) ?
+    [{ link, key: print(link), place: link.line + ':' + slots[index] + ':' + perLine.get(link.line) }] : []);
+  const before = hits.map(hit => print(hit.link) + '@' + hit.link.line + ':' + (hit.slot ?? -1) + ':' + (hit.lineCount ?? -1)).sort();
+  const after = relevant.map(item => item.key + '@' + item.place).sort();
+  if (before.length === after.length && before.every((value, index) => value === after[index])) {
+    return { chosen: new Set(relevant.map(item => item.link)), skipped: 0 };
   }
-  return { chosen, skipped };
+  const chosen = new Set();
+  if (labelled) {
+    const count = (list, label) => list.filter(item => (item.label ?? '') === label).length;
+    const hitLinks = hits.map(hit => hit.link), nowLinks = relevant.map(item => item.link);
+    for (const hit of hitLinks) {
+      const label = hit.label ?? '';
+      if (count(hitLinks, label) !== 1 || count(nowLinks, label) !== 1) continue;
+      const match = relevant.find(item => item.key === print(hit));
+      if (match) chosen.add(match.link);
+    }
+  }
+  return { chosen, skipped: relevant.length - chosen.size };
 }
 
 function rewriteHeadingLinks(text, from, change, mapping, index) {
@@ -58408,8 +58412,15 @@ const proposalHeadingLine = line => /^ {0,3}#{1,6}[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*
 // Per ogni riga il titolo sotto cui sta (indice in order, -1 prima del primo titolo). Titoli con #
 // e sottolineati (riga di = o - sotto il testo); l'intestazione (front matter) e i blocchi di
 // codice non contano. occ: quante volte lo stesso titolo compare prima (due «Uso»: 0 e 1).
+// ids: ancora scritta a mano del titolo ({ #caldo }); bodies: testo della sezione sotto il titolo;
+// hash: impronta di tutto il testo (per sapere se il documento è proprio com'era).
+const proposalHash = text => {
+  let hash = 2166136261;
+  for (let index = 0; index < text.length; index++) hash = Math.imul(hash ^ text.charCodeAt(index), 16777619);
+  return (hash >>> 0).toString(36) + ':' + text.length;
+};
 function proposalSections(text) {
-  const lines = text.split('\n'), byLine = new Array(lines.length).fill(-1), order = [], names = [], occ = [];
+  const lines = text.split('\n'), byLine = new Array(lines.length).fill(-1), order = [], names = [], occ = [], ids = [], titleLines = new Set();
   let current = -1, fence = '', start = 0;
   if (/^---[ \t]*$/.test(lines[0] || '')) {
     for (let index = 1; index < lines.length; index++) if (/^(?:---|\.\.\.)[ \t]*$/.test(lines[index])) { start = index + 1; break; }
@@ -58418,7 +58429,8 @@ function proposalSections(text) {
     const key = proposalSectionKey(title);
     occ.push(order.filter(item => item === key).length);
     order.push(key);
-    names.push(impactPlain(title).trim());
+    names.push(impactPlain(title.replace(/\s*\{[^{}\n]*\}\s*$/, '')).trim());
+    ids.push(/\{[^{}\n]*?#([^\s{}]+)[^{}\n]*\}\s*$/.exec(title)?.[1] || '');
     return order.length - 1;
   };
   for (let index = start; index < lines.length; index++) {
@@ -58427,18 +58439,23 @@ function proposalSections(text) {
     if (mark && (!fence || mark[0] === fence[0])) fence = fence ? '' : mark;
     else if (!fence) {
       const title = proposalHeadingLine(line);
-      if (title !== null) current = add(title);
-      else if (line.trim() && /^ {0,3}(?:=+|-+)[ \t]*$/.test(lines[index + 1] || '') && !(lines[index - 1] || '').trim() &&
+      if (title !== null) {
+        current = add(title);
+        titleLines.add(index);
+      } else if (line.trim() && /^ {0,3}(?:=+|-+)[ \t]*$/.test(lines[index + 1] || '') && !(lines[index - 1] || '').trim() &&
         !/^\s*(?:[-*+][ \t]|\d+[.)][ \t]|>|\|)/.test(line)) {
         current = add(line.trim());
         byLine[index] = byLine[index + 1] = current;
+        titleLines.add(index).add(index + 1);
         index++;
         continue;
       }
     }
     byLine[index] = current;
   }
-  return { byLine, order, names, occ, titles: new Set(order) };
+  const bodies = order.map(() => []);
+  lines.forEach((line, index) => { if (byLine[index] >= 0 && !titleLines.has(index)) bodies[byLine[index]].push(line); });
+  return { byLine, order, names, occ, ids, bodies: bodies.map(body => body.join('\n').trim()), hash: proposalHash(text), titles: new Set(order) };
 }
 // Il titolo della proposta: dall'elenco dei titoli salvato con la proposta, o dal suo testo.
 function proposalWantKey(proposal) {
@@ -58451,7 +58468,16 @@ function proposalWantKey(proposal) {
 //   la stessa posizione fra loro, ma solo se il loro numero non è cambiato.
 // - È stata rinominata o tolta: l'unica sezione nata dopo la proposta nello stesso punto, fra i
 //   titoli rimasti che la precedevano e la seguivano; mai un'altra che c'era già («Pompa A»).
+// - Titolo con l'ancora scritta a mano ({ #caldo }): la sezione con quell'ancora, ovunque sia ora e
+//   comunque si chiami; se l'ancora non c'è più (o c'è due volte), da rivedere.
+// - Più sezioni dallo stesso titolo senza ancora: la stessa posizione fra loro solo se il documento è
+//   proprio com'era, oppure se il testo di quella sezione è chiaramente il più vicino a quello di
+//   allora (sezioni scambiate o simili: da rivedere).
 function proposalSectionAllowed(proposal, sections) {
+  if (proposal.sectionId) {
+    const places = sections.ids.flatMap((id, index) => id === proposal.sectionId ? [index] : []);
+    return places.length === 1 ? index => index === places[0] : null;
+  }
   const old = Array.isArray(proposal.headings) ? proposal.headings : null;
   const at = old && Number.isInteger(proposal.sectionAt) ? proposal.sectionAt : null;
   const want = proposalWantKey(proposal);
@@ -58462,8 +58488,21 @@ function proposalSectionAllowed(proposal, sections) {
     const then = old ? old.filter(item => item === want).length : null;
     if (then === null || at === null) return now === 1 ? index => key(index) === want : null;
     if (then !== now) return null;
+    if (now === 1) return index => key(index) === want;
     const place = old.slice(0, at).filter(item => item === want).length;
-    return index => key(index) === want && sections.occ[index] === place;
+    const target = sections.occ.findIndex((count, index) => key(index) === want && count === place);
+    if (target < 0) return null;
+    if (proposal.docHash && proposal.docHash === sections.hash) return index => index === target;
+    if (typeof proposal.sectionBody !== 'string') return null;
+    const mine = proposalWords(proposal.sectionBody);
+    const closeness = index => {
+      const theirs = proposalWords(sections.bodies[index]);
+      const shared = [...mine].filter(word => theirs.has(word)).length;
+      return shared / (mine.size + theirs.size - shared || 1);
+    };
+    const score = closeness(target);
+    const others = sections.order.flatMap((item, index) => item === want && index !== target ? [closeness(index)] : []);
+    return score >= 0.5 && others.every(value => score > value + 0.1) ? index => index === target : null;
   }
   if (!old) return null;
   const from0 = at ?? old.indexOf(want);
@@ -58894,6 +58933,7 @@ async function sendProposal() {
   const proposal = {
     id: qualityPersonId().slice(0, 8) + time.toString(36) + Math.random().toString(36).slice(2, 6),
     path: current, line, section, headings: sections.order.slice(0, 2000), sectionAt: sections.byLine[line] ?? -1,
+    sectionId: sections.ids[sections.byLine[line]] || '', sectionBody: (sections.bodies[sections.byLine[line]] ?? '').slice(0, 4000), docHash: sections.hash,
     before: change.before, after: change.after, oldPart: change.oldPart, newPart: change.newPart, partAt: change.partAt,
     old: draft.text, new: replacement,
     ctxBefore: lead.toString().replace(/\s+/g, ' ').slice(-90), ctxAfter: trail.toString().replace(/\s+/g, ' ').slice(0, 90),
