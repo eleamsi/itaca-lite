@@ -237,12 +237,15 @@ Per leggere i PDF Itaca usa [pdf.js](https://mozilla.github.io/pdf.js/) di Mozil
 
 ### Documenti Word incorporati
 
-Allo stesso modo si possono incorporare i **documenti Word** (`.docx`): incollati, trascinati o scelti con 📎 compaiono in un riquadro con un’anteprima in modalità **Lettura**. Il testo va a capo seguendo la larghezza del riquadro. Usa **Indice** per scegliere un titolo, sfogliare le miniature in **Pagine** o leggere un estratto di ogni corrispondenza in **Risultati**. In basso puoi scrivere un numero di pagina e premere **Invio** oppure scegliere **Affianca** per vedere due pagine insieme. Con **Pagine** puoi controllare l’impaginazione, scegliere lo zoom o usare **Adatta**. Itaca tiene conto delle interruzioni salvate da Word. Per una copia fedele alla stampa usa il PDF. In alto ci sono **Apri** (l’anteprima in una nuova scheda), **Scarica** (il file `.docx`, per aprirlo con Word) e, in Modifica, **Collegamento**. Anche un semplice collegamento a un `.docx`, o un clic sul file nell’elenco, apre l’anteprima in una nuova scheda, con in alto il pulsante **Scarica**. Cursore, selezione, trascinamento e **Incorpora** funzionano come per i PDF.
+Allo stesso modo si possono incorporare i **documenti Word** (`.docx` e `.doc` di Word 97–2003): incollati, trascinati o scelti con 📎 compaiono in un riquadro con un’anteprima in modalità **Lettura**. Il testo va a capo seguendo la larghezza del riquadro. Usa **Indice** per scegliere un titolo, sfogliare le miniature in **Pagine** o leggere un estratto di ogni corrispondenza in **Risultati**. In basso puoi scrivere un numero di pagina e premere **Invio** oppure scegliere **Affianca** per vedere due pagine insieme. Con **Pagine** puoi controllare l’impaginazione, scegliere lo zoom o usare **Adatta**. Itaca tiene conto delle interruzioni salvate da Word. Per una copia fedele alla stampa usa il PDF. In alto ci sono **Apri** (l’anteprima in una nuova scheda), **Scarica** (il file originale, per aprirlo con Word) e, in Modifica, **Collegamento**. Anche un semplice collegamento a un `.docx` o `.doc`, o un clic sul file nell’elenco, apre l’anteprima in una nuova scheda, con in alto il pulsante **Scarica**. Cursore, selezione, trascinamento e **Incorpora** funzionano come per i PDF.
 
 ```markdown
 ![Relazione annuale](_allegati/relazione.docx)
 ![[relazione.docx]]
+![Verbale](_allegati/verbale.doc)
 ```
+
+**Word 97–2003**. Itaca prepara l’anteprima dei `.doc` in memoria con [Zrimo DOC-only](https://github.com/bnku/zrimo/tree/fd38b2a1f4d759659174795085c81919acfa9120), senza modificare il file. Alcuni contenuti possono mancare. La conversione ha un limite di 64 MiB e 15 secondi. Se il documento è protetto da password o non si apre, usa **Scarica** per ottenere l’originale. **Nel documento** per Word è disponibile solo per i `.docx`.
 
 In **Lettura** le tabelle larghe si restringono per quanto possibile mantenendo le proporzioni delle colonne. In **Pagine** ritrovano la larghezza del documento. Itaca usa i caratteri del file quando disponibili e prova caratteri simili se mancano.
 
@@ -256,7 +259,7 @@ Nelle anteprime Word ed Excel premi **ⓘ Dettagli dell’anteprima** per vedere
 
 Per Word ed Excel, Itaca ricorda in questo browser la posizione e lo zoom degli ultimi 40 file consultati, finché il contenuto resta uguale. Per Excel ricorda anche il foglio aperto. Per Word conserva la modalità di lettura e la scelta dell’indice laterale. Le impostazioni si salvano mentre Itaca è aperta.
 
-L’anteprima è in sola lettura e preparata da Itaca, senza Word né Internet: caratteri non installati, caselle di testo, forme, revisioni e commenti possono apparire semplificati e le pagine non sempre si interrompono come in Word. I vecchi file **.doc** (Word 97–2003) non si possono mostrare: restano un collegamento. Nel PDF esportato compare solo il titolo; nel sito HTML esportato il riquadro ha il link **Scarica**.
+L’anteprima è in sola lettura e preparata da Itaca, senza Word né Internet: caratteri non installati, caselle di testo, forme, revisioni e commenti possono apparire semplificati e le pagine non sempre si interrompono come in Word. Nel PDF esportato compare solo il titolo; nel sito HTML esportato il riquadro ha il link **Scarica**.
 
 ### Fogli Excel e presentazioni PowerPoint incorporati
 
