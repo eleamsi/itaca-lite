@@ -237,12 +237,18 @@ Per leggere i PDF Itaca usa [pdf.js](https://mozilla.github.io/pdf.js/) di Mozil
 
 ### Documenti Word incorporati
 
-Allo stesso modo si possono incorporare i **documenti Word** (`.docx`): incollati, trascinati o scelti con 📎 compaiono in un riquadro con un’**anteprima delle pagine** (testo, stili, tabelle, immagini, intestazioni e piè di pagina), rimpicciolite se serve per stare nella larghezza del documento. In alto ci sono **Apri** (l’anteprima in una nuova scheda), **Scarica** (il file `.docx`, per aprirlo con Word) e, in Modifica, **Collegamento**. Anche un semplice collegamento a un `.docx`, o un clic sul file nell’elenco, apre l’anteprima in una nuova scheda, con in alto il pulsante **Scarica**. Cursore, selezione, trascinamento e **Incorpora** funzionano come per i PDF.
+Allo stesso modo si possono incorporare i **documenti Word** (`.docx`): incollati, trascinati o scelti con 📎 compaiono in un riquadro con un’anteprima in modalità **Lettura**. Il testo va a capo seguendo la larghezza del riquadro. Usa **Indice** per saltare a un titolo, se presente, o **Cerca nel testo** per trovare una frase. Se la finestra è larga, **Indice** apre e chiude il pannello laterale. Con **Pagine** puoi controllare l’impaginazione, scegliere lo zoom o usare **Adatta**. Itaca tiene conto delle interruzioni salvate da Word. Per una copia fedele alla stampa usa il PDF. In alto ci sono **Apri** (l’anteprima in una nuova scheda), **Scarica** (il file `.docx`, per aprirlo con Word) e, in Modifica, **Collegamento**. Anche un semplice collegamento a un `.docx`, o un clic sul file nell’elenco, apre l’anteprima in una nuova scheda, con in alto il pulsante **Scarica**. Cursore, selezione, trascinamento e **Incorpora** funzionano come per i PDF.
 
 ```markdown
 ![Relazione annuale](_allegati/relazione.docx)
 ![[relazione.docx]]
 ```
+
+In **Lettura** le tabelle larghe si restringono per quanto possibile mantenendo le proporzioni delle colonne. In **Pagine** ritrovano la larghezza del documento. Itaca usa i caratteri del file quando disponibili e prova caratteri simili se mancano.
+
+Nelle anteprime Word ed Excel premi **ⓘ Dettagli dell’anteprima** per vedere i conteggi e gli eventuali avvisi, ad esempio per commenti Word o regole di formattazione condizionale Excel. All’apertura del pannello Itaca controlla un campione del testo visibile e segnala i caratteri che sembrano sostituiti. Il controllo è indicativo.
+
+Per Word ed Excel, Itaca ricorda in questo browser la posizione e lo zoom degli ultimi 40 file consultati, finché il contenuto resta uguale. Per Excel ricorda anche il foglio aperto. Per Word conserva la modalità di lettura e la scelta dell’indice laterale. Le impostazioni si salvano mentre Itaca è aperta.
 
 L’anteprima è in sola lettura e preparata da Itaca, senza Word né Internet: caratteri non installati, caselle di testo, forme, revisioni e commenti possono apparire semplificati e le pagine non sempre si interrompono come in Word. I vecchi file **.doc** (Word 97–2003) non si possono mostrare: restano un collegamento. Nel PDF esportato compare solo il titolo; nel sito HTML esportato il riquadro ha il link **Scarica**.
 
@@ -255,7 +261,12 @@ Nello stesso modo si incorporano i **fogli Excel** (`.xlsx`, `.xlsm`) e le **pre
 ![Riunione di reparto](_allegati/riunione.pptx)
 ```
 
-- **Excel**: i fogli come in Excel, con le lettere delle colonne e i numeri delle righe sempre visibili e le **schede dei fogli** in basso. Numeri, date e percentuali con il formato del file, celle unite, larghezze delle colonne, collegamenti; passando sopra una cella compare la **formula**, e le celle con un commento hanno l’angolino rosso. I valori sono quelli salvati dal file (Itaca non ricalcola). Colori e caratteri delle celle non si vedono. Nel riquadro le prime 2000 righe, nella scheda a sé fino a 20 000.
+- **Excel**. Le schede in basso cambiano foglio. Itaca mostra i numeri formattati, le celle unite, i collegamenti, i colori fissi, i caratteri, gli allineamenti, i rientri, i bordi e il testo a capo. I formati numerici e le date standard usano le convenzioni italiane. Per alcune tabelle strutturate sono visibili anche l’intestazione e le bande alternate. Con **Colori originali** accanto allo zoom puoi usare lo sfondo bianco anche nel tema scuro. La formattazione condizionale può mancare. Passa sulla cella per vedere formula e commenti. Il **punto interrogativo** indica una formula senza risultato salvato. Itaca non ricalcola le formule.
+  - Le righe e le colonne bloccate nel file restano visibili finché lo spazio lo permette. Puoi regolare lo zoom dal 50% al 200%.
+  - Seleziona più celle per vedere il conteggio delle celle compilate, la somma e la media. Somma e media usano i valori numerici salvati, compresi gli zeri. Le formule senza risultato sono escluse dal calcolo.
+  - **Cerca nel foglio** trova valori e formule. Premi **Invio** per il risultato successivo o **Maiusc + Invio** per il precedente.
+  - Scrivi `B3` e premi **Vai** per raggiungere una cella. Per copiare un intervallo scrivi `B3:D12` oppure trascina sulle celle, poi premi **Copia**. I valori sono separati da tabulazioni. Righe e colonne nascoste sono escluse.
+  - Ricerca e copia riguardano la parte caricata. Nel riquadro sono disponibili fino a 2.000 righe, 120 colonne e 80.000 celle per foglio. Con **Apri** si arriva a 20.000 righe, 300 colonne e 600.000 celle.
 - **PowerPoint**: le diapositive una sotto l’altra, numerate, con sfondi e colori del tema, titoli ed elenchi, immagini, forme, frecce, tabelle e SmartArt. Grafici, oggetti incorporati, animazioni e video non si vedono (un riquadro lo dice); caratteri e posizioni possono differire un po’ da PowerPoint.
 
 Le anteprime sono in sola lettura e preparate da Itaca, senza Office né Internet. I vecchi **.xls** e **.ppt** non si possono mostrare: restano un collegamento.
