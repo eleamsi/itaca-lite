@@ -56965,20 +56965,20 @@ function scanMarkdownLinks(text) {
     const line = raw.replace(/\\[\[\]`!]/g, '  ').replace(/(`+)(?:[^`]|[^`][\s\S]*?[^`])\1(?!`)/g, code => ' '.repeat(code.length));
     const add = (link, start, end) => links.push({ ...link, dest: raw.slice(start, end), start: base + start, line: lineNumber });
     const reference = linkPatterns.reference.exec(line);
-    if (reference) add({ kind: 'link', reference: true }, ...reference.indices[3]);
+    if (reference) add({ kind: 'link', reference: true, label: reference[2] }, ...reference.indices[3]);
     const scanInline = (segment, offset) => {
       for (const match of segment.matchAll(linkPatterns.inline)) {
-        add({ kind: match[1] ? 'image' : 'link' }, offset + match.indices[3][0], offset + match.indices[3][1]);
+        add({ kind: match[1] ? 'image' : 'link', label: match[2] }, offset + match.indices[3][0], offset + match.indices[3][1]);
         if (match[2].includes('](')) scanInline(match[2], offset + match.indices[2][0]);
       }
     };
     scanInline(line, 0);
     for (const match of line.matchAll(linkPatterns.wiki)) {
-      add({ kind: match[1] ? 'image' : 'link', wiki: true, anchor: match[3] || '' }, ...match.indices[2]);
+      add({ kind: match[1] ? 'image' : 'link', wiki: true, anchor: match[3] || '', label: /\|([^\]]*)\]\]$/.exec(match[0])?.[1] ?? '' }, ...match.indices[2]);
     }
     for (const match of line.matchAll(linkPatterns.html)) {
       const group = match[2] !== undefined ? 2 : 3;
-      add({ kind: match[1].toLowerCase() === 'img' ? 'image' : 'link', html: true }, ...match.indices[group]);
+      add({ kind: match[1].toLowerCase() === 'img' ? 'image' : 'link', html: true, label: '' }, ...match.indices[group]);
     }
   }
   return links.sort((a, b) => a.start - b.start);
@@ -57500,6 +57500,7 @@ async function linksInto(targets, { skip = null, texts = null, maxAge = linkInfo
       perLine.set(link.line, slot + 1);
       if (target && targets.has(target)) hits.push({ path, link, target, self: Boolean(resolved.self), anchor: resolved.anchor || '', order, slot });
     }
+    for (const hit of hits) if (hit.path === path) hit.lineCount = perLine.get(hit.link.line) || 0;
   });
   hits.sort((a, b) => a.path.localeCompare(b.path, 'it', { numeric: true }) || a.link.start - b.link.start);
   return hits;
@@ -57917,6 +57918,17 @@ async function headingChangeAfterSave(path, before, after) {
     .filter(hit => hit.anchor)
     .map(hit => ({ ...hit, oldIndex: anchorMatches(oldAnchors, oldTexts, hit.anchor), nowIndex: anchorMatches(now.anchors, now.headings, hit.anchor) }))
     .filter(hit => lost.has(hit.oldIndex) && !stillRight(hit.oldIndex, hit.nowIndex));
+  // L'indice ricordato da una versione precedente non ha il testo dei collegamenti, che serve a
+  // riconoscerli dopo: si rileggono solo i documenti coinvolti.
+  const unlabelled = [...new Set(hits.filter(hit => !('label' in hit.link)).map(hit => hit.path))];
+  if (unlabelled.length) {
+    const texts = await withinTime(impactTexts(unlabelled).catch(() => null), 3000) || new Map();
+    for (const hit of hits) {
+      if ('label' in hit.link || !texts.has(hit.path)) continue;
+      const fresh = scanMarkdownLinks(texts.get(hit.path)).find(link => link.start === hit.link.start && link.dest === hit.link.dest);
+      if (fresh) hit.link = fresh;
+    }
+  }
   if (path !== current) return;
   if (!hits.length) return hideHeadingChange(path);
   headingChange = { path, before, oldEntries, oldAnchors, newEntries, newAnchors, pairs, hits };
@@ -58022,29 +58034,40 @@ async function showHeadingChange() {
 // Riscrive l'ancora dei collegamenti che puntavano ai titoli di prima. mapping: indice del titolo
 // di prima → indice del titolo nuovo.
 // Si riscrivono solo i collegamenti che l'avviso ha mostrato: uno corretto a mano nel frattempo
-// (da te o da un collega) resta com'è. Ognuno si riconosce dall'indirizzo di allora, dalla riga e
-// dal posto fra i collegamenti della riga. Se il documento è cambiato e nessuno con quell'indirizzo
-// sta più al suo posto, si prendono in ordine solo se sono ancora tanti quanti.
+// (da te o da un collega) resta com'è. Ognuno si riconosce da indirizzo di allora e testo del
+// collegamento («primo», «secondo»): se adesso ce ne sono tanti quanti allora si prendono in ordine,
+// altrimenti (uno tolto, aggiunto o cambiato) non si sa quale sia e restano tutti come sono, da
+// controllare: skipped li conta.
 const headingLinkKey = link => (link.wiki ? 'w\u0001' + link.dest + '#' + (link.anchor ?? '') : link.dest);
 function headingHitLinks(change, from, links) {
+  const hits = change.hits.filter(hit => hit.path === from);
+  // Senza il testo dei collegamenti (non si è potuto rileggere) vale una regola più severa: tutti
+  // ancora con indirizzo, riga e posto nella riga di allora.
+  const labelled = hits.every(hit => 'label' in hit.link);
+  const print = link => headingLinkKey(link) + (labelled ? '\u0002' + (link.label ?? '') : '');
   const seen = new Map(), now = new Map(), chosen = new Set(), perLine = new Map();
-  for (const hit of change.hits) {
-    if (hit.path !== from) continue;
-    const key = headingLinkKey(hit.link);
-    seen.set(key, [...(seen.get(key) || []), hit.link.line + ':' + (hit.slot ?? -1)]);
+  let skipped = 0;
+  // place: riga, posto nella riga e quanti collegamenti ha la riga.
+  for (const hit of hits) {
+    const key = print(hit.link);
+    seen.set(key, [...(seen.get(key) || []), hit.link.line + ':' + (hit.slot ?? -1) + ':' + (hit.lineCount ?? -1)]);
   }
-  for (const link of links) {
+  const slots = links.map(link => {
     const slot = perLine.get(link.line) || 0;
     perLine.set(link.line, slot + 1);
-    const key = headingLinkKey(link);
-    if (seen.has(key)) now.set(key, [...(now.get(key) || []), { link, place: link.line + ':' + slot }]);
+    return slot;
+  });
+  links.forEach((link, index) => {
+    const key = print(link);
+    if (seen.has(key)) now.set(key, [...(now.get(key) || []), { link, place: link.line + ':' + slots[index] + ':' + perLine.get(link.line) }]);
+  });
+  for (const [key, places] of seen) {
+    const list = now.get(key) || [];
+    const sure = list.length === places.length && (labelled || list.every(item => places.includes(item.place)));
+    if (sure) list.forEach(item => chosen.add(item.link));
+    else skipped += list.length;
   }
-  for (const [key, list] of now) {
-    const places = seen.get(key);
-    const exact = list.filter(item => places.includes(item.place));
-    for (const item of exact.length || list.length !== places.length ? exact : list) chosen.add(item.link);
-  }
-  return chosen;
+  return { chosen, skipped };
 }
 
 function rewriteHeadingLinks(text, from, change, mapping, index) {
@@ -58052,7 +58075,7 @@ function rewriteHeadingLinks(text, from, change, mapping, index) {
   const now = { anchors: change.newAnchors, headings: newTexts };
   let output = text, count = 0;
   const links = scanMarkdownLinks(text);
-  const chosen = headingHitLinks(change, from, links);
+  const { chosen, skipped } = headingHitLinks(change, from, links);
   for (const link of links.reverse()) {
     if (!chosen.has(link)) continue;
     const resolved = resolveLink(link, from, index);
@@ -58079,23 +58102,25 @@ function rewriteHeadingLinks(text, from, change, mapping, index) {
     }
     count++;
   }
-  return { text: output, count };
+  return { text: output, count, skipped };
 }
 
 async function applyHeadingChange(change, mapping) {
   if (!await allowFolderWrite(root)) return;
   const index = new Set(files.keys());
   index.add(change.path);
-  const result = { links: 0, documents: 0, failed: [] };
+  const result = { links: 0, documents: 0, failed: [], unsure: [] };
   const missed = new Set();
   const docs = [...new Set(change.hits.filter(hit => mapping.has(hit.oldIndex)).map(hit => hit.path))];
+  const unsure = (name, skipped) => { if (skipped) result.unsure.push(skipped === 1 ? name : name + ' (' + skipped + ')'); };
   await forEachLimited(docs, 6, async from => {
     const name = docLabel(from);
     try {
       const own = from === current;
       // Il documento aperto con modifiche nuove: si cambia nell'editor e resta da salvare.
       if (own && dirty) {
-        const { text, count } = rewriteHeadingLinks(getMarkdown(), from, change, mapping, index);
+        const { text, count, skipped } = rewriteHeadingLinks(getMarkdown(), from, change, mapping, index);
+        unsure(name, skipped);
         if (!count) return;
         const scroll = workspace.scrollTop;
         if (sourceMode) src.value = text;
@@ -58111,7 +58136,8 @@ async function applyHeadingChange(change, mapping) {
       }
       const handle = files.get(from);
       const file = await withTimeout(handle.getFile(), fileReadTimeoutMs);
-      const { text, count } = rewriteHeadingLinks(await withTimeout(file.text(), fileReadTimeoutMs), from, change, mapping, index);
+      const { text, count, skipped } = rewriteHeadingLinks(await withTimeout(file.text(), fileReadTimeoutMs), from, change, mapping, index);
+      unsure(name, skipped);
       if (!count) return;
       const lock = own ? null : await readLock(from);
       if (lockLiveFor(lock)) {
@@ -58144,7 +58170,9 @@ async function applyHeadingChange(change, mapping) {
   let message = result.links ? (result.links === 1 ? '1 collegamento aggiornato' : result.links + ' collegamenti aggiornati') +
     ' in ' + result.documents + (result.documents === 1 ? ' documento' : ' documenti') : 'Nessun collegamento da aggiornare';
   if (result.failed.length) message += ' · non aggiornati: ' + result.failed.join(', ');
-  toast(message, result.failed.length ? 'warning' : result.links ? 'success' : 'info');
+  // Collegamenti cambiati nel frattempo che non si distinguono con certezza: restano come sono.
+  if (result.unsure.length) message += ' · lasciati com’erano perché cambiati nel frattempo, controllali: ' + result.unsure.join(', ');
+  toast(message, result.failed.length || result.unsure.length ? 'warning' : result.links ? 'success' : 'info');
 }
 
 $('impactNotice').querySelector('[data-impact="show"]').onclick = () => showHeadingChange();
@@ -58377,45 +58405,81 @@ function countIn(text, part) {
 // Pompa B): conta la sezione in cui è stata fatta la proposta, se nel documento c'è ancora.
 const proposalSectionKey = title => foldSearch(impactPlain(String(title || '').replace(/\s*\{[^{}\n]*\}\s*$/, ''))).trim();
 const proposalHeadingLine = line => /^ {0,3}#{1,6}[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/.exec(line)?.[1] ?? null;
+// Per ogni riga il titolo sotto cui sta (indice in order, -1 prima del primo titolo). Titoli con #
+// e sottolineati (riga di = o - sotto il testo); l'intestazione (front matter) e i blocchi di
+// codice non contano. occ: quante volte lo stesso titolo compare prima (due «Uso»: 0 e 1).
 function proposalSections(text) {
-  // Per ogni riga, la sezione (titolo più vicino sopra), e i titoli presenti.
-  const lines = text.split('\n'), byLine = [], titles = new Set(), names = new Map(), order = [];
-  let section = '', fence = '';
-  for (const line of lines) {
+  const lines = text.split('\n'), byLine = new Array(lines.length).fill(-1), order = [], names = [], occ = [];
+  let current = -1, fence = '', start = 0;
+  if (/^---[ \t]*$/.test(lines[0] || '')) {
+    for (let index = 1; index < lines.length; index++) if (/^(?:---|\.\.\.)[ \t]*$/.test(lines[index])) { start = index + 1; break; }
+  }
+  const add = title => {
+    const key = proposalSectionKey(title);
+    occ.push(order.filter(item => item === key).length);
+    order.push(key);
+    names.push(impactPlain(title).trim());
+    return order.length - 1;
+  };
+  for (let index = start; index < lines.length; index++) {
+    const line = lines[index];
     const mark = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
     if (mark && (!fence || mark[0] === fence[0])) fence = fence ? '' : mark;
-    const title = fence ? null : proposalHeadingLine(line);
-    if (title !== null) {
-      section = proposalSectionKey(title);
-      titles.add(section);
-      if (!names.has(section)) names.set(section, impactPlain(title).trim());
-      order.push(section);
+    else if (!fence) {
+      const title = proposalHeadingLine(line);
+      if (title !== null) current = add(title);
+      else if (line.trim() && /^ {0,3}(?:=+|-+)[ \t]*$/.test(lines[index + 1] || '') && !(lines[index - 1] || '').trim() &&
+        !/^\s*(?:[-*+][ \t]|\d+[.)][ \t]|>|\|)/.test(line)) {
+        current = add(line.trim());
+        byLine[index] = byLine[index + 1] = current;
+        index++;
+        continue;
+      }
     }
-    byLine.push(section);
+    byLine[index] = current;
   }
-  return { byLine, titles, names, order };
+  return { byLine, order, names, occ, titles: new Set(order) };
 }
-// Dove può stare il paragrafo: nella sua sezione se c'è ancora. Se è stata rinominata o tolta, la
-// sezione col nome nuovo si riconosce solo se è certa: l'unica sezione nata dopo la proposta nello
-// stesso punto (fra i titoli rimasti che la precedevano e la seguivano). «Pompa B» rinominata e una
-// «Pompa C» aggiunta accanto: non si sa quale sia, quindi null (da rivedere a mano), mai una
-// scelta per somiglianza. Mai in un'altra sezione che c'era già («Pompa A»).
+// Il titolo della proposta: dall'elenco dei titoli salvato con la proposta, o dal suo testo.
+function proposalWantKey(proposal) {
+  if (Array.isArray(proposal.headings) && Number.isInteger(proposal.sectionAt)) return proposal.sectionAt < 0 ? '' : proposal.headings[proposal.sectionAt] ?? '';
+  return proposal.section ? proposalSectionKey(proposal.section) : '';
+}
+// Dove può stare il paragrafo: una funzione (indice del titolo → sì/no), oppure null quando non si
+// può dire con certezza (da rivedere a mano). Mai una scelta per somiglianza.
+// - La sua sezione c'è ancora: proprio quella. Con più sezioni dallo stesso titolo (due «Uso») vale
+//   la stessa posizione fra loro, ma solo se il loro numero non è cambiato.
+// - È stata rinominata o tolta: l'unica sezione nata dopo la proposta nello stesso punto, fra i
+//   titoli rimasti che la precedevano e la seguivano; mai un'altra che c'era già («Pompa A»).
 function proposalSectionAllowed(proposal, sections) {
-  const want = proposal.section ? proposalSectionKey(proposal.section) : '';
-  if (!want) return () => true;
-  if (sections.titles.has(want)) return section => section === want;
-  const old = Array.isArray(proposal.headings) ? proposal.headings : [];
-  const at = old.indexOf(want);
-  if (at < 0) return null;
+  const old = Array.isArray(proposal.headings) ? proposal.headings : null;
+  const at = old && Number.isInteger(proposal.sectionAt) ? proposal.sectionAt : null;
+  const want = proposalWantKey(proposal);
+  if (!want) return index => index < 0 || !sections.order.length;
+  const key = index => index < 0 ? '' : sections.order[index];
+  const now = sections.order.filter(item => item === want).length;
+  if (now) {
+    const then = old ? old.filter(item => item === want).length : null;
+    if (then === null || at === null) return now === 1 ? index => key(index) === want : null;
+    if (then !== now) return null;
+    const place = old.slice(0, at).filter(item => item === want).length;
+    return index => key(index) === want && sections.occ[index] === place;
+  }
+  if (!old) return null;
+  const from0 = at ?? old.indexOf(want);
+  if (from0 < 0) return null;
+  const unique = item => sections.order.filter(other => other === item).length === 1;
   let previous = null, next = null;
-  for (let index = at - 1; index >= 0 && previous === null; index--) if (sections.titles.has(old[index])) previous = old[index];
-  for (let index = at + 1; index < old.length && next === null; index++) if (sections.titles.has(old[index])) next = old[index];
+  for (let index = from0 - 1; index >= 0 && previous === null; index--) if (sections.titles.has(old[index])) previous = old[index];
+  for (let index = from0 + 1; index < old.length && next === null; index++) if (sections.titles.has(old[index])) next = old[index];
+  if ((previous !== null && !unique(previous)) || (next !== null && !unique(next))) return null;
   const from = previous === null ? 0 : sections.order.indexOf(previous) + 1;
-  let to = next === null ? sections.order.length : sections.order.indexOf(next, from);
-  if (to < 0) to = sections.order.length;
+  let to = next === null ? sections.order.length : sections.order.indexOf(next);
+  if (to < from) return null;
   const known = new Set(old);
-  const found = [...new Set(sections.order.slice(from, to).filter(section => !known.has(section)))];
-  return found.length === 1 ? section => section === found[0] : null;
+  const found = [];
+  for (let index = from; index < to; index++) if (!known.has(sections.order[index])) found.push(index);
+  return found.length === 1 ? index => index === found[0] : null;
 }
 function proposalMatch(text, proposal, block, sections) {
   if (!block) return -1;
@@ -58444,6 +58508,7 @@ function proposalState(proposal, text) {
   // sezione della proposta se c'è ancora.
   const allowed = proposalSectionAllowed(proposal, sections);
   if (!allowed) return { kind: 'lost' };
+  const want = proposalWantKey(proposal);
   const mine = proposalWords(proposal.before);
   let best = null;
   const lines = text.split('\n');
@@ -58466,9 +58531,8 @@ function proposalState(proposal, text) {
   });
   close(text.length);
   if (!best) return { kind: 'gone' };
-  const want = proposal.section ? proposalSectionKey(proposal.section) : '';
   return { kind: 'changed', at: best.at, end: best.end, current: best.text, adapted: adaptProposal(proposal, best.text),
-    where: best.where && best.where !== want ? sections.names.get(best.where) || '' : '' };
+    where: best.where >= 0 && sections.order[best.where] !== want ? sections.names[best.where] || '' : '' };
 }
 
 // La stessa correzione sul paragrafo riscritto: la parte da cambiare con le parole che aveva
@@ -58814,6 +58878,8 @@ async function sendProposal() {
   }
   const text = proposalText(original);
   const at = change.sourceAt;
+  const line = text.slice(0, Math.max(at, 0)).split('\n').length - 1;
+  const sections = proposalSections(text);
   const lead = document.createRange();
   lead.setStart(draft.element, 0);
   lead.setEnd(draft.range.startContainer, draft.range.startOffset);
@@ -58827,8 +58893,7 @@ async function sendProposal() {
   const time = Date.now();
   const proposal = {
     id: qualityPersonId().slice(0, 8) + time.toString(36) + Math.random().toString(36).slice(2, 6),
-    path: current, line: text.slice(0, Math.max(at, 0)).split('\n').length - 1, section,
-    headings: proposalSections(text).order.slice(0, 300),
+    path: current, line, section, headings: sections.order.slice(0, 2000), sectionAt: sections.byLine[line] ?? -1,
     before: change.before, after: change.after, oldPart: change.oldPart, newPart: change.newPart, partAt: change.partAt,
     old: draft.text, new: replacement,
     ctxBefore: lead.toString().replace(/\s+/g, ' ').slice(-90), ctxAfter: trail.toString().replace(/\s+/g, ' ').slice(0, 90),
