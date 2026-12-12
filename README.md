@@ -245,7 +245,7 @@ Allo stesso modo si possono incorporare i **documenti Word** (`.docx` e `.doc` d
 ![Verbale](_allegati/verbale.doc)
 ```
 
-**Word 97–2003**. Itaca prepara l’anteprima dei `.doc` in memoria con [Zrimo DOC-only](https://github.com/bnku/zrimo/tree/fd38b2a1f4d759659174795085c81919acfa9120), senza modificare il file. Alcuni contenuti possono mancare. La conversione ha un limite di 64 MiB e 15 secondi. Se il documento è protetto da password o non si apre, usa **Scarica** per ottenere l’originale. **Nel documento** per Word è disponibile solo per i `.docx`.
+**Word 97–2003**. Itaca prepara l’anteprima dei `.doc` in memoria con [Zrimo DOC-only](https://github.com/bnku/zrimo/tree/fd38b2a1f4d759659174795085c81919acfa9120), senza modificare il file. I collegamenti web e gli indirizzi email riconosciuti sono cliccabili. Alcune immagini PNG e JPEG flottanti compaiono accanto al paragrafo di riferimento. Se uno stile o un commento impedisce l’apertura, Itaca prova a recuperare il documento in memoria. Alcuni contenuti possono mancare. La conversione ha un limite di 64 MiB e 15 secondi. Se il documento è protetto da password o non si apre, usa **Scarica** per ottenere l’originale. **Nel documento** per Word è disponibile solo per i `.docx`.
 
 In **Lettura** le tabelle larghe si restringono per quanto possibile mantenendo le proporzioni delle colonne. In **Pagine** ritrovano la larghezza del documento. Itaca usa i caratteri del file quando disponibili e prova caratteri simili se mancano.
 

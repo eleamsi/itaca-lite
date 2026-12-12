@@ -1,5 +1,5 @@
-// Prova offline. Passare la cartella locale con simple-table.doc, testPictures.doc,
-// Word6.doc e PasswordProtected.doc da https://github.com/apache/poi/tree/trunk/test-data/document
+// Prova offline. Passare la cartella locale test-data/document di Apache POI.
+// https://github.com/apache/poi/tree/trunk/test-data/document
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -99,6 +99,57 @@ async function verify(browser,dir) {
   await download(tab,()=>tab.click('a[download]'),original,'Archivio.DOC');
   await tab.close();
   assert.equal(workers,1);
+  // Verifica separatamente il pacchetto prodotto e il documento reso.
+  for (const [name,text,count] of [
+    ['test-fields.doc','Some annotation linking',0],
+    ['test.doc','My name is Ryan',0],
+    ['testCroppedPictures.doc','Winter:',2],
+    ['hyperlink.doc','Hyperlink text',0],
+    ['header_image.doc','Интерфакс',0],
+    ['PngPicture.doc','The quick brown fox',1],
+  ]) {
+    const data=load(name);
+    const intermediate=await p.evaluate(async({name,data})=>{
+      const file=new File([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],name);
+      files.set(name,{getFile:async()=>file});
+      const zip=await JSZip.loadAsync(await convertBinaryWord(file));
+      const parse=async path=>new DOMParser().parseFromString(await zip.file(path).async('string'),'application/xml');
+      const doc=await parse('word/document.xml'), rels=await parse('word/_rels/document.xml.rels');
+      const targets=new Map(wordAll(rels,'Relationship').map(n=>[n.getAttribute('Id'),n.getAttribute('Target')]));
+      const links=wordAll(doc,'hyperlink').map(n=>[wordAll(n,'t').map(t=>t.textContent).join(''),targets.get(wordRelAttr(n,'id'))]);
+      const images=[];
+      for (const blip of wordAll(doc,'blip')) {
+        const image=zip.file('word/'+targets.get(wordRelAttr(blip,'embed')));
+        const hash=await crypto.subtle.digest('SHA-256',await image.async('arraybuffer'));
+        images.push([...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,'0')).join(''));
+      }
+      return {text:wordAll(doc,'t').map(t=>t.textContent).join(''),images,links};
+    },{name,data});
+    assert(intermediate.text.includes(text),name);
+    assert.equal(intermediate.images.length,count,name);
+    if (name==='PngPicture.doc') assert.equal(intermediate.images[0],'c7ed7eaee12184fbae328aec72e7448b65c46296dbb04eae90e0bac9e0de9f32');
+    if (name==='hyperlink.doc') assert.deepEqual(intermediate.links,[['Hyperlink text','http://testuri.org/']]);
+    if (name==='header_image.doc') assert.deepEqual(intermediate.links.map(l=>l[1]),['http://interfax.ru/','http://unian.net/']);
+    const state=await embed(name);
+    assert.equal(state[0],'ready',name+' '+state[1]);
+    const view=await frame();
+    await view.waitForSelector('#paper article');
+    assert((await view.innerText('#paper')).includes(text),name);
+    for (const [label,url] of intermediate.links) {
+      const link=view.locator('#paper article a').filter({hasText:label}).first();
+      assert.equal(await link.getAttribute('href'),url);
+      assert.equal(await link.getAttribute('target'),'_blank');
+      await link.click({trial:true}); // controlla la cliccabilità senza visitare il sito
+    }
+    const sizes=await view.locator('#paper article img').evaluateAll(nodes=>Promise.all(nodes.map(async n=>{
+      await n.decode();
+      return [n.naturalWidth,n.naturalHeight];
+    })));
+    assert.equal(sizes.length,count);
+    if (name==='PngPicture.doc') assert.deepEqual(sizes,[[189,55]]);
+    await download(p,()=>action('download'),data,name);
+    console.log('OK intermedio, anteprima e originale',name);
+  }
   for(const [name,pattern,expected] of [['Antico.doc',/non supportato/,load('Word6.doc')],['Protetto.doc',/password/,load('PasswordProtected.doc')]]) {
     const [state,message,inline,hidden]=await embed(name);
     assert.equal(state,'missing');
