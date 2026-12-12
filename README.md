@@ -246,6 +246,10 @@ Allo stesso modo si possono incorporare i **documenti Word** (`.docx`): incollat
 
 In **Lettura** le tabelle larghe si restringono per quanto possibile mantenendo le proporzioni delle colonne. In **Pagine** ritrovano la larghezza del documento. Itaca usa i caratteri del file quando disponibili e prova caratteri simili se mancano.
 
+Gli elenchi numerati su più livelli possono combinare numeri romani, lettere e cifre. L’anteprima mostra anche forme semplici e caselle di testo. I campi del numero di pagina, del totale delle pagine e dei rimandi ai segnalibri seguono le pagine ricostruite da Itaca. La numerazione può differire in particolare nei documenti con più sezioni.
+
+**Immagini e grafici in Word ed Excel**. Fai clic sull’immagine o sul grafico per ingrandirlo, oppure raggiungilo con **Tab** e premi **Invio**. Usa **Adatta**, **100%**, **+** e **−** per regolare lo zoom. Con **Esc** torni al documento. Itaca ricostruisce i grafici semplici a barre, colonne, linee e torta dai dati salvati. In Excel può anche leggere un intervallo del foglio se manca la serie nel grafico. Scala, colori e posizione possono variare. I grafici combinati, in pila o senza dati utilizzabili possono mancare.
+
 Nelle anteprime Word ed Excel premi **ⓘ Dettagli dell’anteprima** per vedere i conteggi e gli eventuali avvisi, ad esempio per commenti Word o regole di formattazione condizionale Excel. All’apertura del pannello Itaca controlla un campione del testo visibile e segnala i caratteri che sembrano sostituiti. Il controllo è indicativo.
 
 Per Word ed Excel, Itaca ricorda in questo browser la posizione e lo zoom degli ultimi 40 file consultati, finché il contenuto resta uguale. Per Excel ricorda anche il foglio aperto. Per Word conserva la modalità di lettura e la scelta dell’indice laterale. Le impostazioni si salvano mentre Itaca è aperta.
@@ -261,7 +265,8 @@ Nello stesso modo si incorporano i **fogli Excel** (`.xlsx`, `.xlsm`) e le **pre
 ![Riunione di reparto](_allegati/riunione.pptx)
 ```
 
-- **Excel**. Le schede in basso cambiano foglio. Itaca mostra i numeri formattati, le celle unite, i collegamenti, i colori fissi, i caratteri, gli allineamenti, i rientri, i bordi e il testo a capo. I formati numerici e le date standard usano le convenzioni italiane. Per alcune tabelle strutturate sono visibili anche l’intestazione e le bande alternate. Con **Colori originali** accanto allo zoom puoi usare lo sfondo bianco anche nel tema scuro. La formattazione condizionale può mancare. Passa sulla cella per vedere formula e commenti. Il **punto interrogativo** indica una formula senza risultato salvato. Itaca non ricalcola le formule.
+- **Excel**. Le schede in basso cambiano foglio. Itaca mostra i numeri formattati, le celle unite, i collegamenti, i colori fissi, i caratteri, gli allineamenti, i rientri, i bordi e il testo a capo. I formati numerici e le date standard usano le convenzioni italiane. Per alcune tabelle strutturate sono visibili anche l’intestazione e le bande alternate. Con **Colori originali** accanto allo zoom puoi usare lo sfondo bianco anche nel tema scuro. Passa sulla cella per vedere formula e commenti. Il **punto interrogativo** indica una formula senza risultato salvato. Itaca non ricalcola le formule.
+  - **Formattazione condizionale**. Itaca mostra confronti con soglie numeriche, valori unici e duplicati, scale di colore, barre dati e alcuni indicatori a tre livelli. I simboli e le barre possono apparire semplificati. Le regole con formule complesse o con dati insufficienti possono restare escluse. Premi **ⓘ** per controllare i dettagli.
   - Le righe e le colonne bloccate nel file restano visibili finché lo spazio lo permette. Puoi regolare lo zoom dal 50% al 200%.
   - Seleziona più celle per vedere il conteggio delle celle compilate, la somma e la media. Somma e media usano i valori numerici salvati, compresi gli zeri. Le formule senza risultato sono escluse dal calcolo.
   - **Cerca nel foglio** trova valori e formule. Premi **Invio** per il risultato successivo o **Maiusc + Invio** per il precedente.
