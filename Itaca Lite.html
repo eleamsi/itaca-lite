@@ -57487,10 +57487,15 @@ async function linksInto(targets, { skip = null, texts = null, maxAge = linkInfo
   await forEachLimited(docs, 6, async path => {
     if (skip?.(path)) return;
     const links = texts?.has(path) ? scanMarkdownLinks(texts.get(path)) : (await documentInfo(path, maxAge)).links;
+    // order: quanti collegamenti uguali (stessa riga e indirizzo) vengono prima, per «Apri».
+    const same = new Map();
     for (const link of links) {
       const resolved = resolveLink(link, path, index);
       const target = resolved.self ? path : resolved.path;
-      if (target && targets.has(target)) hits.push({ path, link, target, self: Boolean(resolved.self), anchor: resolved.anchor || '' });
+      const key = link.line + '\u0001' + link.dest;
+      const order = same.get(key) || 0;
+      same.set(key, order + 1);
+      if (target && targets.has(target)) hits.push({ path, link, target, self: Boolean(resolved.self), anchor: resolved.anchor || '', order });
     }
   });
   hits.sort((a, b) => a.path.localeCompare(b.path, 'it', { numeric: true }) || a.link.start - b.link.start);
@@ -57774,7 +57779,7 @@ async function openImpactHit(hit) {
   panel.close();
   closeSidebarOnNarrow(true);
   if (hit.path !== current && !await openPath(hit.path)) return;
-  const link = scanMarkdownLinks(getMarkdown()).find(item => item.line === hit.link.line && item.dest === hit.link.dest) || hit.link;
+  const link = scanMarkdownLinks(getMarkdown()).filter(item => item.line === hit.link.line && item.dest === hit.link.dest)[hit.order || 0] || hit.link;
   revealLinkProblem(link);
 }
 
@@ -57810,35 +57815,70 @@ async function fileImpactSummary(path, isFolder, action) {
 // che qualche collegamento usava fa comparire un avviso sopra la barra in basso. Non si blocca
 // nulla: rinominare un titolo citato non è un errore.
 
-// Titoli rinominati al loro posto: stessa parte iniziale e finale, in mezzo tanti titoli prima e dopo.
-// Se in mezzo il numero cambia (un titolo tolto o aggiunto), si abbinano in ordine quelli con
-// parole in comune («Reset allarmi» → «Ripristino allarmi»); gli altri si scelgono a mano.
-function pairHeadings(oldAnchors, newAnchors) {
+// Abbinamento dei titoli di prima con quelli di adesso, anche riordinati: conta il testo del titolo e
+// quello della sua sezione. «Pompa A» e «Pompa B» scambiate restano ciascuna sé stessa; con due
+// «Uso» rinominarne uno lascia l'altro abbinato a sé (stessa sezione sotto). I rimasti, se sono
+// tanti quanti da una parte e dall'altra, si abbinano in ordine (titolo rinominato con la sezione
+// vuota o cambiata del tutto); gli altri si scelgono a mano.
+function headingBodies(text, count) {
+  const bodies = [];
+  let fence = null, body = null, previous = '';
+  for (const line of frontSplit(text)[1].split(/\r\n?|\n/)) {
+    const fenceMatch = /^\s*(`{3,}|~{3,})(.*)$/.exec(line);
+    if (fence) {
+      if (fenceMatch && fenceMatch[1][0] === fence[0] && fenceMatch[1].length >= fence.length && !fenceMatch[2].trim()) fence = null;
+      body?.push(line);
+      previous = '';
+      continue;
+    }
+    if (fenceMatch) {
+      fence = fenceMatch[1];
+      body?.push(line);
+      previous = '';
+      continue;
+    }
+    if (/^ {0,3}#{1,6}(?:[ \t]|$)/.test(line)) {
+      bodies.push(body = []);
+      previous = '';
+      continue;
+    }
+    if (/^ {0,3}(?:=+|-+)[ \t]*$/.test(line) && previous.trim()) {
+      body?.pop();
+      bodies.push(body = []);
+      previous = '';
+      continue;
+    }
+    body?.push(line);
+    previous = line;
+  }
+  return bodies.length === count ? bodies.map(lines => lines.join('\n')) : null;
+}
+function pairHeadings(oldEntries, newEntries, before = '', after = '') {
   const pairs = new Map();
-  let start = 0;
-  while (start < oldAnchors.length && start < newAnchors.length && oldAnchors[start] === newAnchors[start]) start++;
-  let endOld = oldAnchors.length, endNew = newAnchors.length;
-  while (endOld > start && endNew > start && oldAnchors[endOld - 1] === newAnchors[endNew - 1]) { endOld--; endNew--; }
-  if (endOld - start === endNew - start) {
-    for (let index = start; index < endOld; index++) pairs.set(index, index);
-    return pairs;
+  const words = text => new Set(foldSearch(String(text || '')).split(/[^\p{L}\p{N}]+/u).filter(word => word.length > 1));
+  const overlap = (a, b) => {
+    if (!a.size && !b.size) return null;
+    const shared = [...a].filter(word => b.has(word)).length;
+    return shared / (a.size + b.size - shared || 1);
+  };
+  const oldBodies = headingBodies(before, oldEntries.length), newBodies = headingBodies(after, newEntries.length);
+  const side = (entries, bodies) => entries.map((entry, index) => ({ text: entry.text, title: words(entry.text), body: bodies ? words(bodies[index]) : null }));
+  const olds = side(oldEntries, oldBodies), news = side(newEntries, newBodies);
+  const scores = [];
+  olds.forEach((old, i) => news.forEach((now, j) => {
+    const body = old.body && now.body ? overlap(old.body, now.body) ?? 0.5 : 0;
+    const score = old.text === now.text ? 1 + body : 0.6 * (overlap(old.title, now.title) ?? 0) + 0.8 * body;
+    if (score >= 0.45) scores.push({ i, j, score: score - Math.abs(i - j) * 1e-4 });
+  }));
+  scores.sort((a, b) => b.score - a.score);
+  const taken = new Set();
+  for (const { i, j } of scores) {
+    if (pairs.has(i) || taken.has(j)) continue;
+    pairs.set(i, j);
+    taken.add(j);
   }
-  const words = anchor => new Set(anchor.split(/[-_]+/).filter(word => word.length > 2));
-  let from = start;
-  for (let index = start; index < endOld; index++) {
-    const mine = words(oldAnchors[index]);
-    let best = -1, score = 0;
-    for (let other = from; other < endNew; other++) {
-      const theirs = words(newAnchors[other]);
-      const shared = [...mine].filter(word => theirs.has(word)).length;
-      const value = shared / (mine.size + theirs.size - shared || 1);
-      if (value > score) { score = value; best = other; }
-    }
-    if (best >= 0) {
-      pairs.set(index, best);
-      from = best + 1;
-    }
-  }
+  const leftOld = olds.map((_, i) => i).filter(i => !pairs.has(i)), leftNew = news.map((_, j) => j).filter(j => !taken.has(j));
+  if (leftOld.length && leftOld.length === leftNew.length) leftOld.forEach((i, n) => pairs.set(i, leftNew[n]));
   return pairs;
 }
 
@@ -57851,7 +57891,7 @@ async function headingChangeAfterSave(path, before, after) {
   const oldAnchors = headingAnchors(oldEntries), newAnchors = headingAnchors(newEntries);
   const oldTexts = oldEntries.map(entry => entry.text);
   const now = headingInfo(after);
-  const pairs = pairHeadings(oldAnchors, newAnchors);
+  const pairs = pairHeadings(oldEntries, newEntries, before, after);
   // Un'ancora conta se adesso non porta più al suo titolo: sparita, oppure (titoli uguali, «uso» e
   // «uso_1») passata a un altro titolo dopo che il primo è stato rinominato.
   // Titolo tolto (senza abbinamento): conta se l'ancora non porta a niente o porta a un altro titolo abbinato.
@@ -57968,11 +58008,36 @@ async function showHeadingChange() {
 
 // Riscrive l'ancora dei collegamenti che puntavano ai titoli di prima. mapping: indice del titolo
 // di prima → indice del titolo nuovo.
+// Si riscrivono solo i collegamenti che l'avviso ha mostrato: uno corretto a mano nel frattempo
+// (da te o da un collega) resta com'è. Stesso indirizzo: in ordine se sono ancora tanti quanti,
+// altrimenti solo quelli rimasti sulla stessa riga.
+const headingLinkKey = link => (link.wiki ? 'w\u0001' + link.dest + '#' + (link.anchor ?? '') : link.dest);
+function headingHitLinks(change, from, links) {
+  const seen = new Map(), now = new Map(), chosen = new Set();
+  for (const hit of change.hits) {
+    if (hit.path !== from) continue;
+    const key = headingLinkKey(hit.link);
+    seen.set(key, [...(seen.get(key) || []), hit.link.line]);
+  }
+  for (const link of links) {
+    const key = headingLinkKey(link);
+    if (seen.has(key)) now.set(key, [...(now.get(key) || []), link]);
+  }
+  for (const [key, list] of now) {
+    const lines = seen.get(key);
+    for (const link of list) if (list.length === lines.length || lines.includes(link.line)) chosen.add(link);
+  }
+  return chosen;
+}
+
 function rewriteHeadingLinks(text, from, change, mapping, index) {
   const oldTexts = change.oldEntries.map(entry => entry.text), newTexts = change.newEntries.map(entry => entry.text);
   const now = { anchors: change.newAnchors, headings: newTexts };
   let output = text, count = 0;
-  for (const link of scanMarkdownLinks(text).reverse()) {
+  const links = scanMarkdownLinks(text);
+  const chosen = headingHitLinks(change, from, links);
+  for (const link of links.reverse()) {
+    if (!chosen.has(link)) continue;
     const resolved = resolveLink(link, from, index);
     if ((resolved.self ? from : resolved.path) !== change.path || !resolved.anchor) continue;
     const oldIndex = anchorMatches(change.oldAnchors, oldTexts, resolved.anchor);
@@ -58297,16 +58362,31 @@ const proposalSectionKey = title => foldSearch(impactPlain(String(title || '').r
 const proposalHeadingLine = line => /^ {0,3}#{1,6}[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/.exec(line)?.[1] ?? null;
 function proposalSections(text) {
   // Per ogni riga, la sezione (titolo più vicino sopra), e i titoli presenti.
-  const lines = text.split('\n'), byLine = [], titles = new Set();
+  const lines = text.split('\n'), byLine = [], titles = new Set(), names = new Map();
   let section = '', fence = '';
   for (const line of lines) {
     const mark = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
     if (mark && (!fence || mark[0] === fence[0])) fence = fence ? '' : mark;
     const title = fence ? null : proposalHeadingLine(line);
-    if (title !== null) { section = proposalSectionKey(title); titles.add(section); }
+    if (title !== null) {
+      section = proposalSectionKey(title);
+      titles.add(section);
+      if (!names.has(section)) names.set(section, impactPlain(title).trim());
+    }
     byLine.push(section);
   }
-  return { byLine, titles };
+  return { byLine, titles, names };
+}
+// Dove può stare il paragrafo: nella sua sezione se c'è ancora. Se è stata rinominata o tolta, solo
+// in sezioni che allora non c'erano (la sua con il nome nuovo), mai in un'altra già esistente
+// («Pompa A» quando la proposta era su «Pompa B»). Proposte senza l'elenco dei titoli: da rivedere a mano.
+function proposalSectionAllowed(proposal, sections) {
+  const want = proposal.section ? proposalSectionKey(proposal.section) : '';
+  if (!want) return () => true;
+  if (sections.titles.has(want)) return section => section === want;
+  if (!Array.isArray(proposal.headings)) return () => false;
+  const before = new Set(proposal.headings);
+  return section => Boolean(section) && !before.has(section);
 }
 function proposalMatch(text, proposal, block, sections) {
   if (!block) return -1;
@@ -58317,12 +58397,9 @@ function proposalMatch(text, proposal, block, sections) {
     found.push({ at, line: text.slice(0, at).split('\n').length - 1 });
   }
   if (!found.length) return -1;
-  let pool = found;
-  const want = proposal.section ? proposalSectionKey(proposal.section) : '';
-  if (want && sections.titles.has(want)) {
-    pool = found.filter(item => sections.byLine[item.line] === want);
-    if (!pool.length) return -1;
-  }
+  const allowed = proposalSectionAllowed(proposal, sections);
+  const pool = found.filter(item => allowed(sections.byLine[item.line]));
+  if (!pool.length) return -1;
   const hint = typeof proposal.line === 'number' ? proposal.line : -1;
   if (hint < 0) return pool[0].at;
   return pool.reduce((best, item) => Math.abs(item.line - hint) < Math.abs(best.line - hint) ? item : best).at;
@@ -58335,20 +58412,20 @@ function proposalState(proposal, text) {
   if (proposalMatch(text, proposal, proposal.after, sections) >= 0) return { kind: 'done' };
   // Il paragrafo più simile (parole in comune), fra i blocchi separati da righe vuote; nella
   // sezione della proposta se c'è ancora.
-  const want = proposal.section ? proposalSectionKey(proposal.section) : '';
-  const inSection = want && sections.titles.has(want) ? want : null;
+  const allowed = proposalSectionAllowed(proposal, sections);
   const mine = proposalWords(proposal.before);
   let best = null;
   const lines = text.split('\n');
   let offset = 0, start = -1, startOffset = 0;
   const close = endOffset => {
     if (start < 0) return;
-    if (inSection !== null && sections.byLine[start] !== inSection) { start = -1; return; }
+    if (!allowed(sections.byLine[start])) { start = -1; return; }
+    const where = sections.byLine[start];
     const body = text.slice(startOffset, endOffset);
     const theirs = proposalWords(body);
     const shared = [...mine].filter(word => theirs.has(word)).length;
     const score = shared / (mine.size + theirs.size - shared || 1);
-    if (score >= 0.4 && (!best || score > best.score)) best = { score, at: startOffset, end: endOffset, text: body };
+    if (score >= 0.4 && (!best || score > best.score)) best = { score, at: startOffset, end: endOffset, text: body, where };
     start = -1;
   };
   lines.forEach((line, index) => {
@@ -58358,7 +58435,9 @@ function proposalState(proposal, text) {
   });
   close(text.length);
   if (!best) return { kind: 'gone' };
-  return { kind: 'changed', at: best.at, end: best.end, current: best.text, adapted: adaptProposal(proposal, best.text) };
+  const want = proposal.section ? proposalSectionKey(proposal.section) : '';
+  return { kind: 'changed', at: best.at, end: best.end, current: best.text, adapted: adaptProposal(proposal, best.text),
+    where: best.where && best.where !== want ? sections.names.get(best.where) || '' : '' };
 }
 
 // La stessa correzione sul paragrafo riscritto: la parte da cambiare con le parole che aveva
@@ -58718,6 +58797,7 @@ async function sendProposal() {
   const proposal = {
     id: qualityPersonId().slice(0, 8) + time.toString(36) + Math.random().toString(36).slice(2, 6),
     path: current, line: text.slice(0, Math.max(at, 0)).split('\n').length - 1, section,
+    headings: [...proposalSections(text).titles].slice(0, 300),
     before: change.before, after: change.after, oldPart: change.oldPart, newPart: change.newPart, partAt: change.partAt,
     old: draft.text, new: replacement,
     ctxBefore: lead.toString().replace(/\s+/g, ' ').slice(-90), ctxAfter: trail.toString().replace(/\s+/g, ' ').slice(0, 90),
@@ -58851,7 +58931,8 @@ function fillProposalCard(mark) {
     if (state.kind === 'changed') {
       const now = document.createElement('p');
       now.className = 'proposal-now';
-      now.innerHTML = '<span>Adesso</span>';
+      now.innerHTML = '<span></span>';
+      now.firstChild.textContent = state.where ? 'Adesso, in «' + state.where + '»' : 'Adesso';
       now.append(impactPlain(state.current).slice(0, 400));
       parts.push(now);
     }
