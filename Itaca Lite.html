@@ -57432,9 +57432,22 @@ function revealLinkProblem(link) {
   const { path, anchor } = linkParts(link);
   const wanted = decodeSafe(path) + (anchor ? '#' + decodeSafe(anchor) : '');
   const matches = value => value !== undefined && decodeSafe(value) === wanted;
-  const element = link.kind === 'image'
-    ? [...ed.querySelectorAll('img[data-src]')].find(image => matches(image.dataset.wikiImg ? image.dataset.src : image.dataset.src))
-    : [...ed.querySelectorAll(editorLinkSelector)].find(item => matches(item.dataset.wiki ?? item.dataset.href));
+  const candidates = link.kind === 'image'
+    ? [...ed.querySelectorAll('img[data-src]')].filter(image => matches(image.dataset.src))
+    : [...ed.querySelectorAll(editorLinkSelector)].filter(item => matches(item.dataset.wiki ?? item.dataset.href));
+  // Più collegamenti alla stessa destinazione: quello nella stessa posizione tra gli uguali del testo.
+  let element = candidates[0];
+  if (candidates.length > 1) {
+    try {
+      const same = scanMarkdownLinks(getMarkdown()).filter(item => (item.kind === 'image') === (link.kind === 'image') && (() => {
+        const parts = linkParts(item);
+        return decodeSafe(parts.path) + (parts.anchor ? '#' + decodeSafe(parts.anchor) : '') === wanted;
+      })());
+      let order = same.findIndex(item => item.start === link.start);
+      if (order < 0) order = same.findIndex(item => item.line === link.line && item.dest === link.dest);
+      if (order >= 0 && same.length === candidates.length) element = candidates[order];
+    } catch {}
+  }
   if (element && !sourceMode) {
     highlightEditorNode(element);
     if (element.tagName === 'IMG') {
@@ -57838,15 +57851,22 @@ async function headingChangeAfterSave(path, before, after) {
   const oldAnchors = headingAnchors(oldEntries), newAnchors = headingAnchors(newEntries);
   const oldTexts = oldEntries.map(entry => entry.text);
   const now = headingInfo(after);
-  const lost = new Set(oldAnchors.map((_, index) => index).filter(index => anchorMatches(now.anchors, now.headings, oldAnchors[index]) < 0));
+  const pairs = pairHeadings(oldAnchors, newAnchors);
+  // Un'ancora conta se adesso non porta più al suo titolo: sparita, oppure (titoli uguali, «uso» e
+  // «uso_1») passata a un altro titolo dopo che il primo è stato rinominato.
+  // Titolo tolto (senza abbinamento): conta se l'ancora non porta a niente o porta a un altro titolo abbinato.
+  const pairedNew = new Set(pairs.values());
+  const stillRight = (index, nowIndex) => pairs.has(index) ? nowIndex === pairs.get(index) : nowIndex >= 0 && !pairedNew.has(nowIndex);
+  const moved = index => !stillRight(index, anchorMatches(now.anchors, now.headings, oldAnchors[index]));
+  const lost = new Set(oldAnchors.map((_, index) => index).filter(moved));
   if (!lost.size) return hideHeadingChange(path);
   const hits = (await linksInto(new Set([path]), { texts: new Map([[path, after]]) }))
-    .filter(hit => hit.anchor && anchorMatches(now.anchors, now.headings, hit.anchor) < 0)
-    .map(hit => ({ ...hit, oldIndex: anchorMatches(oldAnchors, oldTexts, hit.anchor) }))
-    .filter(hit => lost.has(hit.oldIndex));
+    .filter(hit => hit.anchor)
+    .map(hit => ({ ...hit, oldIndex: anchorMatches(oldAnchors, oldTexts, hit.anchor), nowIndex: anchorMatches(now.anchors, now.headings, hit.anchor) }))
+    .filter(hit => lost.has(hit.oldIndex) && !stillRight(hit.oldIndex, hit.nowIndex));
   if (path !== current) return;
   if (!hits.length) return hideHeadingChange(path);
-  headingChange = { path, before, oldEntries, oldAnchors, newEntries, newAnchors, pairs: pairHeadings(oldAnchors, newAnchors), hits };
+  headingChange = { path, before, oldEntries, oldAnchors, newEntries, newAnchors, pairs, hits };
   renderHeadingChange();
 }
 
@@ -57865,13 +57885,17 @@ function renderHeadingChange() {
   const docs = new Set(change.hits.map(hit => hit.path));
   const where = docs.size === 1 ? (docs.has(change.path) ? 'in questo documento' : 'in ' + docLabel([...docs][0])) : 'in ' + docs.size + ' documenti';
   const links = change.hits.length === 1 ? '1 collegamento ' + where + ' punta' : change.hits.length + ' collegamenti ' + where + ' puntano';
+  // Con titoli uguali («Uso» due volte) rinominarne uno sposta anche l'indirizzo dell'altro, che
+  // però non è cambiato: nel testo contano solo i titoli rinominati o tolti.
+  const changed = indexes.filter(index => !change.pairs.has(index) || change.oldEntries[index].text !== change.newEntries[change.pairs.get(index)].text);
+  const shifted = changed.length < indexes.length;
   let text;
-  if (indexes.length === 1) {
-    const index = indexes[0];
+  if (changed.length === 1) {
+    const index = changed[0];
     const renamed = change.pairs.has(index);
     text = (renamed ? 'Hai rinominato «' + change.oldEntries[index].text + '» in «' + change.newEntries[change.pairs.get(index)].text + '»: '
-      : 'Il titolo «' + change.oldEntries[index].text + '» non c’è più: ') + links + ' ancora al vecchio titolo.';
-  } else text = 'Hai cambiato ' + indexes.length + ' titoli citati altrove: ' + links + ' ancora ai vecchi titoli.';
+      : 'Il titolo «' + change.oldEntries[index].text + '» non c’è più: ') + links + (shifted ? ' ancora ai titoli di prima (con titoli uguali cambia anche l’indirizzo degli altri).' : ' ancora al vecchio titolo.');
+  } else text = 'Hai cambiato ' + (changed.length || indexes.length) + ' titoli citati altrove: ' + links + ' ancora ai vecchi titoli.';
   const ready = indexes.every(index => change.pairs.has(index));
   notice.querySelector('.impact-text').textContent = text;
   const update = notice.querySelector('[data-impact="update"]');
@@ -57951,10 +57975,11 @@ function rewriteHeadingLinks(text, from, change, mapping, index) {
   for (const link of scanMarkdownLinks(text).reverse()) {
     const resolved = resolveLink(link, from, index);
     if ((resolved.self ? from : resolved.path) !== change.path || !resolved.anchor) continue;
-    if (anchorMatches(now.anchors, now.headings, resolved.anchor) >= 0) continue;
     const oldIndex = anchorMatches(change.oldAnchors, oldTexts, resolved.anchor);
     if (!mapping.has(oldIndex)) continue;
     const newIndex = mapping.get(oldIndex);
+    // Già sul titolo giusto (anche un collegamento corretto a mano nel frattempo).
+    if (anchorMatches(now.anchors, now.headings, resolved.anchor) === newIndex) continue;
     if (link.wiki) {
       // [[Documento#Titolo]]: l'ancora segue il «#» e di solito è il testo del titolo.
       const hashAt = link.start + link.dest.length;
@@ -58266,17 +58291,59 @@ function countIn(text, part) {
 
 // ready = paragrafo uguale; changed = riscritto (current = com'è ora, adapted = correzione applicata
 // alla versione nuova se possibile); done = il testo proposto c'è già; gone = paragrafo sparito.
+// Lo stesso paragrafo può stare uguale in più sezioni («Pressione limite 5 bar» sotto Pompa A e
+// Pompa B): conta la sezione in cui è stata fatta la proposta, se nel documento c'è ancora.
+const proposalSectionKey = title => foldSearch(impactPlain(String(title || '').replace(/\s*\{[^{}\n]*\}\s*$/, ''))).trim();
+const proposalHeadingLine = line => /^ {0,3}#{1,6}[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/.exec(line)?.[1] ?? null;
+function proposalSections(text) {
+  // Per ogni riga, la sezione (titolo più vicino sopra), e i titoli presenti.
+  const lines = text.split('\n'), byLine = [], titles = new Set();
+  let section = '', fence = '';
+  for (const line of lines) {
+    const mark = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
+    if (mark && (!fence || mark[0] === fence[0])) fence = fence ? '' : mark;
+    const title = fence ? null : proposalHeadingLine(line);
+    if (title !== null) { section = proposalSectionKey(title); titles.add(section); }
+    byLine.push(section);
+  }
+  return { byLine, titles };
+}
+function proposalMatch(text, proposal, block, sections) {
+  if (!block) return -1;
+  const found = [];
+  for (let at = text.indexOf(block); at >= 0; at = text.indexOf(block, at + 1)) {
+    const end = at + block.length;
+    if ((at && text[at - 1] !== '\n') || (end < text.length && text[end] !== '\n')) continue;
+    found.push({ at, line: text.slice(0, at).split('\n').length - 1 });
+  }
+  if (!found.length) return -1;
+  let pool = found;
+  const want = proposal.section ? proposalSectionKey(proposal.section) : '';
+  if (want && sections.titles.has(want)) {
+    pool = found.filter(item => sections.byLine[item.line] === want);
+    if (!pool.length) return -1;
+  }
+  const hint = typeof proposal.line === 'number' ? proposal.line : -1;
+  if (hint < 0) return pool[0].at;
+  return pool.reduce((best, item) => Math.abs(item.line - hint) < Math.abs(best.line - hint) ? item : best).at;
+}
+
 function proposalState(proposal, text) {
-  const at = findProposalBlock(text, proposal.before, proposal.line);
+  const sections = proposalSections(text);
+  const at = proposalMatch(text, proposal, proposal.before, sections);
   if (at >= 0) return { kind: 'ready', at, end: at + proposal.before.length };
-  if (findProposalBlock(text, proposal.after, proposal.line) >= 0) return { kind: 'done' };
-  // Il paragrafo più simile (parole in comune), fra i blocchi separati da righe vuote.
+  if (proposalMatch(text, proposal, proposal.after, sections) >= 0) return { kind: 'done' };
+  // Il paragrafo più simile (parole in comune), fra i blocchi separati da righe vuote; nella
+  // sezione della proposta se c'è ancora.
+  const want = proposal.section ? proposalSectionKey(proposal.section) : '';
+  const inSection = want && sections.titles.has(want) ? want : null;
   const mine = proposalWords(proposal.before);
   let best = null;
   const lines = text.split('\n');
   let offset = 0, start = -1, startOffset = 0;
   const close = endOffset => {
     if (start < 0) return;
+    if (inSection !== null && sections.byLine[start] !== inSection) { start = -1; return; }
     const body = text.slice(startOffset, endOffset);
     const theirs = proposalWords(body);
     const shared = [...mine].filter(word => theirs.has(word)).length;
@@ -58456,24 +58523,49 @@ function tightProposalRange(range, element) {
 
 // Paragrafo del file da cui viene l'elemento: le righe che Itaca ha letto all'apertura o il suo
 // Markdown, purché si ritrovino uguali nel testo salvato.
+// Se lo stesso paragrafo c'è più volte, si sceglie quello della pagina: dalla riga che Itaca
+// conosce o, senza, dall'ordine tra i paragrafi uguali. { text, at } oppure null.
 function proposalSourceBlock(element) {
   const text = proposalText(original);
+  const total = text.split('\n').length;
   const candidates = [];
   const info = visualSource?.byElement?.get(element);
   if (info) {
     const chunk = visualSource.chunks[info.chunk];
-    candidates.push(visualSource.lines.slice(chunk.from, chunk.to + 1).join('\n'));
+    // Le righe di visualSource possono non contare l'intestazione (front matter) in cima.
+    candidates.push({ text: visualSource.lines.slice(chunk.from, chunk.to + 1).join('\n'), line: chunk.from + Math.max(0, total - visualSource.lines.length) });
   }
-  try { candidates.push(block(element)); } catch {}
-  return candidates.find(candidate => candidate.trim() && findProposalBlock(text, candidate) >= 0) ?? null;
+  try { candidates.push({ text: block(element), line: -1 }); } catch {}
+  for (const candidate of candidates) {
+    if (!candidate.text.trim()) continue;
+    const found = [];
+    for (let at = text.indexOf(candidate.text); at >= 0; at = text.indexOf(candidate.text, at + 1)) {
+      const end = at + candidate.text.length;
+      if ((at && text[at - 1] !== '\n') || (end < text.length && text[end] !== '\n')) continue;
+      found.push({ at, line: text.slice(0, at).split('\n').length - 1 });
+    }
+    if (!found.length) continue;
+    if (found.length === 1) return { text: candidate.text, at: found[0].at };
+    if (candidate.line >= 0) {
+      const near = found.reduce((best, item) => Math.abs(item.line - candidate.line) < Math.abs(best.line - candidate.line) ? item : best);
+      return { text: candidate.text, at: near.at };
+    }
+    const same = [...ed.querySelectorAll(element.tagName)].filter(item => item.textContent === element.textContent);
+    const order = same.indexOf(element);
+    if (order >= 0 && same.length === found.length) return { text: candidate.text, at: found[order].at };
+    return { text: candidate.text, at: -1 };
+  }
+  return null;
 }
 
 // Il paragrafo dopo la correzione. La sostituzione si fa su una copia della pagina e si riscrive in
 // Markdown come al salvataggio (grassetto, link restano giusti); la differenza si riporta sulle righe
 // del file.
 function proposalChange(element, range, replacement) {
-  const source = proposalSourceBlock(element);
-  if (source === null) return { error: 'Non ritrovo questo paragrafo nel file: chiudi e riapri il documento, poi riprova.' };
+  const found = proposalSourceBlock(element);
+  if (found === null) return { error: 'Non ritrovo questo paragrafo nel file: chiudi e riapri il documento, poi riprova.' };
+  if (found.at < 0) return { error: 'Questo paragrafo è ripetuto uguale nel documento e non riesco a capire quale sia: chiudi e riapri il documento, poi riprova.' };
+  const source = found.text;
   const pathTo = node => {
     const path = [];
     for (let item = node; item !== element; item = item.parentNode) path.unshift([...item.parentNode.childNodes].indexOf(item));
@@ -58518,7 +58610,7 @@ function proposalChange(element, range, replacement) {
     next = source.slice(0, pick) + newPart + source.slice(pick + oldPart.length);
     start = pick;
   }
-  return { before: source, after: next, oldPart, newPart, partAt: start };
+  return { before: source, after: next, oldPart, newPart, partAt: start, sourceAt: found.at };
 }
 
 const proposalEditor = document.createElement('div');
@@ -58611,7 +58703,7 @@ async function sendProposal() {
     if (settingsForm.userName) settingsForm.userName.value = userName;
   }
   const text = proposalText(original);
-  const at = findProposalBlock(text, change.before);
+  const at = change.sourceAt;
   const lead = document.createRange();
   lead.setStart(draft.element, 0);
   lead.setEnd(draft.range.startContainer, draft.range.startOffset);
@@ -58819,7 +58911,22 @@ async function decideFromCard(proposal, status, note = '') {
   }
 }
 
-async function decideProposal(proposal, status, note = '') {
+// Prima di decidere si rilegge lo stato condiviso: un collega può aver ritirato o deciso la proposta
+// mentre la scheda era aperta.
+async function proposalStillOpen(proposal) {
+  try { await loadProposals(true); } catch {}
+  const decision = proposalDecision(proposal);
+  if (!decision) return true;
+  const verb = { accepted: 'accettata', rejected: 'rifiutata', withdrawn: 'ritirata' }[decision.status] || 'decisa';
+  const who = decision.status === 'withdrawn' && decision.id === proposal.byId ? '' : ' da ' + proposalWho(decision.by, decision.id);
+  proposalCard.hidePopover();
+  renderProposalMarks();
+  toast('Questa proposta è già stata ' + verb + who + ': non cambio niente.', 'info');
+  return false;
+}
+
+async function decideProposal(proposal, status, note = '', checked = false) {
+  if (!checked && !await proposalStillOpen(proposal)) return false;
   if (!await allowFolderWrite(root)) return false;
   const entry = { status, by: userName || '', id: qualityPersonId(), time: Date.now(), note: String(note || '').slice(0, 500) };
   try {
@@ -58841,6 +58948,7 @@ async function acceptProposal(proposal, adapted = false) {
   const handle = files.get(path);
   if (!handle) return toast('Il documento non si trova più.', 'error');
   if (path === current && dirty) return toast('Salva prima le tue modifiche, poi accetta la proposta.', 'warning');
+  if (!await proposalStillOpen(proposal)) return;
   if (!await allowFolderWrite(root)) return;
   try {
     const lock = await readLock(path);
@@ -58866,7 +58974,7 @@ async function acceptProposal(proposal, adapted = false) {
     return toast(error?.name === 'ItacaConflict' ? 'Il documento è cambiato proprio adesso: rivedi la proposta.' : 'Non riesco ad applicare la proposta: ' + (error?.message || 'errore'), 'error');
   }
   proposalCard.hidePopover();
-  if (await decideProposal(proposal, 'accepted')) toast('Proposta accettata: il documento è aggiornato (la versione di prima è in ⋯ › Versioni precedenti).', 'success');
+  if (await decideProposal(proposal, 'accepted', '', true)) toast('Proposta accettata: il documento è aggiornato (la versione di prima è in ⋯ › Versioni precedenti).', 'success');
   else toast('Correzione applicata, ma non riesco a segnarla come accettata: riprova da Proposte.', 'warning');
 }
 
