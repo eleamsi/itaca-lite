@@ -79,7 +79,12 @@ async function fixtures(doc) {
     const f=document.createElement('iframe');
     f.id=id; f.src=url;
     f.style='width:570px;height:690px;position:fixed;top:0;left:'+(id==='testSheet'?0:580)+'px;z-index:999999';
-    document.body.append(f);
+    const host=document.createElement('div'), box=document.createElement('div');
+    host.dataset.embedKind=id==='testSheet'?'sheet':'word';
+    box.className='pdf-frame';
+    document.body.append(host);
+    host.append(box);
+    box.append(f);
   }
 }
 
@@ -121,12 +126,43 @@ async function verify(p) {
   assert.deepEqual(excel.slice(6,8),[640,640]);
   assert(excel[8]>0);
   assert.deepEqual(doc,['III.','III.a)','IV.','IV.a)','Pagina 1 di 2','Pagina 2 di 2','Nota tecnica',640,2]);
-  for(const frame of [e,w]){
-    await frame.locator('img[data-chart],#objects img').first().click();
-    assert(await frame.isVisible('dialog.magnify'));
-    await frame.press('dialog.magnify button:first-child','Escape');
+  function mockClipboard(){
+    window.copies=[];
+    document.execCommand=command=>{
+      if (command!=='copy') return false;
+      const clipboardData=new DataTransfer();
+      document.dispatchEvent(new ClipboardEvent('copy',{clipboardData,cancelable:true}));
+      window.fallback=clipboardData.getData('text/html');
+      return !!window.fallback;
+    };
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{async write([item]){
+      const png=await createImageBitmap(await item.getType('image/png'));
+      const html=await (await item.getType('text/html')).text();
+      copies.push([png.width,html.startsWith('<img src="data:image/png'),html.includes('data-itaca-')]);
+      png.close();
+    }}});
   }
+  await p.evaluate(mockClipboard);
+  for(const frame of [w,e]){
+    await frame.locator('img[data-chart],#objects img').first().click();
+    await p.waitForSelector('#imagePreview[open]');
+    assert(!await p.isVisible('#editPreviewImage'));
+    await p.click('#zoomIn');
+    await p.click('#copyPreviewImage');
+    await p.keyboard.press('Escape');
+    await p.waitForSelector('#imagePreview[open]',{state:'hidden'});
+    await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+  }
+  await p.waitForFunction(()=>copies.length===2);
+  assert.deepEqual(await p.evaluate(()=>copies),[[1280,true,false],[1280,true,false]]);
+  await e.locator('#objects img').last().click();
+  await p.waitForSelector('#imagePreview[open]');
+  await p.keyboard.press('Control+c');
+  await p.waitForFunction(()=>copies.length===3);
+  assert.deepEqual(await p.evaluate(()=>copies[2]),[excel[8],true,false]);
+  await p.click('#closeImagePreview');
   await p.evaluate(()=>{for(const f of document.querySelectorAll('#testSheet,#testWord')){
+    f.parentElement.className=''; // visualizzatore autonomo
     f.style.width='338px';
     f.contentWindow.postMessage({itacaTheme:'dark'},'*');
   }});
@@ -134,9 +170,36 @@ async function verify(p) {
     await frame.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
     await frame.locator('img[data-chart],#objects img').first().focus();
     await frame.locator('img[data-chart],#objects img').first().press('Enter');
-    await frame.locator('dialog.magnify button').nth(1).click();
+    await frame.evaluate(mockClipboard);
+    const zoom=frame.locator('dialog.magnify button').nth(1);
+    await zoom.click();
+    assert.equal(await zoom.textContent(),'100%');
+    await zoom.press('=');
+    assert.equal(await zoom.textContent(),'125%');
+    await frame.locator('.magnify img').dispatchEvent('wheel',{ctrlKey:true,deltaY:-90});
+    assert(parseInt(await zoom.textContent())>125);
+    await zoom.press('Control+c');
+    await frame.waitForFunction(()=>copies.length===1 || window.fallback);
+    if (await frame.evaluate(()=>!!window.fallback)) {
+      assert.match(await frame.evaluate(()=>window.fallback),/^<img src="data:image\/png;base64,/);
+    } else assert.deepEqual(await frame.evaluate(()=>copies[0]),[1280,true,false]);
+    await frame.locator('.magnify img').dblclick();
+    assert(parseInt(await zoom.textContent())<100);
+    assert(await frame.evaluate(()=>document.querySelector('.magnify .tools').scrollWidth<=document.querySelector('.magnify').clientWidth));
     await frame.locator('dialog.magnify button').last().click();
   }
+  // Dopo la copia da Office le immagini dell’editor mantengono il proprio Markdown.
+  const source=await e.locator('#objects img').last().getAttribute('src');
+  await p.evaluate(async src=>{
+    const img=new Image();
+    img.src=src;
+    await img.decode();
+    showImagePreview(img,'prova.png');
+  },source);
+  await p.click('#copyPreviewImage');
+  await p.waitForFunction(()=>copies.length===4);
+  assert.deepEqual(await p.evaluate(()=>copies[3]),[excel[8],true,true]);
+  await p.click('#closeImagePreview');
   assert.deepEqual(errors,[]);
   console.log('OK regole, grafici, immagini, campi, elenchi, forme, ingrandimento e conversione Word');
 }
