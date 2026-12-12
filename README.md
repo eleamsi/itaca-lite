@@ -285,6 +285,10 @@ Le anteprime sono in sola lettura e preparate da Itaca, senza Office né Interne
 
 Anche i **file di testo** si possono incorporare: `.txt`, `.log`, `.csv`, `.tsv`, `.json`, `.xml`, `.yaml`, `.toml`, `.ini`, `.sql` e i file di codice (`.py`, `.js`, `.sh`, `.html`, `.css`…). Incollati, trascinati o scelti con 📎 diventano un riquadro con il contenuto: numeri di riga e colori della sintassi per codice e log, testo a capo per i `.txt`, una **tabella** per CSV e TSV, JSON su una sola riga mostrato indentato. Il riquadro è alto quanto il contenuto (fino a un massimo) e segue il tema chiaro o scuro.
 
+**CSV e TSV** si consultano con la stessa griglia di Excel. Cerca un valore con **Ctrl/⌘ + F**, vai a una cella o scrivi un intervallo come `B2:D8` e premi **Copia**. Con **Filtri** puoi ordinare le righe o combinare più condizioni. I codici conservano gli zeri iniziali e le formule restano testo.
+
+Itaca riconosce virgola, punto e virgola, tabulazione e barra verticale. Se le colonne sono sfalsate, scegli il separatore sopra la tabella. **Intestazione** tiene ferma la prima riga ed evita di ordinarla insieme ai dati. Le scelte riguardano solo l’anteprima. Premi **ⓘ** per controllare la codifica e le righe irregolari. Se compare **Anteprima parziale**, usa **Apri** per caricare più dati o **Scarica** per ottenere il file completo.
+
 Come per Word ci sono **Apri** (anteprima in una nuova scheda, con **Scarica** in alto), **Scarica** e, in Modifica, **Collegamento**. Anche un clic sul file nell’elenco o su un collegamento apre l’anteprima. Dei file molto grandi il riquadro mostra solo l’inizio.
 
 Per **SVG** e **HTML** in alto c’è anche la scelta **Anteprima / Codice**: l’anteprima mostra l’immagine o la pagina come appare, il codice il sorgente con i colori della sintassi (la scelta vale anche per Apri). La pagina HTML viene mostrata isolata: i suoi script funzionano, ma non possono leggere Itaca né i tuoi documenti; fogli di stile e immagini che la pagina prende da altri file della cartella non vengono caricati.

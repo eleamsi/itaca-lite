@@ -20,6 +20,12 @@ async function fixtures(doc) {
       <c:cat><c:strLit>${pts(['Lun','Mar','Mer'])}</c:strLit></c:cat><c:val>${data}</c:val>
       </c:ser></c:${type}></c:plotArea></c:chart></c:chartSpace>`;
   };
+  for (const [mode,points] of [['zero',3],['span',2]]) {
+    const xml=new DOMParser().parseFromString(chart('lineChart',[10,null,20]).replace('</c:chart>','<c:dispBlanksAs val="'+mode+'"/></c:chart>'),'application/xml');
+    const result=officeChart(xml.documentElement,{theme:{colors:{}}});
+    const svg=decodeURIComponent(result.url);
+    if ((svg.match(/<circle /g)||[]).length!==points || !svg.includes(' L')) throw Error('Celle vuote: '+mode);
+  }
   const zip=await JSZip.loadAsync(doc,{base64:true});
   const image=await zip.file('word/media/img.png').async('uint8array');
   const list=(level,t)=>`<w:p><w:pPr><w:numPr><w:ilvl w:val="${level}"/><w:numId w:val="6"/></w:numPr></w:pPr><w:r><w:t>${t}</w:t></w:r></w:p>`;
@@ -43,8 +49,12 @@ async function fixtures(doc) {
     rel('n','numbering','numbering.xml')+rel('f','footer','footer1.xml')+rel('g','chart','charts/chart1.xml')+'</Relationships>'));
   await modify(zip,'word/document.xml',s=>s.replace('<w:body>','<w:body>'+list(0,'Capitolo')+list(1,'Voce')+list(0,'Altro')+list(1,'Voce')+box+
     graphic(`<c:chart xmlns:c="${ns}/chart" r:id="g"/>`)).replace('<w:sectPr>','<w:sectPr><w:footerReference w:type="default" r:id="f"/>'));
-  await modify(zip,'word/document.xml',s=>s.replace('<w:body>','<w:body><w:p><w:bookmarkStart w:id="7" w:name="Inizio"/><w:r><w:t>Primo</w:t></w:r><w:bookmarkEnd w:id="7"/></w:p>')
+  await modify(zip,'word/document.xml',s=>s.replace('<w:body>','<w:body><w:p><w:pPr><w:outlineLvl w:val="1"/></w:pPr><w:bookmarkStart w:id="7" w:name="Inizio"/><w:r><w:t>Primo</w:t></w:r><w:bookmarkEnd w:id="7"/></w:p>')
     .replace('<w:sectPr>','<w:p><w:fldSimple w:instr="PAGEREF Inizio"><w:r><w:t>99</w:t></w:r></w:fldSimple></w:p><w:sectPr>'));
+  await modify(zip,'word/numbering.xml',s=>s.replace('<w:lvl w:ilvl="1">','<w:lvl w:ilvl="1"><w:lvlRestart w:val="0"/>')
+    .replace('</w:numbering>','<w:num w:numId="7"><w:abstractNumId w:val="1"/><w:lvlOverride w:ilvl="1"><w:lvl w:ilvl="1"><w:lvlRestart w:val="1"/></w:lvl></w:lvlOverride></w:num></w:numbering>'));
+  const other=(list(0,'Titolo')+list(1,'Voce')+list(0,'Gruppo')+list(1,'Voce')).replaceAll('w:numId w:val="6"','w:numId w:val="7"');
+  await modify(zip,'word/document.xml',s=>s.replace('<w:sectPr>',other+'<w:sectPr>'));
   const file=await zip.generateAsync({type:'blob'});
   const word=await wordPreviewUrl(file,'Documento');
   const converted=await docxToMarkdown(file,{from:'prova.md',imageDir:'_allegati/prova'});
@@ -59,9 +69,9 @@ async function fixtures(doc) {
     .replace('</styleSheet>','<dxfs count="1"><dxf><fill><patternFill><bgColor rgb="FFFF4455"/></patternFill></fill></dxf></dxfs></styleSheet>'));
   await modify(x,'xl/worksheets/sheet1.xml',s=>s.replace('</worksheet>',
     cf('A',1,'type="cellIs" dxfId="0" operator="greaterThan"><formula>3</formula>')+
-    cf('B',2,'type="dataBar"><dataBar>'+limits+'<color rgb="FF2345CC"/></dataBar>')+
+    cf('B',2,'type="dataBar"><dataBar showValue="0">'+limits+'<color rgb="FF2345CC"/></dataBar>')+
     cf('C',3,'type="colorScale"><colorScale>'+limits+'<color rgb="FF00FF00"/><color rgb="FFFF0000"/></colorScale>')+
-    cf('D',4,'type="iconSet"><iconSet><cfvo type="percent" val="0"/><cfvo type="percent" val="33"/><cfvo type="percent" val="67"/></iconSet>')+
+    cf('D',4,'type="iconSet"><iconSet showValue="false"><cfvo type="percent" val="0"/><cfvo type="percent" val="33"/><cfvo type="percent" val="67"/></iconSet>')+
     cf('E',5,'type="duplicateValues" dxfId="0">')+cf('A',6,'type="expression"><formula>$A1=1</formula>')+
     '<drawing r:id="d"/></worksheet>'));
   x.file('xl/worksheets/_rels/sheet1.xml.rels',links(rel('d','drawing','../drawings/drawing1.xml')));
@@ -109,6 +119,12 @@ async function verify(p) {
   const doc=await w.evaluate(()=>[...Array.from(document.querySelectorAll('[data-list-label]'),n=>n.dataset.listLabel.trim()),
     ...Array.from(document.querySelectorAll('footer'),n=>n.textContent.trim()),document.querySelector('.wordShape')?.textContent,
     document.querySelector('[data-chart]')?.naturalWidth,document.querySelectorAll('article img').length]);
+  await w.waitForSelector('#headingList button',{state:'attached'});
+  assert((await w.locator('#headingList').textContent()).includes('Primo'));
+  assert.deepEqual(await e.locator('[data-pos="1,1"],[data-pos="2,3"]').allTextContents(),['','']);
+  await e.fill('#address','B2');
+  await e.press('#address','Enter');
+  assert.equal(await e.inputValue('#formula'),'3');
   const report=await e.locator('#officeReport').textContent();
   assert.match(report,/applicate: 5/);
   assert.match(report,/incompleti: 1/);
@@ -125,7 +141,7 @@ async function verify(p) {
   assert.equal(excel[5],'');
   assert.deepEqual(excel.slice(6,8),[640,640]);
   assert(excel[8]>0);
-  assert.deepEqual(doc,['III.','III.a)','IV.','IV.a)','Pagina 1 di 2','Pagina 2 di 2','Nota tecnica',640,2]);
+  assert.deepEqual(doc,['III.','III.a)','IV.','IV.b)','I.','I.a)','II.','II.a)','Pagina 1 di 2','Pagina 2 di 2','Nota tecnica',640,2]);
   function mockClipboard(){
     window.copies=[];
     document.execCommand=command=>{
@@ -144,13 +160,17 @@ async function verify(p) {
   }
   await p.evaluate(mockClipboard);
   for(const frame of [w,e]){
-    await frame.locator('img[data-chart],#objects img').first().click();
+    const target=frame.locator('img[data-chart],#objects img').first();
+    if (frame===w) await target.press('Enter');
+    else await target.click();
     await p.waitForSelector('#imagePreview[open]');
     assert(!await p.isVisible('#editPreviewImage'));
     await p.click('#zoomIn');
     await p.click('#copyPreviewImage');
     await p.keyboard.press('Escape');
     await p.waitForSelector('#imagePreview[open]',{state:'hidden'});
+    await p.waitForFunction(id=>document.activeElement.id===id,frame===w?'testWord':'testSheet');
+    await frame.waitForFunction(()=>document.activeElement.matches('img'));
     await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
   }
   await p.waitForFunction(()=>copies.length===2);
@@ -161,6 +181,7 @@ async function verify(p) {
   await p.waitForFunction(()=>copies.length===3);
   assert.deepEqual(await p.evaluate(()=>copies[2]),[excel[8],true,false]);
   await p.click('#closeImagePreview');
+  await e.waitForFunction(()=>document.activeElement.matches('#objects img'));
   await p.evaluate(()=>{for(const f of document.querySelectorAll('#testSheet,#testWord')){
     f.parentElement.className=''; // visualizzatore autonomo
     f.style.width='338px';
@@ -172,6 +193,7 @@ async function verify(p) {
     await frame.locator('img[data-chart],#objects img').first().press('Enter');
     await frame.evaluate(mockClipboard);
     const zoom=frame.locator('dialog.magnify button').nth(1);
+    await frame.waitForFunction(()=>document.querySelector('.magnify img').style.width!=='');
     await zoom.click();
     assert.equal(await zoom.textContent(),'100%');
     await zoom.press('=');

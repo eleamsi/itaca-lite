@@ -30,6 +30,8 @@ async function previews(doc) {
   const z=await JSZip.loadAsync(XLSX.write(b,{type:'array',bookType:'xlsx'}));
   const mod=async(path,f)=>z.file(path,f(await z.file(path).async('string')));
   await mod('xl/worksheets/sheet2.xml',xml=>xml
+    .replace(/<sheetViews>[\s\S]*?<\/sheetViews>/,'')
+    .replace('<sheetData>','<sheetViews><sheetView workbookViewId="0"><pane state="frozen" xSplit="1" ySplit="1"/></sheetView></sheetViews><sheetData>')
     .replace('<v>1</v>','<f>1+2</f><v/>')
     .replace('<v>0</v>','<f>1-1</f><v>0</v>'));
   let styleNum;
@@ -113,6 +115,38 @@ async function verify(p) {
     return data.getData('text/plain');
   });
   assert.equal(copied,'Non calcolato =1+2\t0\t7');
+  // Il browser deve mantenere ferme le intestazioni prima del prossimo frame JS.
+  const positions=await e.evaluate(()=>{
+    const rect=selector=>document.querySelector(selector).getBoundingClientRect();
+    const snapshot=()=>[rect('#canvas .corner').top,rect('#canvas .corner').left,
+      rect('#canvas .pin-y:not(.pin-x) .head').top,rect('#canvas .pin-x:not(.pin-y) .head').left,rect('[data-pos="0,0"]').left,rect('[data-pos="0,0"]').top,
+      rect('[data-pos="0,1"]').top,rect('[data-pos="1,0"]').left];
+    grid.scrollTo(0,0);
+    const before=snapshot();
+    grid.scrollTo(69,147);
+    return [before,snapshot(),grid.scrollLeft,grid.scrollTop];
+  });
+  assert(positions[2]>0 && positions[3]>0);
+  assert.deepEqual(positions[0],positions[1]);
+  // Nei blob locali il comando senza selezione può riuscire senza aggiornare gli appunti.
+  await e.evaluate(()=>{
+    Object.defineProperty(navigator,'clipboard',{value:undefined});
+    window.copied='prima';
+    document.execCommand=cmd=>{
+      if (cmd!=='copy') return false;
+      const field=document.activeElement;
+      if (field.tagName!=='TEXTAREA' || field.selectionEnd!==field.value.length || field.selectionStart!==0) return true;
+      const data=new DataTransfer();
+      document.body.dispatchEvent(new ClipboardEvent('copy',{clipboardData:data,cancelable:true}));
+      window.copied=data.getData('text/plain');
+      return true;
+    };
+  });
+  await e.click('#copy');
+  assert.equal(await e.evaluate(()=>window.copied),copied);
+  await e.evaluate(()=>document.execCommand=()=>true);
+  await e.click('#copy');
+  assert.match(await e.innerText('#detail'),/non riuscita/);
   await e.fill('#query','Cerca qui');
   await e.press('#query','Enter');
   assert.equal(await e.inputValue('#address'),'D1800');
