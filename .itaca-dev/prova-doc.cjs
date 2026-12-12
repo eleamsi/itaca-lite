@@ -161,6 +161,28 @@ async function verify(browser,dir) {
     await download(failed,()=>failed.click('a[download]'),expected,name);
     await failed.close();
   }
+  // Nome con «#» (è parte del nome, non un frammento) e campo HYPERLINK con sottoindirizzo \l.
+  // Il campo di hyperlink.doc viene riscritto con la stessa lunghezza in UTF-16.
+  const field=s=>Buffer.from(s,'utf16le');
+  const linked=fs.readFileSync(path.join(dir,'hyperlink.doc'));
+  const at=linked.indexOf(field('HYPERLINK "http://testuri.org/"'));
+  assert(at>0 && linked.indexOf(field('HYPERLINK "http://testuri.org/"'),at+1)<0);
+  field('HYPERLINK "http://x.it/" \\l "a"').copy(linked,at);
+  const named=await p.evaluate(async data=>{
+    const file=new File([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],'Verbale #2.doc');
+    files.set('Verbale #2.doc',{getFile:async()=>file});
+    const calls=[], preview=window.openPreviewTab;
+    window.openPreviewTab=(f,name)=>calls.push(name);
+    try { await openAttachment('Verbale #2.doc'); } finally { window.openPreviewTab=preview; }
+    return calls;
+  },linked.toString('base64'));
+  assert.deepEqual(named,['Verbale #2.doc']);
+  const anchored=await embed('Verbale%20%232.doc');
+  assert.equal(anchored[0],'ready',anchored[1]);
+  const view=await frame();
+  await view.waitForSelector('#paper article a');
+  assert.equal(await view.locator('#paper article a').filter({hasText:'Hyperlink text'}).first().getAttribute('href'),'http://x.it/#a');
+  console.log('OK nome con # e sottoindirizzo \\l');
   assert.equal((await embed('Archivio.DOC'))[0],'ready');
   assert.equal(await p.evaluate(()=>convertBinaryWord({size:64*1024*1024+1}).catch(e=>e)),'large');
   // Worker sospeso per riprodurre sia la chiusura sia il tempo massimo.
