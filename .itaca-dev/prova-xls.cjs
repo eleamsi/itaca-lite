@@ -60,6 +60,53 @@ async function testStyles() {
     sheet.cells[0].effect.backgroundColor,!!sheet.cells[16384].effect];
 }
 
+// Punti salvati solo agli estremi della serie. Il secondo punto manca.
+async function testDrawings() {
+  const word=n=>[n&255,n>>8&255];
+  const record=(id,bytes)=>[...word(id),...word(bytes.length),...bytes];
+  const bof=kind=>record(0x809,[...word(0x600),...word(kind)]);
+  const end=record(10,[]);
+  async function render(global,body,cols=[],rows=[]) {
+    const prefix=[...bof(5),...global];
+    const bytes=Uint8Array.from([...prefix,...record(0x85,[...word(prefix.length+12),0,0]),...end,...body,...end]);
+    const cfb=XLSX.CFB.utils.cfb_new();
+    XLSX.CFB.utils.cfb_add(cfb,'/Workbook',bytes);
+    const parts=xlsParts({cfb,SheetNames:['Test']},2000,120,80000);
+    const sheet={name:'Test',cols,rows,cells:{}};
+    const start={c:cols[0]?.[0]??0,r:rows[0]?.[0]??0};
+    parts.read('Test',{s:start,e:start},sheet);
+    await parts.objects([sheet]);
+    return sheet;
+  }
+  const point=(r,n)=>record(0x203,[...word(r),0,0,0,0,...new Uint8Array(new Float64Array([n]).buffer)]);
+  const plots=[];
+  for (const [mode,error] of [[0,false],[1,false],[2,false],[1,true]]) {
+    const middle=error?record(0x205,[1,0,0,0,0,0,7,1]):[];
+    const sheet=await render([],[...bof(32),...record(0x1003,[1,0,1,0,3,0,3,0,1,0,0,0]),
+      ...record(0x1044,[0,0,mode,0]),...record(0x1018,[0,0]),...record(0x1065,[1,0]),...point(0,4),...middle,...point(2,8)]);
+    const svg=new DOMParser().parseFromString(decodeURIComponent(sheet.objects[0].url.split(',')[1]),'image/svg+xml');
+    const path=svg.querySelector('path[stroke-width]').getAttribute('d');
+    plots.push([Array.from(svg.querySelectorAll('circle'),n=>+n.getAttribute('cy')),path.replace(/[^ML]/g,'')]);
+  }
+  // Immagini in A1 e D1. L'unico dato è AA100, fuori dalle prime 26 colonne e 50 righe.
+  const art=(id,body,flags=15)=>[...word(flags),...word(id),...word(body.length),0,0,...body];
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=2;
+  const images=[],objects=[];
+  for (const [i,mime] of ['image/png','image/jpeg'].entries()) {
+    const raw=Uint8Array.from(atob(canvas.toDataURL(mime).split(',')[1]),c=>c.charCodeAt(0));
+    images.push(...art(0xf007,[...Array(36).fill(0),...art(i?0xf01d:0xf01e,[...Array(17).fill(0),...raw],0)],2));
+    const anchor=[0,i*3,0,0,0,i*3+2,0,5,0].flatMap(word);
+    const shape=art(0xf004,[...art(0xf00b,[4,65,i+1,0,0,0],19),...art(0xf010,anchor,0),...art(0xf011,[],0)]);
+    objects.push(...record(0xec,shape),...record(0x5d,[21,0,18,0,8,0]));
+  }
+  const group=record(0xeb,art(0xf000,art(0xf001,images)));
+  const sheet=await render(group,[...bof(16),...objects],[[26,100,'AA']],[[99,32,'100']]);
+  const far=await render(group,[...bof(16),...objects],[[200,72,'GS']],[[999,24,'1000']]);
+  return {plots,images:sheet.objects.map(o=>o.url.split(';')[0]),cols:[sheet.cols.length,sheet.cols.at(-1)],
+    rows:[sheet.rows.length,sheet.rows.at(-1)],far:[far.objects.length,far.cols.length,far.rows.length,far.omitted]};
+}
+
 // Prove aggiuntive con i file di https://github.com/apache/poi/tree/trunk/test-data/spreadsheet
 // Passare la cartella locale come primo argomento. Nessun download durante la prova.
 async function graphics(page,dir) {
@@ -127,6 +174,10 @@ async function graphics(page,dir) {
     page.on('pageerror',err=>errors.push(String(err)));
     await page.goto(pathToFileURL(path.resolve(__dirname,'..','Itaca Lite.html')).href);
     assert.deepEqual(await page.evaluate(testStyles),['#112233','#FFFFFF','bold','italic','center','pre-wrap','#FF0000',false]);
+    assert.deepEqual(await page.evaluate(testDrawings),{
+      plots:[[[163,44],'MM'],[[163,282,44],'MLL'],[[163,44],'ML'],[[163,44],'MM']],
+      images:['data:image/png','data:image/jpeg'],cols:[27,[26,100,'AA']],rows:[100,[99,32,'100']],far:[0,1,1,true]
+    });
     const [embed,kind,original]=await page.evaluate(preview);
     assert.deepEqual([embed,kind],[true,'sheet']);
     for (const id of ['embed','alone']) {
