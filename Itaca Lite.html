@@ -21810,8 +21810,10 @@ async function emergencyOpen(record) {
     if (!files.has(record.path)) return toast('Il documento non c’è più nella cartella: salva la bozza come copia o scaricala.', 'warning');
     if (record.path !== current) await openPath(record.path);
     // Lo stesso documento aperto con altre modifiche (non della bozza): prima si decide di quelle.
+    // Dopo «Non salvare» l'editor ha ancora quelle modifiche (guard le scarta solo a parole): la
+    // bozza prende comunque il loro posto, come promette il pulsante.
     else if (dirty && !await guard()) return;
-    if (current !== record.path || dirty) return;
+    if (current !== record.path) return;
     // Come il recupero: il testo di partenza resta quello di allora, così Salva chiede prima di
     // sovrascrivere le modifiche di un collega.
     const base = record.base ?? '';
