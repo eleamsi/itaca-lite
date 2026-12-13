@@ -758,6 +758,17 @@ Quando salvi un documento della cartella, Itaca può conservare una copia della 
 
 Per riprendere solo un pezzo di una versione vecchia: **Copia blocco** (o **Tutto il punto**) nel **Confronto** e nell’**Anteprima**, **Copia** accanto a ogni punto nella vista **Markdown**. Si copia il Markdown originale, pronto da incollare (vale anche nello storico git).
 
+## Bozza di emergenza
+
+Se salvando la cartella non risponde (rete caduta, server spento, VPN scollegata), le modifiche non si perdono: Itaca le conserva in una **bozza solo su questo PC**, che resta anche chiudendo il browser. In basso un avviso dice chiaramente che non sono ancora nella cartella e che i colleghi non le vedono; mentre continui a scrivere, la bozza si aggiorna.
+
+- **Quando la cartella torna raggiungibile** Itaca porta la bozza nel documento da sola (riprova quando torna la rete, quando torni sulla finestra e ogni tanto finché ci sono bozze). **Riprova** lo fa subito.
+- **Se un collega ha cambiato il documento** nel frattempo, Itaca non lo sovrascrive. **Confronta** mette la versione nella cartella accanto alla tua bozza; da **Dettagli** puoi **aprire la bozza** per unire a mano le modifiche (Salva chiede prima di sovrascrivere), **salvarla come copia** accanto all’originale, **scaricarla** come file `.md` o **scartarla**. Lo stesso se il documento è stato tolto o rinominato.
+- **Cambiare documento**: uscendo da un documento che non si è potuto salvare, **Lascia nella bozza** fa proseguire senza perdere niente.
+- Una bozza di un’altra cartella si vede comunque nell’avviso e si può scaricare; arriva nella sua cartella quando la apri.
+
+Le **Versioni precedenti** aiutano dopo un salvataggio riuscito; la bozza di emergenza tiene il lavoro che nella cartella non è mai arrivato.
+
 ## Versioni e confronto con git
 
 Se la cartella aperta è un repository git (contiene la cartella `.git`), Itaca legge la cronologia da sola, senza programmi esterni: serve quando una procedura cambia e bisogna capire cosa è stato modificato, da chi e quando.
