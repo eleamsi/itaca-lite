@@ -21810,6 +21810,13 @@ async function emergencyOpen(record) {
     if (!files.has(record.path)) return toast('Il documento non c’è più nella cartella: salva la bozza come copia o scaricala.', 'warning');
     if (record.path !== current) await openPath(record.path);
     if (current !== record.path) return;
+    // La scheda appena attivata mostra già proprio questa bozza: basta così, niente domanda (con
+    // «Non salvare» la domanda scarterebbe la bozza che si sta aprendo).
+    flushMark();
+    attachEmergencyDraft();
+    renderEmergencyStatus();
+  }
+  if (!emergencyEditing(record)) {
     // Il documento (già aperto, o in un'altra scheda appena attivata) ha altre modifiche, non
     // della bozza: prima si decide di quelle. Dopo «Non salvare» l'editor le ha ancora (guard le
     // scarta solo a parole): la bozza prende comunque il loro posto, come promette il pulsante.
