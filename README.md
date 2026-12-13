@@ -13,7 +13,7 @@ Itaca Lite è un editor Markdown locale in un unico file HTML. Offre una modalit
 
 All’apertura Itaca ti accoglie con la galea sul mare, di giorno o di notte: **Riprendi il viaggio** riapre l’ultima cartella, sotto ci sono le cartelle salvate e le bozze, e una riga avvisa di aggiornamenti e novità. Scelta la cartella, la nave vola al suo posto nella barra laterale. Compare una volta per scheda del browser; si spegne con **Non mostrare all’avvio** o in **Impostazioni › Documenti › Apertura**.
 
-Dopo un aggiornamento importante un breve **tour illustrato** mostra le novità principali; si rivede da **Impostazioni › Aggiornamenti**.
+Dopo un aggiornamento importante il **Tour illustrato** mostra le novità principali arrivate dopo la versione che usavi. Da **Impostazioni › Aggiornamenti › Guarda il tour** puoi rivedere tutte le schede.
 
 ## File della cartella
 

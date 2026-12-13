@@ -3745,8 +3745,8 @@ dialog .check-option input { width: 16px; height: 16px; margin: 0; accent-color:
 .whatsnew-pager small { color: var(--muted); font-size: var(--fs-2xs); }
 /* Tour delle novità: una finestra per versione con schede illustrate (#tour, #itacaTours) */
 #tour { width: 760px; max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); padding: 0; overflow: hidden; border-radius: 16px; }
-#tour[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-#tour .tour-stage { position: relative; height: 300px; overflow: hidden; border-bottom: 1px solid var(--line-soft); background: radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--accent) 15%, var(--panel)) 0%, color-mix(in srgb, var(--accent) 5%, var(--canvas)) 62%, var(--canvas) 100%); touch-action: pan-y; user-select: none; }
+#tour[open] { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+#tour .tour-stage { position: relative; touch-action: pan-y pinch-zoom; height: min(300px, 44dvh); overflow: hidden; border-bottom: 1px solid var(--line-soft); background: radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--accent) 15%, var(--panel)) 0%, color-mix(in srgb, var(--accent) 5%, var(--canvas)) 62%, var(--canvas) 100%); touch-action: pan-y; user-select: none; }
 #tour .tour-stage::before { position: absolute; inset: 0; background-image: radial-gradient(color-mix(in srgb, var(--accent) 22%, transparent) 1px, transparent 1.2px); background-size: 18px 18px; mask: radial-gradient(80% 70% at 50% 40%, #000 30%, transparent 85%); opacity: .7; content: ''; }
 #tour .tour-close { position: absolute; top: 10px; right: 10px; z-index: 3; width: 32px; height: 32px; padding: 0; border-radius: 50%; background: color-mix(in srgb, var(--panel) 70%, transparent); color: var(--muted); backdrop-filter: blur(6px); }
 #tour .tour-close:hover { background: var(--panel); color: var(--ink); }
@@ -3757,7 +3757,7 @@ dialog .check-option input { width: 16px; height: 16px; margin: 0; accent-color:
 #tour .ts-scene.leaving { animation: ts-out .22s ease-in both; }
 @keyframes ts-in { from { opacity: 0; transform: translateX(calc(var(--ts-dir, 1) * 36px)) scale(.97); } }
 @keyframes ts-out { to { opacity: 0; transform: translateX(calc(var(--ts-dir, 1) * -28px)) scale(.98); } }
-#tour .tour-copy { display: grid; align-content: start; gap: 8px; min-height: 132px; padding: 20px 28px 6px; overflow: auto; }
+#tour .tour-copy { display: grid; align-content: start; gap: 8px; min-height: 0; padding: 20px 28px 16px; overflow: auto; }
 #tour .tour-copy > * { animation: ts-text .45s .08s ease-out both; }
 @keyframes ts-text { from { opacity: 0; transform: translateY(6px); } }
 #tour .tour-copy h2 { margin: 0; color: var(--ink); font: 650 23px/1.25 var(--display); letter-spacing: -.015em; }
@@ -3932,8 +3932,9 @@ dialog .check-option input { width: 16px; height: 16px; margin: 0; accent-color:
 @keyframes ts-tick { 0%, 15% { clip-path: inset(0 100% 0 0); } 40%, 100% { clip-path: inset(0); } }
 
 /* E molto altro: etichette che galleggiano */
-#tour .ts-chip-cloud { position: absolute; inset: 18px 24px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 10px; }
-#tour .ts-chip-cloud span { padding: 7px 14px; border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--line)); border-radius: 999px; background: var(--panel); color: var(--ink); font: 600 13px var(--sans); box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 10%, transparent); animation: ts-pop .5s cubic-bezier(.3, 1.4, .5, 1) both, ts-float 4s ease-in-out infinite; animation-delay: calc(var(--i) * 70ms + 100ms), calc(var(--i) * -.6s); }
+#tour .ts-chips { inset: 46px 8px 8px; width: auto; height: auto; margin: 0; zoom: 1; overflow: auto; }
+#tour .ts-chip-cloud { max-width: 700px; min-height: 100%; margin: auto; padding: 6px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 8px; text-align: center; }
+#tour .ts-chip-cloud span { padding: 6px 11px; border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--line)); border-radius: 999px; background: var(--panel); color: var(--ink); font: 600 13px var(--sans); box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 10%, transparent); animation: ts-pop .45s calc(var(--i) * 45ms + 100ms) ease-out both; }
 #tour .ts-chip-cloud span:nth-child(3n + 1) { background: var(--tint); color: var(--accent-text); }
 
 /* ── Tour della 2.10: scene ── */
@@ -4047,12 +4048,12 @@ dialog .check-option input { width: 16px; height: 16px; margin: 0; accent-color:
 #tour .tqa-fix { position: absolute; right: 8px; top: 8px; padding: 1px 7px; border-radius: 6px; background: var(--accent); color: var(--on-accent); font: 650 9.5px/1.6 var(--sans); animation: tpr-press 3s 2s ease-in-out infinite; }
 
 /* Documentazione portatile */
-#tour .tpo-pages { position: absolute; left: 34px; top: 52px; width: 120px; height: 150px; }
-#tour .tpo-pages i { position: absolute; inset: 0; display: grid; align-content: start; gap: 8px; padding: 14px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); box-shadow: var(--shadow-2); transform: rotate(calc((var(--i) - 2) * 5deg)) translateX(calc((var(--i) - 2) * 6px)); animation: tpo-fly 4.2s ease-in-out infinite; animation-delay: calc(var(--i) * 180ms + .8s); }
+#tour .tpo-pages { position: absolute; left: 34px; top: 54px; width: 120px; height: 150px; }
+#tour .tpo-pages > i { position: absolute; inset: 0; display: grid; align-content: start; gap: 8px; padding: 14px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); box-shadow: var(--shadow-2); transform: rotate(calc((var(--i) - 2) * 5deg)) translateX(calc((var(--i) - 2) * 6px)); animation: tpo-fly 4.2s ease-in-out infinite; animation-delay: calc(var(--i) * 180ms + .8s); }
 @keyframes tpo-fly { 0%, 12% { opacity: 1; } 45% { opacity: 0; transform: translate(250px, 10px) rotate(0) scale(.4); } 46%, 70% { opacity: 0; transform: rotate(calc((var(--i) - 2) * 5deg)); } 90%, 100% { opacity: 1; } }
-#tour .tpo-arrow { position: absolute; left: 172px; top: 120px; width: 76px; height: 2px; background: repeating-linear-gradient(90deg, var(--accent) 0 8px, transparent 8px 14px); animation: tpo-dash 1s linear infinite; }
-#tour .tpo-arrow::after { content: ''; position: absolute; right: -2px; top: -5px; border: 6px solid transparent; border-left-color: var(--accent); }
-@keyframes tpo-dash { to { background-position: 14px 0; } }
+#tour .tpo-arrow { position: absolute; left: 180px; top: 119px; width: 68px; height: 20px; color: var(--accent); }
+#tour .tpo-arrow path:first-child { stroke-dasharray: 6 6; animation: tpo-dash 1s linear infinite; }
+@keyframes tpo-dash { to { stroke-dashoffset: -12; } }
 #tour .tpo-file { left: 262px; top: 22px; width: 272px; height: 214px; display: grid; grid-template-rows: auto 1fr; }
 #tour .tpo-file > header { gap: 4px; padding: 8px 10px; border-bottom: 1px solid var(--line-soft); }
 #tour .tpo-file > header > i { width: 7px; height: 7px; border-radius: 50%; background: color-mix(in srgb, var(--muted) 40%, transparent); }
@@ -4113,38 +4114,59 @@ dialog .check-option input { width: 16px; height: 16px; margin: 0; accent-color:
 #tour .tve-add .ts-line { background: color-mix(in srgb, var(--edit-green) 50%, transparent); }
 
 /* Un'Itaca più tua */
-#tour .tyo-wave { position: absolute; left: 24px; right: 24px; top: 14px; height: 8px; -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); overflow: hidden; }
-#tour .tyo-wave::before { content: ''; position: absolute; inset: 0 auto 0 0; width: calc(100% + 24px); background: var(--accent); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 8'%3E%3Cpath d='M0 4Q6 0.5 12 4T24 4' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 24px 8px repeat-x; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 8'%3E%3Cpath d='M0 4Q6 0.5 12 4T24 4' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 24px 8px repeat-x; animation: doc-wave .9s linear infinite; }
-#tour .tyo-folders { position: absolute; left: 28px; top: 40px; width: 300px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-#tour .tyo-folder { position: relative; display: grid; justify-items: center; gap: 8px; padding: 16px 8px 12px; --c: var(--la); border-top: 4px solid var(--c); }
+#tour .tyo-folders { position: absolute; left: 28px; top: 44px; width: 300px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+#tour .tyo-folder { position: relative; display: grid; place-items: center; align-content: center; gap: 8px; height: 108px; --c: var(--la); color: var(--c); border-color: color-mix(in srgb, var(--c) 30%, var(--line)); }
 :root[data-theme='dark'] #tour .tyo-folder { --c: var(--da); }
-#tour .tyo-folder i { width: 34px; height: 26px; border-radius: 4px 4px 6px 6px; background: var(--c); position: relative; }
-#tour .tyo-folder i::before { content: ''; position: absolute; left: 0; top: -5px; width: 15px; height: 7px; border-radius: 3px 3px 0 0; background: var(--c); }
-#tour .tyo-folder b { color: var(--ink); font: 650 11.5px/1.2 var(--sans); }
-#tour .tyo-folder.on { box-shadow: 0 0 0 2px var(--c), var(--shadow-3); animation: ts-pop .55s cubic-bezier(.3, 1.4, .5, 1) .24s both, ts-float 3.5s 1.4s ease-in-out infinite; }
-#tour .tyo-cal { left: 348px; top: 40px; width: 184px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 10px; }
+#tour .tyo-folder .icon { width: 40px; height: 40px; }
+#tour .tyo-folder b { color: var(--ink); font: 650 12px/1.2 var(--sans); }
+@media (prefers-reduced-motion: no-preference) {
+  #tour .tyo-folder { animation: ts-pop .5s calc(.15s + var(--i) * .09s) both, tyo-pick 6s calc(.9s + var(--i) * 2s) ease-in-out infinite; }
+}
+@keyframes tyo-pick {
+  0%, 33%, 100% { translate: 0 0; border-color: color-mix(in srgb, var(--c) 30%, var(--line)); background: var(--panel); box-shadow: var(--shadow-3); }
+  6%, 27% { translate: 0 -6px; border-color: var(--c); background: color-mix(in srgb, var(--c) 10%, var(--panel)); box-shadow: 0 0 0 1px var(--c), var(--shadow-3); }
+}
+#tour .tyo-cal { left: 348px; top: 44px; width: 184px; height: 108px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 8px 10px; }
 #tour .tyo-cal i { aspect-ratio: 1; border-radius: 5px; background: color-mix(in srgb, var(--muted) 13%, transparent); }
 #tour .tyo-cal i.we { background: color-mix(in srgb, var(--st-old, #c0504d) 16%, transparent); }
 #tour .tyo-cal i.pick { background: var(--accent); animation: ts-beat 2s 1.5s ease-in-out infinite; }
-#tour .tyo-hold { left: 120px; top: 180px; position: absolute; overflow: hidden; padding: 9px 18px; border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); color: var(--danger); font: 650 12px/1.3 var(--sans); }
-#tour .tyo-hold span { position: relative; }
-#tour .tyo-hold::before { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--danger) 18%, transparent); transform: scaleX(0); transform-origin: left; animation: tyo-hold 4s 1.4s ease-in infinite; }
-#tour .tyo-hold::after { content: '✓'; position: absolute; right: 8px; top: 50%; margin-top: -9px; color: var(--edit-green); font: 800 14px/18px var(--sans); opacity: 0; animation: tyo-done 4s 1.4s ease-out infinite; }
-@keyframes tyo-hold { 0% { transform: scaleX(0); } 35%, 70% { transform: scaleX(1); } 80%, 100% { transform: scaleX(0); } }
-@keyframes tyo-done { 0%, 36% { opacity: 0; } 42%, 70% { opacity: 1; } 80%, 100% { opacity: 0; } }
-@media (max-width: 640px) { #tour .tour-since { font-size: 11px; } }
+#tour .tyo-hold { left: 50%; translate: -50% 0; top: 182px; display: grid; overflow: hidden; padding: 10px 18px; border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); color: var(--danger); font: 650 12px/1.3 var(--sans); }
+:root[data-theme='dark'] #tour .tyo-hold { color: color-mix(in srgb, var(--danger) 50%, var(--ink)); }
+#tour .tyo-hold span { position: relative; grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: 7px; animation: tyo-label 4s 1.4s infinite; }
+#tour .tyo-hold::before { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--danger) 16%, transparent); transform: scaleX(0); transform-origin: left; animation: tyo-hold 4s 1.4s ease-in infinite; }
+#tour .tyo-hold .done { color: var(--edit-green); opacity: 0; animation-name: tyo-done; }
+@keyframes tyo-hold { 0%, 42%, 100% { transform: scaleX(0); } 34%, 36% { transform: scaleX(1); } }
+@keyframes tyo-label { 0%, 34%, 81%, 100% { opacity: 1; } 39%, 75% { opacity: 0; } }
+@keyframes tyo-done { 0%, 40%, 74%, 100% { opacity: 0; } 46%, 68% { opacity: 1; } }
+@media (max-height: 520px) {
+  #tour .tour-stage { height: 35dvh; }
+  #tour .ts-chip-cloud { gap: 5px; }
+  #tour .ts-chip-cloud span { padding: 4px 8px; font-size: 12px; }
+  #tour .tour-copy { padding: 10px 16px; gap: 5px; }
+  #tour .tour-foot { padding: 8px 14px; }
+}
+@media (min-width: 641px) {
+  #tour { height: min(558px, 100dvh - 32px); }
+  #tour .tour-stage.with-chips { height: min(300px, 51dvh); }
+}
 
 @media (max-width: 640px) {
-  #tour .tour-stage { height: 220px; }
-  #tour .tour-copy { padding: 16px 18px 4px; min-height: 150px; }
+  #tour { height: min(640px, 100dvh - 32px); }
+  #tour .tour-since { font-size: 11px; }
+  #tour .tour-stage { height: min(240px, 36dvh); }
+  #tour .tour-stage.with-chips { height: min(340px, 52dvh); }
+  #tour .ts-chip-cloud { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+  #tour .ts-chip-cloud span { display: grid; place-items: center; font-size: 12px; padding: 2px 5px; line-height: 1.15; min-height: 24px; text-wrap: balance; }
+  #tour .tour-copy { padding: 14px 18px; }
   #tour .tour-copy h2 { font-size: 20px; }
   #tour .tour-copy p { font-size: 14.5px; }
   #tour .tour-foot { padding: 12px 14px 14px 16px; }
-  #tour .tour-dots { flex-basis: 100%; justify-content: center; margin: 0; }
+  #tour .tour-dots { flex-basis: 100%; justify-content: center; margin: 0; min-width: 0; }
   #tour .tour-foot > button { flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #tour *, #tour *::before, #tour *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; }
+  #tour .ts-scene.leaving { display: none; }
+  #tour *, #tour *::before, #tour *::after { transition: none !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; }
 }
 
 /* Novità e Impostazioni: il pulsante del tour */
@@ -6769,7 +6791,7 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
         </div>
         <div class="set-card" id="tourCard" hidden>
           <div class="set-row" data-keywords="tour guida novità schede presentazione versione">
-            <span class="set-label"><b id="tourCardTitle">Tour delle novità</b><small>Le novità più importanti della versione, spiegate in poche schede</small></span>
+            <span class="set-label"><b id="tourCardTitle">Tour delle novità</b><small>Le novità principali delle ultime versioni, illustrate passo per passo</small></span>
             <div class="update-actions"><button type="button" class="outline tour-link" id="tourOpen"><i class="icon i-play" aria-hidden="true"></i>Guarda</button></div>
           </div>
         </div>
@@ -7080,8 +7102,8 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
    {
     "scene": "cover",
     "title": "Benvenuto in Itaca 2.10",
-    "text": "Dalla **{from}** a oggi Itaca è cambiata tanto. Ecco le novità più belle per te, in {count} schede.",
-    "textAll": "Tutte le novità più belle arrivate dopo la 2.0, in {count} schede."
+    "text": "Dalla **{from}** a oggi abbiamo scelto per te **{count} novità** da scoprire. Le altre le trovi alla fine del tour.",
+    "textAll": "Dalla Panoramica al colore delle cartelle, scopri **{count} novità** introdotte dopo la 2.0. In fondo trovi anche le altre."
    },
    {
     "scene": "panorama",
@@ -7089,15 +7111,15 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
     "rank": 1,
     "chip": "La Panoramica nuova",
     "title": "La tua cartella, a colpo d’occhio",
-    "text": "La **Panoramica** è tutta nuova. **Spazio usato** disegna la cartella come una mappa: ogni rettangolo è grande quanto lo spazio che occupa, e con un clic ci entri. Ogni riquadro ha tre larghezze e a **Intero** ti mostra qualcosa in più."
+    "text": "In **Panoramica**, apri **Spazio usato**. Più spazio occupa una cartella, più grande è il suo rettangolo. Fai clic per esplorarla. Per vedere più dettagli, allarga il riquadro a **Intero**."
    },
    {
     "scene": "proposals",
     "since": "2.9.0",
     "rank": 2,
     "chip": "Proposte di correzione",
-    "title": "Proponi una correzione, senza toccare il documento",
-    "text": "In Lettura seleziona le parole e scegli **Proponi correzione** ([[{alt} Maiusc P]]). Chi apre il documento vede la proposta evidenziata e decide con **Accetta** o **Rifiuta**. E prima di rinominare un titolo, **Dove si ripercuote** ti mostra chi lo cita."
+    "title": "Una correzione da approvare",
+    "text": "In **Lettura**, seleziona il testo e scegli **Proponi correzione** ([[{alt} Maiusc P]]). Chi apre il documento può accettare o rifiutare la proposta. Il testo cambia solo se la accetta."
    },
    {
     "scene": "office",
@@ -7105,7 +7127,7 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
     "rank": 3,
     "chip": "Word ed Excel senza Office",
     "title": "Word ed Excel, anche senza Office",
-    "text": "Apri i file **Word** ed **Excel** direttamente in Itaca, anche i vecchi .doc e .xls. Nei fogli cerchi, filtri, leggi le formule e copi le celle; nei documenti Word salti da un titolo all’altro con l’**Indice**."
+    "text": "Apri i file **Word** ed **Excel** direttamente in Itaca, anche i vecchi .doc e .xls. Nei fogli puoi filtrare i dati, leggere le formule e copiare le celle. In Word passi da un titolo all’altro con l’**Indice**."
    },
    {
     "scene": "palette",
@@ -7129,7 +7151,7 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
     "rank": 6,
     "chip": "Documentazione portatile",
     "title": "Tutta la documentazione in un solo file",
-    "text": "**Esporta in HTML** mette i documenti che scegli in un unico file da mandare a un collega: si apre con un doppio clic, anche senza rete, con ricerca e indice. E con **Registra** riprendi lo schermo con la tua voce, per una guida al volo."
+    "text": "Con **Esporta in HTML** riunisci i documenti in un file con indice e ricerca. Chi lo riceve lo apre anche senza rete. Per aggiungere una guida video, usa **Registra** per riprendere lo schermo con la tua voce."
    },
    {
     "scene": "compare",
@@ -7145,7 +7167,7 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
     "rank": 8,
     "chip": "Versioni precedenti",
     "title": "Torna alla versione di prima",
-    "text": "Quando salvi, Itaca mette da parte la versione precedente. Da **⋯ › Versioni precedenti** la confronti con quella di adesso e la ripristini con un clic: anche una cancellazione per sbaglio si recupera."
+    "text": "Hai cancellato un paragrafo per sbaglio? Apri **⋯ › Versioni precedenti** e scegli una copia. Confrontala con il testo attuale e, se è quella giusta, scegli **Ripristina**."
    },
    {
     "scene": "yours",
@@ -7153,15 +7175,15 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
     "rank": 9,
     "chip": "Il colore della cartella",
     "title": "Un’Itaca più tua",
-    "text": "Ogni cartella può avere il **suo colore** (Impostazioni › Aspetto): capisci al volo dove sei. Le date si scelgono dal calendario di Itaca, per eliminare basta **tenere premuto** e i pulsanti ti dicono con una spunta com’è andata."
+    "text": "In **Impostazioni › Aspetto** scegli un colore per ogni cartella. Per le date hai il calendario di Itaca. Per eliminare file e cartelle tenendo premuto, attiva **Tieni premuto** in **Impostazioni › File › Prima di eliminare**."
    },
    {
     "scene": "chips",
     "title": "E molto altro",
-    "text": "Trovi tutte le novità, versione per versione, in **Impostazioni › Aggiornamenti › Novità delle versioni**. Buon lavoro!",
+    "text": "Per i dettagli apri **Impostazioni › Aggiornamenti › Novità delle versioni**.",
     "extras": [
      {
-      "text": "Bozza di emergenza se cade la rete",
+      "text": "Bozza se cade la rete",
       "since": "2.9.0"
      },
      {
@@ -7173,7 +7195,7 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
       "since": "2.8.0"
      },
      {
-      "text": "Stati tuoi per i documenti",
+      "text": "Stati personalizzati",
       "since": "2.7.0"
      },
      {
@@ -7181,7 +7203,7 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
       "since": "2.7.0"
      },
      {
-      "text": "Suggerimenti con i tasti",
+      "text": "Scorciatoie nei suggerimenti",
       "since": "2.10.0"
      },
      {
@@ -7201,7 +7223,7 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
       "since": "2.5.0"
      },
      {
-      "text": "Riferimenti itaca:",
+      "text": "Copia riferimento",
       "since": "2.3.0"
      },
      {
@@ -31040,7 +31062,7 @@ const tourScenes = {
         (i === 0 ? '<span class="tqa-fix">Correggi</span>' : '') + '</div>').join('') + '</div>';
   },
   portable: () => '<div class="tpo-pages">' + [0, 1, 2, 3, 4].map(i => '<i style="--i:' + i + '">' + tourLine('70%', 'strong') + tourLine('90%') + tourLine('76%') + '</i>').join('') + '</div>' +
-    '<div class="tpo-arrow"></div>' +
+    '<svg class="tpo-arrow" viewBox="0 0 68 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10H54"/><path d="M53 10H65M58 3L65 10L58 17"/></svg>' +
     '<div class="ts-win tpo-file ts-pop" style="--i:2"><header><i></i><i></i><i></i><span>Manuale.html</span></header><div class="tpo-body"><nav><span class="tpo-search">Cerca…</span><i></i><i class="on"></i><i></i><i></i></nav><div>' +
       tourLine('58%', 'strong') + tourLine('92%') + tourLine('86%') + tourLine('70%') + '</div></div></div>' +
     '<span class="ts-win tpo-rec ts-pop" style="--i:5"><i></i>Registra · 0:42</span>',
@@ -31053,11 +31075,10 @@ const tourScenes = {
       '<small>Ieri</small><div class="tve-row"><b>17:40</b><span>Anna</span></div></div>' +
     '<div class="ts-win tve-diff ts-pop" style="--i:2"><header><b>Confronto</b><span class="tve-restore">Ripristina</span></header>' +
       tourLine('64%', 'strong') + '<span class="tve-del">' + tourLine('82%') + '</span><span class="tve-add">' + tourLine('90%') + '</span><span class="tve-add">' + tourLine('70%') + '</span>' + tourLine('86%') + '</div>',
-  yours: () => '<div class="tyo-wave"></div>' +
-    '<div class="tyo-folders">' + [['Clienti', '#a2462a', '#f0a283'], ['Manuali', '#2f6a4c', '#8fcfa9'], ['Progetti', '#4a4ea6', '#aeb2f4']].map(([name, light, dark], i) =>
-      '<div class="ts-win tyo-folder ts-pop' + (i === 1 ? ' on' : '') + '" style="--i:' + i + ';--la:' + light + ';--da:' + dark + '"><i></i><b>' + name + '</b></div>').join('') + '</div>' +
+  yours: () => '<div class="tyo-folders">' + [['Clienti', '#a2462a', '#f0a283'], ['Manuali', '#2f6a4c', '#8fcfa9'], ['Progetti', '#4a4ea6', '#aeb2f4']].map(([name, light, dark], i) =>
+      '<div class="ts-win tyo-folder ts-pop" style="--i:' + i + ';--la:' + light + ';--da:' + dark + '"><i class="icon i-folder-solid"></i><b>' + name + '</b></div>').join('') + '</div>' +
     '<div class="ts-win tyo-cal ts-pop" style="--i:3">' + Array.from({ length: 28 }, (_, d) => '<i' + (d === 17 ? ' class="pick"' : d % 7 > 4 ? ' class="we"' : '') + '></i>').join('') + '</div>' +
-    '<div class="ts-win tyo-hold ts-pop" style="--i:4"><span>Tieni premuto per eliminare</span></div>',
+    '<div class="ts-win tyo-hold ts-pop" style="--i:4"><span><i class="icon i-trash"></i>Tieni premuto per eliminare</span><span class="done"><i class="icon i-check"></i>Eliminato</span></div>',
   chips: step => '<div class="ts-chip-cloud">' + (step.chips || []).map((chip, i) => '<span style="--i:' + i + '">' + escapeHtml(chip) + '</span>').join('') + '</div>',
 };
 
@@ -31071,7 +31092,7 @@ function tourDialog() {
     '<button type="button" class="tour-close" aria-label="Chiudi il tour" title="Chiudi (Esc)"><i class="icon i-close" aria-hidden="true"></i></button></div>' +
     '<div class="tour-copy" aria-live="polite"></div>' +
     '<div class="tour-foot"><div class="tour-dots" role="tablist" aria-label="Schede del tour"></div>' +
-    '<button type="button" class="outline tour-back">Indietro</button>' +
+    '<button type="button" class="outline tour-back" hidden>Indietro</button>' +
     '<button type="button" class="primary tour-next"></button></div>';
   document.body.append(dialog);
   dialog.querySelector('.tour-close').onclick = () => dialog.close();
@@ -31081,11 +31102,7 @@ function tourDialog() {
     else dialog.close();
   };
   dialog.addEventListener('keydown', event => {
-    if (event.target.closest('.tour-dots') && /^(ArrowLeft|ArrowRight)$/.test(event.key)) {
-      showTourStep(tourState.step + (event.key === 'ArrowRight' ? 1 : -1));
-      dialog.querySelector('.tour-dots [aria-current]')?.focus();
-      event.preventDefault();
-    } else if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
       if (event.target.matches('input, textarea')) return;
       showTourStep(tourState.step + (event.key === 'ArrowRight' ? 1 : -1));
       event.preventDefault();
@@ -31094,7 +31111,11 @@ function tourDialog() {
   // Trascinare la scena a destra o a sinistra cambia scheda (anche col dito).
   const stage = dialog.querySelector('.tour-stage');
   let swipe = null;
-  stage.addEventListener('pointerdown', event => { if (!event.target.closest('button')) swipe = { x: event.clientX, y: event.clientY }; });
+  stage.addEventListener('pointerdown', event => {
+    swipe = event.target.closest('button') ? null : { x: event.clientX, y: event.clientY };
+    if (swipe) stage.setPointerCapture(event.pointerId);
+  });
+  stage.addEventListener('pointercancel', () => { swipe = null; });
   stage.addEventListener('pointerup', event => {
     if (!swipe) return;
     const dx = event.clientX - swipe.x, dy = event.clientY - swipe.y;
@@ -31154,14 +31175,16 @@ function showTourStep(index) {
   const step = steps[index];
   const stage = dialog.querySelector('.tour-stage');
   stage.style.setProperty('--ts-dir', direction);
+  stage.classList.toggle('with-chips', step.scene === 'chips');
   if (!same) {
     for (const old of stage.querySelectorAll('.ts-scene')) {
       old.classList.add('leaving');
+      old.inert = true;
       setTimeout(() => old.remove(), 230);
     }
     const scene = document.createElement('div');
     scene.className = 'ts-scene ts-' + step.scene;
-    scene.setAttribute('aria-hidden', 'true');
+    if (step.scene !== 'chips') scene.setAttribute('aria-hidden', 'true');
     scene.innerHTML = (tourScenes[step.scene] || (() => ''))(step);
     if (step.scene === 'cover') {
       // La galea della testata (un solo disegno, stesse animazioni), con una folata.
@@ -31170,13 +31193,15 @@ function showTourStep(index) {
       logo.classList.remove('brandmark', 'sailing', 'is-still', 'is-idle');
       logo.classList.add('ts-logo');
       scene.prepend(logo);
-      setTimeout(() => logo.classList.add('sailing'), 700);
+      if (logoMoving()) setTimeout(() => logo.classList.add('sailing'), 700);
+      else logo.classList.add('is-still');
     }
     stage.append(scene);
   }
   const series = tourSeries(tourState.version);
   dialog.querySelector('.tour-kicker').innerHTML = '<b>' + escapeHtml(series) + '</b>Novità · ' + (index + 1) + ' di ' + steps.length;
   const copy = dialog.querySelector('.tour-copy');
+  copy.scrollTop = 0;
   const text = !tourState.since && step.textAll ? step.textAll : step.text;
   copy.innerHTML = (step.since ? '<span class="tour-since">Novità della ' + escapeHtml(tourSeries(step.since)) + '</span>' : '') +
     '<h2 id="tourTitle">' + tourText(tourFill(step.title)) + '</h2><p>' + tourText(tourFill(text)) + '</p>';
@@ -31189,10 +31214,12 @@ function showTourStep(index) {
   }
   progress.firstChild.style.width = ((index + 1) / steps.length * 100).toFixed(1) + '%';
   const dots = dialog.querySelector('.tour-dots');
+  const focusDot = dots.contains(document.activeElement);
   dots.replaceChildren(...steps.map((item, i) => {
     const dot = document.createElement('button');
     dot.type = 'button';
     dot.setAttribute('role', 'tab');
+    dot.setAttribute('aria-selected', String(i === index));
     dot.setAttribute('aria-label', (i + 1) + '. ' + item.title);
     dot.title = item.title;
     dot.tabIndex = i === index ? 0 : -1;
@@ -31201,9 +31228,14 @@ function showTourStep(index) {
     return dot;
   }));
   const back = dialog.querySelector('.tour-back');
-  back.hidden = index === 0;
   const last = index === steps.length - 1;
-  dialog.querySelector('.tour-next').textContent = last ? 'Inizia' : index === 0 ? 'Cominciamo' : 'Avanti';
+  const next = dialog.querySelector('.tour-next');
+  next.textContent = last ? 'Fine' : index === 0 ? 'Cominciamo' : 'Avanti';
+  next.title = last ? 'Chiudi il tour' : 'Scheda successiva (→)';
+  back.title = 'Scheda precedente (←)';
+  if (focusDot) dots.children[index].focus({ preventScroll: true });
+  else if (index === 0 && !back.hidden) next.focus({ preventScroll: true });
+  back.hidden = index === 0;
 }
 
 function openTour(version = latestTour(), auto = false, since = auto ? whatsNewSince || '' : '') {
@@ -31225,9 +31257,12 @@ function openTour(version = latestTour(), auto = false, since = auto ? whatsNewS
   tourState.since = versionParts(since) ? since : '';
   tourState.steps = steps;
   dialog.querySelectorAll('.ts-scene').forEach(scene => scene.remove());
+  // Il suggerimento non deve aprirsi da solo sopra la copertina.
+  const next = dialog.querySelector('.tour-next');
+  next.removeAttribute('title');
   if (!dialog.open) dialog.showModal();
+  next.focus({ preventScroll: true });
   showTourStep(0);
-  dialog.querySelector('.tour-next').focus({ preventScroll: true });
   return true;
 }
 function hideWhatsNewNoticePopover() {
