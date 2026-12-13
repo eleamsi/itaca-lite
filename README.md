@@ -579,6 +579,10 @@ A destra della barra in basso ci sono il timer, il conto alla rovescia e il tema
 
 ## Panoramica della cartella
 
+In **Spazio usato** puoi esplorare le sottocartelle, ordinare i file per dimensione e confrontare i tipi di file. Il totale comprende i file elencati da Itaca, escluse le modifiche non salvate, gli elementi nascosti e `node_modules`. Se un file è illeggibile, Itaca indica che il totale è parziale. Le dimensioni restano in memoria per dieci minuti. Premi **Aggiorna** per rileggerle subito.
+
+Il riquadro **Controllo della documentazione** mostra i risultati dell’ultimo controllo. Scegli una delle sei categorie per esaminare le segnalazioni.
+
 Quando nessun documento è aperto (oppure all’apertura, se in **Impostazioni › Documenti › Apertura** scegli **Panoramica**), Itaca mostra una griglia di riquadri: **La cartella** (scadenze e stati), **Calendario** (settimane, feste italiane e santo patrono, ponti, scadenze, eventi e cose da fare), **Da fare**, **Timer e pomodoro**, **Orologio** (digitale, analogico o i quadranti Cifra, Orbita, Duna, Paletta e Atlante), **Preferiti** (documenti e qualsiasi altro file, anche fuori dalla cartella, con le icone dell’elenco), **Siti**, **Recenti**, **Al lavoro adesso**, **Radio**, **Fusi orari**, **Alba e tramonto**, **Tag**. I riquadri si spostano trascinandone l’intestazione, si allargano dal bordo destro e si nascondono dal menu ⋯; **Personalizza** mostra la disposizione in miniatura e i riquadri da aggiungere. Un clic sul **logo** (o `Alt/⌥ + P`) mostra la panoramica **sopra i documenti aperti**, che restano come li hai lasciati (modifiche non salvate, annulla, cursore): **Torna al documento**, `Alt/⌥ + P`, `Ctrl/⌘ + E` o aprire un documento li riportano in primo piano. Il riquadro **Cartelle di lavoro** mostra le cartelle salvate e le bozze: un clic apre la cartella, si riordinano trascinandole, si rinominano con la matita e si tolgono con la ×. Riquadri, cose da fare e preferiti restano in questo browser; **Impostazioni › Su un altro PC** li porta su un altro computer, insieme a tema e impostazioni.
 
 ## Presentazione
