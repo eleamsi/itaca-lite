@@ -5155,6 +5155,218 @@ html.welcome-landing #itacaLogo { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { #welcome .wl-btn, #welcome .wl-btn:hover { transform: none; } .wl-cloud, .wl-star { animation: none; } }
 @media (max-width: 600px) { #welcome .wl-btn { min-width: 0; flex: 1 1 100%; } .wl-cloud.c1 { width: 100px; } }
 @media (max-height: 560px) { .wl-tag, .wl-title small { display: none; } }
+/* ── Panoramica 2.10: superficie dei riquadri ──
+   Superficie con un alone del colore del riquadro e una luce che segue il puntatore (dashSpotlight),
+   bordo che si accende vicino al mouse, intestazione più ariosa, «pozzetti» per i contenuti,
+   numeri che scorrono (dashCount) e stati vuoti illustrati. Tutto da variabili del tema. */
+@property --dw-spot { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+.dashboard { --dw-radius: 16px; --dw-well: color-mix(in srgb, var(--muted) 7%, transparent); --dw-well-line: color-mix(in srgb, var(--line) 70%, transparent); --dw-aura: 7%; --dw-spot-on: 8%; --dw-shine: color-mix(in srgb, #fff 70%, transparent); }
+:root[data-theme='dark'] .dashboard { --dw-well: color-mix(in srgb, #fff 3.5%, transparent); --dw-well-line: color-mix(in srgb, #fff 7%, transparent); --dw-aura: 11%; --dw-spot-on: 12%; --dw-shine: color-mix(in srgb, #fff 6%, transparent); }
+.dash-grid { gap: 0 16px; }
+.dw { isolation: isolate; border-color: color-mix(in srgb, var(--line) 80%, transparent);
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--w-hue) var(--dw-spot), transparent), transparent 72%),
+    radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--w-hue) var(--dw-aura), transparent), transparent 62%),
+    var(--panel);
+  box-shadow: inset 0 1px 0 var(--dw-shine), 0 1px 2px color-mix(in srgb, var(--dash-shade) 7%, transparent), 0 10px 28px -18px color-mix(in srgb, var(--dash-shade) 30%, transparent);
+  transition: --dw-spot .45s var(--ease-out), border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-3) var(--ease-out), translate var(--dur-3) var(--ease-out); }
+/* Bordo acceso vicino al puntatore: un anello largo 1 px (maschera) con la stessa luce. */
+.dw::before { content: ''; position: absolute; inset: -1px; z-index: -1; padding: 1px; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--w-hue) 70%, transparent), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0; transition: opacity .35s var(--ease-out); }
+.dw:hover { --dw-spot: var(--dw-spot-on); border-color: color-mix(in srgb, var(--w-hue) 22%, var(--line));
+  box-shadow: inset 0 1px 0 var(--dw-shine), 0 2px 4px color-mix(in srgb, var(--dash-shade) 6%, transparent), 0 18px 40px -20px color-mix(in srgb, var(--w-hue) 45%, color-mix(in srgb, var(--dash-shade) 40%, transparent)); }
+.dw:hover::before { opacity: 1; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .dw:hover:not(.dw-resizing, .dw-placeholder, .dw-ghost) { translate: 0 -2px; } }
+.dw:focus-within { border-color: color-mix(in srgb, var(--w-hue) 40%, var(--line)); }
+.dw.dw-placeholder, .dw.dw-ghost, .dw.dw-resizing { translate: none; }
+.dw.dw-placeholder::before, .dw.dw-ghost::before { display: none; }
+.dashboard.entering .dw { animation: dw-rise .6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: min(calc(var(--i) * 40ms), 320ms); }
+@keyframes dw-rise { from { opacity: 0; transform: translateY(14px) scale(.985); filter: blur(3px); } }
+
+/* Intestazione */
+.dw-head { min-height: 54px; padding: 12px 9px 8px 14px; }
+.dw-title { gap: 10px; font-weight: 640; letter-spacing: -.016em; }
+.dw-icon { width: 30px; height: 30px; border-radius: 10px;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--w-hue) 26%, transparent), color-mix(in srgb, var(--w-hue) 9%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--w-hue) 24%, transparent), inset 0 1px 0 color-mix(in srgb, #fff 45%, transparent), 0 4px 10px -6px color-mix(in srgb, var(--w-hue) 70%, transparent);
+  transition: transform var(--dur-3) var(--ease-spring, var(--ease-out)); }
+.dw-icon .icon { width: 16px; height: 16px; }
+@media (prefers-reduced-motion: no-preference) { .dw:hover .dw-icon { transform: rotate(-6deg) scale(1.06); } }
+.dw .dw-menu { border-radius: 9px; opacity: 0; }
+.dw:hover .dw-menu, .dw:focus-within .dw-menu { opacity: .8; }
+@media (hover: none) { .dw .dw-menu { opacity: .7; } }
+.dw-body { padding: 2px 14px 14px; }
+.dw-count { background: color-mix(in srgb, var(--w-hue) 16%, transparent); color: color-mix(in srgb, var(--w-hue) 78%, var(--ink)); }
+
+/* Comandi a segmenti: pillola sollevata */
+.dw-seg { padding: 3px; border-radius: 10px; background: var(--dw-well); box-shadow: inset 0 0 0 1px var(--dw-well-line); }
+.dw-seg button { border-radius: 7px; }
+.dw-seg button[aria-pressed='true'] { box-shadow: 0 1px 2px color-mix(in srgb, var(--dash-shade) 14%, transparent), 0 2px 8px -3px color-mix(in srgb, var(--dash-shade) 22%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--line) 60%, transparent); }
+:root[data-theme='dark'] .dw-seg button[aria-pressed='true'] { background: color-mix(in srgb, var(--panel) 80%, #fff); }
+
+/* Righe */
+.dash-row { border-radius: 10px; transition: background-color var(--dur-2) var(--ease-out); }
+.dash-row:hover:not(:disabled) { background: color-mix(in srgb, var(--w-hue) 9%, transparent); }
+.dash-row:hover:not(:disabled) .dash-name b { color: color-mix(in srgb, var(--w-hue) 55%, var(--ink)); }
+.dash-row .status-dot { transition: transform var(--dur-2) var(--ease-out); }
+.dash-row:hover .status-dot { transform: scale(1.3); }
+.dash-name b { font-weight: 580; transition: color var(--dur-2); }
+.dash-pill { padding: 0 9px; font-weight: 680; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--st-tone, var(--st-other)) 18%, transparent); }
+.dash-group { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 10px 8px 3px; color: var(--muted); font: 650 var(--fs-2xs)/1.2 var(--sans); letter-spacing: .07em; text-transform: uppercase; }
+.dash-group::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, var(--line), transparent); }
+.df-list > .dash-group:first-child { padding-top: 2px; }
+.dw-field { border-radius: 11px; border-color: var(--dw-well-line); background: var(--dw-well); transition: border-color var(--dur-2), box-shadow var(--dur-2), background-color var(--dur-2); }
+.dw-field:hover { border-color: color-mix(in srgb, var(--w-hue) 30%, var(--line)); }
+.dw-field:focus-within { background: var(--paper); border-color: var(--w-hue); box-shadow: 0 0 0 4px color-mix(in srgb, var(--w-hue) 16%, transparent); }
+
+/* Stati vuoti: disegno al centro e una frase */
+.dash-empty { flex-direction: column; justify-content: center; gap: 10px; padding: 16px 10px 12px; text-align: center; font-size: var(--fs-sm); text-wrap: balance; }
+.dash-empty > span:last-child { max-width: 34ch; }
+.dash-empty-art { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--w-hue) 18%, transparent), color-mix(in srgb, var(--w-hue) 5%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--w-hue) 20%, transparent), 0 0 0 6px color-mix(in srgb, var(--w-hue) 5%, transparent), 0 0 0 12px color-mix(in srgb, var(--w-hue) 2.5%, transparent);
+  color: color-mix(in srgb, var(--w-hue) 75%, var(--ink)); }
+.dash-empty .dash-empty-art .icon { width: 20px; height: 20px; opacity: 1; }
+@media (prefers-reduced-motion: no-preference) { .dash-empty-art { animation: de-float .7s cubic-bezier(.3, 1.4, .5, 1) both; } }
+@keyframes de-float { from { transform: translateY(6px) scale(.85); opacity: 0; } }
+.rd-region .dash-empty { padding-top: 14px; }
+
+/* Riquadro allungato (Riempi gli spazi): gli elenchi partono dall'alto. */
+.dw.dw-filled .dw-body > .dw-scroll { align-content: start; }
+
+/* La cartella */
+.df-stats { gap: 8px; margin-bottom: 10px; }
+.df-stat { padding: 11px 12px 10px 14px; border-radius: 13px; background: var(--dw-well); box-shadow: inset 0 0 0 1px var(--dw-well-line); transition: background-color var(--dur-2), box-shadow var(--dur-2), transform var(--dur-2) var(--ease-out); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .df-stat:hover { transform: translateY(-1px); } }
+.df-stat[aria-selected='true'] { background: linear-gradient(160deg, color-mix(in srgb, var(--st-tone) 20%, transparent), color-mix(in srgb, var(--st-tone) 8%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--st-tone) 45%, transparent), 0 8px 18px -12px color-mix(in srgb, var(--st-tone) 80%, transparent); }
+.df-num { font-size: 27px; font-weight: 680; letter-spacing: -.035em; }
+.df-ring { position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 50%;
+  background: conic-gradient(var(--st-tone) var(--p, 0%), color-mix(in srgb, var(--st-tone) 16%, transparent) 0);
+  mask: radial-gradient(closest-side, transparent 64%, #000 67%); -webkit-mask: radial-gradient(closest-side, transparent 64%, #000 67%); }
+.df-stat.zero .df-ring { opacity: .35; }
+@container dw (width < 420px) { .df-ring { display: none; } }
+.df-bar { height: 10px; gap: 2px; background: none; }
+.df-bar > button { border-radius: var(--r-pill); }
+.df-bar > button + button { box-shadow: none; }
+.df-bar > button:hover:not(:disabled) { transform: scaleY(1.35); filter: saturate(1.2) brightness(1.06); }
+.df-bar > button { transition: transform var(--dur-2) var(--ease-out), filter var(--dur-2); }
+@media (prefers-reduced-motion: no-preference) { .dashboard.entering .df-bar { animation: df-grow .9s cubic-bezier(.2, .8, .2, 1) .15s both; transform-origin: 0 50%; } }
+@keyframes df-grow { from { transform: scaleX(.05); opacity: 0; } }
+.df-legend { display: flex; flex-wrap: wrap; gap: 3px 12px; }
+.df-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.df-legend i { width: 7px; height: 7px; border-radius: 50%; background: var(--st-tone, var(--st-other)); }
+.df-legend [data-tone='none'] i { background: color-mix(in srgb, var(--muted) 35%, transparent); }
+.df-legend b { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+
+/* Recenti: andamento delle ultime due settimane */
+.rc-spark { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin: 0 0 6px; padding: 10px 12px; border-radius: 13px; background: var(--dw-well); box-shadow: inset 0 0 0 1px var(--dw-well-line); }
+.rc-spark-text { display: grid; min-width: 0; }
+.rc-spark-text b { font: 680 24px/1.05 var(--display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.rc-spark-text span { overflow: hidden; color: var(--muted); font-size: var(--fs-xs); white-space: nowrap; text-overflow: ellipsis; }
+.rc-bars { display: flex; flex: 0 1 196px; align-items: flex-end; gap: 3px; height: 36px; min-width: 112px; }
+.rc-bars i { flex: 1; height: var(--h); min-height: 3px; border-radius: 3px; background: linear-gradient(to top, color-mix(in srgb, var(--w-hue) 70%, transparent), color-mix(in srgb, var(--w-hue) 40%, transparent)); transform-origin: 50% 100%; transition: filter var(--dur-2); }
+.rc-bars i.zero { background: color-mix(in srgb, var(--muted) 18%, transparent); }
+.rc-bars i.today { background: var(--w-hue); box-shadow: 0 0 10px -2px color-mix(in srgb, var(--w-hue) 70%, transparent); }
+.rc-bars i:hover { filter: brightness(1.15); }
+@media (prefers-reduced-motion: no-preference) { .rc-bars i { animation: rc-bar .7s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(var(--i) * 22ms); } }
+@keyframes rc-bar { from { transform: scaleY(0); } }
+@container dw (width < 300px) { .rc-spark-text span { display: none; } }
+
+/* Al lavoro adesso */
+.dash-person { position: relative; width: 34px; height: 34px; background: linear-gradient(140deg, hsl(var(--av-h, 210) 72% 64%), hsl(calc(var(--av-h, 210) + 40) 66% 50%)); color: #fff; font-size: var(--fs-xs); letter-spacing: .02em; text-shadow: 0 1px 1px #0003; box-shadow: 0 0 0 2px var(--panel), 0 6px 14px -8px hsl(var(--av-h, 210) 60% 40%); }
+.dash-person::after { content: ''; position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; border-radius: 50%; background: var(--st-new); box-shadow: 0 0 0 2px var(--panel); }
+.dash-person + .dash-name small::before { display: none; }
+
+/* Tag: dimensione secondo l'uso */
+.dash-tags { gap: 7px; }
+.dash-tags button { padding: 4px 11px; font-size: calc(var(--fs-sm) + var(--weight, .5) * 2px); font-weight: calc(480 + var(--weight, .5) * 150); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--w-hue) calc(var(--weight, .5) * 30%), transparent); transition: transform var(--dur-2) var(--ease-out), background-color var(--dur-2); }
+.dash-tags button { background: color-mix(in srgb, var(--w-hue) calc(var(--weight, .5) * 24%), transparent); color: color-mix(in srgb, var(--w-hue) 80%, var(--ink)); }
+.dash-tags button:hover { background: color-mix(in srgb, var(--w-hue) 30%, transparent); transform: translateY(-1px); }
+
+/* Da fare: anello con le attività fatte */
+.dw-count.dw-ring-count { display: grid; place-items: center; width: 28px; min-width: 28px; height: 28px; padding: 0; border-radius: 50%; background: none; position: relative; font-size: var(--fs-2xs); }
+.dw-count.dw-ring-count::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--w-hue) var(--p, 0%), color-mix(in srgb, var(--w-hue) 16%, transparent) 0); mask: radial-gradient(closest-side, transparent 72%, #000 75%); -webkit-mask: radial-gradient(closest-side, transparent 72%, #000 75%); transition: --p .5s; }
+.td-row { border-radius: 10px; }
+.td-row:hover { background: color-mix(in srgb, var(--w-hue) 7%, transparent); }
+.td-check { border-color: color-mix(in srgb, var(--w-hue) 45%, var(--muted)); }
+.td-check:hover { border-color: var(--w-hue); background: color-mix(in srgb, var(--w-hue) 12%, transparent) !important; }
+.td-check[aria-checked='true'] { border-color: var(--w-hue); background: var(--w-hue) !important; box-shadow: 0 3px 8px -3px color-mix(in srgb, var(--w-hue) 80%, transparent); }
+.td-check[aria-checked='true']::after { border-color: #fff; }
+@media (prefers-reduced-motion: no-preference) { .td-just-done .td-check { animation: td-pop .4s cubic-bezier(.3, 1.6, .5, 1); } }
+@keyframes td-pop { 40% { transform: scale(1.25); } }
+
+/* Timer */
+.tm-face::before { content: ''; position: absolute; inset: 12%; border-radius: 50%; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--tm-tone) 10%, transparent), transparent 70%); }
+.tm-progress { transition: stroke-dashoffset 1s linear, stroke .3s, filter .4s; }
+.tm.running .tm-progress { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tm-tone) 60%, transparent)); }
+.tm-time { letter-spacing: -.035em; }
+.tm-main { box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--tm-tone) 80%, transparent), inset 0 1px 0 color-mix(in srgb, #fff 30%, transparent); }
+
+/* Orologio */
+.ck-time { background: linear-gradient(180deg, var(--ink) 30%, color-mix(in srgb, var(--ink) 55%, var(--w-hue))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ck-time .ss { -webkit-text-fill-color: var(--accent-text); }
+
+/* Calendario */
+.cal-d { border-radius: 10px; transition: background-color var(--dur-1); }
+.cal-d.today .n { width: 26px; height: 26px; background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 80%, #fff), var(--accent)); box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--accent) 80%, transparent), inset 0 1px 0 color-mix(in srgb, #fff 35%, transparent); }
+.cal-d[aria-pressed='true'] { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--w-hue) 70%, transparent); background-color: color-mix(in srgb, var(--w-hue) 10%, transparent); }
+.cal-d:hover { background-color: color-mix(in srgb, var(--w-hue) 9%, transparent); }
+.cal-detail { border-radius: 13px; }
+
+/* Fusi orari: la giornata in una barra */
+.zn-row { border-radius: 10px; }
+.zn-day { position: relative; display: block; height: 4px; margin: 5px 0 3px; border-radius: var(--r-pill);
+  background: linear-gradient(to right, transparent var(--ws), color-mix(in srgb, var(--st-new) 55%, transparent) var(--ws) var(--we), transparent var(--we)),
+    linear-gradient(to right, color-mix(in srgb, var(--muted) 30%, transparent) 29%, color-mix(in srgb, #f2a516 32%, transparent) 29% 87.5%, color-mix(in srgb, var(--muted) 30%, transparent) 87.5%); }
+.zn-day.weekend { background: linear-gradient(to right, color-mix(in srgb, var(--muted) 30%, transparent) 29%, color-mix(in srgb, #f2a516 32%, transparent) 29% 87.5%, color-mix(in srgb, var(--muted) 30%, transparent) 87.5%); }
+.zn-day::after { content: ''; position: absolute; top: 50%; left: var(--at); width: 9px; height: 9px; border-radius: 50%; background: var(--panel); box-shadow: 0 0 0 2px var(--w-hue), 0 2px 6px -1px color-mix(in srgb, var(--w-hue) 70%, transparent); transform: translate(-50%, -50%); transition: left .5s var(--ease-out); }
+.zn-list.shifted .zn-day::after { box-shadow: 0 0 0 2px var(--accent), 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent); }
+.zn-time { font-size: 21px; font-weight: 640; letter-spacing: -.02em; }
+.zn-sky { width: 28px; height: 28px; border-radius: 9px; }
+
+/* Alba e tramonto: il cielo cambia con l'ora */
+.sun-arc { max-height: 120px; border-radius: 13px; padding: 8px 6px 0; box-sizing: border-box; transition: background .8s; }
+.dw[data-sky='day'] .sun-arc { background: linear-gradient(180deg, #cfe6fb, #eef6ff 62%, #fff6e3); }
+.dw[data-sky='low'] .sun-arc { background: linear-gradient(180deg, #ffc9a1, #ffe2c7 60%, #fff1df); }
+.dw[data-sky='night'] .sun-arc { background: radial-gradient(1px 1px at 18% 30%, #fff, transparent), radial-gradient(1px 1px at 42% 18%, #fffc, transparent), radial-gradient(1.5px 1.5px at 66% 34%, #fff, transparent), radial-gradient(1px 1px at 84% 16%, #fffa, transparent), radial-gradient(1px 1px at 30% 52%, #fff9, transparent), linear-gradient(180deg, #1b2350, #343b78 70%, #4b4f8c); }
+:root[data-theme='dark'] .dw[data-sky='day'] .sun-arc { background: linear-gradient(180deg, #24425f, #2c4a63 60%, #4a4535); }
+:root[data-theme='dark'] .dw[data-sky='low'] .sun-arc { background: linear-gradient(180deg, #5a3626, #6a4430 60%, #4a3a2e); }
+.dw[data-sky='night'] .sun-path, .dw[data-sky='night'] .sun-horizon { stroke: #ffffff55; }
+.dw[data-sky='night'] .moon-dot { fill: #f3f0d8; filter: drop-shadow(0 0 6px #f3f0d8aa); }
+.dw[data-sky] .sun-horizon { stroke: color-mix(in srgb, var(--ink) 18%, transparent); }
+.sun-time { border-radius: 12px; background: var(--dw-well); box-shadow: inset 0 0 0 1px var(--dw-well-line); }
+
+/* Controllo della documentazione: indicatore a semicerchio */
+.qa-gauge { position: relative; display: grid; justify-items: center; margin: 0 0 8px; padding: 10px 12px 10px; border-radius: 13px; background: var(--dw-well); box-shadow: inset 0 0 0 1px var(--dw-well-line); --g-tone: var(--warning, #d08a1e); }
+.qa-gauge.clean { --g-tone: var(--st-new); }
+.qa-g-dial { position: relative; width: min(100%, 168px); }
+.qa-gauge svg { display: block; width: 100%; height: auto; overflow: visible; }
+.qa-gauge path { fill: none; stroke-width: 9; stroke-linecap: round; }
+.qa-g-track { stroke: color-mix(in srgb, var(--muted) 16%, transparent); }
+.qa-g-fill { stroke: var(--st-new); stroke-dasharray: calc(var(--p) * 100) 100; filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--st-new) 55%, transparent)); }
+@media (prefers-reduced-motion: no-preference) { .qa-g-fill { animation: qa-g .9s cubic-bezier(.2, .8, .2, 1) both; } }
+@keyframes qa-g { from { stroke-dasharray: 0 100; } }
+.qa-g-text { position: absolute; left: 0; right: 0; bottom: -2px; display: grid; justify-items: center; line-height: 1.1; }
+.qa-g-text strong { font: 700 26px/1 var(--display); letter-spacing: -.03em; color: color-mix(in srgb, var(--g-tone) 70%, var(--ink)); font-variant-numeric: tabular-nums; }
+.qa-g-text span { color: var(--muted); font-size: var(--fs-xs); }
+.qa-g-note { margin-top: 8px; color: var(--muted); font-size: var(--fs-xs); text-align: center; }
+@container dw (width > 460px) {
+  .dw[data-id='quality'] .dw-body { display: grid; grid-template-columns: 190px minmax(0, 1fr); column-gap: 14px; align-items: start; }
+  .dw[data-id='quality'] .qa-gauge { grid-row: span 2; margin: 0; height: 100%; align-content: center; box-sizing: border-box; }
+  .dw[data-id='quality'] .qa-dash-when { grid-column: 2; }
+  .dw[data-id='quality'] .qa-dash { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 4px; align-content: center; }
+  .dw[data-id='quality'] .qa-dash-row .dash-name small { display: none; }
+  .dw[data-id='quality'] .dw-body > .dash-empty, .dw[data-id='quality'] .qa-dash-run { grid-column: 1 / -1; }
+}
+.qa-dash-row { min-height: 36px; }
+.qa-dash-row > .icon { color: color-mix(in srgb, var(--w-hue) 60%, var(--muted)); }
+
+/* Spazio usato, Preferiti, Siti, Cartelle, Radio: stessi pozzetti */
+.space-ring::after { content: ''; position: absolute; inset: 14%; z-index: -1; border-radius: 50%; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--w-hue) 10%, transparent), transparent 70%); }
+.space-row { border-radius: 10px; }
+.st-icon { border-radius: 12px; }
+.rd-now { border-radius: 14px; }
 </style>
 </head>
 <body>
@@ -35545,8 +35757,54 @@ function dashDocRow(item, meta, tag = 'button') {
 }
 function dashEmpty(iconName, text) {
   const empty = dashEl('p', 'dash-empty');
-  empty.append(dashIcon(iconName), dashEl('span', '', text));
+  const art = dashEl('span', 'dash-empty-art');
+  art.append(dashIcon(iconName));
+  empty.append(art, dashEl('span', '', text));
   return empty;
+}
+// Numeri dei riquadri: scorrono dal valore di prima (o da zero alla prima apertura) a quello nuovo.
+// Si ricordano per chiave perché i riquadri rifanno i loro elementi a ogni aggiornamento.
+var dashCounts = new Map();
+function dashCount(el, value, key) {
+  const format = number => Math.round(number).toLocaleString('it-IT');
+  const from = dashCounts.has(key) ? dashCounts.get(key) : 0;
+  dashCounts.set(key, value);
+  el.textContent = format(value);
+  if (from === value || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return el;
+  const start = performance.now(), span = Math.min(900, 420 + Math.abs(value - from) * 30);
+  el.textContent = format(from);
+  const step = now => {
+    const k = Math.min(1, Math.max(0, (now - start) / span));
+    el.textContent = format(from + (value - from) * (1 - (1 - k) ** 3));
+    if (k < 1 && el.isConnected) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  // Pannello nascosto (niente fotogrammi): il numero arriva comunque al suo valore.
+  setTimeout(() => { el.textContent = format(value); }, span + 250);
+  return el;
+}
+// Luce che segue il puntatore sul riquadro sotto il mouse (al massimo una volta per fotogramma).
+var dashSpotFrame = 0;
+function dashSpotlight(event) {
+  if (event.pointerType !== 'mouse' || dashSpotFrame) return;
+  const card = event.target.closest?.('.dw');
+  if (!card || card.classList.contains('dw-placeholder')) return;
+  dashSpotFrame = requestAnimationFrame(() => {
+    dashSpotFrame = 0;
+    const box = card.getBoundingClientRect();
+    card.style.setProperty('--mx', Math.round(event.clientX - box.left) + 'px');
+    card.style.setProperty('--my', Math.round(event.clientY - box.top) + 'px');
+  });
+}
+// Una tinta stabile per un nome (avatar delle persone, monogrammi).
+function dashHue(text) {
+  let hash = 0;
+  for (const char of String(text)) hash = (hash * 31 + char.codePointAt(0)) >>> 0;
+  return hash % 360;
+}
+function dashDayGroup(time) {
+  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(time).setHours(0, 0, 0, 0)) / 864e5);
+  return days <= 0 ? 'Oggi' : days === 1 ? 'Ieri' : days < 7 ? 'Ultimi 7 giorni' : days < 31 ? 'Ultimi 30 giorni' : 'Prima';
 }
 // Elenco con un'altezza massima che scorre al suo interno (i riquadri non si allungano senza
 // fine): una sfumatura in alto o in basso dice che c'è altro. Un solo osservatore per tutti.
@@ -36575,6 +36833,7 @@ function buildDashboard(animate = true) {
   const head = dashHeader();
   const grid = dashEl('div', 'dash-grid');
   grid.id = 'dashGrid';
+  grid.addEventListener('pointermove', dashSpotlight, { passive: true });
   let index = 0;
   for (const id of dashState().order) {
     const def = dashDefs.get(id);
@@ -37423,7 +37682,15 @@ function dashFolderWidget() {
         button.setAttribute('role', 'tab');
         button.setAttribute('aria-selected', String(filter === chosen));
         button.dataset.tone = filter.tone;
-        button.append(dashEl('b', 'df-num', reading && !filter.items.length ? '…' : String(filter.items.length)), dashEl('span', 'df-label', filter.label), dashEl('small', '', filter.note));
+        const num = dashEl('b', 'df-num');
+        if (reading && !filter.items.length) num.textContent = '…';
+        else dashCount(num, filter.items.length, 'folder:' + filter.id);
+        const share = docs.length ? filter.items.length / docs.length : 0;
+        const ring = dashEl('span', 'df-ring');
+        ring.style.setProperty('--p', (share * 100).toFixed(1) + '%');
+        ring.setAttribute('aria-hidden', 'true');
+        button.title += '\n' + Math.round(share * 100) + '% dei documenti';
+        button.append(ring, num, dashEl('span', 'df-label', filter.label), dashEl('small', '', filter.note));
         stats.append(button);
       }
       const list = dashScroller(dashEl('div', 'df-list cols'));
@@ -37461,7 +37728,13 @@ function dashFolderWidget() {
         part.disabled = !group.info;
         bar.append(part);
       }
-      const legend = dashEl('p', 'df-legend', groups.filter(group => group.info).map(group => group.info.label + ' ' + group.count).join(' · ') + (none ? (groups.length > 1 ? ' · ' : '') + 'senza stato ' + none : ''));
+      const legend = dashEl('p', 'df-legend');
+      for (const group of groups) {
+        const key = dashEl('span');
+        key.dataset.tone = group.info?.tone || 'none';
+        key.append(dashEl('i'), document.createTextNode((group.info?.label || 'senza stato') + ' '), dashEl('b', '', String(group.count)));
+        legend.append(key);
+      }
       foot.prepend(bar, legend);
       ctx.body.replaceChildren(stats, list, foot);
     },
@@ -37487,7 +37760,11 @@ function dashRecentWidget() {
         if (!opened.length) list.append(dashEmpty('book', 'I documenti che apri compariranno qui.'));
       } else {
         const recent = items.filter(item => item.modified).sort((a, b) => b.modified - a.modified);
+        if (recent.length) ctx.body.replaceChildren(dashRecentSpark(recent));
+        let group = '';
         for (const item of recent.slice(0, shown)) {
+          const day = dashDayGroup(item.modified);
+          if (day !== group) list.append(dashEl('div', 'dash-group', group = day));
           const meta = dashEl('span', 'dash-meta');
           const when = dashEl('span', '', dashAgo(item.modified));
           when.title = new Date(item.modified).toLocaleString('it-IT');
@@ -37497,10 +37774,47 @@ function dashRecentWidget() {
           list.append(dashDocRow(item, meta));
         }
         if (!recent.length) list.append(dashEmpty('history', 'Sto leggendo i documenti…'));
+        if (recent.length) {
+          ctx.body.append(list);
+          return;
+        }
       }
       ctx.body.replaceChildren(list);
     },
   };
+}
+
+// Andamento: quanti documenti hanno l'ultima modifica in ciascuno degli ultimi 14 giorni.
+function dashRecentSpark(recent) {
+  const days = 14;
+  const today = new Date().setHours(0, 0, 0, 0);
+  const counts = new Array(days).fill(0);
+  for (const item of recent) {
+    const ago = Math.round((today - new Date(item.modified).setHours(0, 0, 0, 0)) / 864e5);
+    if (ago >= 0 && ago < days) counts[days - 1 - ago]++;
+    else if (ago >= days) break;
+  }
+  const most = Math.max(1, ...counts);
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  const box = dashEl('div', 'rc-spark');
+  const text = dashEl('div', 'rc-spark-text');
+  const num = dashEl('b');
+  dashCount(num, total, 'recent:14');
+  text.append(num, dashEl('span', '', total === 1 ? 'documento modificato in 2 settimane' : 'documenti modificati in 2 settimane'));
+  const bars = dashEl('div', 'rc-bars');
+  bars.setAttribute('aria-hidden', 'true');
+  counts.forEach((count, index) => {
+    const bar = dashEl('i');
+    const date = new Date(today - (days - 1 - index) * 864e5);
+    bar.style.setProperty('--h', (count ? 18 + 82 * count / most : 6).toFixed(0) + '%');
+    bar.style.setProperty('--i', index);
+    if (index === days - 1) bar.className = 'today';
+    else if (!count) bar.className = 'zero';
+    bar.title = capitalize(date.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })) + ': ' + (count === 1 ? '1 documento' : count + ' documenti');
+    bars.append(bar);
+  });
+  box.append(text, bars);
+  return box;
 }
 
 // ── Riquadro «Al lavoro adesso» (cartelle condivise) ──
@@ -37517,6 +37831,7 @@ function dashPeopleWidget() {
         const person = lockOwnerName(lock);
         const row = dashButton('dash-row', '', 'Apri «' + docLabel(lock.path) + '» (in sola lettura)', () => openPath(lock.path, false, '', null, 'new'));
         const avatar = dashEl('span', 'dash-person', person.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0].toLocaleUpperCase()).join('') || '?');
+        avatar.style.setProperty('--av-h', dashHue(person));
         const name = dashEl('span', 'dash-name');
         name.append(dashEl('b', '', person), dashEl('small', '', docLabel(lock.path)));
         const since = dashEl('span', 'dash-meta', dashAgo(Number(lock.since)).replace(/ fa$/, '').replace(/^adesso$/, 'ora'));
@@ -38007,7 +38322,9 @@ function dashTodoWidget() {
       const open = todoItems.filter(item => !item.done);
       const done = todoItems.filter(item => item.done);
       ctx.count.textContent = open.length ? String(open.length) : '';
-      ctx.count.title = open.length === 1 ? '1 attività da fare' : open.length + ' attività da fare';
+      ctx.count.title = (open.length === 1 ? '1 attività da fare' : open.length + ' attività da fare') + (done.length ? ' · ' + done.length + (done.length === 1 ? ' fatta' : ' fatte') + ' su ' + todoItems.length : '');
+      ctx.count.classList.add('dw-ring-count');
+      ctx.count.style.setProperty('--p', (todoItems.length ? 100 * done.length / todoItems.length : 0).toFixed(1) + '%');
       ctx.list.replaceChildren(...open.map(item => todoRow(item, ctx)));
       ctx.scroll.querySelector(':scope > .dash-empty')?.remove();
       if (!open.length) ctx.list.after(dashEmpty('check', done.length ? 'Tutto fatto. Bravo!' : 'Niente da fare per ora: scrivi qui sopra e premi Invio.'));
@@ -39435,7 +39752,11 @@ function dashZonesWidget() {
           input.focus();
           input.select();
         });
-        name.append(nameText, dashEl('small', '', detail));
+        const dayBar = dashEl('span', 'zn-day');
+        dayBar.setAttribute('aria-hidden', 'true');
+        dayBar.style.cssText = '--at:' + (parts.hour / 24 * 100).toFixed(1) + '%;--ws:' + (workStart / 24 * 100).toFixed(1) + '%;--we:' + (workEnd / 24 * 100).toFixed(1) + '%';
+        if (weekend) dayBar.classList.add('weekend');
+        name.append(nameText, dashEl('small', '', detail), dayBar);
         const time = dashEl('span', 'zn-time', parts.time);
         time.title = capitalize(when.toLocaleDateString('it-IT', { timeZone: zone.tz, weekday: 'long', day: 'numeric', month: 'long' }));
         row.append(sky, name, time);
@@ -39600,6 +39921,7 @@ function dashSunWidget() {
       } else if (today.polar === 'day') { state = 'day'; countdown = 'Il sole non tramonta oggi'; }
       else countdown = 'Il sole non sorge oggi';
       ctx.view.dataset.state = state;
+      ctx.view.closest('.dw')?.setAttribute('data-sky', state);
       const length = today.rise ? today.set - today.rise : today.polar === 'day' ? 864e5 : 0;
       const before = yesterday.rise ? yesterday.set - yesterday.rise : length;
       const change = Math.round((length - before) / 6e4);
@@ -62577,6 +62899,23 @@ panel.addEventListener('close', () => {
 });
 
 // Riquadro della panoramica: il riepilogo dell'ultimo controllo (nessun controllo in sottofondo).
+// Semicerchio: quota dei sei controlli senza segnalazioni; al centro il numero delle segnalazioni.
+function dashQualityGauge(counts) {
+  const total = qualityTabs.reduce((sum, item) => sum + (counts?.[item.id] || 0), 0);
+  const clear = qualityTabs.filter(item => !counts?.[item.id]).length;
+  const box = dashEl('div', 'qa-gauge' + (total ? '' : ' clean'));
+  box.style.setProperty('--p', (clear / qualityTabs.length).toFixed(3));
+  box.innerHTML = '<div class="qa-g-dial"><svg viewBox="0 0 120 66" aria-hidden="true"><path class="qa-g-track" d="M10 60 A50 50 0 0 1 110 60" pathLength="100"/><path class="qa-g-fill" d="M10 60 A50 50 0 0 1 110 60" pathLength="100"/></svg></div>';
+  const text = dashEl('div', 'qa-g-text');
+  const num = dashEl('strong');
+  dashCount(num, total, 'quality:total');
+  text.append(num, dashEl('span', '', total === 1 ? 'segnalazione' : 'segnalazioni'));
+  box.firstChild.append(text);
+  box.append(dashEl('small', 'qa-g-note', clear + ' controlli su ' + qualityTabs.length + ' senza problemi'));
+  box.title = clear + ' controlli su ' + qualityTabs.length + ' senza segnalazioni';
+  return box;
+}
+
 function dashQualityWidget() {
   return {
     id: 'quality', title: 'Controllo della documentazione', icon: 'quality', size: 2, sizes: [1, 2], data: true,
@@ -62605,7 +62944,7 @@ function dashQualityWidget() {
       }
       const who = summary.id && summary.id !== qualityPersonId() ? (summary.by ? ' da ' + summary.by : ' da un collega') : '';
       const when = dashEl('p', 'qa-dash-when', 'Controllato' + who + ' ' + dashAgo(summary.time) + ' · ' + summary.docs + (summary.docs === 1 ? ' documento' : ' documenti'));
-      ctx.body.replaceChildren(qualityOverview(summary.counts, true), list, when);
+      ctx.body.replaceChildren(dashQualityGauge(summary.counts), list, when);
     },
   };
 }
