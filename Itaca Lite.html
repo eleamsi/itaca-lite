@@ -20743,6 +20743,8 @@ function getMarkdown() {
   return sourceMode ? src.value : dirty ? visualDocumentMarkdown() : original;
 }
 function resetDoc(text, path, handle = null, startEditing = false, historyTarget = null, applyOpenMode = true) {
+  // Documento (ri)letto dalla cartella: nessuna bozza di emergenza è più quella dell'editor.
+  emergencyAttached = null;
   if (typeof dashOver !== 'undefined' && dashOver) setDashOver(false);
   const previous = documentHistory[historyPosition];
   stopReadingPlace();
@@ -21450,9 +21452,30 @@ var emergencyTimer = 0, emergencyDelay = 15000, emergencyBusy = false, emergency
 // Un identificativo per bozza: due cartelle con lo stesso nome («Uno/Condivisa» e «Due/Condivisa»)
 // non si sovrascrivono; la cartella giusta si riconosce dall'handle salvato (isSameEntry).
 const emergencyKey = (folderName, path) => 'emergency:' + folderName + ':' + (crypto.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2)) + ':' + path;
+// La bozza che l'editor sta mostrando (emergencyAttached = sua chiave): solo lei segue quello che si
+// scrive e si toglie con un Salva riuscito. Si lega quando nasce da un salvataggio fallito, con «Apri
+// la bozza» o quando l'editor ha proprio il suo testo partendo dalla stessa versione (recupero della
+// scheda). Un documento aperto dall'elenco parte dal file nella cartella: la bozza di prima (magari
+// in conflitto) resta da parte, intatta, finché non scegli «Apri la bozza» o «Scarta». Prima la
+// prima modifica la sostituiva con il testo del collega più la riga nuova.
+var emergencyAttached = null;
+const emergencyEditing = record => Boolean(record && record.key === emergencyAttached && record.path === current);
 function emergencyFor(path) {
-  for (const record of emergencyDrafts.values()) if (record.inRoot && record.path === path) return record;
-  return null;
+  const record = emergencyDrafts.get(emergencyAttached);
+  return record && record.inRoot && record.path === path && path === current ? record : null;
+}
+const emergencyText = record => emergencyEditing(record) && dirty ? getMarkdown() : record.text;
+const emergencyImages = record => emergencyEditing(record) && dirty ? [...draftImages] : record.images || [];
+// L'editor mostra proprio questa bozza (stesso testo, stessa versione di partenza): si lega.
+function attachEmergencyDraft() {
+  if (emergencyAttached && emergencyDrafts.has(emergencyAttached) || !current || !dirty) return;
+  const text = getMarkdown();
+  for (const record of emergencyDrafts.values()) {
+    if (record.inRoot && record.path === current && record.base === original && record.text === text) {
+      emergencyAttached = record.key;
+      return;
+    }
+  }
 }
 function storeEmergency(record) {
   const { inRoot, ...stored } = record;
@@ -21471,6 +21494,7 @@ async function keepEmergencyDraft(path, text, base) {
     since: old?.since || Date.now(), time: Date.now(), by: userName || '', conflict: old?.conflict || '', inRoot: true,
     images: path === current ? [...draftImages] : old?.images || [] };
   emergencyDrafts.set(key, record);
+  if (path === current) emergencyAttached = key;
   renderEmergencyNotice();
   scheduleEmergencyRetry(!old);
   try {
@@ -21483,8 +21507,9 @@ async function keepEmergencyDraft(path, text, base) {
 }
 // Mentre si continua a scrivere la bozza segue il testo (insieme alla bozza di recupero).
 function followEmergencyDraft() {
-  const record = current && dirty ? emergencyFor(current) : null;
-  if (!record) return;
+  if (!current || !dirty) return;
+  if (!emergencyFor(current)) return attachEmergencyDraft();
+  const record = emergencyFor(current);
   const text = getMarkdown();
   if (text === record.text) return;
   record.text = text;
@@ -21520,6 +21545,7 @@ function dropEmergencyDraft(path) {
   const record = emergencyFor(path);
   if (!record) return;
   emergencyDrafts.delete(record.key);
+  if (emergencyAttached === record.key) emergencyAttached = null;
   withDraftStore('readwrite', store => store.delete(record.key)).catch(() => {});
   if (emergencyNeedsSave === path) emergencyNeedsSave = '';
   renderEmergencyNotice();
@@ -21546,19 +21572,10 @@ async function loadEmergencyDrafts(retry = true) {
   if (root !== folder) return;
   // Quelle create nel frattempo (salvataggio fallito durante la lettura) restano.
   for (const [key, record] of emergencyDrafts) if (record.inRoot && !next.has(key)) next.set(key, record);
-  // Due bozze dello stesso documento della stessa cartella (non dovrebbe succedere): resta la più
-  // recente. Solo con la cartella riconosciuta dall'handle: dal solo nome non è sicuro che sia la stessa.
-  const newest = new Map();
-  for (const record of next.values()) {
-    if (!record.inRoot || !record.folder) continue;
-    const other = newest.get(record.path);
-    if (!other) { newest.set(record.path, record); continue; }
-    const [keep, drop] = other.time >= record.time ? [other, record] : [record, other];
-    newest.set(record.path, keep);
-    next.delete(drop.key);
-    withDraftStore('readwrite', store => store.delete(drop.key)).catch(() => {});
-  }
+  // Più bozze dello stesso documento restano tutte: una vecchia (in conflitto) e una nata dopo,
+  // partendo dalla versione del collega, sono lavori diversi.
   emergencyDrafts = next;
+  attachEmergencyDraft();
   renderEmergencyNotice();
   if (retry && [...next.values()].some(record => record.inRoot)) retryEmergencyDrafts();
 }
@@ -21609,8 +21626,9 @@ async function deliverEmergencyDraft(record) {
   let handle = await emergencyHandle(path);
   const disk = handle ? await emergencyDiskText(handle) : null;
   if (disk === null) handle = null;
-  const open = path === current;
-  const latest = () => open && path === current && dirty ? getMarkdown() : record.text;
+  // open = è la bozza che l'editor sta mostrando (allora conta il testo di adesso).
+  const open = emergencyEditing(record);
+  const latest = () => emergencyText(record);
   if (disk !== null && disk === latest()) return 'done';
   if (disk === null ? record.base !== null : disk !== record.base) {
     const conflict = disk === null ? 'gone' : 'changed';
@@ -21637,9 +21655,9 @@ async function deliverEmergencyDraft(record) {
     renderTree();
   }
   invalidateSearchPath(path);
-  if (path === current) {
+  if (path === current && (open || !dirty)) {
     const previous = original;
-    if (dirty) {
+    if (open && dirty) {
       original = text;
       standalone ||= handle;
       attachmentsAfterSave(path, previous, text);
@@ -21656,7 +21674,7 @@ async function deliverEmergencyDraft(record) {
     headingChangeAfterSave(path, previous, text).catch(() => {});
   }
   // Scritto altro mentre la cartella rispondeva piano: arrivato solo `text`, il resto resta nella bozza.
-  const latestNow = path === current && dirty ? getMarkdown() : record.text;
+  const latestNow = emergencyText(record);
   if (latestNow !== text) {
     record.base = text;
     record.conflict = '';
@@ -21665,16 +21683,27 @@ async function deliverEmergencyDraft(record) {
     await storeEmergency(record).catch(() => {});
     return 'partial';
   }
-  if (path === current) $('status').textContent = 'Salvato sul disco';
+  if (path === current && (open || !dirty)) $('status').textContent = 'Salvato sul disco';
   return 'done';
 }
 
+var emergencyAgain = false;
 async function retryEmergencyDrafts(manual = false) {
-  if (emergencyBusy || !root || importedFolderName) return;
+  // Un tentativo già in corso: questo si rifà appena finisce (prima andava perso, e con il timer
+  // già consumato la bozza restava in attesa fino al prossimo cambio di finestra).
+  if (emergencyBusy) { emergencyAgain = true; return; }
+  if (!root || importedFolderName) return;
   const pending = [...emergencyDrafts.values()].filter(record => record.inRoot && (manual || !record.conflict));
   if (!pending.length) return;
   if (manual && (loading || saveWaiting || fileActionBusy)) return toast('Un salvataggio è in corso: riprova tra poco.', 'info');
-  if (!manual && (document.hidden || networkSettling() || loading || fileActionBusy || documentOpening || folderOpening)) return scheduleEmergencyRetry();
+  // Pagina nascosta: si riprova quando torna visibile. Itaca occupata (apertura, salvataggio, rete
+  // appena cambiata): fra poco, senza allungare l'attesa fra un tentativo e l'altro.
+  if (!manual && document.hidden) return;
+  if (!manual && (networkSettling() || loading || fileActionBusy || documentOpening || folderOpening)) {
+    clearTimeout(emergencyTimer);
+    emergencyTimer = setTimeout(() => retryEmergencyDrafts(), 2000);
+    return;
+  }
   emergencyBusy = true;
   clearTimeout(emergencyTimer);
   if (manual) emergencyDelay = 15000;
@@ -21700,6 +21729,10 @@ async function retryEmergencyDrafts(manual = false) {
     }
   } finally {
     emergencyBusy = false;
+    if (emergencyAgain) {
+      emergencyAgain = false;
+      setTimeout(() => retryEmergencyDrafts(), 0);
+    }
   }
   for (const record of done) {
     emergencyDrafts.delete(record.key);
@@ -21760,21 +21793,24 @@ function renderEmergencyNotice() {
 // Nella barra di stato del documento aperto.
 function renderEmergencyStatus() {
   const record = current ? emergencyFor(current) : null;
-  if (!record) return;
-  $('status').textContent = record.conflict ? 'Bozza solo su questo PC · il file è cambiato' : 'Modifiche solo su questo PC';
+  if (record) $('status').textContent = record.conflict ? 'Bozza solo su questo PC · il file è cambiato' : 'Modifiche solo su questo PC';
+  // Una bozza di prima di questo documento, non mostrata qui: lo si dice, senza toccarla.
+  else if (current && [...emergencyDrafts.values()].some(item => item.inRoot && item.path === current)) $('status').textContent = 'Hai una bozza di questo documento solo su questo PC: vedi Dettagli';
 }
 
 function emergencyCompare(record) {
-  compareState.pasted.right = record.path === current && dirty ? getMarkdown() : record.text;
+  compareState.pasted.right = emergencyText(record);
   compareState.pastedLabel = { right: 'La tua bozza (solo su questo PC)' };
   openCompare(files.has(record.path) ? 'f:' + record.path : null, 'paste');
 }
 async function emergencyOpen(record) {
   panel.close();
   closeSidebarOnNarrow(true);
-  if (record.path !== current || !dirty) {
+  if (!emergencyEditing(record)) {
     if (!files.has(record.path)) return toast('Il documento non c’è più nella cartella: salva la bozza come copia o scaricala.', 'warning');
     if (record.path !== current) await openPath(record.path);
+    // Lo stesso documento aperto con altre modifiche (non della bozza): prima si decide di quelle.
+    else if (dirty && !await guard()) return;
     if (current !== record.path || dirty) return;
     // Come il recupero: il testo di partenza resta quello di allora, così Salva chiede prima di
     // sovrascrivere le modifiche di un collega.
@@ -21784,6 +21820,8 @@ async function emergencyOpen(record) {
     showVisual(record.text);
     renderMode();
     mark();
+    emergencyAttached = record.key;
+    renderEmergencyStatus();
   }
   toast(record.conflict ? 'La tua bozza è nell’editor. Salva chiede prima di sovrascrivere la versione del collega.' : 'La tua bozza è nell’editor: premi Salva.', 'info');
 }
@@ -21795,10 +21833,10 @@ async function emergencySaveCopy(record) {
     let directory = root;
     for (const part of parts) directory = await withTimeout(directory.getDirectoryHandle(part, { create: true }), 8000);
     const stamp = new Date(record.time).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(/[/:]/g, '.').replace(',', '');
-    const text = record.path === current && dirty ? getMarkdown() : record.text;
+    const text = emergencyText(record);
     // Prima gli allegati nuovi (immagini, file incollati) che la bozza cita: senza, la copia avrebbe i
     // riferimenti ma non i file. Uno con lo stesso nome già nella cartella va bene solo se è uguale.
-    const images = record.path === current && dirty ? [...draftImages] : record.images || [];
+    const images = emergencyImages(record);
     const written = [];
     for (const [imagePath, image] of images) {
       const imageName = imagePath.split('/').pop();
@@ -21822,13 +21860,14 @@ async function emergencySaveCopy(record) {
       files = new Map(files);
       for (const [imagePath, imageHandle] of written) {
         files.set(imagePath, imageHandle);
-        if (record.path === current) draftImages.delete(imagePath);
+        if (emergencyEditing(record)) draftImages.delete(imagePath);
       }
     }
     const path = [...parts, copyName].join('/');
     files = new Map(files).set(path, handle);
     renderTree();
     emergencyDrafts.delete(record.key);
+    if (emergencyAttached === record.key) emergencyAttached = null;
     withDraftStore('readwrite', store => store.delete(record.key)).catch(() => {});
     renderEmergencyNotice();
     if (panel.open && panel.classList.contains('emergency-panel')) showEmergencyDrafts();
@@ -21838,7 +21877,7 @@ async function emergencySaveCopy(record) {
   }
 }
 function emergencyDownload(record) {
-  const url = URL.createObjectURL(new Blob([record.path === current && dirty ? getMarkdown() : record.text], { type: 'text/markdown;charset=utf-8' }));
+  const url = URL.createObjectURL(new Blob([emergencyText(record)], { type: 'text/markdown;charset=utf-8' }));
   const link = document.createElement('a');
   link.href = url;
   link.download = record.path.split('/').pop();
@@ -21850,6 +21889,7 @@ async function emergencyDiscard(record) {
     '</strong> che non sono arrivate nella cartella andranno perse. Il documento nella cartella resta com’è.</p>', 'Scarta la bozza', true);
   if (!result) return;
   emergencyDrafts.delete(record.key);
+  if (emergencyAttached === record.key) emergencyAttached = null;
   withDraftStore('readwrite', store => store.delete(record.key)).catch(() => {});
   renderEmergencyNotice();
   if (panel.open && panel.classList.contains('emergency-panel')) showEmergencyDrafts();
