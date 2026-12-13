@@ -58455,7 +58455,7 @@ function proposalSections(text) {
   }
   const bodies = order.map(() => []);
   lines.forEach((line, index) => { if (byLine[index] >= 0 && !titleLines.has(index)) bodies[byLine[index]].push(line); });
-  return { byLine, order, names, occ, ids, bodies: bodies.map(body => body.join('\n').trim()), hash: proposalHash(text), titles: new Set(order) };
+  return { byLine, order, names, occ, ids, bodies: bodies.map(body => body.join('\n').trim()), hash: proposalHash(text), titles: new Set(order), titleLines };
 }
 // Il titolo della proposta: dall'elenco dei titoli salvato con la proposta, o dal suo testo.
 function proposalWantKey(proposal) {
@@ -58530,10 +58530,42 @@ function proposalCopies(text, block) {
   }
   return found;
 }
-// -1 = non c'è; -2 = c'è, ma non si sa quale (paragrafo ripetuto uguale nella sezione).
-// Paragrafo ripetuto (copies/copyAt salvati con la proposta): vale la stessa posizione fra le copie
-// solo se il loro numero non è cambiato. Se un collega ne ha cambiata o aggiunta una, la più vicina
-// alla riga potrebbe essere l'altra («5 bar» due volte, la seconda diventa «5 bar a caldo»).
+// I paragrafi accanto (blocchi separati da righe vuote) nella stessa sezione: «Circuito caldo» sopra
+// «Pressione limite 5 bar.». '' se accanto c'è un titolo, l'inizio o la fine della sezione, oppure
+// un'altra copia uguale (non distingue niente).
+function proposalNeighbors(text, at, block, sections) {
+  const lines = text.split('\n');
+  const first = text.slice(0, at).split('\n').length - 1, last = first + block.split('\n').length - 1;
+  const where = sections.byLine[first];
+  const take = (from, step) => {
+    let index = from;
+    while (index >= 0 && index < lines.length && !lines[index].trim()) index += step;
+    const found = [];
+    for (; index >= 0 && index < lines.length && lines[index].trim(); index += step) {
+      if (sections.byLine[index] !== where || sections.titleLines.has(index)) return '';
+      found.push(lines[index]);
+    }
+    if (step < 0) found.reverse();
+    const value = found.join('\n');
+    return value === block ? '' : value.slice(0, 600);
+  };
+  return { prev: take(first - 1, -1), next: take(last + 1, 1) };
+}
+const proposalCloseness = (a, b) => {
+  const mine = proposalWords(a), theirs = proposalWords(b);
+  const shared = [...mine].filter(word => theirs.has(word)).length;
+  return shared / (mine.size + theirs.size - shared || 1);
+};
+// Quanto i paragrafi accanto somigliano a quelli di allora: 1 per uno uguale, 0,5 per uno simile.
+function proposalNearScore(proposal, near) {
+  const one = (then, now) => !then || !now ? 0 : then === now ? 1 : proposalCloseness(then, now) >= 0.6 ? 0.5 : 0;
+  return one(proposal.nearPrev, near.prev) + one(proposal.nearNext, near.next);
+}
+// -1 = non c'è; -2 = c'è, ma non si sa quale copia (paragrafo ripetuto uguale nella sezione);
+// -3 = c'è una volta sola, ma i paragrafi intorno non sono più quelli (forse un'altra frase uguale).
+// Documento cambiato e paragrafo ripetuto: il numero di copie non basta (blocchi scambiati, una
+// copia cambiata e un'altra aggiunta): decide il contesto (nearPrev/nearNext salvati con la
+// proposta), solo se una copia è chiaramente quella; altrimenti da rivedere.
 function proposalMatch(text, proposal, block, sections, strict = false) {
   const found = proposalCopies(text, block);
   if (!found.length) return -1;
@@ -58542,8 +58574,16 @@ function proposalMatch(text, proposal, block, sections, strict = false) {
   const pool = found.filter(item => allowed(sections.byLine[item.line]));
   if (!pool.length) return -1;
   if (strict && Number.isInteger(proposal.copies)) {
-    if (pool.length !== proposal.copies) return -2;
-    if (pool.length > 1) return pool[proposal.copyAt]?.at ?? -2;
+    const copies = proposal.copies;
+    if (proposal.docHash === sections.hash && pool.length === copies) return pool[copies > 1 ? proposal.copyAt : 0]?.at ?? -2;
+    const usable = typeof proposal.nearPrev === 'string' && !!(proposal.nearPrev || proposal.nearNext);
+    const scores = usable ? pool.map(item => proposalNearScore(proposal, proposalNeighbors(text, item.at, block, sections))) : [];
+    if (pool.length === 1 && copies <= 1) return usable && !scores[0] ? -3 : pool[0].at;
+    if (!usable) return -2;
+    const top = Math.max(...scores), best = scores.indexOf(top);
+    // Un vicino uguale e nessun altro candidato altrettanto vicino; oppure solo vicini simili e gli altri per niente.
+    const clear = top >= 1 ? scores.every((score, index) => index === best || score <= top - 1) : top > 0 && scores.every((score, index) => index === best || !score);
+    return clear ? pool[best].at : -2;
   }
   const hint = typeof proposal.line === 'number' ? proposal.line : -1;
   if (hint < 0) return pool[0].at;
@@ -58557,6 +58597,7 @@ function proposalState(proposal, text) {
   // Paragrafo ripetuto e cambiato: non si sa quale copia fosse (nemmeno per dire «già corretta»).
   const twin = { kind: 'lost', text: proposalStateText.twin };
   if (at === -2) return twin;
+  if (at === -3) return { kind: 'lost', text: proposalStateText.moved };
   if (proposalMatch(text, proposal, proposal.after, sections) >= 0) return proposal.copies > 1 ? twin : { kind: 'done' };
   // Il paragrafo più simile (parole in comune), fra i blocchi separati da righe vuote; nella
   // sezione della proposta se c'è ancora.
@@ -58938,6 +58979,7 @@ async function sendProposal() {
   // Paragrafo ripetuto uguale nella stessa sezione: quante copie e quale (vedi proposalMatch).
   const copies = proposalCopies(text, change.before).filter(item => sections.byLine[item.line] === sections.byLine[line]);
   const copyAt = copies.findIndex(item => item.at === at);
+  const near = at >= 0 ? proposalNeighbors(text, at, change.before, sections) : { prev: '', next: '' };
   const lead = document.createRange();
   lead.setStart(draft.element, 0);
   lead.setEnd(draft.range.startContainer, draft.range.startOffset);
@@ -58953,7 +58995,7 @@ async function sendProposal() {
     id: qualityPersonId().slice(0, 8) + time.toString(36) + Math.random().toString(36).slice(2, 6),
     path: current, line, section, headings: sections.order.slice(0, 2000), sectionAt: sections.byLine[line] ?? -1,
     sectionId: sections.ids[sections.byLine[line]] || '', sectionBody: (sections.bodies[sections.byLine[line]] ?? '').slice(0, 4000), docHash: sections.hash,
-    ...(copyAt >= 0 ? { copies: copies.length, copyAt } : {}),
+    ...(copyAt >= 0 ? { copies: copies.length, copyAt, nearPrev: near.prev, nearNext: near.next } : {}),
     before: change.before, after: change.after, oldPart: change.oldPart, newPart: change.newPart, partAt: change.partAt,
     old: draft.text, new: replacement,
     ctxBefore: lead.toString().replace(/\s+/g, ' ').slice(-90), ctxAfter: trail.toString().replace(/\s+/g, ' ').slice(0, 90),
@@ -59055,7 +59097,8 @@ const proposalStateText = {
   gone: 'Il paragrafo non c’è più: forse è stato tolto o riscritto del tutto.',
   done: 'Il testo è già così: qualcuno ha fatto la correzione a mano.',
   lost: 'La sezione di questa proposta è stata rinominata o tolta e non è certo dove sia ora il paragrafo. Controlla a mano: se l’hai già corretto, segna la proposta come accettata; altrimenti rifiutala.',
-  twin: 'Il paragrafo era ripetuto uguale nella sezione e una delle copie è cambiata: non è certo a quale si riferisca la proposta. Controlla a mano: se l’hai già corretto, segna la proposta come accettata; altrimenti rifiutala.',
+  twin: 'Il paragrafo è ripetuto uguale nella sezione e il documento è cambiato: non è certo a quale copia si riferisca la proposta. Controlla a mano: se l’hai già corretto, segna la proposta come accettata; altrimenti rifiutala.',
+  moved: 'I paragrafi intorno sono cambiati e questo potrebbe essere un altro paragrafo con le stesse parole: non è certo dove applicare la proposta. Controlla a mano: se l’hai già corretto, segna la proposta come accettata; altrimenti rifiutala.',
   unsaved: 'Hai modifiche non salvate: salva per poter accettare la proposta.',
   missing: 'Il documento non si trova più (rinominato, spostato o eliminato).',
 };
