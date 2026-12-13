@@ -21255,11 +21255,11 @@ async function autosave() {
     attachmentsAfterSave(path, previous, data);
     updateSavedVisit();
     invalidateSearchPath(current);
+    settleEmergencyDraft(path, data);
     if (revision !== editRevision) return scheduleAutosave();
     savedVisualMarkdown = sourceMode ? undefined : serializeVisualMarkdown();
     if (!sourceMode) visualSnapshot = { markdown: data, canonical: savedVisualMarkdown };
     mark(false);
-    dropEmergencyDraft(path);
     $('status').textContent = 'Salvato automaticamente';
   } catch (error) {
     if (path !== current) return;
@@ -21413,8 +21413,7 @@ async function save() {
     renderTree();
     if (handle && root) {
       // Arrivato nella cartella: la bozza di emergenza non serve più (resta se si è scritto altro nel frattempo).
-      if (typedMeanwhile) followEmergencyDraft();
-      else dropEmergencyDraft(current);
+      settleEmergencyDraft(current, data);
     }
     if (handle && !typedMeanwhile) $('status').textContent = 'Salvato sul disco';
     toast(handle ? (typedMeanwhile ? 'Documento salvato · le ultime modifiche sono ancora da salvare' : 'Documento salvato') : 'Copia Markdown esportata');
@@ -21448,7 +21447,9 @@ async function save() {
 // La bozza di recupero della sessione (checkpointDraft) è un'altra cosa: vive solo in questa scheda.
 var emergencyDrafts = new Map();   // chiave → record; inRoot = della cartella aperta
 var emergencyTimer = 0, emergencyDelay = 15000, emergencyBusy = false, emergencyRoot, emergencyNeedsSave = '';
-const emergencyKey = (folderName, path) => 'emergency:' + folderName + ':' + path;
+// Un identificativo per bozza: due cartelle con lo stesso nome («Uno/Condivisa» e «Due/Condivisa»)
+// non si sovrascrivono; la cartella giusta si riconosce dall'handle salvato (isSameEntry).
+const emergencyKey = (folderName, path) => 'emergency:' + folderName + ':' + (crypto.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2)) + ':' + path;
 function emergencyFor(path) {
   for (const record of emergencyDrafts.values()) if (record.inRoot && record.path === path) return record;
   return null;
@@ -21461,6 +21462,7 @@ function storeEmergency(record) {
 // Dopo un salvataggio non riuscito (o rimasto appeso): la bozza su questo PC.
 async function keepEmergencyDraft(path, text, base) {
   if (!root || importedFolderName || !path || !isMD(path)) return false;
+  if (emergencyRoot !== root) await loadEmergencyDrafts(false);
   const old = emergencyFor(path);
   const key = old?.key || emergencyKey(root.name, path);
   // L'handle vero della cartella (si conserva in IndexedDB); senza, la cartella si riconosce dal nome.
@@ -21490,6 +21492,30 @@ function followEmergencyDraft() {
   record.images = [...draftImages];
   storeEmergency(record).catch(() => {});
 }
+// Nella cartella è arrivato `saved`, ma si è scritto ancora nel frattempo: la bozza resta con le
+// righe nuove e parte da lì (altrimenti al tentativo dopo il file sembrerebbe cambiato da un collega).
+function rebaseEmergencyDraft(path, saved) {
+  const record = emergencyFor(path);
+  if (!record) return;
+  record.base = saved;
+  record.conflict = '';
+  if (path === current && dirty) {
+    record.text = getMarkdown();
+    record.images = [...draftImages];
+  }
+  record.time = Date.now();
+  storeEmergency(record).catch(() => {});
+  renderEmergencyNotice();
+  scheduleEmergencyRetry(true);
+}
+// Arrivato nella cartella `saved`: la bozza si toglie solo se non contiene niente di più.
+function settleEmergencyDraft(path, saved) {
+  const record = emergencyFor(path);
+  if (!record) return;
+  const latest = path === current && dirty ? getMarkdown() : record.text;
+  if (latest === saved) dropEmergencyDraft(path);
+  else rebaseEmergencyDraft(path, saved);
+}
 function dropEmergencyDraft(path) {
   const record = emergencyFor(path);
   if (!record) return;
@@ -21500,7 +21526,7 @@ function dropEmergencyDraft(path) {
 }
 
 // Le bozze rimaste (anche di altre cartelle, per non perderle di vista); si rilegge a ogni cartella.
-async function loadEmergencyDrafts() {
+async function loadEmergencyDrafts(retry = true) {
   const folder = root;
   emergencyRoot = folder;
   let records = [];
@@ -21513,16 +21539,28 @@ async function loadEmergencyDrafts() {
     if (!record || typeof record.text !== 'string' || typeof record.path !== 'string') continue;
     let inRoot = false;
     if (folder && !importedFolderName && record.folderName === folder.name) {
-      inRoot = record.folder ? await record.folder.isSameEntry?.(folder).catch(() => false) ?? record.folder === folder : true;
+      inRoot = record.folder ? await Promise.resolve(record.folder.isSameEntry?.(folder)).catch(() => false) === true || record.folder === folder : true;
     }
     next.set(record.key, { ...record, inRoot });
   }
   if (root !== folder) return;
   // Quelle create nel frattempo (salvataggio fallito durante la lettura) restano.
   for (const [key, record] of emergencyDrafts) if (record.inRoot && !next.has(key)) next.set(key, record);
+  // Due bozze dello stesso documento della stessa cartella (non dovrebbe succedere): resta la più
+  // recente. Solo con la cartella riconosciuta dall'handle: dal solo nome non è sicuro che sia la stessa.
+  const newest = new Map();
+  for (const record of next.values()) {
+    if (!record.inRoot || !record.folder) continue;
+    const other = newest.get(record.path);
+    if (!other) { newest.set(record.path, record); continue; }
+    const [keep, drop] = other.time >= record.time ? [other, record] : [record, other];
+    newest.set(record.path, keep);
+    next.delete(drop.key);
+    withDraftStore('readwrite', store => store.delete(drop.key)).catch(() => {});
+  }
   emergencyDrafts = next;
   renderEmergencyNotice();
-  if ([...next.values()].some(record => record.inRoot)) retryEmergencyDrafts();
+  if (retry && [...next.values()].some(record => record.inRoot)) retryEmergencyDrafts();
 }
 function queueEmergencyLoad() {
   if (emergencyRoot !== root) setTimeout(loadEmergencyDrafts, 0);
@@ -21615,9 +21653,19 @@ async function deliverEmergencyDraft(record) {
       const index = new Set(files.keys());
       applyMovedLinksToEditor(path, path, new Map(), index, index, text);
     }
-    $('status').textContent = 'Salvato sul disco';
     headingChangeAfterSave(path, previous, text).catch(() => {});
   }
+  // Scritto altro mentre la cartella rispondeva piano: arrivato solo `text`, il resto resta nella bozza.
+  const latestNow = path === current && dirty ? getMarkdown() : record.text;
+  if (latestNow !== text) {
+    record.base = text;
+    record.conflict = '';
+    record.text = latestNow;
+    record.time = Date.now();
+    await storeEmergency(record).catch(() => {});
+    return 'partial';
+  }
+  if (path === current) $('status').textContent = 'Salvato sul disco';
   return 'done';
 }
 
@@ -21625,11 +21673,13 @@ async function retryEmergencyDrafts(manual = false) {
   if (emergencyBusy || !root || importedFolderName) return;
   const pending = [...emergencyDrafts.values()].filter(record => record.inRoot && (manual || !record.conflict));
   if (!pending.length) return;
+  if (manual && (loading || saveWaiting || fileActionBusy)) return toast('Un salvataggio è in corso: riprova tra poco.', 'info');
   if (!manual && (document.hidden || networkSettling() || loading || fileActionBusy || documentOpening || folderOpening)) return scheduleEmergencyRetry();
   emergencyBusy = true;
   clearTimeout(emergencyTimer);
-  const done = [], conflicts = [], needSave = [];
-  let unreachable = false, permission = false;
+  if (manual) emergencyDelay = 15000;
+  const done = [], conflicts = [], needSave = [], locked = [];
+  let unreachable = false, permission = false, partial = false;
   try {
     const granted = await withTimeout(root.queryPermission(writeAccess), 8000).catch(() => 'prompt');
     if (granted !== 'granted' && !(manual && await allowFolderWrite(root))) permission = true;
@@ -21638,6 +21688,8 @@ async function retryEmergencyDrafts(manual = false) {
         try {
           const result = await deliverEmergencyDraft(record);
           if (result === 'done') done.push(record);
+          else if (result === 'partial') partial = true;
+          else if (result === 'locked') locked.push(record);
           else if (result === 'conflict') conflicts.push(record);
           else if (result === 'save' || result === 'open') needSave.push([record, result]);
         } catch (error) {
@@ -21670,7 +21722,12 @@ async function retryEmergencyDrafts(manual = false) {
   }
   if (manual && unreachable) toast('La cartella non risponde ancora: la bozza resta su questo PC e Itaca riprova da sola.', 'warning');
   if (manual && permission) toast('Serve il permesso di scrittura sulla cartella per salvare la bozza.', 'warning');
-  if (unreachable || permission) scheduleEmergencyRetry();
+  if (manual && locked.length && !unreachable) {
+    const lock = await readLock(locked[0].path).catch(() => null);
+    toast('«' + docLabel(locked[0].path) + '» è in modifica' + (lock ? ' da ' + lockOwnerName(lock) : '') + ': la bozza arriva da sola appena lo rilascia.', 'info');
+  }
+  // Ancora qualcosa da portare (cartella giù, documento bloccato, righe scritte nel frattempo): si riprova.
+  if (unreachable || permission || locked.length || partial) scheduleEmergencyRetry(partial && !unreachable);
 }
 
 // ── Avviso e finestra ───────────────────────────────────────────────────────
@@ -21738,9 +21795,36 @@ async function emergencySaveCopy(record) {
     let directory = root;
     for (const part of parts) directory = await withTimeout(directory.getDirectoryHandle(part, { create: true }), 8000);
     const stamp = new Date(record.time).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(/[/:]/g, '.').replace(',', '');
+    const text = record.path === current && dirty ? getMarkdown() : record.text;
+    // Prima gli allegati nuovi (immagini, file incollati) che la bozza cita: senza, la copia avrebbe i
+    // riferimenti ma non i file. Uno con lo stesso nome già nella cartella va bene solo se è uguale.
+    const images = record.path === current && dirty ? [...draftImages] : record.images || [];
+    const written = [];
+    for (const [imagePath, image] of images) {
+      const imageName = imagePath.split('/').pop();
+      if (!(image instanceof Blob) || !text.includes(imageName) && !text.includes(encodeURIComponent(imageName))) continue;
+      let target = root;
+      for (const part of imagePath.split('/').slice(0, -1)) target = await withTimeout(target.getDirectoryHandle(part, { create: true }), 8000);
+      const existing = await existingFile(target, imageName);
+      if (existing) {
+        if (await sameFileBytes(await existing.getFile(), image)) { written.push([imagePath, existing]); continue; }
+        throw new Error('nella cartella c’è già un allegato diverso con il nome «' + imageName + '»');
+      }
+      const imageHandle = await target.getFileHandle(imageName, { create: true });
+      await writeSavedFile(imageHandle, image);
+      written.push([imagePath, imageHandle]);
+    }
     const copyName = await freeDestinationName(directory, name.replace(/(\.[^.]+)$/, ' (bozza ' + stamp + ')$1'), false);
     const handle = await directory.getFileHandle(copyName, { create: true });
-    await writeSavedFile(handle, record.path === current && dirty ? getMarkdown() : record.text);
+    await writeSavedFile(handle, text);
+    // Gli allegati ora sono nella cartella: il documento aperto non li riscrive (darebbe «esiste già»).
+    if (written.length) {
+      files = new Map(files);
+      for (const [imagePath, imageHandle] of written) {
+        files.set(imagePath, imageHandle);
+        if (record.path === current) draftImages.delete(imagePath);
+      }
+    }
     const path = [...parts, copyName].join('/');
     files = new Map(files).set(path, handle);
     renderTree();
