@@ -13,7 +13,7 @@ Itaca Lite è un editor Markdown locale in un unico file HTML. Offre una modalit
 
 All’apertura Itaca ti accoglie con la galea sul mare, di giorno o di notte: **Riprendi il viaggio** riapre l’ultima cartella, sotto ci sono le cartelle salvate e le bozze, e una riga avvisa di aggiornamenti e novità. Scelta la cartella, la nave vola al suo posto nella barra laterale. Compare una volta per scheda del browser; si spegne con **Non mostrare all’avvio** o in **Impostazioni › Documenti › Apertura**.
 
-Dopo un aggiornamento importante un breve **tour illustrato** mostra le novità principali; si rivede da **Impostazioni › Aggiornamenti**.
+Dopo un aggiornamento importante il **Tour illustrato** mostra le novità principali arrivate dopo la versione che usavi. Da **Impostazioni › Aggiornamenti › Guarda il tour** puoi rivedere tutte le schede.
 
 ## File della cartella
 
@@ -578,6 +578,10 @@ Nella barra in basso il percorso del documento è modificabile: un clic sul **no
 A destra della barra in basso ci sono il timer, il conto alla rovescia e il tema; **radio**, **cestino di Itaca**, **segnalazioni**, **glossario** e **impostazioni** stanno dietro la freccia **‹**, che si apre passandoci sopra. Le icone si **spostano trascinandole**, come nell’area di notifica di Windows: tra di loro, da fuori dentro la freccia (che si apre da sola mentre trascini) e da dentro verso la barra. L’ordine resta salvato in questo browser; **Impostazioni › Ripristina** lo rimette com’era.
 
 ## Panoramica della cartella
+
+In **Spazio usato** puoi esplorare le sottocartelle, ordinare i file per dimensione e confrontare i tipi di file. Il totale comprende i file elencati da Itaca, escluse le modifiche non salvate, gli elementi nascosti e `node_modules`. Se un file è illeggibile, Itaca indica che il totale è parziale. Le dimensioni restano in memoria per dieci minuti. Premi **Aggiorna** per rileggerle subito.
+
+Il riquadro **Controllo della documentazione** mostra i risultati dell’ultimo controllo. Scegli una delle sei categorie per esaminare le segnalazioni.
 
 Quando nessun documento è aperto (oppure all’apertura, se in **Impostazioni › Documenti › Apertura** scegli **Panoramica**), Itaca mostra una griglia di riquadri: **La cartella** (scadenze e stati), **Calendario** (settimane, feste italiane e santo patrono, ponti, scadenze, eventi e cose da fare), **Da fare**, **Timer e pomodoro**, **Orologio** (digitale, analogico o i quadranti Cifra, Orbita, Duna, Paletta e Atlante), **Preferiti** (documenti e qualsiasi altro file, anche fuori dalla cartella, con le icone dell’elenco), **Siti**, **Recenti**, **Al lavoro adesso**, **Radio**, **Fusi orari**, **Alba e tramonto**, **Tag**. I riquadri si spostano trascinandone l’intestazione, si allargano dal bordo destro e si nascondono dal menu ⋯; **Personalizza** mostra la disposizione in miniatura e i riquadri da aggiungere. Un clic sul **logo** (o `Alt/⌥ + P`) mostra la panoramica **sopra i documenti aperti**, che restano come li hai lasciati (modifiche non salvate, annulla, cursore): **Torna al documento**, `Alt/⌥ + P`, `Ctrl/⌘ + E` o aprire un documento li riportano in primo piano. Il riquadro **Cartelle di lavoro** mostra le cartelle salvate e le bozze: un clic apre la cartella, si riordinano trascinandole, si rinominano con la matita e si tolgono con la ×. Riquadri, cose da fare e preferiti restano in questo browser; **Impostazioni › Su un altro PC** li porta su un altro computer, insieme a tema e impostazioni.
 
