@@ -511,6 +511,26 @@ Il pulsante con la cartellina e la spunta accanto a **Documenti** (o il riquadro
 
 L’occhio barrato **ignora** una segnalazione. In una cartella condivisa la scelta vale per tutti: si salva nella cartella nascosta `.itaca-quality` (un file per persona, così due persone non si sovrascrivono) e si vede chi l’ha ignorata e quando. Lì c’è anche l’ultimo controllo, che il riquadro della panoramica mostra anche se l’ha fatto un collega.
 
+## Proposte di correzione
+
+Per correggere un documento senza cambiarlo e senza bloccarlo: in **Lettura** seleziona le parole da correggere e scegli **Proponi correzione** (oppure `Alt/⌥ + Maiusc + P`, o **⋯ › Proponi una correzione…**). Scrivi come diventano e, se serve, una nota.
+
+- Chi apre il documento vede il testo proposto evidenziato e, sopra il titolo, quante proposte ci sono. Con un clic vede prima e dopo, chi l’ha proposta e la nota, con **Accetta** e **Rifiuta** (con un motivo facoltativo). Le tue proposte le decide un collega: tu puoi solo ritirarle.
+- **Accetta** cambia il documento solo se quel paragrafo è ancora com’era. Se nel frattempo è stato riscritto, la proposta diventa «da rivedere»: vedi il paragrafo di adesso e, se la parte da cambiare c’è ancora, **Applica alla versione nuova**. Se un collega sta modificando il documento, la proposta resta aperta. La versione di prima resta in **Versioni precedenti**.
+- Quando un collega decide una tua proposta, appena apri un documento o torni su Itaca compare un avviso in basso. Tutte le proposte della cartella, e l’esito delle tue, sono in **⋯ › Proposte di correzione…**.
+- Se rinomini o sposti un documento (o la sua cartella) da Itaca, le proposte lo seguono, anche per i colleghi. Se è stato rinominato fuori da Itaca, la finestra delle proposte suggerisce dove si trova adesso: **È questo** le sposta lì.
+- Le proposte si salvano nella cartella nascosta `.itaca-proposte`, un file per persona, come per il controllo della documentazione. Si spengono in **Impostazioni › Documenti › Lettura**.
+
+## Dove si ripercuote una modifica
+
+Prima di rinominare una sezione o spostare un file, Itaca mostra i passaggi esatti che ci puntano. Contano solo i collegamenti veri, non le parole che nominano la sezione.
+
+- Nell’**indice del documento**, accanto ai titoli citati da altri documenti, c’è il numero dei collegamenti; lo stesso numero compare dopo il titolo quando ci passi sopra. Sul titolo principale contano anche i collegamenti al documento intero. Un clic mostra le righe che ci puntano, con **Apri**.
+- **⋯ › Dove si ripercuote…** (`Alt/⌥ + Maiusc + L`) mostra tutti i passaggi che puntano al documento o alla sezione dove sei.
+- Se salvi dopo aver rinominato un titolo citato altrove, in basso compare un avviso: **Aggiorna** fa puntare i collegamenti al titolo nuovo, **Mostra** ti fa scegliere il titolo giusto quando ne hai tolto o spostato uno. I documenti che un collega sta modificando restano come sono.
+- Le finestre **Rinomina**, **Sposta** ed **Elimina** dell’elenco dei file dicono quanti collegamenti puntano al file o alla cartella, con le righe esatte.
+- Numeri e avviso si spengono in **Impostazioni › Barra e pannelli › Dove si ripercuote**.
+
 ## Confronto affiancato
 
 Due testi uno accanto all’altro, come in WinMerge: righe uguali, cambiate (in giallo, con le parole diverse evidenziate), solo a sinistra (rosso) o solo a destra (verde). Si apre dal pulsante **±** di un blocco di codice, dal menu ⋯ di un file di testo (**Confronta con…**), selezionando due file nell’elenco o dal menu ⋯ del documento (**Confronta testi…**, anche con un testo incollato). In alto si sceglie cosa mettere da ogni lato con un elenco che si può cercare; si possono ignorare spazi e maiuscole, vedere solo le differenze, mandare a capo le righe lunghe; `Alt + ↓/↑` passa da una differenza all’altra.
@@ -737,6 +757,17 @@ Quando salvi un documento della cartella, Itaca può conservare una copia della 
 **⋯ › Versioni precedenti…** (`Alt/⌥ + Maiusc + V`, anche dal menu ⋯ del file nell’elenco) mostra le copie divise per giorno, con l’ora e chi aveva fatto quella versione: **Confronto** con il testo di adesso o con la copia precedente, **Markdown** e **Anteprima**. **Ripristina questa versione** (o **Invio**) la mette nell’editor come modifica da salvare, annullabile con un solo `Ctrl/⌘ + Z`; la versione di adesso resta tra le copie. Le copie si eliminano a mano con la **×** (o `Canc`) e con **Elimina tutte le copie…**, sempre con una conferma. Rinominando o spostando un documento le copie lo seguono. Si spengono in **Impostazioni › File › Copie di sicurezza**; una copia non riuscita non ferma mai il salvataggio. Non portano le copie: l’invio **In un’altra cartella** e le modifiche fatte con altri programmi; le copie dei documenti eliminati restano.
 
 Per riprendere solo un pezzo di una versione vecchia: **Copia blocco** (o **Tutto il punto**) nel **Confronto** e nell’**Anteprima**, **Copia** accanto a ogni punto nella vista **Markdown**. Si copia il Markdown originale, pronto da incollare (vale anche nello storico git).
+
+## Bozza di emergenza
+
+Se salvando la cartella non risponde (rete caduta, server spento, VPN scollegata), le modifiche non si perdono: Itaca le conserva in una **bozza solo su questo PC**, che resta anche chiudendo il browser. In basso un avviso dice chiaramente che non sono ancora nella cartella e che i colleghi non le vedono; mentre continui a scrivere, la bozza si aggiorna.
+
+- **Quando la cartella torna raggiungibile** Itaca porta la bozza nel documento da sola (riprova quando torna la rete, quando torni sulla finestra e ogni tanto finché ci sono bozze). **Riprova** lo fa subito.
+- **Se un collega ha cambiato il documento** nel frattempo, Itaca non lo sovrascrive. **Confronta** mette la versione nella cartella accanto alla tua bozza; da **Dettagli** puoi **aprire la bozza** per unire a mano le modifiche (Salva chiede prima di sovrascrivere), **salvarla come copia** accanto all’originale, **scaricarla** come file `.md` o **scartarla**. Lo stesso se il documento è stato tolto o rinominato.
+- **Cambiare documento**: uscendo da un documento che non si è potuto salvare, **Lascia nella bozza** fa proseguire senza perdere niente.
+- Una bozza di un’altra cartella si vede comunque nell’avviso e si può scaricare; arriva nella sua cartella quando la apri.
+
+Le **Versioni precedenti** aiutano dopo un salvataggio riuscito; la bozza di emergenza tiene il lavoro che nella cartella non è mai arrivato.
 
 ## Versioni e confronto con git
 
