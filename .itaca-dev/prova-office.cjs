@@ -106,7 +106,10 @@ async function verify(p) {
   assert.deepEqual(await e.evaluate(()=>[getComputedStyle(grid).backgroundColor,document.documentElement.dataset.theme]),['rgb(255, 255, 255)','dark']);
   const widths=await w.evaluate(()=>{const t=document.querySelector('article table');return [t.offsetWidth,t.parentNode.clientWidth,t.parentNode.scrollWidth,paper.scrollWidth,paper.clientWidth]});
   assert(widths[0]<=widths[1]+1 && widths[2]<=widths[1]+1 && widths[3]===widths[4]);
-  await w.click('#pages');await w.selectOption('#zoom','1');
+  // Zoom in basso a destra (dalla 2.10.1): nel riquadro stretto il cursore è nascosto,
+  // la percentuale passa da «adatta» al 100%.
+  await w.click('#pages');await w.click('#zoomValue');
+  assert.equal(await w.innerText('#zoomValue'),'100%');
   assert(await w.evaluate(()=>document.querySelector('article table').offsetWidth>=530));
   await e.click('#tabs button:last-child');
   await e.fill('#address','A1:C1');
