@@ -23048,7 +23048,7 @@ function styleWrap(n,s){const styles=[];if(n.style.color)styles.push('color:'+n.
 function inline(n){if(n.nodeType===3){const t=mdText(n.data);return /!$/.test(t)&&n.nextSibling?.nodeType===1&&n.nextSibling.tagName==='A'&&!n.nextSibling.dataset.wiki?t.slice(0,-1)+'\\!':t}if(n.nodeType!==1||n.hasAttribute('data-code-chrome'))return '';if(n.hasAttribute('data-ext-raw'))return n.dataset.extRaw;const tag=n.tagName;let s=[...n.childNodes].map(inline).join('');const extended=extendedInlineMarkdown(n,s);if(extended!==undefined)return extended;const wrap=(a,b=a)=>s.trim()?s.replace(/^(\s*)([\s\S]*?)(\s*)$/,(m,x,y,z)=>x+a+y+b+z):s;switch(tag){case 'BR':return '<br>';case 'B':case 'STRONG':return styleWrap(n,flankWrap(n,s,'**','strong'));case 'EM':case 'I':return styleWrap(n,flankWrap(n,s,'*','em'));case 'S':case 'STRIKE':case 'DEL':return flankWrap(n,s,'~~','del');case 'U':return wrap('<u>','</u>');case 'SUP':case 'SUB':case 'SMALL':case 'SAMP':case 'VAR':return '<'+tag.toLowerCase()+'>'+s+'</'+tag.toLowerCase()+'>';case 'CODE':{const t=n.textContent;if(!t)return '';const fence='`'.repeat(Math.max(1,...(t.match(/`+/g)||[]).map(x=>x.length+1)));return fence+(/(^`|`$|^ | $)/.test(t)?' '+t+' ':t)+fence+(n.dataset.extSecret||'')}case 'A':if(n.dataset.extAnchor!==undefined&&!n.dataset.href&&!n.getAttribute('href'))return '<a id="'+escapeHtml(n.dataset.extAnchor)+'">'+s+'</a>';if(n.dataset.wiki){const alias=n.textContent;return '[['+n.dataset.wiki+(alias!==n.dataset.wiki?'|'+alias:'')+']]'}return '['+s+']('+dest(n.dataset.href||n.getAttribute('href'))+(n.dataset.extTitle?' "'+n.dataset.extTitle.replace(/["\\]/g,'\\$&')+'"':'')+')';case 'IMG':return imageMarkdown(n);case 'INPUT':return n.hasAttribute('data-task-checkbox')?(n.checked?'[x]':'[ ]'):'<input type="checkbox"'+(n.checked?' checked':'')+'>';case 'DIV':case 'P':return styleWrap(n,s);default:return styleWrap(n,s)}}
 function listMD(n){let k=n.hasAttribute('start')?n.start:1,spread=false;const items=[...n.children].filter(x=>x.tagName==='LI').map(li=>{const lead=n.tagName==='OL'?(k++)+'. ':'- ';const loose=looseListItem(li);if(loose!==undefined){spread=true;return lead+loose.replace(/^\[([x ])\]\s*/,'[$1] ').split('\n').map((x,i)=>i&&x?' '.repeat(Math.max(4,lead.length))+x:x).join('\n')}let s='',nested=[];for(const c of li.childNodes){if(c.nodeType===1&&['UL','OL'].includes(c.tagName))nested.push(listMD(c));else if(c.nodeType===1&&c.tagName==='PRE')s+=(s?'\n\n':'')+block(c);else if(c.nodeType===1&&['P','DIV'].includes(c.tagName))s+=(s?'\n':'')+inline(c);else s+=inline(c)}s=s.replace(/^\[([x ])\]\s*/, '[$1] ');const pad=li.querySelector(':scope > pre')&&!li.firstElementChild?.matches('pre')?Math.max(4,lead.length):lead.length;return lead+s.trim().split('\n').map((x,i)=>i&&x?' '.repeat(pad)+x:x).join('\n')+(nested.length?'\n'+nested.join('\n').split('\n').map(x=>x?' '.repeat(Math.max(4,lead.length))+x:x).join('\n'):'')});return items.join(spread?'\n\n':'\n')}
 function tableMD(n){const rows=readTableRows(n);if(!rows.length)return '';if(rows.some(r=>[...r.cells].some(c=>c.colSpan>1||c.rowSpan>1)))return tableHtmlMarkdown(rows);const width=Math.max(...rows.map(r=>r.cells.length));const v=rows.map(r=>Array.from({length:width},(_,i)=>r.cells[i]?inline(r.cells[i]).trim().replace(/^(?:<br>)+$/,'').replace(/\|/g,'\\|').replace(/\n/g,'<br>'):''));const line=a=>'| '+a.join(' | ')+' |';return [line(v[0]),line(Array.from({length:width},(_,i)=>{const a=rows[0].cells[i]?.style.textAlign;return a==='center'?':---:':a==='right'?'---:':a==='left'?':---':'---'})),...v.slice(1).map(line)].join('\n')}
-function block(n){if(n.nodeType===3)return mdText(n.data).trim();if(n.nodeType!==1)return '';const tag=n.tagName;if(n.hasAttribute('data-code-chrome'))return '';if(n.hasAttribute('data-ext-raw'))return n.dataset.extRaw;if(n.dataset.ext||tag==='DL'){const extended=extendedBlockMarkdown(n);if(extended!==undefined)return extended}if(tag==='BLOCKQUOTE'&&n.dataset.callout)return calloutMarkdown(n);if(tag==='DETAILS')return detailsMarkdown(n);if(/^H[1-6]$/.test(tag))return '#'.repeat(+tag[1])+' '+inline(n).trim();if(tag==='UL'||tag==='OL')return listMD(n);if(tag==='TABLE')return tableMD(n);if(tag==='HR')return '---';if(tag==='PRE'){const code=n.querySelector('code')||n,t=codeBlockText(n);const fence='`'.repeat(Math.max(3,...(t.match(/`+/g)||[]).map(x=>x.length+1)));return fence+codeLanguage(code)+(code.dataset?.extInfo?' '+code.dataset.extInfo:'')+'\n'+t+'\n'+fence}if(tag==='BLOCKQUOTE')return blocks(n).split('\n').map(x=>'> '+x).join('\n');if((tag==='DIV'||tag==='P')&&[...n.children].some(x=>/^(P|DIV|H[1-6]|UL|OL|TABLE|PRE|BLOCKQUOTE|DETAILS)$/.test(x.tagName)))return blocks(n);return inline(n).trim().replace(/^(?:<br>)+$/,'')}
+function block(n){if(n.nodeType===3)return mdText(n.data).trim();if(n.nodeType!==1)return '';const tag=n.tagName;if(n.hasAttribute('data-code-chrome'))return '';if(n.hasAttribute('data-ext-raw'))return n.dataset.extRaw;if(n.dataset.ext||tag==='DL'){const extended=extendedBlockMarkdown(n);if(extended!==undefined)return extended}if(tag==='BLOCKQUOTE'&&n.dataset.callout)return calloutMarkdown(n);if(tag==='DETAILS')return detailsMarkdown(n);if(/^H[1-6]$/.test(tag)){const t=inline(n).trim().replace(/^(?:<br>\s*)+|(?:\s*<br>)+$/g,'').trim();return t?'#'.repeat(+tag[1])+' '+t:''};if(tag==='UL'||tag==='OL')return listMD(n);if(tag==='TABLE')return tableMD(n);if(tag==='HR')return '---';if(tag==='PRE'){const code=n.querySelector('code')||n,t=codeBlockText(n);const fence='`'.repeat(Math.max(3,...(t.match(/`+/g)||[]).map(x=>x.length+1)));return fence+codeLanguage(code)+(code.dataset?.extInfo?' '+code.dataset.extInfo:'')+'\n'+t+'\n'+fence}if(tag==='BLOCKQUOTE')return blocks(n).split('\n').map(x=>'> '+x).join('\n');if((tag==='DIV'||tag==='P')&&[...n.children].some(x=>/^(P|DIV|H[1-6]|UL|OL|TABLE|PRE|BLOCKQUOTE|DETAILS)$/.test(x.tagName)))return blocks(n);return inline(n).trim().replace(/^(?:<br>)+$/,'')}
 function blockAlignment(c){return c.nodeType===1&&/^(P|DIV|H[1-6])$/.test(c.tagName)&&!c.dataset.ext&&!c.hasAttribute('data-ext-raw')&&['center','right','justify'].includes(c.style.textAlign)?c.style.textAlign:''}
 function blocks(n){const out=[];let pending='',group=null;const close=()=>{if(group)out.push('<div align="'+group.align+'" markdown>\n\n'+group.parts.join('\n\n')+'\n\n</div>');group=null};const push=(s,align)=>{if(!s)return;if(!align){close();out.push(s);return}if(group?.align!==align){close();group={align,parts:[]}}group.parts.push(s)};const flush=()=>{if(pending.trim())push(pending.trim(),'');pending=''};for(const c of n.childNodes){if(c.nodeType===1&&/^(P|DIV|H[1-6]|UL|OL|TABLE|PRE|BLOCKQUOTE|HR|DETAILS|DL)$/.test(c.tagName)){flush();push(block(c),blockAlignment(c))}else if(c.nodeType===1||c.nodeType===3)pending+=inline(c)}flush();close();return out.join('\n\n')}
 function serializeVisualMarkdown() {
@@ -44025,9 +44025,14 @@ function toggleToolbarPin(menu, item) {
   applyToolbarPins();
   const keyboard = menu.contains(document.activeElement);
   const name = item.querySelector(':scope > span:not(.tb-glyph, .tb-pin)')?.textContent || '';
+  // Il menu si ridisegna: resta allo stesso scorrimento e la voce resta in vista (anche dal fondo).
+  const scroll = menu.scrollTop;
   renderToolbarMenu(menu, toolbarMenuView);
   positionToolbarMenu(menu, toolbarMenuParts(menu.id.replace('Menu', '')).button);
-  if (keyboard) menu.querySelector(`[data-pin="${key}"]`)?.focus({ preventScroll: true });
+  menu.scrollTop = scroll;
+  const again = menu.querySelector(`[data-pin="${key}"]`);
+  if (keyboard) again?.focus({ preventScroll: true });
+  again?.scrollIntoView({ block: 'nearest' });
   toast(pinned ? `«${name}» è fissato nella barra. Per toglierlo, di nuovo la puntina nel menu.` : `«${name}» torna solo nel menu.`);
 }
 
@@ -44202,6 +44207,9 @@ function positionSlashMenu() {
   range.setEnd(slash.node, Math.min(slash.node.length, slash.offset + 1));
   const rect = range.getBoundingClientRect();
   const floor = $('toolbar').hidden ? innerHeight : $('toolbar').getBoundingClientRect().top;
+  // La riga è uscita dalla vista (scorrendo): il menu si chiude, così Invio non agisce dove non si vede.
+  const view = ed.closest('.workspace')?.getBoundingClientRect() || { top: 0 };
+  if (!rect.height || rect.bottom < view.top || rect.top > floor) return closeSlashMenu();
   slashMenu.style.maxHeight = '';
   const height = Math.min(slashMenu.offsetHeight, 340);
   const below = floor - rect.bottom - 10, above = rect.top - 10;
@@ -44214,10 +44222,17 @@ function runSlashItem(index) {
   const item = slash?.items[index];
   const selection = getSelection();
   if (!item || !selection.rangeCount) return closeSlashMenu();
-  // Toglie «/testo» con un solo comando nativo: Annulla lo rimette insieme al comando.
+  // Toglie tutto «/testo» scritto, anche se il cursore è tornato dentro la ricerca.
   const range = document.createRange();
   range.setStart(slash.node, slash.offset);
-  range.setEnd(selection.getRangeAt(0).startContainer, selection.getRangeAt(0).startOffset);
+  const typed = '/' + slash.query;
+  if (slash.node.data.slice(slash.offset, slash.offset + typed.length) === typed) range.setEnd(slash.node, slash.offset + typed.length);
+  else range.setEnd(selection.getRangeAt(0).startContainer, selection.getRangeAt(0).startOffset);
+  // Un solo passo nell'annulla di Itaca per «togli /testo + comando»: Annulla rimette «/testo».
+  selection.removeAllRanges();
+  selection.addRange(range.cloneRange());
+  selection.collapseToEnd();
+  const before = { html: ed.innerHTML, caret: liveCaretPath() };
   closeSlashMenu();
   rememberSlashItem(item);
   selection.removeAllRanges();
@@ -44230,6 +44245,11 @@ function runSlashItem(index) {
     select.dispatchEvent(new Event('change', { bubbles: true }));
   } else if (item.source && !item.source.disabled) item.source.click();
   updateFormatButtons();
+  const finish = () => { if (ed.innerHTML !== before.html) pushLiveUndo(before); };
+  // Con una finestra (tabella, collegamento, immagine…) il passo si chiude quando la finestra è chiusa.
+  const dialog = [...document.querySelectorAll('dialog[open]')].at(-1);
+  if (dialog) dialog.addEventListener('close', () => setTimeout(finish, 60), { once: true });
+  else finish();
 }
 ed.addEventListener('input', event => {
   if (slash) {
@@ -67557,12 +67577,13 @@ function tableChange(action, value) {
   const focusRow = focus ? [...work.rows].indexOf(focus.parentElement) : -1;
   const focusColumn = focus ? focus.cellIndex : -1;
   work.dataset.tableEdit = '';
-  const range = document.createRange();
-  range.selectNode(table);
-  const selection = getSelection();
-  selection.removeAllRanges();
-  selection.addRange(range);
-  document.execCommand('insertHTML', false, removed ? '<p data-table-edit><br></p>' : work.outerHTML);
+  // Sostituzione diretta registrata nell'annulla di Itaca. Con insertHTML Chrome, tolta la tabella,
+  // rimetteva il cursore all'inizio dell'elenco seguente e la reinseriva DENTRO l'elenco: il Markdown
+  // la scartava e al salvataggio la tabella spariva dal file.
+  const before = { html: ed.innerHTML, caret: liveCaretPath() };
+  const fresh = removed ? Object.assign(document.createElement('p'), { innerHTML: '<br>' }) : work;
+  if (removed) fresh.dataset.tableEdit = '';
+  table.replaceWith(fresh);
   const replaced = ed.querySelector('[data-table-edit]');
   if (replaced) {
     delete replaced.dataset.tableEdit;
@@ -67570,6 +67591,7 @@ function tableChange(action, value) {
     const target = removed ? replaced : replaced.rows?.[focusRow]?.cells[focusColumn] || replaced.rows?.[0]?.cells[0];
     if (target) placeCaret(target, 0);
   }
+  pushLiveUndo(before);   // dopo configureVisualContent: l'annulla riconosce lo stato «dopo» solo se è identico
   remember();
   mark();
   queueOutline();
