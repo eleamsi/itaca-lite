@@ -911,7 +911,7 @@ input[type='date']::-webkit-calendar-picker-indicator:hover { opacity: .9; }
   #outlineList button[aria-current].outline-step::before { animation: outline-step var(--dur-2) var(--ease-out); }
 }
 #outlineList button[aria-current] .outline-cites:not(:hover) { background: var(--panel); }
-.command-hint { position: fixed; inset: auto; z-index: var(--z-popover); margin: 0; pointer-events: none; display: flex; align-items: flex-start; gap: 10px; max-width: min(300px, calc(100vw - 20px)); padding: 6px 8px 6px 10px; border: 1px solid var(--surface-edge); border-radius: var(--r-md); background: var(--panel); color: var(--ink); box-shadow: var(--menu-shadow); font: 520 var(--fs-sm)/1.4 var(--sans); overflow: visible; overflow-wrap: anywhere; opacity: 1; transition: opacity var(--dur-1) var(--ease-out); }
+.command-hint { position: fixed; inset: auto; z-index: var(--z-popover); margin: 0; pointer-events: none; display: flex; align-items: flex-start; gap: 10px; max-width: min(300px, calc(100vw - 20px)); padding: 6px 8px 6px 10px; border: 1px solid var(--surface-edge); border-radius: var(--r-md); background: var(--panel); color: var(--ink); box-shadow: var(--menu-shadow); font: 520 var(--fs-sm)/1.4 var(--sans); overflow: visible; overflow-wrap: anywhere; opacity: 1; transition: opacity var(--dur-2) var(--ease-out); }
 .command-hint:not(:popover-open) { display: none; }
 .command-hint .ch-text { min-width: 0; padding: 1px 0; white-space: pre-line; }
 .command-hint .ch-keys { flex: none; display: flex; gap: 3px; }
@@ -919,7 +919,6 @@ input[type='date']::-webkit-calendar-picker-indicator:hover { opacity: .9; }
 /* Tasti disegnati: un piccolo rilievo sotto, come un tasto vero */
 kbd.keycap { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--canvas); color: var(--copy); font: 600 var(--fs-xs)/1 var(--sans); white-space: nowrap; box-sizing: border-box; }
 @media (prefers-reduced-motion: no-preference) {
-  .command-hint.slide { transition: opacity var(--dur-1) var(--ease-out), left .16s var(--ease-out), top .16s var(--ease-out); }
   @starting-style { .command-hint:popover-open { opacity: 0; } }
 }
 @media print { .command-hint { display: none; } }
@@ -1201,7 +1200,8 @@ kbd.keycap { display: inline-grid; place-items: center; min-width: 20px; height:
 .tb-menu-button[aria-expanded='true'] { color: var(--accent-text); background: var(--tint); }
 .tb-menu-button[aria-expanded='true'] .i-chevron-down { transform: rotate(180deg); }
 .tb-aa { font: 600 var(--fs-sm) var(--sans); letter-spacing: .01em; }
-.tb-insert { order: 1; padding-left: 6px; }   /* i comandi fissati (linea, blocchi…) stanno prima di «Inserisci» */
+.tb-insert { padding-left: 6px; }
+.tb-pins[hidden] { display: none; }
 .tools .tb-table { color: var(--accent-text); background: var(--tint); }
 /* Nella tabella «Inserisci tabella» non serve: lascia il posto al menu «Tabella». */
 #toolbar[data-layout='essential']:has(#tableMenuButton:enabled) #table { display: none; }
@@ -2923,12 +2923,13 @@ dialog .tag-skipped span { color: var(--muted); }
 .editor img[data-src]:not([src]):not(.missing) { display: inline-block; min-width: 8em; min-height: 6em; background: var(--tint); vertical-align: middle; }
 .editor[contenteditable='true'] img[src^='blob:'] { cursor: pointer; }
 .image-resize-layer { position: relative; height: 0; }
-/* Pulsante «Copia tabella»: una pillola appoggiata sull'angolo in alto a destra, solo passandoci sopra.
+/* Pulsante «Copia tabella»: un'etichetta leggera sopra l'angolo in alto a destra, solo passandoci sopra.
    Con righe selezionate si colora, così si vede che copia solo quelle. Nelle tabelle con la barra di
    ricerca c'è invece il pulsante gemello .table-filter-copy, sempre visibile nella barra. */
 .table-copy-layer { position: relative; height: 0; }
 .table-copy, .table-filter-copy { display: inline-flex; align-items: center; gap: 6px; padding: 0 11px 0 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--copy); background: var(--panel); font: 550 var(--fs-xs)/1 var(--sans); white-space: nowrap; cursor: pointer; transition: color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), opacity var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out); }
-.table-copy { position: absolute; z-index: 3; height: 24px; box-shadow: var(--shadow-2); opacity: 0; transform: translateY(3px); pointer-events: none; }
+.table-copy { position: absolute; z-index: 3; height: 20px; padding: 0 8px 0 7px; gap: 5px; border-color: transparent; color: var(--muted); background: var(--paper); font-size: var(--fs-2xs); opacity: 0; transform: translateY(2px); pointer-events: none; }
+.table-copy .icon { width: 12px; height: 12px; }
 .table-copy.shown { opacity: 1; transform: none; pointer-events: auto; }
 .table-copy .icon, .table-filter-copy .icon { width: 13px; height: 13px; color: var(--muted); transition: color var(--dur-1) var(--ease-out); }
 :is(.table-copy, .table-filter-copy):hover { color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: var(--tint); }
@@ -6197,10 +6198,10 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
               <button type="button" data-cmd="italic" title="Corsivo (Ctrl/⌘ + I)" aria-label="Corsivo"><em aria-hidden="true">I</em></button>
               <button type="button" data-cmd="underline" title="Sottolineato (Ctrl/⌘ + U)" aria-label="Sottolineato"><u aria-hidden="true">U</u></button>
               <button type="button" data-cmd="strikeThrough" class="tb-extra" title="Barrato" aria-label="Barrato"><s aria-hidden="true">S</s></button>
-              <button type="button" class="tb-menu-button" id="textMenuButton" title="Altri stili: barrato, codice, password, Material, dimensione" aria-label="Altri stili del testo" aria-haspopup="menu" aria-expanded="false" aria-controls="textMenu"><span class="tb-aa" aria-hidden="true">Aa</span><i class="icon i-chevron-down" aria-hidden="true"></i></button>
+              <button type="button" class="tb-menu-button" id="textMenuButton" title="Altri stili" aria-label="Altri stili del testo" aria-haspopup="menu" aria-expanded="false" aria-controls="textMenu"><span class="tb-aa" aria-hidden="true">Aa</span><i class="icon i-chevron-down" aria-hidden="true"></i></button>
               <div class="file-menu tb-menu" id="textMenu" popover role="menu" aria-label="Altri stili del testo"></div>
-              <span class="color-control" role="group" aria-label="Colore del testo"><button type="button" class="color-apply" id="colorApply" title="Colora il testo selezionato con questo colore" aria-label="Colora il testo"><span aria-hidden="true">A</span></button><button type="button" class="color-pick" id="colorMenuButton" title="Colori del testo" aria-label="Scegli il colore del testo" aria-haspopup="dialog" aria-expanded="false"></button></span><span class="color-control hl-control" role="group" aria-label="Evidenziatore"><button type="button" class="color-apply hl-apply" id="highlightApply" title="Evidenzia il testo selezionato con questo colore" aria-label="Evidenzia il testo"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.2 3.3l4.5 4.5-6.9 6.9H5.3v-4.5z"/><path d="M9.7 5.8l4.5 4.5"/><path d="M5.3 14.7l-1.8 1.8"/></svg></button><button type="button" class="color-pick" id="highlightMenuButton" title="Colori dell’evidenziatore" aria-label="Scegli il colore dell’evidenziatore" aria-haspopup="dialog" aria-expanded="false"></button></span>
-              <label class="align-control" id="alignControl" title="Allineamento del testo" data-align="left"><i class="icon" aria-hidden="true"></i>
+              <span class="color-control" role="group" aria-label="Colore del testo"><button type="button" class="color-apply" id="colorApply" title="Colora il testo" aria-label="Colora il testo"><span aria-hidden="true">A</span></button><button type="button" class="color-pick" id="colorMenuButton" title="Scegli il colore" aria-label="Scegli il colore del testo" aria-haspopup="dialog" aria-expanded="false"></button></span><span class="color-control hl-control" role="group" aria-label="Evidenziatore"><button type="button" class="color-apply hl-apply" id="highlightApply" title="Evidenzia" aria-label="Evidenzia il testo"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.2 3.3l4.5 4.5-6.9 6.9H5.3v-4.5z"/><path d="M9.7 5.8l4.5 4.5"/><path d="M5.3 14.7l-1.8 1.8"/></svg></button><button type="button" class="color-pick" id="highlightMenuButton" title="Scegli l’evidenziatore" aria-label="Scegli il colore dell’evidenziatore" aria-haspopup="dialog" aria-expanded="false"></button></span>
+              <label class="align-control" id="alignControl" title="Allineamento" data-align="left"><i class="icon" aria-hidden="true"></i>
                 <select id="align" aria-label="Allineamento del testo o dell’immagine">
                   <option value="" selected hidden>Allineamento</option>
                   <option value="left">A sinistra</option>
@@ -6216,22 +6217,22 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
               <button type="button" data-cmd="insertOrderedList" title="Elenco numerato" aria-label="Elenco numerato"><i class="icon i-numbered" aria-hidden="true"></i></button>
               <button type="button" id="check" title="Casella da spuntare" aria-label="Casella da spuntare" aria-pressed="false"><i class="icon i-checklist" aria-hidden="true"></i></button>
               <button type="button" id="code" class="tb-extra" title="Codice in linea" aria-label="Codice in linea" aria-pressed="false"><i class="icon i-code" aria-hidden="true"></i></button>
-              <button type="button" id="secret" class="tb-extra" title="Password: il testo selezionato si oscura in Lettura, in presentazione e nelle esportazioni (Alt + O mostra o nasconde)" aria-label="Segna come password" aria-pressed="false"><i class="icon i-lock" aria-hidden="true"></i></button>
+              <button type="button" id="secret" class="tb-extra" title="Nascondi come password" aria-label="Segna come password" aria-pressed="false"><i class="icon i-lock" aria-hidden="true"></i></button>
               <button type="button" id="codeBlock" class="tb-extra" title="Blocco di codice" aria-label="Blocco di codice"><i class="icon i-code-block" aria-hidden="true"><i class="icon i-code"></i></i></button>
             </div>
             <div class="tools" role="group" aria-label="Inserisci nel documento">
               <button type="button" id="link" title="Inserisci collegamento" aria-label="Inserisci collegamento"><i class="icon i-link" aria-hidden="true"></i></button>
               <button type="button" id="image" title="Inserisci immagine" aria-label="Inserisci immagine"><i class="icon i-image" aria-hidden="true"></i></button>
-              <button type="button" id="diagram" class="tb-extra" title="Nuovo diagramma (draw.io)" aria-label="Nuovo diagramma"><i class="icon i-diagram" aria-hidden="true"></i></button>
-              <button type="button" id="attach" class="tb-extra" title="Allega file (anche incollando o trascinando)" aria-label="Allega file"><i class="icon i-attach" aria-hidden="true"></i></button>
-              <button type="button" id="voiceMemo" class="tb-extra" title="Registra un memo vocale (Ctrl/⌘ + Maiusc + M)" aria-label="Registra un memo vocale" aria-pressed="false"><i class="icon i-mic" aria-hidden="true"></i></button>
-              <button type="button" id="screenRecord" class="tb-extra" title="Registra lo schermo, con il commento a voce (Alt/⌥ + Maiusc + R)" aria-label="Registra lo schermo" aria-pressed="false"><i class="icon i-screen-record" aria-hidden="true"></i></button>
+              <button type="button" id="diagram" class="tb-extra" title="Diagramma draw.io" aria-label="Nuovo diagramma"><i class="icon i-diagram" aria-hidden="true"></i></button>
+              <button type="button" id="attach" class="tb-extra" title="Allega file" aria-label="Allega file"><i class="icon i-attach" aria-hidden="true"></i></button>
+              <button type="button" id="voiceMemo" class="tb-extra" title="Memo vocale (Ctrl/⌘ + Maiusc + M)" aria-label="Registra un memo vocale" aria-pressed="false"><i class="icon i-mic" aria-hidden="true"></i></button>
+              <button type="button" id="screenRecord" class="tb-extra" title="Registra lo schermo (Alt/⌥ + Maiusc + R)" aria-label="Registra lo schermo" aria-pressed="false"><i class="icon i-screen-record" aria-hidden="true"></i></button>
               <button type="button" id="table" title="Inserisci tabella" aria-label="Inserisci tabella"><i class="icon i-table" aria-hidden="true"></i></button>
-              <button type="button" class="tb-menu-button tb-insert" id="insertMenuButton" title="Inserisci diagrammi, allegati, registrazioni, linee, blocchi di codice, riquadri e blocchi Material" aria-label="Inserisci" aria-haspopup="menu" aria-expanded="false" aria-controls="insertMenu"><i class="icon i-plus" aria-hidden="true"></i><span class="tb-label">Inserisci</span><i class="icon i-chevron-down" aria-hidden="true"></i></button>
+              <button type="button" class="tb-menu-button tb-insert" id="insertMenuButton" title="Altri elementi da inserire" aria-label="Inserisci" aria-haspopup="menu" aria-expanded="false" aria-controls="insertMenu"><i class="icon i-plus" aria-hidden="true"></i><span class="tb-label">Inserisci</span><i class="icon i-chevron-down" aria-hidden="true"></i></button>
               <div class="file-menu tb-menu" id="insertMenu" popover role="menu" aria-label="Inserisci"></div>
               <div class="file-menu tb-menu slash-menu" id="slashMenu" popover="manual" role="listbox" aria-label="Comandi: scrivi per cercare"></div>
               <button type="button" id="hrule" class="tb-extra" title="Linea di separazione" aria-label="Inserisci una linea di separazione"><i class="icon i-hr" aria-hidden="true"></i></button>
-              <select id="mkdocsBlock" class="menu-select tb-extra" title="Inserisci un blocco: riquadro, sezione espandibile, blocchi Material for MkDocs" aria-label="Inserisci un blocco">
+              <select id="mkdocsBlock" class="menu-select tb-extra" title="Riquadri e blocchi" aria-label="Inserisci un blocco">
                 <option value="" selected hidden>Blocchi</option>
                 <optgroup label="Markdown">
                 <option value="callout">Riquadro (nota, avviso…)</option>
@@ -6250,7 +6251,7 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
                 <option value="abbr">Abbreviazione</option>
                 </optgroup>
               </select>
-              <select id="mkdocsInline" class="menu-select tb-extra" title="Stili e simboli in linea" aria-label="Stili e simboli in linea">
+              <select id="mkdocsInline" class="menu-select tb-extra" title="Stili in linea" aria-label="Stili e simboli in linea">
                 <option value="" selected hidden>Stili</option>
                 <option value="mark">Evidenziato ==</option>
                 <option value="ins">Inserito ^^</option>
@@ -6265,18 +6266,19 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
               <button type="button" id="rowDelete" class="badge-minus tb-extra" title="Elimina riga" aria-label="Elimina riga"><i class="icon i-row" aria-hidden="true"></i></button>
               <button type="button" id="colDelete" class="badge-minus tb-extra" title="Elimina colonna" aria-label="Elimina colonna"><i class="icon i-col" aria-hidden="true"></i></button>
               <button type="button" id="tableDelete" class="badge-minus tb-extra" title="Elimina tabella" aria-label="Elimina tabella"><i class="icon i-table" aria-hidden="true"></i></button>
-              <select id="tableAlign" class="tb-extra" title="Allineamento della colonna" aria-label="Allineamento della colonna">
+              <select id="tableAlign" class="tb-extra" title="Allinea la colonna" aria-label="Allineamento della colonna">
                 <option value="" selected hidden>≡</option>
                 <option value="left">A sinistra</option>
                 <option value="center">Al centro</option>
                 <option value="right">A destra</option>
                 <option value="none">Predefinito</option>
               </select>
-              <button type="button" class="tb-menu-button tb-table" id="tableMenuButton" title="Righe, colonne e allineamento della tabella dove sta il cursore" aria-label="Modifica tabella" aria-haspopup="menu" aria-expanded="false" aria-controls="tableMenu"><i class="icon i-table" aria-hidden="true"></i><span class="tb-label">Tabella</span><i class="icon i-chevron-down" aria-hidden="true"></i></button>
+              <button type="button" class="tb-menu-button tb-table" id="tableMenuButton" title="Modifica la tabella" aria-label="Modifica tabella" aria-haspopup="menu" aria-expanded="false" aria-controls="tableMenu"><i class="icon i-table" aria-hidden="true"></i><span class="tb-label">Tabella</span><i class="icon i-chevron-down" aria-hidden="true"></i></button>
               <div class="file-menu tb-menu" id="tableMenu" popover role="menu" aria-label="Modifica tabella"></div>
             </div>
+            <div class="tools tb-pins" id="toolbarPinned" role="group" aria-label="Comandi fissati" hidden></div>
             <div class="tools undo-tools" role="group" aria-label="Cronologia delle modifiche">
-              <button type="button" id="pasteRich" class="tb-extra" title="Incolla con formattazione (Ctrl/⌘ + Maiusc + V incolla sempre testo semplice)" aria-label="Incolla con formattazione" aria-pressed="true"><span class="glyph glyph-paste" aria-hidden="true"></span></button>
+              <button type="button" id="pasteRich" class="tb-extra" title="Incolla con formattazione" aria-label="Incolla con formattazione" aria-pressed="true"><span class="glyph glyph-paste" aria-hidden="true"></span></button>
               <button type="button" data-cmd="undo" title="Annulla (Ctrl/⌘ + Z)" aria-label="Annulla"><i class="icon i-undo" aria-hidden="true"></i></button>
               <button type="button" data-cmd="redo" title="Ripeti (Ctrl/⌘ + Maiusc + Z)" aria-label="Ripeti"><i class="icon i-redo" aria-hidden="true"></i></button>
             </div>
@@ -25475,7 +25477,7 @@ function renderVoicePanel() {
   if (!panel.hidden) placeRecorder(panel);
   const button = $('voiceMemo');
   button.setAttribute('aria-pressed', String(recording));
-  button.title = recording ? keyHint('Termina il memo vocale (Ctrl/⌘ + Maiusc + M)') : keyHint('Registra un memo vocale (Ctrl/⌘ + Maiusc + M)');
+  button.title = recording ? keyHint('Ferma il memo (Ctrl/⌘ + Maiusc + M)') : keyHint('Memo vocale (Ctrl/⌘ + Maiusc + M)');
 }
 
 function updateVoiceTime() {
@@ -26043,7 +26045,7 @@ function renderScreenPanel() {
   if (!panel.hidden) placeRecorder(panel);
   const button = $('screenRecord');
   button.setAttribute('aria-pressed', String(recording || state === 'stopping'));
-  button.title = recording ? keyHint('Termina la registrazione dello schermo (Alt/⌥ + Maiusc + R)') : keyHint('Registra lo schermo, con il commento a voce (Alt/⌥ + Maiusc + R)');
+  button.title = recording ? keyHint('Ferma la registrazione (Alt/⌥ + Maiusc + R)') : keyHint('Registra lo schermo (Alt/⌥ + Maiusc + R)');
 }
 
 function updateScreenTime() {
@@ -31128,7 +31130,7 @@ const setCritters = setupCritters(crittersMode(), settings.crittersSize);
 // Suggerimenti di Itaca: uno solo per tutta l'app, al posto di quello del sistema (arriva dopo un
 // secondo e cambia tra Mac e Windows). Riusa i title già adattati al sistema; la scorciatoia finale
 // «(⌘S)» o «(Ctrl+S, nota)» diventa una fila di tasti. Il title torna al suo posto alla chiusura.
-// Passando subito a un comando vicino il suggerimento scivola invece di sparire e ricomparire.
+// Passando subito a un comando vicino il nuovo suggerimento compare subito, solo in dissolvenza.
 // Nel testo dei documenti restano i title del browser (e il suggerimento delle abbreviazioni).
 function hintParts(title) {
   const match = title.match(/\s*\(([^()]+)\)\s*$/);
@@ -31203,8 +31205,8 @@ function hintParts(title) {
     owner = target;
     title = text;
     target.removeAttribute('title');
-    hint.classList.toggle('slide', open);
-    if (open) show(target, true);
+    // Già aperto su un comando vicino: ricompare subito al nuovo posto, in dissolvenza (senza scivolare).
+    if (open) show(target);
     else timer = setTimeout(() => show(target), performance.now() - hiddenAt < 300 ? 0 : 480);
   }
   document.addEventListener('pointerover', event => {
@@ -31214,7 +31216,7 @@ function hintParts(title) {
   });
   document.addEventListener('pointerout', event => {
     if (!owner || event.relatedTarget instanceof Node && owner.contains(event.relatedTarget)) return;
-    // Un attimo di attesa: se il puntatore entra in un altro comando, il suggerimento ci scivola sopra.
+    // Un attimo di attesa: se il puntatore entra in un altro comando, il suo suggerimento compare subito.
     clearTimeout(leaveTimer);
     leaveTimer = setTimeout(hideHint, 90);
   });
@@ -31484,7 +31486,7 @@ const glossaryMarkdown = [
     ['Titoli', 'Da # (il più grande) a ###### (il più piccolo), seguito da uno spazio.', '# Titolo del documento\n## Sezione\n### Sottosezione'],
     ['Paragrafi e a capo', 'Una riga vuota separa i paragrafi. Per andare a capo nello stesso paragrafo termina la riga con \\ oppure con due spazi.', 'Primo paragrafo.\n\nSecondo paragrafo,\\\nsulla riga successiva.'],
     ['Formattazione rapida', 'In Modifica seleziona qualche parola in un paragrafo per avere grassetto, corsivo, sottolineato, barrato, evidenziatore e collegamento accanto al testo. L’evidenziatore usa l’ultimo colore scelto. Con Alt/⌥ + F10 raggiungi la barra, con le frecce scegli il comando, con Invio lo applichi. Puoi disattivarla in Impostazioni › Documenti › Scrittura.'],
-    ['Barra di Modifica', 'In fondo al documento, in Modifica. Tiene in vista i comandi più usati: stile del paragrafo, grassetto, corsivo, sottolineato, colori, allineamento, elenchi, collegamento, immagine, tabella, annulla e ripeti. «Aa» raccoglie barrato, codice in linea, password, gli stili Material (evidenziato, apice, pedice…) e la dimensione del testo; «Inserisci» diagrammi, allegati, registrazioni, linee, blocchi di codice, riquadri e blocchi Material. Con il cursore in una tabella compare «Tabella»: righe, colonne, allineamento della colonna ed eliminazione. Un pallino su «Aa» indica che uno dei suoi stili è attivo dove sta il cursore. Un comando che usi spesso si fissa nella barra con la puntina accanto alla sua voce (o Maiusc + Invio): torna al suo posto tra i pulsanti, e con la puntina di nuovo torna solo nel menu. Per avere tutti i pulsanti in vista: Impostazioni › Documenti › Scrittura › Barra di Modifica › Completa.'],
+    ['Barra di Modifica', 'In fondo al documento, in Modifica. Tiene in vista i comandi più usati: stile del paragrafo, grassetto, corsivo, sottolineato, colori, allineamento, elenchi, collegamento, immagine, tabella, annulla e ripeti. «Aa» raccoglie barrato, codice in linea, password, gli stili Material (evidenziato, apice, pedice…) e la dimensione del testo; «Inserisci» diagrammi, allegati, registrazioni, linee, blocchi di codice, riquadri e blocchi Material. Con il cursore in una tabella compare «Tabella»: righe, colonne, allineamento della colonna ed eliminazione. Un pallino su «Aa» indica che uno dei suoi stili è attivo dove sta il cursore. Un comando che usi spesso si fissa nella barra con la puntina accanto alla sua voce (o Maiusc + Invio): compare in fondo alla barra, prima di Annulla, insieme agli altri fissati (l’ultimo a destra); con la puntina di nuovo torna solo nel menu. Per avere tutti i pulsanti in vista: Impostazioni › Documenti › Scrittura › Barra di Modifica › Completa.'],
     ['Comandi con /', 'In Modifica scrivi / all’inizio di una riga o dopo uno spazio: si apre l’elenco dei comandi (titoli, elenchi, tabella, immagine, diagrammi, blocchi Material…). Su una riga vuota un suggerimento grigio lo ricorda. Continua a scrivere per filtrarlo, per esempio /tab o /titolo 2, poi scegli con le frecce e Invio; gli ultimi comandi scelti stanno in cima, sotto «Recenti». Esc lo chiude e lascia il testo com’è; Annulla toglie il comando e rimette quello che avevi scritto. Si disattiva in Impostazioni › Documenti › Scrittura.'],
     ['Concentrazione', 'In Modifica o Markdown scegli Concentrazione nel menu ⋯ del documento o premi Alt/⌥ + Maiusc + F. Mentre scrivi le barre e i pannelli si attenuano. Tornano visibili quando muovi il puntatore, premi Esc o fai una pausa. Itaca ricorda la scelta in Impostazioni › Documenti › Scrittura.'],
     ['Grassetto, corsivo, barrato', 'Asterischi singoli o doppi intorno al testo; due tilde per barrarlo.', '**grassetto**, *corsivo*, ***entrambi***, ~~barrato~~'],
@@ -43599,7 +43601,7 @@ function updateAlignControl(element, codeBlock) {
   } else {
     const align = cell ? cell.style.textAlign || cell.getAttribute('align') : element?.closest(alignableBlocks + ', div')?.style.textAlign;
     control.dataset.align = ['center', 'right', 'justify'].includes(align) ? align : 'left';
-    control.title = cell ? 'Allineamento della colonna' : 'Allineamento del testo';
+    control.title = cell ? 'Allinea la colonna' : 'Allineamento';
   }
 }
 function setImageChipAlign(image, side) {
@@ -44032,17 +44034,33 @@ for (const name of toolbarMenuNames) {
     }
   });
 }
-// Comandi dei menu fissati nella barra essenziale: tornano visibili al loro posto di sempre.
-const toolbarPinKey = 'itaca-toolbar-pins';
+// Comandi dei menu fissati nella barra essenziale: stanno tutti insieme in fondo, prima di Annulla,
+// nell'ordine in cui sono stati fissati (l'ultimo a destra). Al loro posto resta un segnaposto, per
+// tornarci quando si tolgono o con la barra completa.
+var toolbarPinKey = 'itaca-toolbar-pins';
+var toolbarPinHomes = new Map();
 function toolbarPins() {
   try { return JSON.parse(localStorage.getItem(toolbarPinKey)) || []; } catch { return []; }
 }
 function applyToolbarPins() {
-  const pins = new Set(toolbarPins());
-  for (const control of document.querySelectorAll('#toolbar .tb-extra')) {
-    const key = control.id || control.dataset.cmd;
+  const list = toolbarPins(), pins = new Set(list);
+  const group = $('toolbarPinned'), essential = $('toolbar').dataset.layout === 'essential';
+  const controls = new Map([...document.querySelectorAll('#toolbar .tb-extra')].map(control => [control.id || control.dataset.cmd, control]));
+  for (const [key, control] of controls) {
     control.classList.toggle('tb-pinned', pins.has(key));
+    if (control.parentElement === group && !(essential && pins.has(key))) toolbarPinHomes.get(key)?.replaceWith(control);
   }
+  if (essential) for (const key of list) {
+    const control = controls.get(key);
+    if (!control) continue;
+    if (control.parentElement !== group) {
+      const home = toolbarPinHomes.get(key) || document.createComment('posto di ' + key);
+      toolbarPinHomes.set(key, home);
+      control.replaceWith(home);
+    }
+    group.append(control);
+  }
+  group.hidden = !group.children.length;
   syncToolbarMenuState();
   if (!$('toolbar').hidden) markToolbarOverflow();
 }
@@ -44073,17 +44091,16 @@ function syncToolbarMenuState() {
   const visible = id => ($(id) || document.querySelector(`#toolbar [data-cmd="${id}"]`))?.classList.contains('tb-pinned');
   const active = ['strikeThrough', 'code', 'secret'].filter(id => pressed(id) && !visible(id));
   textButton.classList.toggle('has-active', active.length > 0);
-  textButton.title = 'Altri stili: barrato, codice, password, Material, dimensione' +
-    (active.length ? '\nQui: ' + active.map(id => ({ strikeThrough: 'barrato', code: 'codice in linea', secret: 'password' })[id]).join(', ') : '');
+  textButton.title = 'Altri stili' +
+    (active.length ? '\nAttivo: ' + active.map(id => ({ strikeThrough: 'barrato', code: 'codice in linea', secret: 'password' })[id]).join(', ') : '');
 }
 function applyToolbarLayout() {
   const bar = $('toolbar');
   bar.dataset.layout = settings.toolbarLayout === 'full' ? 'full' : 'essential';
   for (const menu of bar.querySelectorAll('.tb-menu')) if (menu.matches(':popover-open')) menu.hidePopover();
-  if (!bar.hidden) markToolbarOverflow();
+  applyToolbarPins();
 }
 applyToolbarLayout();
-applyToolbarPins();
 window.addEventListener('resize', () => {
   for (const name of toolbarMenuNames) {
     const { menu, button } = toolbarMenuParts(name);
@@ -50829,9 +50846,8 @@ function tableCopyState(table) {
     rows, part, filtered, empty: !part && !body.length,
     label: some ? (count === 1 ? 'Copia la riga' : count ? 'Copia ' + count + ' righe' : 'Copia righe') : 'Copia tabella',
     done: some ? (count === 1 ? 'Riga copiata' : count + ' righe copiate') : 'Tabella copiata',
-    title: part ? 'Copia le righe selezionate: si incollano riga per riga in un foglio di calcolo o in un database'
-      : filtered ? 'Copia le righe trovate, con l’intestazione: si incollano riga per riga in un foglio di calcolo o in un database'
-      : 'Copia la tabella: si incolla riga per riga in un foglio di calcolo o in un database. Per copiare solo alcune righe, selezionale prima'
+    title: part ? 'Copia le righe selezionate' : filtered ? 'Copia le righe trovate, con l’intestazione'
+      : 'Seleziona delle righe per copiare solo quelle'
   };
 }
 function paintTableCopy(button, state, confirmed = false) {
@@ -50867,10 +50883,10 @@ function placeTableCopy() {
   const area = tableCopyLayer.getBoundingClientRect(), bounds = table.getBoundingClientRect(), page = ed.getBoundingClientRect();
   const right = Math.min(bounds.right, page.right);
   tableCopyLabel();
-  // Appoggiata sul bordo in alto: sporge di 16 px (lo spazio sopra la tabella è di circa 17) e
-  // copre solo il margine della prima riga, non il testo sopra né quello dell'intestazione.
-  tableCopyButton.style.left = Math.max(0, right - area.left - tableCopyButton.offsetWidth - 10) + 'px';
-  tableCopyButton.style.top = Math.max(0, bounds.top - area.top - tableCopyButton.offsetHeight + 8) + 'px';
+  // Sopra l'angolo destro, nello spazio tra il paragrafo e la tabella (circa 17 px; l'etichetta ne
+  // occupa 20 ma il margine sotto le lettere del paragrafo la lascia libera). Non copre l'intestazione.
+  tableCopyButton.style.left = Math.max(0, right - area.left - tableCopyButton.offsetWidth) + 'px';
+  tableCopyButton.style.top = Math.max(0, bounds.top - area.top - tableCopyButton.offsetHeight - 1) + 'px';
 }
 function showTableCopy(table) {
   clearTimeout(tableCopyHideTimer);
