@@ -97,13 +97,19 @@ async function verify(p) {
     await frame.waitForFunction(()=>document.getElementById('fontNotice').textContent.includes('ItacaProvaMancante'));
     await frame.press('.reportButton','Escape');
   }
+  // Dalla 2.10.1 il Word si apre in Pagine; l'adattamento delle tabelle si prova in Lettura.
+  assert.equal(await w.getAttribute('#pages','aria-pressed'),'true');
+  await w.click('#read');
   await p.evaluate(()=>{for(const f of document.querySelectorAll('iframe')){f.style.width='326px';f.contentWindow.postMessage({itacaTheme:'dark'},'*')}});
   await e.click('#colors');
   await w.waitForFunction(()=>document.querySelector('article table').classList.contains('wide'));
   assert.deepEqual(await e.evaluate(()=>[getComputedStyle(grid).backgroundColor,document.documentElement.dataset.theme]),['rgb(255, 255, 255)','dark']);
   const widths=await w.evaluate(()=>{const t=document.querySelector('article table');return [t.offsetWidth,t.parentNode.clientWidth,t.parentNode.scrollWidth,paper.scrollWidth,paper.clientWidth]});
   assert(widths[0]<=widths[1]+1 && widths[2]<=widths[1]+1 && widths[3]===widths[4]);
-  await w.click('#pages');await w.selectOption('#zoom','1');
+  // Zoom in basso a destra (dalla 2.10.1): nel riquadro stretto il cursore è nascosto,
+  // la percentuale passa da «adatta» al 100%.
+  await w.click('#pages');await w.click('#zoomValue');
+  assert.equal(await w.innerText('#zoomValue'),'100%');
   assert(await w.evaluate(()=>document.querySelector('article table').offsetWidth>=530));
   await e.click('#tabs button:last-child');
   await e.fill('#address','A1:C1');
