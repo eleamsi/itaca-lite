@@ -43804,6 +43804,16 @@ const inlineGlyphs = {
   footnote: 'x<sup>1</sup>', grid: '<i class="icon i-widgets"></i>', compare: '<i class="icon i-swap"></i>', math: '∑',
   mermaid: '<i class="icon i-diagram"></i>', abbr: '<abbr>Abc</abbr>',
 };
+// Porta in vista una voce scorrendo SOLO il menu (scrollIntoView farebbe scorrere anche la barra
+// che lo contiene). Tiene conto del titolo di sezione sopra la voce e del piede fisso in fondo.
+function scrollMenuTo(menu, item) {
+  const foot = menu.querySelector(':scope > .slash-foot')?.offsetHeight || 0;
+  const head = item.previousElementSibling?.matches('.tb-section') ? item.previousElementSibling.offsetHeight : 0;
+  const top = item.offsetTop - head - 4;
+  const bottom = item.offsetTop + item.offsetHeight + 4;
+  if (top < menu.scrollTop) menu.scrollTop = Math.max(0, top);
+  else if (bottom > menu.scrollTop + menu.clientHeight - foot) menu.scrollTop = bottom - menu.clientHeight + foot;
+}
 // «Evidenziato ==» → etichetta «Evidenziato» e sintassi «==»; «Formula ($$)» → «Formula» e «$$».
 function selectItems(id, group) {
   const options = [...(group ? $(id).querySelector(`optgroup[label="${group}"]`) : $(id)).querySelectorAll('option')].filter(option => option.value);
@@ -44032,7 +44042,7 @@ function toggleToolbarPin(menu, item) {
   menu.scrollTop = scroll;
   const again = menu.querySelector(`[data-pin="${key}"]`);
   if (keyboard) again?.focus({ preventScroll: true });
-  again?.scrollIntoView({ block: 'nearest' });
+  if (again) scrollMenuTo(menu, again);
   toast(pinned ? `«${name}» è fissato nella barra. Per toglierlo, di nuovo la puntina nel menu.` : `«${name}» torna solo nel menu.`);
 }
 
@@ -44101,13 +44111,21 @@ function slashCatalog() {
 const foldText = text => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 var slash = null;   // { node, offset, items, active } mentre il menu è aperto
 const slashMenu = $('slashMenu');
+// La ricerca è tutto «/testo» (da slash.offset a slash.end), non solo la parte prima del cursore:
+// correggendola a metà (← e una lettera) filtro e comando usano la parola intera.
 function slashQuery() {
   const selection = getSelection();
-  if (!slash || !selection.rangeCount || !selection.isCollapsed) return null;
+  if (!slash || !selection.rangeCount || !selection.isCollapsed || !slash.node.isConnected) return null;
   const range = selection.getRangeAt(0);
-  if (range.startContainer !== slash.node || range.startOffset <= slash.offset) return null;
-  const text = slash.node.data.slice(slash.offset, range.startOffset);
+  if (range.startContainer !== slash.node || range.startOffset <= slash.offset || range.startOffset > slash.end) return null;
+  const text = slash.node.data.slice(slash.offset, slash.end);
   return text[0] === '/' ? text.slice(1) : null;
+}
+// Dopo una modifica dentro la ricerca la sua fine si sposta di quanto è cambiato il testo.
+function trackSlashEnd() {
+  if (!slash || !slash.node.isConnected) return;
+  slash.end = Math.max(slash.offset + 1, Math.min(slash.node.length, slash.end + slash.node.length - slash.length));
+  slash.length = slash.node.length;
 }
 // Gli ultimi comandi scelti con / (al massimo 4) stanno in cima, finché non si scrive per cercare.
 const slashRecentKey = 'itaca-slash-recent';
@@ -44135,7 +44153,7 @@ function slashMatches(query) {
   return all.map(item => [score(item), item]).filter(([value]) => value > 0).sort((a, b) => b[0] - a[0]).map(([, item]) => item);
 }
 function openSlashMenu(node, offset) {
-  slash = { node, offset, catalog: slashCatalog(), items: [], active: 0, query: '' };
+  slash = { node, offset, end: offset + 1, length: node.length, catalog: slashCatalog(), items: [], active: 0, query: '' };
   renderSlashMenu('');
   slashMenu.showPopover();
   positionSlashMenu();
@@ -44197,7 +44215,7 @@ function markSlashActive() {
   for (const button of slashMenu.querySelectorAll('[role=option]')) {
     const on = Number(button.dataset.index) === slash.active;
     button.setAttribute('aria-selected', on);
-    if (on) { ed.setAttribute('aria-activedescendant', button.id); button.scrollIntoView({ block: 'nearest' }); }
+    if (on) { ed.setAttribute('aria-activedescendant', button.id); scrollMenuTo(slashMenu, button); }
   }
 }
 function positionSlashMenu() {
@@ -44210,6 +44228,7 @@ function positionSlashMenu() {
   // La riga è uscita dalla vista (scorrendo): il menu si chiude, così Invio non agisce dove non si vede.
   const view = ed.closest('.workspace')?.getBoundingClientRect() || { top: 0 };
   if (!rect.height || rect.bottom < view.top || rect.top > floor) return closeSlashMenu();
+  const scroll = slashMenu.scrollTop;
   slashMenu.style.maxHeight = '';
   const height = Math.min(slashMenu.offsetHeight, 340);
   const below = floor - rect.bottom - 10, above = rect.top - 10;
@@ -44217,6 +44236,7 @@ function positionSlashMenu() {
   slashMenu.style.maxHeight = Math.max(140, Math.min(340, down ? below : above)) + 'px';
   slashMenu.style.top = (down ? rect.bottom + 6 : rect.top - 6 - slashMenu.offsetHeight) + 'px';
   slashMenu.style.left = Math.max(8, Math.min(rect.left - 10, innerWidth - slashMenu.offsetWidth - 8)) + 'px';
+  slashMenu.scrollTop = scroll;
 }
 function runSlashItem(index) {
   const item = slash?.items[index];
@@ -44225,9 +44245,7 @@ function runSlashItem(index) {
   // Toglie tutto «/testo» scritto, anche se il cursore è tornato dentro la ricerca.
   const range = document.createRange();
   range.setStart(slash.node, slash.offset);
-  const typed = '/' + slash.query;
-  if (slash.node.data.slice(slash.offset, slash.offset + typed.length) === typed) range.setEnd(slash.node, slash.offset + typed.length);
-  else range.setEnd(selection.getRangeAt(0).startContainer, selection.getRangeAt(0).startOffset);
+  range.setEnd(slash.node, Math.min(slash.end, slash.node.length));
   // Un solo passo nell'annulla di Itaca per «togli /testo + comando»: Annulla rimette «/testo».
   selection.removeAllRanges();
   selection.addRange(range.cloneRange());
@@ -44253,6 +44271,7 @@ function runSlashItem(index) {
 }
 ed.addEventListener('input', event => {
   if (slash) {
+    trackSlashEnd();
     const query = slashQuery();
     if (query === null || /^\s/.test(query) || query.length > 40) return closeSlashMenu();
     if (query !== slash.query) { renderSlashMenu(query); positionSlashMenu(); }
@@ -44299,7 +44318,9 @@ slashMenu.addEventListener('mousemove', event => {
   if (item && slash && Number(item.dataset.index) !== slash.active) { slash.active = Number(item.dataset.index); markSlashActive(); }
 });
 window.addEventListener('resize', positionSlashMenu);
-document.addEventListener('scroll', () => slash && positionSlashMenu(), true);
+// Solo lo scorrimento della pagina sposta il menu: quello della lista stessa (rotella, frecce) no,
+// altrimenti il menu si ricalcolava e tornava in cima.
+document.addEventListener('scroll', event => { if (slash && !slashMenu.contains(event.target)) positionSlashMenu(); }, true);
 
 // Suggerimento sulla riga vuota dove sta il cursore: un elemento sopra il foglio, mai dentro il testo
 // (non finisce nel documento, nella cronologia delle modifiche o nelle esportazioni).
