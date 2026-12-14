@@ -2890,6 +2890,14 @@ dialog .tag-skipped span { color: var(--muted); }
 .editor table[data-grid] > caption { grid-column: 1 / -1; position: sticky; top: 0; left: 0; z-index: 4; width: 100cqw; height: 48px; padding: 7px 10px; box-sizing: border-box; overflow: hidden; background: var(--canvas); border-bottom: 1px solid var(--line); }
 .editor table[data-grid] > caption .table-filter-bar { flex-wrap: nowrap; }
 .editor table[data-grid] > caption .table-filter-field { min-width: 180px; }
+/* Tabella grande stretta: la barra resta su una riga, «Azzera» e «Copia» solo con l'icona. */
+@container (max-width: 560px) {
+  .editor table[data-grid] > caption :is(.table-filter-copy, .table-filter-reset) { padding: 0 8px; font-size: 0; gap: 0; }
+  .editor table[data-grid] > caption .table-filter-count { font-size: var(--fs-xs); }
+  .editor table[data-grid] > caption .table-filter-bar { gap: 6px 8px; }
+  .editor table[data-grid] > caption .table-filter-field { flex-basis: 120px; min-width: 0; }
+}
+@container (max-width: 420px) { .editor table[data-grid] > caption .table-filter-count { display: none; } }
 .editor table[data-grid] th { position: sticky; top: 0; z-index: 2; }
 .editor table[data-grid] > caption ~ thead th { top: 48px; }
 .editor table[data-grid] th:first-child, .editor table[data-grid] th:last-child { border-radius: 0; }
@@ -2915,13 +2923,24 @@ dialog .tag-skipped span { color: var(--muted); }
 .editor img[data-src]:not([src]):not(.missing) { display: inline-block; min-width: 8em; min-height: 6em; background: var(--tint); vertical-align: middle; }
 .editor[contenteditable='true'] img[src^='blob:'] { cursor: pointer; }
 .image-resize-layer { position: relative; height: 0; }
-/* Pulsante «Copia tabella»: una pillola sopra l'angolo della tabella, solo passandoci sopra. */
+/* Pulsante «Copia tabella»: una pillola appoggiata sull'angolo in alto a destra, solo passandoci sopra.
+   Con righe selezionate si colora, così si vede che copia solo quelle. Nelle tabelle con la barra di
+   ricerca c'è invece il pulsante gemello .table-filter-copy, sempre visibile nella barra. */
 .table-copy-layer { position: relative; height: 0; }
-.table-copy { position: absolute; z-index: 3; display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: var(--panel); box-shadow: var(--shadow-2); font: 550 var(--fs-2xs)/1 var(--sans); white-space: nowrap; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out); }
-.table-copy.shown { opacity: 1; pointer-events: auto; }
-.table-copy:hover, .table-copy:focus-visible { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
-.table-copy.confirmed, .table-copy.confirmed:hover { color: var(--edit-green); border-color: color-mix(in srgb, var(--edit-green) 40%, var(--line)); }
-.table-copy .icon { width: 12px; height: 12px; }
+.table-copy, .table-filter-copy { display: inline-flex; align-items: center; gap: 6px; padding: 0 11px 0 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--copy); background: var(--panel); font: 550 var(--fs-xs)/1 var(--sans); white-space: nowrap; cursor: pointer; transition: color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), opacity var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out); }
+.table-copy { position: absolute; z-index: 3; height: 24px; box-shadow: var(--shadow-2); opacity: 0; transform: translateY(3px); pointer-events: none; }
+.table-copy.shown { opacity: 1; transform: none; pointer-events: auto; }
+.table-copy .icon, .table-filter-copy .icon { width: 13px; height: 13px; color: var(--muted); transition: color var(--dur-1) var(--ease-out); }
+:is(.table-copy, .table-filter-copy):hover { color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: var(--tint); }
+:is(.table-copy, .table-filter-copy):is(:hover, .part) .icon { color: var(--accent); }
+:is(.table-copy, .table-filter-copy):focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+:is(.table-copy, .table-filter-copy).part { color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); background: var(--tint); }
+:is(.table-copy, .table-filter-copy).confirmed, :is(.table-copy, .table-filter-copy).confirmed:hover { color: var(--edit-green); border-color: color-mix(in srgb, var(--edit-green) 45%, var(--line)); background: color-mix(in srgb, var(--edit-green) 10%, var(--panel)); }
+:is(.table-copy, .table-filter-copy).confirmed .icon { color: var(--edit-green); }
+.table-filter-copy { flex: none; height: 30px; }
+.table-filter-copy:disabled { opacity: .5; cursor: default; }
+.table-filter-copy:disabled:hover { color: var(--copy); border-color: var(--line); background: var(--panel); }
+@media (prefers-reduced-motion: reduce) { .table-copy { transform: none; } }
 @media print { .table-copy-layer { display: none; } }
 .image-resize { position: absolute; z-index: 1; pointer-events: none; outline: 2px solid var(--focus); border-radius: var(--r-sm); }
 .image-grip { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; width: 27px; height: 27px; padding: 0; border: 1px solid var(--panel); border-radius: 6px 0 5px 0; color: var(--on-accent); background: var(--accent); cursor: nwse-resize; pointer-events: auto; touch-action: none; }
@@ -3378,7 +3397,7 @@ code[data-ext-secret]::before { content: ''; display: inline-block; width: .95em
 .editor th[data-sortable]:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .editor caption.table-filter { caption-side: top; padding: 0 0 10px; text-align: left; font: var(--fs-md)/1.4 var(--sans); }
 .table-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-.table-filter-field { position: relative; display: flex; align-items: center; flex: 0 1 460px; min-width: 220px; height: 32px; box-sizing: border-box; border: 1px solid var(--line); border-radius: var(--radius); color: var(--muted); background: var(--paper); transition: border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out); }
+.table-filter-field { position: relative; display: flex; align-items: center; flex: 1 1 240px; max-width: 460px; min-width: 220px; height: 32px; box-sizing: border-box; border: 1px solid var(--line); border-radius: var(--radius); color: var(--muted); background: var(--paper); transition: border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out); }
 .table-filter-field:hover { border-color: color-mix(in srgb, var(--line) 55%, var(--muted)); }
 .table-filter-field:focus-within { border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 22%, transparent); }
 .table-filter-field .icon { position: absolute; left: 10px; width: 15px; height: 15px; pointer-events: none; }
@@ -3389,9 +3408,9 @@ code[data-ext-secret]::before { content: ''; display: inline-block; width: .95em
   background: linear-gradient(45deg, transparent 50%, var(--muted) 50%) calc(100% - 15px) calc(50% + 1px) / 4px 4px no-repeat, linear-gradient(135deg, var(--muted) 50%, transparent 50%) calc(100% - 11px) calc(50% + 1px) / 4px 4px no-repeat transparent; }
 .table-filter-field select:hover { background-color: var(--hover); }
 .table-filter-field select:focus-visible { outline: none; background-color: var(--hover); }
-.table-filter-count { color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table-filter-count { margin-right: auto; color: var(--muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .table-filter.empty .table-filter-count { color: var(--warning); font-weight: 600; }
-.table-filter-reset { display: inline-flex; align-items: center; gap: 5px; height: 28px; margin-left: auto; padding: 0 10px 0 8px; border: 0; border-radius: var(--radius); color: var(--accent-text); background: transparent; font: 550 var(--fs-sm)/1 var(--sans); white-space: nowrap; cursor: pointer; }
+.table-filter-reset { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px 0 8px; border: 0; border-radius: var(--radius); color: var(--accent-text); background: transparent; font: 550 var(--fs-sm)/1 var(--sans); white-space: nowrap; cursor: pointer; }
 .table-filter-reset .icon { width: 12px; height: 12px; }
 .table-filter-reset:hover { background: var(--tint); }
 .table-filter-reset:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
@@ -31514,7 +31533,7 @@ const glossaryMarkdown = [
     ['Tabella', 'Barre verticali tra le colonne, una riga di trattini sotto l’intestazione. I due punti allineano: :--- a sinistra, :---: al centro, ---: a destra.', '| Nome   | Valore | Note |\n| :----- | :----: | ---: |\n| Alfa   | 10     | ok   |\n| Beta   | 20     | da rivedere |'],
     ['Blocco di codice', 'Tre accenti gravi prima e dopo; accanto a quelli iniziali il linguaggio per i colori. Per gli impianti: vba (anche gli script di iFix, con le sue subroutine e i tag Fix32.NODO.TAG.F_CV), sql, tsql (SQL Server), postgresql, mysql, plsql (Oracle). In alto a destra: Opzioni (in Modifica), ± per confrontarlo, ⤓ per scaricarlo come file (con il nome del titolo, se ha un’estensione; altrimenti .txt) e Copia. Con il cursore accanto a una parentesi ( [ { si evidenzia anche quella che la chiude o la apre, in rosso se manca (Impostazioni › Documenti › Evidenzia le parentesi).', '```python\ndef saluta(nome):\n    print(f"Ciao {nome}")\n```'],
     ['Scrivere codice', 'In Modifica nei blocchi di codice si scrive come in un editor di codice: Tab e Maiusc + Tab rientrano o tolgono il rientro (anche più righe selezionate; un blocco già rientrato continua con il suo rientro, uno nuovo usa 4 o 2 spazi: Impostazioni › Documenti › Rientro nel codice); andando a capo il rientro resta (uno in più dopo { [ ( e dopo «:» in Python); parentesi e virgolette si chiudono da sole; mentre scrivi compaiono le parole già usate nel blocco e quelle del linguaggio: Tab o Invio per sceglierne una, Esc per chiudere. Ctrl/⌘ + D duplica la riga, Alt + ↑/↓ la sposta, Ctrl/⌘ + / la commenta. Per uscire dal blocco: Esc oppure le frecce dalla prima o dall’ultima riga. Gli aiuti si spengono in Impostazioni › Documenti › Aiuti nel codice.', '```js\nfunction somma(a, b) {\n    return a + b;\n}\n```'],
-    ['Tabella da Excel', 'Copia le celle in Excel (o LibreOffice, Numbers, Fogli Google) e incollale: diventano una tabella Markdown, con le colonne di numeri allineate a destra. Incollate dentro una tabella riempiono le celle a partire dal cursore. Per portarla in un foglio di calcolo o in un database passa sopra la tabella e usa Copia tabella, in alto a destra: copia tutta la tabella, oppure solo le righe che hai selezionato (il pulsante dice quante). Anche Ctrl/⌘ + C sulle righe selezionate le copia così: ogni riga resta una riga, con le celle separate. In Lettura un clic sull’intestazione ordina la colonna e le tabelle lunghe si possono filtrare (il documento non cambia).', '| Tag       | Descrizione        | Valore |\n| :-------- | :----------------- | -----: |\n| TT101     | Temperatura forno  |  182,5 |\n| PT204     | Pressione linea    |    3,2 |'],
+    ['Tabella da Excel', 'Copia le celle in Excel (o LibreOffice, Numbers, Fogli Google) e incollale: diventano una tabella Markdown, con le colonne di numeri allineate a destra. Incollate dentro una tabella riempiono le celle a partire dal cursore. Per portarla in un foglio di calcolo o in un database passa sopra la tabella e usa Copia tabella, in alto a destra: copia tutta la tabella, oppure solo le righe che hai selezionato (il pulsante dice quante). Anche Ctrl/⌘ + C sulle righe selezionate le copia così: ogni riga resta una riga, con le celle separate. In Lettura un clic sull’intestazione ordina la colonna e le tabelle lunghe si possono filtrare (il documento non cambia): lì Copia sta nella barra di ricerca e copia solo le righe trovate.', '| Tag       | Descrizione        | Valore |\n| :-------- | :----------------- | -----: |\n| TT101     | Temperatura forno  |  182,5 |\n| PT204     | Pressione linea    |    3,2 |'],
     ['HTML', 'Dove il Markdown non basta si può scrivere HTML.', '<kbd>Ctrl</kbd> + <kbd>S</kbd>'],
   ]],
   ['Tag', [
@@ -50790,22 +50809,57 @@ const tableCopyLayer = Object.assign(document.createElement('div'), { className:
 const tableCopyButton = Object.assign(document.createElement('button'), { type: 'button', className: 'table-copy', tabIndex: -1 });
 tableCopyLayer.append(tableCopyButton);
 ed.before(tableCopyLayer);
-let tableCopyTarget = null, tableCopyHideTimer = 0, tableCopyFeedback = 0;
+let tableCopyTarget = null, tableCopyHideTimer = 0;
 
 function tableCopyRows(table) {
-  const visible = [...table.rows].filter(row => row.getClientRects().length);
+  // Nelle tabelle grandi (a griglia) le righe sono display: contents e non hanno riquadri: contano le celle.
+  const visible = [...table.rows].filter(row => row.getClientRects().length || [...row.cells].some(cell => cell.getClientRects().length));
   const selection = getSelection();
   const range = selection.rangeCount && !selection.isCollapsed ? selection.getRangeAt(0) : null;
   const selected = range && (table.contains(range.startContainer) || table.contains(range.endContainer)) ? visible.filter(row => [...row.cells].some(cell => tableCellTouched(range, cell))) : [];
   return selected.length && selected.length < visible.length ? { rows: selected, part: true } : { rows: visible, part: false };
 }
+// Cosa copierebbe il pulsante adesso: la tabella, le righe trovate dal filtro o quelle selezionate.
+function tableCopyState(table) {
+  const { rows, part } = tableCopyRows(table);
+  const body = rows.filter(row => !row.closest('thead'));
+  const filtered = !part && !!table.querySelector(':scope > tbody > tr[hidden]');
+  const count = part ? rows.length : body.length, some = part || filtered;
+  return {
+    rows, part, filtered, empty: !part && !body.length,
+    label: some ? (count === 1 ? 'Copia la riga' : count ? 'Copia ' + count + ' righe' : 'Copia righe') : 'Copia tabella',
+    done: some ? (count === 1 ? 'Riga copiata' : count + ' righe copiate') : 'Tabella copiata',
+    title: part ? 'Copia le righe selezionate: si incollano riga per riga in un foglio di calcolo o in un database'
+      : filtered ? 'Copia le righe trovate, con l’intestazione: si incollano riga per riga in un foglio di calcolo o in un database'
+      : 'Copia la tabella: si incolla riga per riga in un foglio di calcolo o in un database. Per copiare solo alcune righe, selezionale prima'
+  };
+}
+function paintTableCopy(button, state, confirmed = false) {
+  const text = Object.assign(document.createElement('span'), { className: 'table-copy-text', textContent: confirmed ? state.done : state.label });
+  button.replaceChildren(icon(confirmed ? 'check' : 'copy'), text);
+  button.classList.toggle('confirmed', confirmed);
+  button.classList.toggle('part', !confirmed && state.part);
+  button.title = state.title;
+  button.setAttribute('aria-label', confirmed ? state.done : state.label);
+  button.disabled = !confirmed && state.empty;
+}
+// Pulsante «Copia» nella barra di ricerca della tabella (Lettura): sempre visibile, al posto della pillola.
+const tableFilterCopyButtons = new WeakMap();
+function tableFilterCopyButton(table) {
+  const button = Object.assign(document.createElement('button'), { type: 'button', className: 'table-filter-copy' });
+  button.addEventListener('pointerdown', event => event.preventDefault());
+  button.addEventListener('click', () => copyTableRows(table, button));
+  tableFilterCopyButtons.set(table, button);
+  return button;
+}
+function refreshTableFilterCopy(table) {
+  const button = tableFilterCopyButtons.get(table);
+  if (button?.isConnected && !button.classList.contains('confirmed')) paintTableCopy(button, tableCopyState(table));
+}
 function tableCopyLabel() {
   const table = tableCopyTarget;
   if (!table || tableCopyButton.classList.contains('confirmed')) return;
-  const { rows, part } = tableCopyRows(table);
-  tableCopyButton.replaceChildren(icon('copy'), part ? (rows.length === 1 ? 'Copia la riga' : 'Copia ' + rows.length + ' righe') : 'Copia tabella');
-  tableCopyButton.title = part ? 'Copia le righe selezionate: si incollano riga per riga in un foglio di calcolo o in un database'
-    : 'Copia la tabella: si incolla riga per riga in un foglio di calcolo o in un database. Per copiare solo alcune righe, selezionale prima';
+  paintTableCopy(tableCopyButton, tableCopyState(table));
 }
 function placeTableCopy() {
   const table = tableCopyTarget;
@@ -50813,14 +50867,16 @@ function placeTableCopy() {
   const area = tableCopyLayer.getBoundingClientRect(), bounds = table.getBoundingClientRect(), page = ed.getBoundingClientRect();
   const right = Math.min(bounds.right, page.right);
   tableCopyLabel();
-  tableCopyButton.style.left = Math.max(0, right - area.left - tableCopyButton.offsetWidth) + 'px';
-  tableCopyButton.style.top = Math.max(0, bounds.top - area.top - tableCopyButton.offsetHeight - 4) + 'px';
+  // Appoggiata sul bordo in alto: sporge di 16 px (lo spazio sopra la tabella è di circa 17) e
+  // copre solo il margine della prima riga, non il testo sopra né quello dell'intestazione.
+  tableCopyButton.style.left = Math.max(0, right - area.left - tableCopyButton.offsetWidth - 10) + 'px';
+  tableCopyButton.style.top = Math.max(0, bounds.top - area.top - tableCopyButton.offsetHeight + 8) + 'px';
 }
 function showTableCopy(table) {
   clearTimeout(tableCopyHideTimer);
   if (table !== tableCopyTarget) {
     tableCopyTarget = table;
-    clearTimeout(tableCopyFeedback);
+    clearTimeout(tableCopyButton.copyFeedback);
     tableCopyButton.classList.remove('confirmed');
   }
   placeTableCopy();
@@ -50837,7 +50893,7 @@ function hideTableCopy(now = false) {
 }
 const copyableTable = node => {
   const table = (node?.nodeType === 1 ? node : node?.parentElement)?.closest?.('table');
-  return table && ed.contains(table) && !table.closest('[data-code-chrome], [data-ext="pdf"]') ? table : null;
+  return table && ed.contains(table) && !table.closest('[data-code-chrome], [data-ext="pdf"]') && !table.querySelector(':scope > caption.table-filter') ? table : null;
 };
 ed.addEventListener('pointerover', event => {
   const table = copyableTable(event.target);
@@ -50854,15 +50910,21 @@ document.addEventListener('selectionchange', () => {
   const table = !selection.isCollapsed && copyableTable(selection.anchorNode);
   if (table) showTableCopy(table);
   else if (tableCopyTarget) tableCopyLabel();
+  const filtered = (selection.anchorNode?.nodeType === 1 ? selection.anchorNode : selection.anchorNode?.parentElement)?.closest?.('table');
+  if (filtered) refreshTableFilterCopy(filtered);
+  if (tableFilterCopyLast && tableFilterCopyLast !== filtered) refreshTableFilterCopy(tableFilterCopyLast);
+  tableFilterCopyLast = filtered || null;
 });
+var tableFilterCopyLast = null;
 window.addEventListener('resize', () => hideTableCopy(true));
 // Il clic non toglie la selezione delle righe.
 tableCopyButton.addEventListener('pointerdown', event => event.preventDefault());
-tableCopyButton.addEventListener('click', async () => {
-  const table = tableCopyTarget;
+tableCopyButton.addEventListener('click', () => copyTableRows(tableCopyTarget, tableCopyButton, placeTableCopy));
+async function copyTableRows(table, button, place = () => {}) {
   if (!table?.isConnected) return;
-  const { rows, part } = tableCopyRows(table);
-  const copies = rows.map(row => [...row.cells].map(tableCellCopy));
+  const state = tableCopyState(table);
+  if (state.empty) return;
+  const copies = state.rows.map(row => [...row.cells].map(tableCellCopy));
   const holder = document.createElement('table');
   for (const cells of copies) holder.insertRow().append(...cells.map(cell => cell.cloneNode(true)));
   const html = holder.outerHTML, text = copies.map(cells => cells.map(tableCellText).join('\t')).join('\n');
@@ -50883,15 +50945,16 @@ tableCopyButton.addEventListener('click', async () => {
     document.removeEventListener('copy', fill, true);
   }
   if (!copied) return toast('Impossibile copiare la tabella.');
-  clearTimeout(tableCopyFeedback);
-  tableCopyButton.classList.add('confirmed');
-  tableCopyButton.replaceChildren(icon('check'), part ? (rows.length === 1 ? 'Riga copiata' : rows.length + ' righe copiate') : 'Tabella copiata');
-  placeTableCopy();
-  tableCopyFeedback = setTimeout(() => {
-    tableCopyButton.classList.remove('confirmed');
-    placeTableCopy();
+  clearTimeout(button.copyFeedback);
+  paintTableCopy(button, state, true);
+  place();
+  button.copyFeedback = setTimeout(() => {
+    button.classList.remove('confirmed');
+    if (button === tableCopyButton) tableCopyLabel();
+    else refreshTableFilterCopy(table);
+    place();
   }, 1600);
-});
+}
 
 // Nel sorgente Markdown e nelle caselle di testo di Itaca un'immagine copiata da Itaca (che negli
 // appunti non ha più il testo) si incolla come il suo Markdown.
@@ -73925,7 +73988,7 @@ function readTableFilterBar(table, state) {
   const box = Object.assign(document.createElement('div'), { className: 'table-filter-field' });
   box.append(icon, field, column);
   const bar = Object.assign(document.createElement('div'), { className: 'table-filter-bar' });
-  bar.append(box, count, reset);
+  bar.append(box, count, reset, tableFilterCopyButton(table));
   caption.append(bar);
   const apply = () => {
     state.filter = field.value;
@@ -73975,6 +74038,7 @@ function filterReadTable(table) {
     caption.querySelector('.table-filter-count').textContent = terms.length ? shown + ' di ' + state.rows.length + ' righe' : state.rows.length + ' righe';
     caption.querySelector('.table-filter-reset').hidden = !terms.length && state.column < 0;
     caption.classList.toggle('empty', terms.length > 0 && !shown);
+    refreshTableFilterCopy(table);
   }
 }
 
