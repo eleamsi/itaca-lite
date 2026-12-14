@@ -22613,8 +22613,14 @@ function linksToEmbeds(links) {
       caret = document.createRange();
       caret.setStartBefore(link);
     }
+    // Lo spazio prima del collegamento si toglie solo se dopo non c'è altro testo: prima
+    // «Avvio [file]impianto» diventava «Avvioimpianto».
+    const tail = document.createRange();
+    tail.setStartAfter(link);
+    tail.setEndAfter(link.parentElement.closest('p, h1, h2, h3, h4, h5, h6, li, td, th, dt, dd, summary') || link.parentElement);
+    const joined = /^[^\s\u00a0]/.test(tail.toString().replaceAll(caretBoundary, ''));
     link.remove();
-    if (previous?.nodeType === Node.TEXT_NODE) previous.data = previous.data.replace(/[ \u00a0]+$/, '');
+    if (previous?.nodeType === Node.TEXT_NODE && !joined) previous.data = previous.data.replace(/[ \u00a0]+$/, '');
     putPreviewNodes(spot, nodes, anchors.get(key));
     anchors.set(key, nodes.at(-1));
     last = nodes.at(-1);
@@ -25148,17 +25154,19 @@ function insertFileEntries(entries, target) {
   const before = start?.nodeType === Node.TEXT_NODE ? start.data.slice(0, selected.startOffset)
     : start?.nodeType === Node.ELEMENT_NODE && selected.startOffset > 0 ? start.childNodes[selected.startOffset - 1]?.textContent || '' : '';
   const gap = before.replaceAll(caretBoundary, '') && !/\s$/.test(before.replaceAll(caretBoundary, '')) ? '&nbsp;' : '';
-  insertSpecialInline(gap + entries.map(entry => fileEntryLink(entry).outerHTML).join(' '));
-  // I collegamenti appena messi sono nella riga del cursore (che sta subito dopo l'ultimo).
-  const caret = getSelection().anchorNode;
-  const line = (caret?.nodeType === Node.ELEMENT_NODE ? caret : caret?.parentElement)?.closest('p, h1, h2, h3, h4, h5, h6, li, td, th, dt, dd, summary') || ed;
+  const boundary = insertSpecialInline(gap + entries.map(entry => fileEntryLink(entry).outerHTML).join(' '));
+  // I collegamenti appena messi stanno subito prima del separatore del cursore: si prendono da lì,
+  // non cercandoli per percorso (un collegamento allo stesso file già nella riga veniva scambiato).
   const inserted = [];
-  for (const entry of entries) {
-    const link = [...line.querySelectorAll('a[data-href]')].reverse().find(item => item.dataset.href === entry.href && !inserted.includes(item));
-    if (!link) continue;
-    inserted.push(link);
-    if (entry.width) linkImageWidths.set(link, entry.width);
+  for (let node = boundary?.previousSibling; node && inserted.length < entries.length; node = node.previousSibling) {
+    if (node.nodeType === Node.TEXT_NODE && !node.data.replaceAll(caretBoundary, '').trim()) continue;
+    if (node.nodeType !== Node.ELEMENT_NODE || !node.matches('a[data-href]')) break;
+    inserted.unshift(node);
   }
+  inserted.forEach((link, index) => {
+    const entry = entries[entries.length - inserted.length + index];
+    if (entry?.width && link.dataset.href === entry.href) linkImageWidths.set(link, entry.width);
+  });
   if (inserted.length) requestAnimationFrame(() => showPasteChoice(inserted.filter(link => link.isConnected)));
 }
 
@@ -49955,9 +49963,15 @@ function tableCellTouched(range, cell) {
   const inner = document.createRange();
   inner.selectNodeContents(cell);
   if (inner.collapsed) return range.comparePoint(cell, 0) === 0 && !(range.endContainer === cell && range.endOffset === 0) && !(range.startContainer === cell && range.startOffset === cell.childNodes.length);
-  if (range.compareBoundaryPoints(Range.START_TO_START, inner) > 0) inner.setStart(range.startContainer, range.startOffset);
-  if (range.compareBoundaryPoints(Range.END_TO_END, inner) < 0) inner.setEnd(range.endContainer, range.endOffset);
-  return !inner.collapsed;
+  const startsInside = range.compareBoundaryPoints(Range.START_TO_START, inner) > 0;
+  const endsInside = range.compareBoundaryPoints(Range.END_TO_END, inner) < 0;
+  // Tutta la cella è nella selezione (anche se vuota): conta.
+  if (!startsInside && !endsInside) return true;
+  if (startsInside) inner.setStart(range.startContainer, range.startOffset);
+  if (endsInside) inner.setEnd(range.endContainer, range.endOffset);
+  // Solo una parte: conta se dentro c'è testo o un'immagine. Una selezione che finisce prima
+  // della prima lettera della riga dopo non prende quella riga.
+  return !inner.collapsed && Boolean(inner.toString().replaceAll(caretBoundary, '').trim() || inner.cloneContents().querySelector('img, input'));
 }
 function tableCellCopy(cell) {
   const copy = cell.cloneNode(true);
@@ -50015,7 +50029,7 @@ function tableCopyRows(table) {
   const visible = [...table.rows].filter(row => row.getClientRects().length);
   const selection = getSelection();
   const range = selection.rangeCount && !selection.isCollapsed ? selection.getRangeAt(0) : null;
-  const selected = range && (table.contains(range.startContainer) || table.contains(range.endContainer)) ? visible.filter(row => range.intersectsNode(row)) : [];
+  const selected = range && (table.contains(range.startContainer) || table.contains(range.endContainer)) ? visible.filter(row => [...row.cells].some(cell => tableCellTouched(range, cell))) : [];
   return selected.length && selected.length < visible.length ? { rows: selected, part: true } : { rows: visible, part: false };
 }
 function tableCopyLabel() {
@@ -51523,7 +51537,7 @@ function insertSpecialInline(html, selectInserted = false) {
   if (!canEditVisual()) return;
   addCleanHTML(html + '<span data-caret-boundary="new">' + caretBoundary + '</span>');
   const boundary = ed.querySelector('[data-caret-boundary="new"]');
-  if (!boundary) return;
+  if (!boundary) return null;
   boundary.dataset.caretBoundary = '';
   if (selectInserted && boundary.previousElementSibling?.matches('code')) {
     const range = document.createRange();
@@ -51536,6 +51550,7 @@ function insertSpecialInline(html, selectInserted = false) {
   } else if (boundary.firstChild) {
     placeCaret(boundary.firstChild, 1);
   }
+  return boundary;
 }
 
 // Si scrive fuori da un collegamento appena inserito (trascinato, incollato, scelto): con un clic a
