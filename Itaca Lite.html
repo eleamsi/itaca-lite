@@ -22632,7 +22632,9 @@ function linksToEmbeds(links) {
     const tail = document.createRange();
     tail.setStartAfter(link);
     tail.setEndAfter(link.parentElement.closest('p, h1, h2, h3, h4, h5, h6, li, td, th, dt, dd, summary') || link.parentElement);
-    const joined = /^[^\s\u00a0]/.test(tail.toString().replaceAll(caretBoundary, ''));
+    // Senza memoria degli spazi (documento riaperto): lo spazio prima si toglie se dopo il
+    // collegamento c'è uno spazio, la punteggiatura («parola [file].») o niente.
+    const joined = /^[^\s\u00a0.,;:!?)\]}»”’'"…]/.test(tail.toString().replaceAll(caretBoundary, ''));
     // Lo spazio dopo, se messo da Itaca, sta dopo il separatore del cursore (vuoto: se dentro c'è
     // del testo scritto poi, lo spazio separa quel testo dalla parola che segue e resta).
     const added = linkAddedSpaces.get(link);
@@ -27668,15 +27670,19 @@ function editorDropTarget(x, y) {
       const node = range?.startContainer;
       const element = node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
       if (element && block.contains(element) && !element.closest('[contenteditable="false"], [data-code-chrome], pre')) {
-        // A metà di una parola il collegamento va in fondo alla parola, senza spezzarla.
+        // Tra due caratteri senza spazio (a metà di una parola, di un numero come 12,5, di un percorso
+        // come A/B o di un codice) il collegamento va in fondo a tutta la sequenza, senza spezzarla:
+        // così, anche dopo aver riaperto il documento, mostrarlo in anteprima non cambia il testo.
+        // La punteggiatura finale resta dopo il collegamento («parola [file].»).
         if (node.nodeType === Node.TEXT_NODE) {
-          // Anche un numero come 12,5 o 1.000 conta come una parola sola.
           const text = node.data;
-          const inWord = index => /[\p{L}\p{N}_]/u.test(text[index] || '') || /[.,]/.test(text[index] || '') && /\p{N}/u.test(text[index - 1] || '') && /\p{N}/u.test(text[index + 1] || '');
+          const solid = index => index >= 0 && index < text.length && !/[\s\u00a0\u200b]/.test(text[index]);
           let offset = range.startOffset;
-          if (inWord(offset - 1) && inWord(offset)) {
-            while (inWord(offset)) offset++;
-            range.setStart(node, offset);
+          if (solid(offset - 1) && solid(offset)) {
+            let end = offset;
+            while (solid(end)) end++;
+            while (end > offset && /[.,;:!?)\]}»”’'"…]/.test(text[end - 1])) end--;
+            range.setStart(node, end);
             range.collapse(true);
           }
         }
