@@ -1192,7 +1192,7 @@ kbd.keycap { display: inline-grid; place-items: center; min-width: 20px; height:
 .tools:first-child { padding-left: 0; gap: 5px; }
 .tools:last-child { border-right: 0; padding-right: 0; }
 /* I comandi delle tabelle compaiono solo con il cursore in una tabella */
-.table-tools:not(:has(button:enabled)) { display: none; }
+.table-tools:not(:has(> button:enabled)) { display: none; }   /* > : le voci del menu «Tabella» non contano */
 .undo-tools #pasteRich { margin-right: 4px; }
 /* Barra essenziale: i comandi meno usati stanno nei menu «Aa» e «Inserisci»; la barra completa li mostra tutti. */
 #toolbar[data-layout='essential'] .tb-extra, #toolbar:not([data-layout='essential']) .tb-menu-button { display: none; }
@@ -1202,6 +1202,21 @@ kbd.keycap { display: inline-grid; place-items: center; min-width: 20px; height:
 .tb-menu-button[aria-expanded='true'] .i-chevron-down { transform: rotate(180deg); }
 .tb-aa { font: 600 var(--fs-sm) var(--sans); letter-spacing: .01em; }
 .tb-insert { padding-left: 6px; }
+.tools .tb-table { color: var(--accent-text); background: var(--tint); }
+/* Nella tabella «Inserisci tabella» non serve: lascia il posto al menu «Tabella». */
+#toolbar[data-layout='essential']:has(#tableMenuButton:enabled) #table { display: none; }
+.tb-table > .i-table { width: 15px; height: 15px; }
+.tb-menu .tb-badge { position: relative; }
+.tb-menu .tb-badge::after { right: -4px; bottom: -3px; width: 9px; height: 9px; font: 700 8px/1 var(--sans); box-shadow: 0 0 0 1.5px var(--panel); }
+.tb-menu .badge-plus::after { content: '+'; position: absolute; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--panel); }
+#toolbar .tb-menu .danger-text, #toolbar .tb-menu .danger-text .tb-glyph { color: var(--danger-text); }
+#toolbar .tb-menu .danger-text:not(:disabled):is(:hover, :focus-visible) { background: color-mix(in srgb, var(--danger) 9%, var(--panel)); color: var(--danger-text); }
+.tb-align { display: grid; gap: 2px; width: 13px; }
+.tb-align::before, .tb-align::after { content: ''; height: 1.6px; border-radius: 1px; background: currentColor; }
+.tb-align::after { width: 8px; }
+.tb-align[data-a='center']::after { justify-self: center; }
+.tb-align[data-a='right']::after { justify-self: end; }
+.tb-align[data-a='none']::after { width: 13px; opacity: .45; }
 .tb-insert > .i-plus { width: 15px; height: 15px; }
 .tb-label { font-size: var(--fs-sm); font-weight: 550; }
 /* Un comando del menu è attivo nel punto del cursore (codice, password, barrato): pallino sul pulsante. */
@@ -1238,6 +1253,9 @@ kbd.keycap { display: inline-grid; place-items: center; min-width: 20px; height:
 .slash-menu .slash-group { margin-left: auto; color: var(--muted); font-size: var(--fs-2xs); white-space: nowrap; }
 .slash-foot { position: sticky; bottom: -4px; margin: 4px -4px -4px; padding: 6px 12px; border-top: 1px solid var(--line-soft); background: var(--panel); color: var(--muted); font-size: var(--fs-2xs); }
 .slash-menu::after { display: none; }
+.slash-hint { position: fixed; z-index: 1; color: var(--muted); opacity: .7; pointer-events: none; user-select: none; white-space: nowrap; }
+.slash-hint[hidden] { display: none; }
+@media print { .slash-hint { display: none; } }
 .tb-menu .tb-sizes button { flex: 1; border: 1px solid var(--line-soft); }
 .tb-menu .tb-sizes button span { line-height: 1; }
 /* Poco spazio (finestra stretta o pannello laterale aperto): «Inserisci» resta solo «+» e i gruppi si avvicinano, per stare su una riga. */
@@ -1249,6 +1267,10 @@ kbd.keycap { display: inline-grid; place-items: center; min-width: 20px; height:
   #toolbar .tools:last-child { padding-right: 0; }
   #toolbar #heading { width: 112px; }
   #toolbar { padding-inline: 8px; }
+  #toolbar:has(#tableMenuButton:enabled) .tools { padding-inline: 4px; }
+  #toolbar:has(#tableMenuButton:enabled) .tools:first-child { padding-left: 0; }
+  #toolbar:has(#tableMenuButton:enabled) .tools:last-child { padding-right: 0; }
+  #toolbar:has(#tableMenuButton:enabled) #heading { width: 100px; }
 }
 .tools button { width: 29px; height: 29px; padding: 0; border-radius: var(--r-sm); display: inline-grid; place-items: center; font-size: var(--fs-base); color: var(--copy); }
 .tools button[aria-pressed='true'], .tools button[aria-pressed='true']:hover { background: var(--tint); color: var(--accent-text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); }
@@ -6205,18 +6227,20 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
               </select>
             </div>
             <div class="tools table-tools" role="group" aria-label="Modifica tabella">
-              <button type="button" id="rowAdd" title="Aggiungi riga sotto" aria-label="Aggiungi riga sotto"><i class="icon i-row" aria-hidden="true"></i></button>
-              <button type="button" id="colAdd" title="Aggiungi colonna a destra" aria-label="Aggiungi colonna a destra"><i class="icon i-col" aria-hidden="true"></i></button>
-              <button type="button" id="rowDelete" class="badge-minus" title="Elimina riga" aria-label="Elimina riga"><i class="icon i-row" aria-hidden="true"></i></button>
-              <button type="button" id="colDelete" class="badge-minus" title="Elimina colonna" aria-label="Elimina colonna"><i class="icon i-col" aria-hidden="true"></i></button>
-              <button type="button" id="tableDelete" class="badge-minus" title="Elimina tabella" aria-label="Elimina tabella"><i class="icon i-table" aria-hidden="true"></i></button>
-              <select id="tableAlign" title="Allineamento della colonna" aria-label="Allineamento della colonna">
+              <button type="button" id="rowAdd" class="tb-extra" title="Aggiungi riga sotto" aria-label="Aggiungi riga sotto"><i class="icon i-row" aria-hidden="true"></i></button>
+              <button type="button" id="colAdd" class="tb-extra" title="Aggiungi colonna a destra" aria-label="Aggiungi colonna a destra"><i class="icon i-col" aria-hidden="true"></i></button>
+              <button type="button" id="rowDelete" class="badge-minus tb-extra" title="Elimina riga" aria-label="Elimina riga"><i class="icon i-row" aria-hidden="true"></i></button>
+              <button type="button" id="colDelete" class="badge-minus tb-extra" title="Elimina colonna" aria-label="Elimina colonna"><i class="icon i-col" aria-hidden="true"></i></button>
+              <button type="button" id="tableDelete" class="badge-minus tb-extra" title="Elimina tabella" aria-label="Elimina tabella"><i class="icon i-table" aria-hidden="true"></i></button>
+              <select id="tableAlign" class="tb-extra" title="Allineamento della colonna" aria-label="Allineamento della colonna">
                 <option value="" selected hidden>≡</option>
                 <option value="left">A sinistra</option>
                 <option value="center">Al centro</option>
                 <option value="right">A destra</option>
                 <option value="none">Predefinito</option>
               </select>
+              <button type="button" class="tb-menu-button tb-table" id="tableMenuButton" title="Righe, colonne e allineamento della tabella dove sta il cursore" aria-label="Modifica tabella" aria-haspopup="menu" aria-expanded="false" aria-controls="tableMenu"><i class="icon i-table" aria-hidden="true"></i><span class="tb-label">Tabella</span><i class="icon i-chevron-down" aria-hidden="true"></i></button>
+              <div class="file-menu tb-menu" id="tableMenu" popover role="menu" aria-label="Modifica tabella"></div>
             </div>
             <div class="tools undo-tools" role="group" aria-label="Cronologia delle modifiche">
               <button type="button" id="pasteRich" class="tb-extra" title="Incolla con formattazione (Ctrl/⌘ + Maiusc + V incolla sempre testo semplice)" aria-label="Incolla con formattazione" aria-pressed="true"><span class="glyph glyph-paste" aria-hidden="true"></span></button>
@@ -6362,6 +6386,7 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
   </div>
   <input type="file" id="addFilesInput" multiple hidden>
   <div class="quick-format" id="quickFormat" role="toolbar" aria-label="Formattazione rapida" aria-keyshortcuts="Alt+F10" hidden></div>
+  <div class="slash-hint" id="slashHint" aria-hidden="true" hidden>Scrivi / per titoli, elenchi, tabelle e blocchi</div>
   <div class="command-hint" id="commandHint" role="tooltip" popover="manual"><span class="ch-text"></span><span class="ch-keys" hidden></span></div>
   <div class="section-preview" role="tooltip" id="sectionPreview" hidden><strong></strong><span></span></div>
   <aside class="link-preview" id="linkPreview" aria-labelledby="linkPreviewTitle" hidden>
@@ -29867,7 +29892,7 @@ function openSettings(section = '') {
 // Ripristina le impostazioni del primo avvio. Non tocca ciò che è «critico» o
 // personale: cartella di lavoro e cartelle salvate (IndexedDB), percorsi delle
 // cartelle, nome utente, blocchi di modifica, documenti e bozze.
-const resettableKeys = [settingsKey, 'itaca-office-views', 'itaca-compare-options', 'itaca-palette', 'itaca-folder-colors', 'itaca-text-scale', 'quaderno-theme', 'itaca-pdf-options', 'itaca-critters-before-xmas', 'itaca-drawio-config', 'itaca-sidebar-width', 'itaca-statusbar-layout'];
+const resettableKeys = [settingsKey, 'itaca-office-views', 'itaca-compare-options', 'itaca-palette', 'itaca-folder-colors', 'itaca-text-scale', 'quaderno-theme', 'itaca-pdf-options', 'itaca-critters-before-xmas', 'itaca-drawio-config', 'itaca-sidebar-width', 'itaca-statusbar-layout', 'itaca-slash-recent'];
 $('settingsReset').onclick = async () => {
   const ok = await modal('Ripristinare le impostazioni predefinite?',
     '<p>Aspetto, documenti, barra e pannelli, file, audio, PDF e diagrammi tornano come al primo avvio.</p>' +
@@ -31425,8 +31450,8 @@ const glossaryMarkdown = [
     ['Titoli', 'Da # (il più grande) a ###### (il più piccolo), seguito da uno spazio.', '# Titolo del documento\n## Sezione\n### Sottosezione'],
     ['Paragrafi e a capo', 'Una riga vuota separa i paragrafi. Per andare a capo nello stesso paragrafo termina la riga con \\ oppure con due spazi.', 'Primo paragrafo.\n\nSecondo paragrafo,\\\nsulla riga successiva.'],
     ['Formattazione rapida', 'In Modifica seleziona qualche parola in un paragrafo per avere grassetto, corsivo, sottolineato, barrato, evidenziatore e collegamento accanto al testo. L’evidenziatore usa l’ultimo colore scelto. Con Alt/⌥ + F10 raggiungi la barra, con le frecce scegli il comando, con Invio lo applichi. Puoi disattivarla in Impostazioni › Documenti › Scrittura.'],
-    ['Barra di Modifica', 'In fondo al documento, in Modifica. Tiene in vista i comandi più usati: stile del paragrafo, grassetto, corsivo, sottolineato, colori, allineamento, elenchi, collegamento, immagine, tabella, annulla e ripeti. «Aa» raccoglie barrato, codice in linea, password, gli stili Material (evidenziato, apice, pedice…) e la dimensione del testo; «Inserisci» diagrammi, allegati, registrazioni, linee, blocchi di codice, riquadri e blocchi Material. Un pallino su «Aa» indica che uno dei suoi stili è attivo dove sta il cursore. Per avere tutti i pulsanti in vista: Impostazioni › Documenti › Scrittura › Barra di Modifica › Completa.'],
-    ['Comandi con /', 'In Modifica scrivi / all’inizio di una riga o dopo uno spazio: si apre l’elenco dei comandi (titoli, elenchi, tabella, immagine, diagrammi, blocchi Material…). Continua a scrivere per filtrarlo, per esempio /tab o /titolo 2, poi scegli con le frecce e Invio. Esc lo chiude e lascia il testo com’è; Annulla toglie il comando e rimette quello che avevi scritto. Si disattiva in Impostazioni › Documenti › Scrittura.'],
+    ['Barra di Modifica', 'In fondo al documento, in Modifica. Tiene in vista i comandi più usati: stile del paragrafo, grassetto, corsivo, sottolineato, colori, allineamento, elenchi, collegamento, immagine, tabella, annulla e ripeti. «Aa» raccoglie barrato, codice in linea, password, gli stili Material (evidenziato, apice, pedice…) e la dimensione del testo; «Inserisci» diagrammi, allegati, registrazioni, linee, blocchi di codice, riquadri e blocchi Material. Con il cursore in una tabella compare «Tabella»: righe, colonne, allineamento della colonna ed eliminazione. Un pallino su «Aa» indica che uno dei suoi stili è attivo dove sta il cursore. Per avere tutti i pulsanti in vista: Impostazioni › Documenti › Scrittura › Barra di Modifica › Completa.'],
+    ['Comandi con /', 'In Modifica scrivi / all’inizio di una riga o dopo uno spazio: si apre l’elenco dei comandi (titoli, elenchi, tabella, immagine, diagrammi, blocchi Material…). Su una riga vuota un suggerimento grigio lo ricorda. Continua a scrivere per filtrarlo, per esempio /tab o /titolo 2, poi scegli con le frecce e Invio; gli ultimi comandi scelti stanno in cima, sotto «Recenti». Esc lo chiude e lascia il testo com’è; Annulla toglie il comando e rimette quello che avevi scritto. Si disattiva in Impostazioni › Documenti › Scrittura.'],
     ['Concentrazione', 'In Modifica o Markdown scegli Concentrazione nel menu ⋯ del documento o premi Alt/⌥ + Maiusc + F. Mentre scrivi le barre e i pannelli si attenuano. Tornano visibili quando muovi il puntatore, premi Esc o fai una pausa. Itaca ricorda la scelta in Impostazioni › Documenti › Scrittura.'],
     ['Grassetto, corsivo, barrato', 'Asterischi singoli o doppi intorno al testo; due tilde per barrarlo.', '**grassetto**, *corsivo*, ***entrambi***, ~~barrato~~'],
     ['Codice in linea', 'Tra accenti gravi: il testo resta com’è, in carattere a spaziatura fissa.', 'Apri il file `mkdocs.yml`.'],
@@ -43491,7 +43516,7 @@ function updateFormatButtons() {
   const checkboxes = checkboxesOnLine(line);
   $('check').setAttribute('aria-pressed', checkboxes.length > 0);
   const cell = (inside ? target : element)?.closest('td,th') || null;
-  for (const id of ['rowAdd', 'colAdd', 'rowDelete', 'colDelete', 'tableDelete', 'tableAlign']) $(id).disabled = !cell || !canEditVisual();
+  for (const id of ['rowAdd', 'colAdd', 'rowDelete', 'colDelete', 'tableDelete', 'tableAlign', 'tableMenuButton']) $(id).disabled = !cell || !canEditVisual();
   updateAlignControl(inside ? target : element, codeBlock);
   if (inside || !selected) $('code').setAttribute('aria-pressed', Boolean(target?.closest('code:not(pre code)') && inside));
   if (inside || !selected) $('secret').setAttribute('aria-pressed', Boolean(target?.closest('code[data-ext-secret]') && inside));
@@ -43738,6 +43763,17 @@ const toolbarMenus = {
     { button: 'pasteRich', label: 'Mantieni la formattazione', check: true },
     { hint: 'Scrivi / in una riga per cercare un comando' },
   ],
+  table: () => [
+    { button: 'rowAdd', badge: 'plus' },
+    { button: 'colAdd', badge: 'plus' },
+    { button: 'rowDelete', badge: 'minus' },
+    { button: 'colDelete', badge: 'minus' },
+    { section: 'Allineamento della colonna' },
+    ...selectItems('tableAlign'),
+    { separator: true },
+    { button: 'tableDelete', badge: 'minus', danger: true },
+    { hint: 'Tab nell’ultima cella aggiunge una riga', always: true },
+  ],
   material: () => [
     { back: 'insert', label: 'Blocchi Material for MkDocs' },
     ...selectItems('mkdocsBlock', 'Material for MkDocs'),
@@ -43745,6 +43781,8 @@ const toolbarMenus = {
 };
 const inlineGlyphs = {
   mark: '<mark>ab</mark>', ins: '<u>ab</u>', sub: 'x<sub>2</sub>', sup: 'x<sup>2</sup>', keys: '<kbd>K</kbd>',
+  left: '<span class="tb-align" data-a="left"></span>', center: '<span class="tb-align" data-a="center"></span>',
+  right: '<span class="tb-align" data-a="right"></span>', none: '<span class="tb-align" data-a="none"></span>',
   callout: '<i class="icon i-info"></i>', details: '<i class="icon i-chevron-down"></i>', admonition: '<i class="icon i-info"></i>',
   collapsible: '<i class="icon i-chevron-down"></i>', tabs: '<i class="icon i-panel"></i>', deflist: '<i class="icon i-list"></i>',
   footnote: 'x<sup>1</sup>', grid: '<i class="icon i-widgets"></i>', compare: '<i class="icon i-swap"></i>', math: '∑',
@@ -43760,9 +43798,9 @@ function selectItems(id, group) {
   });
 }
 let toolbarMenuView = '';
+const toolbarMenuNames = ['text', 'insert', 'table'];
 function toolbarMenuParts(name) {
-  const menu = $(name === 'text' ? 'textMenu' : 'insertMenu');
-  return { menu, button: $(name === 'text' ? 'textMenuButton' : 'insertMenuButton') };
+  return { menu: $(name + 'Menu'), button: $(name + 'MenuButton') };
 }
 function renderToolbarMenu(menu, view) {
   toolbarMenuView = view;
@@ -43770,7 +43808,7 @@ function renderToolbarMenu(menu, view) {
   for (const item of toolbarMenus[view]()) {
     if (item.separator) { const hr = document.createElement('hr'); hr.setAttribute('role', 'separator'); menu.append(hr); continue; }
     if (item.hint) {
-      if (!settings.slashMenu) continue;
+      if (!item.always && !settings.slashMenu) continue;
       const hint = document.createElement('div');
       hint.className = 'slash-foot tb-hint';
       hint.setAttribute('role', 'presentation');
@@ -43816,6 +43854,8 @@ function renderToolbarMenu(menu, view) {
     else if (item.back) { icon.className = 'tb-glyph'; }
     else { icon.className = 'tb-glyph'; icon.textContent = '¶'; icon.style.visibility = 'hidden'; }
     icon.setAttribute('aria-hidden', 'true');
+    if (item.badge) icon.classList.add('tb-badge', item.badge === 'minus' ? 'badge-minus' : 'badge-plus');
+    if (item.danger) button.classList.add('danger-text');
     if (item.back) { button.className = 'tb-back'; icon.innerHTML = '<i class="icon i-chevron" aria-hidden="true"></i>'; }
     button.append(icon);
     const label = document.createElement('span');
@@ -43875,7 +43915,7 @@ function runToolbarMenuItem(menu, item) {
   if (item.dataset.view) {
     const keyboard = menu.contains(document.activeElement);
     renderToolbarMenu(menu, item.dataset.view);
-    positionToolbarMenu(menu, toolbarMenuParts(menu.id === 'textMenu' ? 'text' : 'insert').button);
+    positionToolbarMenu(menu, toolbarMenuParts(menu.id.replace('Menu', '')).button);
     if (keyboard) menu.querySelector(item.classList.contains('tb-back') ? '.tb-more' : 'button:not(.tb-back, :disabled)')?.focus({ preventScroll: true });
     return;
   }
@@ -43892,7 +43932,7 @@ function runToolbarMenuItem(menu, item) {
   }
   syncToolbarMenuState();
 }
-for (const name of ['text', 'insert']) {
+for (const name of toolbarMenuNames) {
   const { menu, button } = toolbarMenuParts(name);
   button.addEventListener('click', event => openToolbarMenu(name, event.detail > 0));
   menu.addEventListener('toggle', () => {
@@ -43947,7 +43987,7 @@ function applyToolbarLayout() {
 }
 applyToolbarLayout();
 window.addEventListener('resize', () => {
-  for (const name of ['text', 'insert']) {
+  for (const name of toolbarMenuNames) {
     const { menu, button } = toolbarMenuParts(name);
     if (menu.matches(':popover-open')) positionToolbarMenu(menu, button);
   }
@@ -44000,10 +44040,23 @@ function slashQuery() {
   const text = slash.node.data.slice(slash.offset, range.startOffset);
   return text[0] === '/' ? text.slice(1) : null;
 }
+// Gli ultimi comandi scelti con / (al massimo 4) stanno in cima, finché non si scrive per cercare.
+const slashRecentKey = 'itaca-slash-recent';
+const slashItemKey = item => item.button || item.select + ':' + item.value;
+function slashRecent() {
+  try { return JSON.parse(localStorage.getItem(slashRecentKey)) || []; } catch { return []; }
+}
+function rememberSlashItem(item) {
+  const keys = [slashItemKey(item), ...slashRecent().filter(key => key !== slashItemKey(item))].slice(0, 4);
+  try { localStorage.setItem(slashRecentKey, JSON.stringify(keys)); } catch {}
+}
 function slashMatches(query) {
   const all = slash.catalog;
   const q = foldText(query.trim());
-  if (!q) return all;
+  if (!q) {
+    const recent = slashRecent().map(key => all.find(item => slashItemKey(item) === key)).filter(Boolean);
+    return [...recent.map(item => ({ ...item, group: 'Recenti' })), ...all];
+  }
   const terms = q.split(/\s+/);
   const score = item => {
     const label = foldText(item.label);
@@ -44102,6 +44155,7 @@ function runSlashItem(index) {
   range.setStart(slash.node, slash.offset);
   range.setEnd(selection.getRangeAt(0).startContainer, selection.getRangeAt(0).startOffset);
   closeSlashMenu();
+  rememberSlashItem(item);
   selection.removeAllRanges();
   selection.addRange(range);
   document.execCommand('delete');
@@ -44162,6 +44216,32 @@ slashMenu.addEventListener('mousemove', event => {
 });
 window.addEventListener('resize', positionSlashMenu);
 document.addEventListener('scroll', () => slash && positionSlashMenu(), true);
+
+// Suggerimento sulla riga vuota dove sta il cursore: un elemento sopra il foglio, mai dentro il testo
+// (non finisce nel documento, nella cronologia delle modifiche o nelle esportazioni).
+const slashHint = $('slashHint');
+let slashHintFrame = 0;
+function placeSlashHint() {
+  slashHintFrame = 0;
+  const selection = getSelection();
+  const node = selection.rangeCount && selection.isCollapsed ? selection.anchorNode : null;
+  const block = (node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement)?.closest('p');
+  const show = settings.slashMenu && !slash && document.activeElement === ed && canEditVisual() && block && ed.contains(block) &&
+    !block.closest('li, td, th, blockquote, [data-ext], details, figure') && !block.textContent.replaceAll(caretBoundary, '').trim() && !block.querySelector('img, input, [contenteditable=false]');
+  if (!show) { slashHint.hidden = true; return; }
+  const rect = block.getBoundingClientRect();
+  const style = getComputedStyle(block);
+  slashHint.style.left = rect.left + parseFloat(style.paddingLeft) + 'px';
+  slashHint.style.top = rect.top + parseFloat(style.paddingTop) + 'px';
+  slashHint.style.font = style.font;
+  slashHint.style.lineHeight = style.lineHeight;
+  slashHint.hidden = false;
+}
+const queueSlashHint = () => { if (!slashHintFrame) slashHintFrame = requestAnimationFrame(placeSlashHint); };
+document.addEventListener('selectionchange', queueSlashHint);
+ed.addEventListener('input', () => { slashHint.hidden = true; queueSlashHint(); });
+ed.addEventListener('blur', () => { slashHint.hidden = true; });
+document.addEventListener('scroll', () => { if (!slashHint.hidden) { slashHint.hidden = true; queueSlashHint(); } }, true);
 
 // Stessi pulsanti logici della barra principale, senza duplicare id o data-cmd.
 // Il testo selezionato non viene mai copiato nella barra.
@@ -74988,16 +75068,59 @@ function renderedInline(raw) {
   return holder.innerHTML;
 }
 
+// Selezione che prende tutto il testo di un grassetto, barrato, colore…: la allarga fino a comprenderlo.
+// Senza, si copiavano solo le lettere e Chrome toglieva il contenitore rimasto vuoto: la formattazione spariva.
+const inlineWrappers = 'b, strong, i, em, u, s, strike, del, mark, ins, sub, sup, font, span[style], code';
+function widenToInlineWrappers(range) {
+  for (;;) {
+    const node = range.commonAncestorContainer;
+    const wrap = (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement)?.closest(inlineWrappers);
+    if (!wrap || !ed.contains(wrap) || wrap.closest('pre')) return range;
+    const before = document.createRange();
+    before.setStart(wrap, 0);
+    before.setEnd(range.startContainer, range.startOffset);
+    const after = document.createRange();
+    after.setStart(range.endContainer, range.endOffset);
+    after.setEnd(wrap, wrap.childNodes.length);
+    if (before.toString().replaceAll(caretBoundary, '') || after.toString().replaceAll(caretBoundary, '')) return range;
+    range.setStartBefore(wrap);
+    range.setEndAfter(wrap);
+  }
+}
+
 async function insertMaterialInline(kind) {
   if (!canEditVisual()) return;
   restore();
   remember();
+  let inherited = [];
+  if (selected && !selected.collapsed && /^(mark|ins|sub|sup)$/.test(kind)) {
+    const textEdges = selected.startContainer.nodeType === Node.TEXT_NODE && selected.endContainer.nodeType === Node.TEXT_NODE;
+    widenToInlineWrappers(selected);
+    // Il Markdown non formatta una parte del codice in linea: lo stile va su tutto il codice.
+    const code = (selected.commonAncestorContainer.nodeType === Node.ELEMENT_NODE ? selected.commonAncestorContainer : selected.commonAncestorContainer.parentElement)?.closest('code');
+    if (code && ed.contains(code) && !code.closest('pre')) { selected.setStartBefore(code); selected.setEndAfter(code); widenToInlineWrappers(selected); }
+    // Con i bordi tra due elementi Chrome inserisce fuori dal grassetto (o corsivo…) che contiene il testo e lo
+    // spezza: il testo inserito si riporta la formattazione di fuori.
+    if (textEdges && selected.startContainer.nodeType !== Node.TEXT_NODE) {
+      for (let node = selected.commonAncestorContainer; node && node !== ed; node = node.parentNode) {
+        if (node.nodeType === Node.ELEMENT_NODE && node.matches(inlineWrappers) && !node.matches('code')) inherited.unshift(node.cloneNode(false));
+      }
+    }
+    const selection = getSelection();
+    selection.removeAllRanges();
+    selection.addRange(selected.cloneRange());
+  }
   const html = selectedHtml();
   const text = selected?.toString() || '';
   if (/^(mark|ins|sub|sup)$/.test(kind)) {
     const content = html || (kind === 'mark' ? 'testo evidenziato' : kind === 'ins' ? 'testo inserito' : '2');
     const open = { mark: '<mark>', ins: '<ins>', sub: '<sub data-ext="tilde">', sup: '<sup data-ext="caret">' }[kind];
-    insertSpecialInline(open + content + '</' + kind + '>');
+    let wrapped = open + content + '</' + kind + '>';
+    for (const outer of inherited.reverse()) {
+      outer.innerHTML = wrapped;
+      wrapped = outer.outerHTML;
+    }
+    insertSpecialInline(wrapped);
     return;
   }
   if (kind !== 'keys') return;
