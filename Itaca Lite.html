@@ -1267,9 +1267,10 @@ kbd.keycap { display: inline-grid; place-items: center; min-width: 20px; height:
 .slash-menu .slash-group { margin-left: auto; color: var(--muted); font-size: var(--fs-2xs); white-space: nowrap; }
 .slash-foot { position: sticky; bottom: -4px; margin: 4px -4px -4px; padding: 6px 12px; border-top: 1px solid var(--line-soft); background: var(--panel); color: var(--muted); font-size: var(--fs-2xs); }
 .slash-menu::after { display: none; }
-.slash-hint { position: fixed; z-index: 1; color: var(--muted); opacity: .7; pointer-events: none; user-select: none; white-space: nowrap; }
+.slash-hint-layer { position: relative; height: 0; }
+.slash-hint { position: absolute; z-index: 1; color: var(--muted); opacity: .7; pointer-events: none; user-select: none; white-space: nowrap; }
 .slash-hint[hidden] { display: none; }
-@media print { .slash-hint { display: none; } }
+@media print { .slash-hint-layer { display: none; } }
 .tb-menu .tb-sizes button { flex: 1; border: 1px solid var(--line-soft); }
 .tb-menu .tb-sizes button span { line-height: 1; }
 /* Poco spazio (finestra stretta o pannello laterale aperto): «Inserisci» resta solo «+» e i gruppi si avvicinano, per stare su una riga. */
@@ -44247,11 +44248,11 @@ function renderSlashMenu(query) {
   slashMenu.append(foot);
   markSlashActive();
 }
-function markSlashActive() {
+function markSlashActive(scroll = true) {
   for (const button of slashMenu.querySelectorAll('[role=option]')) {
     const on = Number(button.dataset.index) === slash.active;
     button.setAttribute('aria-selected', on);
-    if (on) { ed.setAttribute('aria-activedescendant', button.id); scrollMenuTo(slashMenu, button); }
+    if (on) { ed.setAttribute('aria-activedescendant', button.id); if (scroll) scrollMenuTo(slashMenu, button); }
   }
 }
 function positionSlashMenu() {
@@ -44349,9 +44350,15 @@ slashMenu.addEventListener('click', event => {
   const item = event.target.closest('[role=option]');
   if (item) runSlashItem(Number(item.dataset.index));
 });
+// Il mouse sceglie la voce solo se si muove davvero: scorrendo con la rotella il browser manda mousemove
+// con il puntatore fermo. E la sceglie senza far scorrere la lista (è già sotto il puntatore).
+let slashPointer = '';
 slashMenu.addEventListener('mousemove', event => {
+  const at = event.clientX + ',' + event.clientY;
+  if (at === slashPointer) return;
+  slashPointer = at;
   const item = event.target.closest('[role=option]');
-  if (item && slash && Number(item.dataset.index) !== slash.active) { slash.active = Number(item.dataset.index); markSlashActive(); }
+  if (item && slash && Number(item.dataset.index) !== slash.active) { slash.active = Number(item.dataset.index); markSlashActive(false); }
 });
 window.addEventListener('resize', positionSlashMenu);
 // Solo lo scorrimento della pagina sposta il menu: quello della lista stessa (rotella, frecce) no,
@@ -44360,7 +44367,11 @@ document.addEventListener('scroll', event => { if (slash && !slashMenu.contains(
 
 // Suggerimento sulla riga vuota dove sta il cursore: un elemento sopra il foglio, mai dentro il testo
 // (non finisce nel documento, nella cronologia delle modifiche o nelle esportazioni).
+// Sta in uno strato prima del documento (come «Copia tabella»): scorre insieme al testo, senza ricalcoli.
 const slashHint = $('slashHint');
+const slashHintLayer = Object.assign(document.createElement('div'), { className: 'slash-hint-layer' });
+slashHintLayer.append(slashHint);
+ed.before(slashHintLayer);
 let slashHintFrame = 0;
 function placeSlashHint() {
   slashHintFrame = 0;
@@ -44370,10 +44381,10 @@ function placeSlashHint() {
   const show = settings.slashMenu && !slash && document.activeElement === ed && canEditVisual() && block && ed.contains(block) &&
     !block.closest('li, td, th, blockquote, [data-ext], details, figure') && !block.textContent.replaceAll(caretBoundary, '').trim() && !block.querySelector('img, input, [contenteditable=false]');
   if (!show) { slashHint.hidden = true; return; }
-  const rect = block.getBoundingClientRect();
+  const rect = block.getBoundingClientRect(), area = slashHintLayer.getBoundingClientRect();
   const style = getComputedStyle(block);
-  slashHint.style.left = rect.left + parseFloat(style.paddingLeft) + 'px';
-  slashHint.style.top = rect.top + parseFloat(style.paddingTop) + 'px';
+  slashHint.style.left = rect.left - area.left + parseFloat(style.paddingLeft) + 'px';
+  slashHint.style.top = rect.top - area.top + parseFloat(style.paddingTop) + 'px';
   slashHint.style.font = style.font;
   slashHint.style.lineHeight = style.lineHeight;
   slashHint.hidden = false;
@@ -44382,7 +44393,9 @@ const queueSlashHint = () => { if (!slashHintFrame) slashHintFrame = requestAnim
 document.addEventListener('selectionchange', queueSlashHint);
 ed.addEventListener('input', () => { slashHint.hidden = true; queueSlashHint(); });
 ed.addEventListener('blur', () => { slashHint.hidden = true; });
-document.addEventListener('scroll', () => { if (!slashHint.hidden) { slashHint.hidden = true; queueSlashHint(); } }, true);
+// Testo che cambia altezza sopra la riga (immagini caricate, finestra più stretta): si riposiziona.
+new ResizeObserver(() => { if (!slashHint.hidden) queueSlashHint(); }).observe(ed);
+window.addEventListener('resize', queueSlashHint);
 
 // Stessi pulsanti logici della barra principale, senza duplicare id o data-cmd.
 // Il testo selezionato non viene mai copiato nella barra.
@@ -44559,6 +44572,7 @@ async function setDocumentMode(mode) {
 var documentModeBusy = false;
 async function applyDocumentMode(mode) {
   const before = sourceMode ? 'source' : editingEnabled ? 'edit' : 'read';
+  try { hideTableCopy(true); } catch {}   // la pillola di «Copia tabella» non resta sopra la pagina ridisegnata
   queueMicrotask(() => { if (current && before !== (sourceMode ? 'source' : editingEnabled ? 'edit' : 'read')) softEnter('mode-enter'); });
   if (mode === 'read') {
     editingEnabled = false;
@@ -50830,7 +50844,8 @@ let tableCopyTarget = null, tableCopyHideTimer = 0;
 
 function tableCopyRows(table) {
   // Nelle tabelle grandi (a griglia) le righe sono display: contents e non hanno riquadri: contano le celle.
-  const visible = [...table.rows].filter(row => row.getClientRects().length || [...row.cells].some(cell => cell.getClientRects().length));
+  // Nascoste solo dal filtro di Lettura (hidden): niente misure, che costano durante lo scorrimento.
+  const visible = [...table.rows].filter(row => !row.hidden);
   const selection = getSelection();
   const range = selection.rangeCount && !selection.isCollapsed ? selection.getRangeAt(0) : null;
   const selected = range && (table.contains(range.startContainer) || table.contains(range.endContainer)) ? visible.filter(row => [...row.cells].some(cell => tableCellTouched(range, cell))) : [];
@@ -50890,6 +50905,9 @@ function placeTableCopy() {
 }
 function showTableCopy(table) {
   clearTimeout(tableCopyHideTimer);
+  // Stessa tabella già mostrata: niente da rifare. Scorrendo, il contenuto passa sotto il puntatore e
+  // arriva un pointerover per ogni cella: ricalcolare ogni volta rendeva lento lo scorrimento.
+  if (table === tableCopyTarget && tableCopyButton.classList.contains('shown')) return;
   if (table !== tableCopyTarget) {
     tableCopyTarget = table;
     clearTimeout(tableCopyButton.copyFeedback);
@@ -50917,6 +50935,8 @@ ed.addEventListener('pointerover', event => {
 });
 document.addEventListener('pointerover', event => {
   if (!tableCopyTarget) return;
+  // La tabella non usa più la pillola (in Lettura ha la barra di ricerca, o non c'è più): via subito.
+  if (!copyableTable(tableCopyTarget)) return hideTableCopy(true);
   if (tableCopyTarget.contains(event.target) || tableCopyButton.contains(event.target)) clearTimeout(tableCopyHideTimer);
   else hideTableCopy();
 });
@@ -50924,7 +50944,7 @@ document.addEventListener('pointerover', event => {
 document.addEventListener('selectionchange', () => {
   const selection = getSelection();
   const table = !selection.isCollapsed && copyableTable(selection.anchorNode);
-  if (table) showTableCopy(table);
+  if (table) { showTableCopy(table); tableCopyLabel(); }
   else if (tableCopyTarget) tableCopyLabel();
   const filtered = (selection.anchorNode?.nodeType === 1 ? selection.anchorNode : selection.anchorNode?.parentElement)?.closest?.('table');
   if (filtered) refreshTableFilterCopy(filtered);
