@@ -1223,6 +1223,7 @@ kbd.keycap { display: inline-grid; place-items: center; min-width: 20px; height:
 .tb-glyph u { font-size: var(--fs-2xs); text-decoration-color: var(--accent); }
 .tb-glyph :is(sub, sup) { font-size: 8px; }
 .tb-glyph .icon { width: 15px; height: 15px; }
+.tb-glyph .i-code-block .i-code { width: 10px; height: 10px; }   /* il simbolo <> sta dentro la cornice, come nella barra */
 .tb-glyph abbr { font-size: 9px; text-decoration: underline dotted; }
 .tb-glyph kbd { padding: 0 3px; border: 1px solid currentColor; border-bottom-width: 2px; border-radius: 3px; font: 600 9px/1.2 var(--sans); }
 .tb-menu .tb-more { justify-content: flex-start; }
@@ -1230,6 +1231,13 @@ kbd.keycap { display: inline-grid; place-items: center; min-width: 20px; height:
 #toolbar .tb-menu .tb-back { color: var(--muted); font-size: var(--fs-sm); font-weight: 600; }
 .tb-menu .tb-back .i-chevron { width: 12px; height: 12px; transform: rotate(180deg); }
 .tb-menu .tb-sizes { display: flex; gap: 3px; padding: 2px 5px 5px; }
+.slash-menu { width: min(290px, calc(100vw - 16px)); }
+#toolbar .slash-menu [role=option][aria-selected='true'] { color: var(--accent-text); background: var(--tint); }
+#toolbar .slash-menu [role=option][aria-selected='true'] .tb-glyph { color: inherit; }
+.slash-menu .tb-glyph b { font: 700 10px var(--sans); }
+.slash-menu .slash-group { margin-left: auto; color: var(--muted); font-size: var(--fs-2xs); white-space: nowrap; }
+.slash-foot { position: sticky; bottom: -4px; margin: 4px -4px -4px; padding: 6px 12px; border-top: 1px solid var(--line-soft); background: var(--panel); color: var(--muted); font-size: var(--fs-2xs); }
+.slash-menu::after { display: none; }
 .tb-menu .tb-sizes button { flex: 1; border: 1px solid var(--line-soft); }
 .tb-menu .tb-sizes button span { line-height: 1; }
 /* Poco spazio (finestra stretta o pannello laterale aperto): «Inserisci» resta solo «+» e i gruppi si avvicinano, per stare su una riga. */
@@ -6134,7 +6142,7 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
               <button type="button" data-cmd="italic" title="Corsivo" aria-label="Corsivo"><em aria-hidden="true">I</em></button>
               <button type="button" data-cmd="underline" title="Sottolineato" aria-label="Sottolineato"><u aria-hidden="true">U</u></button>
               <button type="button" data-cmd="strikeThrough" class="tb-extra" title="Barrato" aria-label="Barrato"><s aria-hidden="true">S</s></button>
-              <button type="button" class="tb-menu-button" id="textMenuButton" title="Altri stili del testo: barrato, codice in linea, password, evidenziato, apice, pedice, dimensione" aria-label="Altri stili del testo" aria-haspopup="menu" aria-expanded="false" aria-controls="textMenu"><span class="tb-aa" aria-hidden="true">Aa</span><i class="icon i-chevron-down" aria-hidden="true"></i></button>
+              <button type="button" class="tb-menu-button" id="textMenuButton" title="Altri stili: barrato, codice, password, Material, dimensione" aria-label="Altri stili del testo" aria-haspopup="menu" aria-expanded="false" aria-controls="textMenu"><span class="tb-aa" aria-hidden="true">Aa</span><i class="icon i-chevron-down" aria-hidden="true"></i></button>
               <div class="file-menu tb-menu" id="textMenu" popover role="menu" aria-label="Altri stili del testo"></div>
               <span class="color-control" role="group" aria-label="Colore del testo"><button type="button" class="color-apply" id="colorApply" title="Colora il testo selezionato con questo colore" aria-label="Colora il testo"><span aria-hidden="true">A</span></button><button type="button" class="color-pick" id="colorMenuButton" title="Colori del testo" aria-label="Scegli il colore del testo" aria-haspopup="dialog" aria-expanded="false"></button></span><span class="color-control hl-control" role="group" aria-label="Evidenziatore"><button type="button" class="color-apply hl-apply" id="highlightApply" title="Evidenzia il testo selezionato con questo colore" aria-label="Evidenzia il testo"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.2 3.3l4.5 4.5-6.9 6.9H5.3v-4.5z"/><path d="M9.7 5.8l4.5 4.5"/><path d="M5.3 14.7l-1.8 1.8"/></svg></button><button type="button" class="color-pick" id="highlightMenuButton" title="Colori dell’evidenziatore" aria-label="Scegli il colore dell’evidenziatore" aria-haspopup="dialog" aria-expanded="false"></button></span>
               <label class="align-control" id="alignControl" title="Allineamento del testo" data-align="left"><i class="icon" aria-hidden="true"></i>
@@ -6166,6 +6174,7 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
               <button type="button" id="table" title="Inserisci tabella" aria-label="Inserisci tabella"><i class="icon i-table" aria-hidden="true"></i></button>
               <button type="button" class="tb-menu-button tb-insert" id="insertMenuButton" title="Inserisci diagrammi, allegati, registrazioni, linee, blocchi di codice, riquadri e blocchi Material" aria-label="Inserisci" aria-haspopup="menu" aria-expanded="false" aria-controls="insertMenu"><i class="icon i-plus" aria-hidden="true"></i><span class="tb-label">Inserisci</span><i class="icon i-chevron-down" aria-hidden="true"></i></button>
               <div class="file-menu tb-menu" id="insertMenu" popover role="menu" aria-label="Inserisci"></div>
+              <div class="file-menu tb-menu slash-menu" id="slashMenu" popover="manual" role="listbox" aria-label="Comandi: scrivi per cercare"></div>
               <button type="button" id="hrule" class="tb-extra" title="Linea di separazione" aria-label="Inserisci una linea di separazione"><i class="icon i-hr" aria-hidden="true"></i></button>
               <select id="mkdocsBlock" class="menu-select tb-extra" title="Inserisci un blocco: riquadro, sezione espandibile, blocchi Material for MkDocs" aria-label="Inserisci un blocco">
                 <option value="" selected hidden>Blocchi</option>
@@ -6543,6 +6552,10 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
               <option value="essential">Essenziale</option>
               <option value="full">Completa</option>
             </select>
+          </div>
+          <div class="set-row" data-keywords="slash barra comandi cerca inserisci menu tastiera">
+            <label class="set-label" for="setSlashMenu"><b>Comandi con /</b><small>In Modifica scrivi / all’inizio di una riga o dopo uno spazio per cercare e inserire titoli, elenchi, tabelle, blocchi…</small></label>
+            <input type="checkbox" class="switch" id="setSlashMenu" name="slashMenu">
           </div>
           <div class="set-row" data-keywords="focus distrazioni scrittura attenua pannelli">
             <label class="set-label" for="setWritingFocus"><b>Concentrazione</b><small>In Modifica e Markdown le barre si attenuano mentre scrivi. Muovi il puntatore per rivederle</small></label>
@@ -29345,6 +29358,7 @@ const settingChoices = {
   treeOrder: ['title', 'name'],
   quickFormat: [true, false],
   toolbarLayout: ['essential', 'full'],
+  slashMenu: [true, false],
   writingFocus: [false, true],
   liveMarkdown: [true, false],
   tableTools: [true, false],
@@ -29365,7 +29379,7 @@ const paperWidths = { narrow: '700px', medium: '860px', wide: '1100px', full: '1
 // documento, sta nel loro stesso angolo. panelOrder = ordine tra quelli nello stesso posto.
 const panelKeys = ['outline', 'backlinks', 'graph'];
 const panelPlaceNames = ['sidebar', 'top-right', 'bottom-right', 'top-left', 'bottom-left'];
-const defaultSettings = { docFont: 'serif', paperWidth: 'medium', openMode: 'read', autosave: 0, deleteConfirm: 'double', attachmentTrash: true, deleteToTrash: true, versionCopies: true, rememberIndex: true, qualityAge: 12, showDeadlines: true, showEvents: true, showTimer: true, updateLinks: true, quickInsert: false, treeLabels: 'name', treeOrder: 'title', quickFormat: true, toolbarLayout: 'essential', writingFocus: false, liveMarkdown: true, tableTools: true, autoPair: false, bracketMatch: true, codeIndent: '4', codeAssist: true, pastedImageTrueSize: true, spellcheck: false, hideSecrets: true, openDocs: 'single', updateCheck: 'startup', pdfAsk: true, showOutline: true, outlinePreview: true, showBacklinks: false, showImpact: true, proposals: true, sidebarSide: 'left', showGraph: true, graphScope: 'local', graphTags: false, showSimilar: true, critters: 'off', crittersSize: 'normal', audioPlayer: 'docked', radio: true, diagramTheme: 'simple',
+const defaultSettings = { docFont: 'serif', paperWidth: 'medium', openMode: 'read', autosave: 0, deleteConfirm: 'double', attachmentTrash: true, deleteToTrash: true, versionCopies: true, rememberIndex: true, qualityAge: 12, showDeadlines: true, showEvents: true, showTimer: true, updateLinks: true, quickInsert: false, treeLabels: 'name', treeOrder: 'title', quickFormat: true, toolbarLayout: 'essential', slashMenu: true, writingFocus: false, liveMarkdown: true, tableTools: true, autoPair: false, bracketMatch: true, codeIndent: '4', codeAssist: true, pastedImageTrueSize: true, spellcheck: false, hideSecrets: true, openDocs: 'single', updateCheck: 'startup', pdfAsk: true, showOutline: true, outlinePreview: true, showBacklinks: false, showImpact: true, proposals: true, sidebarSide: 'left', showGraph: true, graphScope: 'local', graphTags: false, showSimilar: true, critters: 'off', crittersSize: 'normal', audioPlayer: 'docked', radio: true, diagramTheme: 'simple',
   brandSize: 'normal', brandTarget: 'both', versionPlacement: 'below', logoMotion: true, welcomePage: true, dashboard: true, startView: 'document',
   navPlacement: 'sidebar', navCorner: 'top-right', graphPlacement: 'document', graphCorner: 'top-right', panelOrder: [...panelKeys] };
 const settings = structuredClone(defaultSettings);
@@ -29554,6 +29568,7 @@ function syncSettings() {
   syncDraftsSetting();
   settingsForm.quickFormat.checked = settings.quickFormat;
   settingsForm.toolbarLayout.value = settings.toolbarLayout;
+  settingsForm.slashMenu.checked = settings.slashMenu;
   settingsForm.writingFocus.checked = settings.writingFocus;
   settingsForm.liveMarkdown.checked = settings.liveMarkdown;
   settingsForm.tableTools.checked = settings.tableTools;
@@ -30634,6 +30649,7 @@ settingsForm.addEventListener('change', event => {
     if (name === 'tableTools') decorateReadTables();
     if (name === 'quickFormat' || name === 'writingFocus') syncWritingTools();
     if (name === 'toolbarLayout') applyToolbarLayout();
+    if (name === 'slashMenu' && !settings.slashMenu) closeSlashMenu();
     if (name === 'showOutline' || name === 'outlinePreview') renderOutline();
     if (name === 'showBacklinks' || name === 'showImpact') { clearTimeout(backlinkTimer); renderBacklinks(); }
     if (name === 'showImpact' && !settings.showImpact) { hideHeadingChange(); markOutlineCites(); }
@@ -31280,7 +31296,8 @@ const shortcutGroups = [
     ['Attiva o disattiva Concentrazione in Modifica o Markdown', 'Alt Shift F'],
     ['Vai alla formattazione rapida del testo selezionato', 'Alt F10'],
     ['Formattazione rapida, scegli un comando o torna al testo', '←|→|Enter|Esc'],
-    ['Menu «Aa» e «Inserisci» della barra: scegli una voce, apri o chiudi i Blocchi Material, torna al testo', '↑|↓|→|←|Enter|Esc'],
+    ['Menu «Aa» e «Inserisci» della barra: scegli una voce (anche con la sua iniziale), apri o chiudi i Blocchi Material, torna al testo', '↑|↓|→|←|Enter|Esc'],
+    ['Comandi con /: cerca scrivendo, scegli, inserisci, chiudi', '/|↑|↓|Enter|Esc'],
     ['Grassetto', 'Mod B'],
     ['Corsivo', 'Mod I'],
     ['Sottolineato', 'Mod U'],
@@ -31409,6 +31426,7 @@ const glossaryMarkdown = [
     ['Paragrafi e a capo', 'Una riga vuota separa i paragrafi. Per andare a capo nello stesso paragrafo termina la riga con \\ oppure con due spazi.', 'Primo paragrafo.\n\nSecondo paragrafo,\\\nsulla riga successiva.'],
     ['Formattazione rapida', 'In Modifica seleziona qualche parola in un paragrafo per avere grassetto, corsivo, sottolineato, barrato, evidenziatore e collegamento accanto al testo. L’evidenziatore usa l’ultimo colore scelto. Con Alt/⌥ + F10 raggiungi la barra, con le frecce scegli il comando, con Invio lo applichi. Puoi disattivarla in Impostazioni › Documenti › Scrittura.'],
     ['Barra di Modifica', 'In fondo al documento, in Modifica. Tiene in vista i comandi più usati: stile del paragrafo, grassetto, corsivo, sottolineato, colori, allineamento, elenchi, collegamento, immagine, tabella, annulla e ripeti. «Aa» raccoglie barrato, codice in linea, password, gli stili Material (evidenziato, apice, pedice…) e la dimensione del testo; «Inserisci» diagrammi, allegati, registrazioni, linee, blocchi di codice, riquadri e blocchi Material. Un pallino su «Aa» indica che uno dei suoi stili è attivo dove sta il cursore. Per avere tutti i pulsanti in vista: Impostazioni › Documenti › Scrittura › Barra di Modifica › Completa.'],
+    ['Comandi con /', 'In Modifica scrivi / all’inizio di una riga o dopo uno spazio: si apre l’elenco dei comandi (titoli, elenchi, tabella, immagine, diagrammi, blocchi Material…). Continua a scrivere per filtrarlo, per esempio /tab o /titolo 2, poi scegli con le frecce e Invio. Esc lo chiude e lascia il testo com’è; Annulla toglie il comando e rimette quello che avevi scritto. Si disattiva in Impostazioni › Documenti › Scrittura.'],
     ['Concentrazione', 'In Modifica o Markdown scegli Concentrazione nel menu ⋯ del documento o premi Alt/⌥ + Maiusc + F. Mentre scrivi le barre e i pannelli si attenuano. Tornano visibili quando muovi il puntatore, premi Esc o fai una pausa. Itaca ricorda la scelta in Impostazioni › Documenti › Scrittura.'],
     ['Grassetto, corsivo, barrato', 'Asterischi singoli o doppi intorno al testo; due tilde per barrarlo.', '**grassetto**, *corsivo*, ***entrambi***, ~~barrato~~'],
     ['Codice in linea', 'Tra accenti gravi: il testo resta com’è, in carattere a spaziatura fissa.', 'Apri il file `mkdocs.yml`.'],
@@ -43716,8 +43734,9 @@ const toolbarMenus = {
     { section: 'Blocchi' },
     ...selectItems('mkdocsBlock', 'Markdown'),
     { more: 'material', label: 'Blocchi Material for MkDocs', glyph: '<i class="icon i-book"></i>' },
-    { separator: true },
-    { button: 'pasteRich', label: 'Incolla con formattazione', check: true },
+    { section: 'Incolla' },
+    { button: 'pasteRich', label: 'Mantieni la formattazione', check: true },
+    { hint: 'Scrivi / in una riga per cercare un comando' },
   ],
   material: () => [
     { back: 'insert', label: 'Blocchi Material for MkDocs' },
@@ -43750,6 +43769,15 @@ function renderToolbarMenu(menu, view) {
   menu.replaceChildren();
   for (const item of toolbarMenus[view]()) {
     if (item.separator) { const hr = document.createElement('hr'); hr.setAttribute('role', 'separator'); menu.append(hr); continue; }
+    if (item.hint) {
+      if (!settings.slashMenu) continue;
+      const hint = document.createElement('div');
+      hint.className = 'slash-foot tb-hint';
+      hint.setAttribute('role', 'presentation');
+      hint.textContent = item.hint;
+      menu.append(hint);
+      continue;
+    }
     if (item.section) {
       const head = document.createElement('div');
       head.className = 'tb-section';
@@ -43886,6 +43914,11 @@ for (const name of ['text', 'insert']) {
     } else if (event.key === 'Home' || event.key === 'End') {
       event.preventDefault();
       items[event.key === 'Home' ? 0 : items.length - 1]?.focus();
+    } else if (event.key.length === 1 && /\S/.test(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      // Una lettera porta alla voce successiva che comincia così (come nei menu del sistema).
+      const letter = foldText(event.key);
+      const next = items.slice(index + 1).concat(items.slice(0, index + 1)).find(item => foldText(item.textContent.trim()).startsWith(letter));
+      if (next) { event.preventDefault(); next.focus(); }
     } else if (event.key === 'ArrowRight' && document.activeElement?.classList.contains('tb-more')) {
       event.preventDefault();
       runToolbarMenuItem(menu, document.activeElement);
@@ -43903,7 +43936,7 @@ function syncToolbarMenuState() {
   if (!textButton) return;
   const active = ['strikeThrough', 'code', 'secret'].filter(pressed);
   textButton.classList.toggle('has-active', active.length > 0);
-  textButton.title = 'Altri stili del testo: barrato, codice in linea, password, evidenziato, apice, pedice, dimensione' +
+  textButton.title = 'Altri stili: barrato, codice, password, Material, dimensione' +
     (active.length ? '\nQui: ' + active.map(id => ({ strikeThrough: 'barrato', code: 'codice in linea', secret: 'password' })[id]).join(', ') : '');
 }
 function applyToolbarLayout() {
@@ -43919,6 +43952,216 @@ window.addEventListener('resize', () => {
     if (menu.matches(':popover-open')) positionToolbarMenu(menu, button);
   }
 });
+
+// Menu «/»: in Modifica, «/» all'inizio di una riga o dopo uno spazio apre la ricerca tra i comandi della
+// barra. Si filtra scrivendo, frecce e Invio scelgono, Esc chiude lasciando il testo. Il cursore resta nel
+// documento (aria-activedescendant): le voci rimandano ai comandi della barra come i menu «Aa» e «Inserisci».
+const slashKeywords = {
+  p: 'paragrafo testo normale', h1: 'titolo 1 h1 # intestazione heading', h2: 'titolo 2 h2 ## intestazione sottotitolo heading', h3: 'titolo 3 h3 ### intestazione heading',
+  blockquote: 'citazione quote >', insertUnorderedList: 'elenco puntato lista punti', insertOrderedList: 'elenco numerato lista numeri',
+  check: 'casella spunta checklist attività todo', table: 'tabella griglia righe colonne', image: 'immagine foto figura', link: 'collegamento link url',
+  diagram: 'diagramma draw.io drawio schema', attach: 'allega file allegato documento', voiceMemo: 'memo vocale audio voce registra microfono',
+  screenRecord: 'registra schermo video', hrule: 'linea separazione separatore riga hr', codeBlock: 'blocco codice code programma',
+  callout: 'riquadro nota avviso callout', details: 'sezione espandibile dettagli details apri chiudi', admonition: 'ammonimento admonition nota avviso',
+  collapsible: 'ammonimento espandibile admonition', tabs: 'schede tabs', deflist: 'elenco definizioni glossario termine', footnote: 'nota piè pagina footnote',
+  grid: 'griglia schede cards', compare: 'confronto immagini prima dopo', math: 'formula matematica latex math', mermaid: 'diagramma mermaid grafico schema',
+  abbr: 'abbreviazione sigla', mark: 'evidenziato evidenzia', ins: 'inserito sottolineato', sub: 'pedice', sup: 'apice esponente', keys: 'tasti tastiera scorciatoia',
+};
+function slashCatalog() {
+  const heading = $('heading');
+  const pick = (value, glyph) => {
+    const option = heading.querySelector(`option[value="${value}"]`);
+    return { select: 'heading', value, label: option.textContent, glyph, group: 'Testo' };
+  };
+  const button = (id, group, label) => ({ button: id, group, label });
+  const fromMenu = (items, group) => items.filter(item => item.button || item.select).map(item => ({ ...item, group }));
+  return [
+    pick('p', '¶'), pick('h1', '<b>H1</b>'), pick('h2', '<b>H2</b>'), pick('h3', '<b>H3</b>'), pick('blockquote', '❝'),
+    button('insertUnorderedList', 'Elenchi', 'Elenco puntato'), button('insertOrderedList', 'Elenchi', 'Elenco numerato'), button('check', 'Elenchi', 'Casella da spuntare'),
+    button('table', 'Inserisci', 'Tabella'), button('image', 'Inserisci', 'Immagine'), button('link', 'Inserisci', 'Collegamento'),
+    ...fromMenu(toolbarMenus.insert().filter(item => item.button !== 'pasteRich'), 'Inserisci'),
+    ...fromMenu(toolbarMenus.material(), 'Material for MkDocs'),
+    ...fromMenu(selectItems('mkdocsInline'), 'Stili'),
+  ].map(item => {
+    const key = item.button || item.value;
+    const source = item.button && ($(item.button) || $('toolbar').querySelector(`[data-cmd="${item.button}"]`));
+    const label = item.label || source?.getAttribute('aria-label') || '';
+    return { ...item, label, source, words: foldText(label + ' ' + (slashKeywords[key] || '') + ' ' + (item.syntax || '')) };
+  });
+}
+const foldText = text => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+var slash = null;   // { node, offset, items, active } mentre il menu è aperto
+const slashMenu = $('slashMenu');
+function slashQuery() {
+  const selection = getSelection();
+  if (!slash || !selection.rangeCount || !selection.isCollapsed) return null;
+  const range = selection.getRangeAt(0);
+  if (range.startContainer !== slash.node || range.startOffset <= slash.offset) return null;
+  const text = slash.node.data.slice(slash.offset, range.startOffset);
+  return text[0] === '/' ? text.slice(1) : null;
+}
+function slashMatches(query) {
+  const all = slash.catalog;
+  const q = foldText(query.trim());
+  if (!q) return all;
+  const terms = q.split(/\s+/);
+  const score = item => {
+    const label = foldText(item.label);
+    if (!terms.every(term => item.words.includes(term))) return -1;
+    return label.startsWith(q) ? 3 : label.split(/[\s(]+/).some(word => word.startsWith(terms[0])) ? 2 : 1;
+  };
+  return all.map(item => [score(item), item]).filter(([value]) => value > 0).sort((a, b) => b[0] - a[0]).map(([, item]) => item);
+}
+function openSlashMenu(node, offset) {
+  slash = { node, offset, catalog: slashCatalog(), items: [], active: 0, query: '' };
+  renderSlashMenu('');
+  slashMenu.showPopover();
+  positionSlashMenu();
+  ed.setAttribute('aria-controls', 'slashMenu');
+  ed.setAttribute('aria-expanded', 'true');
+}
+function closeSlashMenu() {
+  if (!slash) return;
+  slash = null;
+  if (slashMenu.matches(':popover-open')) slashMenu.hidePopover();
+  ed.removeAttribute('aria-activedescendant');
+  ed.removeAttribute('aria-expanded');
+}
+function renderSlashMenu(query) {
+  slash.query = query;
+  slash.items = slashMatches(query);
+  slash.active = 0;
+  slashMenu.replaceChildren();
+  let group = '';
+  slash.items.forEach((item, index) => {
+    if (!query && item.group !== group) {
+      group = item.group;
+      const head = document.createElement('div');
+      head.className = 'tb-section';
+      head.setAttribute('role', 'presentation');
+      head.textContent = group;
+      slashMenu.append(head);
+    }
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = 'slash-item-' + index;
+    button.setAttribute('role', 'option');
+    button.tabIndex = -1;
+    button.dataset.index = index;
+    const icon = document.createElement('span');
+    icon.className = 'tb-glyph';
+    icon.setAttribute('aria-hidden', 'true');
+    if (item.glyph) icon.innerHTML = item.glyph;
+    else if (item.source?.children.length) icon.append(...[...item.source.children].map(child => child.cloneNode(true)));
+    const label = document.createElement('span');
+    label.textContent = item.label;
+    button.append(icon, label);
+    if (query) {
+      const where = document.createElement('small');
+      where.className = 'slash-group';
+      where.textContent = item.group;
+      button.append(where);
+    }
+    slashMenu.append(button);
+  });
+  const foot = document.createElement('div');
+  foot.className = 'slash-foot';
+  foot.setAttribute('role', 'presentation');
+  foot.textContent = slash.items.length ? '↑↓ scegli · Invio inserisce · Esc chiude' : 'Nessun comando: continua a scrivere o premi Esc';
+  slashMenu.append(foot);
+  markSlashActive();
+}
+function markSlashActive() {
+  for (const button of slashMenu.querySelectorAll('[role=option]')) {
+    const on = Number(button.dataset.index) === slash.active;
+    button.setAttribute('aria-selected', on);
+    if (on) { ed.setAttribute('aria-activedescendant', button.id); button.scrollIntoView({ block: 'nearest' }); }
+  }
+}
+function positionSlashMenu() {
+  if (!slash) return;
+  const range = document.createRange();
+  range.setStart(slash.node, slash.offset);
+  range.setEnd(slash.node, Math.min(slash.node.length, slash.offset + 1));
+  const rect = range.getBoundingClientRect();
+  const floor = $('toolbar').hidden ? innerHeight : $('toolbar').getBoundingClientRect().top;
+  slashMenu.style.maxHeight = '';
+  const height = Math.min(slashMenu.offsetHeight, 340);
+  const below = floor - rect.bottom - 10, above = rect.top - 10;
+  const down = below >= height || below >= above;
+  slashMenu.style.maxHeight = Math.max(140, Math.min(340, down ? below : above)) + 'px';
+  slashMenu.style.top = (down ? rect.bottom + 6 : rect.top - 6 - slashMenu.offsetHeight) + 'px';
+  slashMenu.style.left = Math.max(8, Math.min(rect.left - 10, innerWidth - slashMenu.offsetWidth - 8)) + 'px';
+}
+function runSlashItem(index) {
+  const item = slash?.items[index];
+  const selection = getSelection();
+  if (!item || !selection.rangeCount) return closeSlashMenu();
+  // Toglie «/testo» con un solo comando nativo: Annulla lo rimette insieme al comando.
+  const range = document.createRange();
+  range.setStart(slash.node, slash.offset);
+  range.setEnd(selection.getRangeAt(0).startContainer, selection.getRangeAt(0).startOffset);
+  closeSlashMenu();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  document.execCommand('delete');
+  remember();
+  if (item.select) {
+    const select = $(item.select);
+    select.value = item.value;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  } else if (item.source && !item.source.disabled) item.source.click();
+  updateFormatButtons();
+}
+ed.addEventListener('input', event => {
+  if (slash) {
+    const query = slashQuery();
+    if (query === null || /^\s/.test(query) || query.length > 40) return closeSlashMenu();
+    if (query !== slash.query) { renderSlashMenu(query); positionSlashMenu(); }
+    // Niente da proporre dopo qualche lettera in più: è testo normale, il menu si toglie di mezzo.
+    if (!slash.items.length && query.length > 3 && !slashMatches(query.slice(0, -3)).length) closeSlashMenu();
+    return;
+  }
+  if (!settings.slashMenu || event.inputType !== 'insertText' || event.data !== '/' || !canEditVisual()) return;
+  const selection = getSelection();
+  const node = selection.anchorNode;
+  if (!selection.isCollapsed || node?.nodeType !== Node.TEXT_NODE || !ed.contains(node)) return;
+  if (node.parentElement.closest('pre, code, a, [data-ext="math"], [contenteditable=false]')) return;
+  const offset = selection.anchorOffset - 1;
+  if (offset < 0 || node.data[offset] !== '/' || (offset > 0 && !/\s/.test(node.data[offset - 1]))) return;
+  openSlashMenu(node, offset);
+});
+window.addEventListener('keydown', event => {
+  if (!slash || event.isComposing) return;
+  const count = slash.items.length;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    closeSlashMenu();
+  } else if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && count) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    slash.active = (slash.active + (event.key === 'ArrowDown' ? 1 : count - 1)) % count;
+    markSlashActive();
+  } else if ((event.key === 'Enter' || event.key === 'Tab') && count && !event.shiftKey) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    runSlashItem(slash.active);
+  }
+}, true);
+document.addEventListener('selectionchange', () => { if (slash && slashQuery() === null) closeSlashMenu(); });
+ed.addEventListener('blur', () => setTimeout(() => { if (slash && document.activeElement !== ed) closeSlashMenu(); }));
+slashMenu.addEventListener('mousedown', event => event.preventDefault());
+slashMenu.addEventListener('click', event => {
+  const item = event.target.closest('[role=option]');
+  if (item) runSlashItem(Number(item.dataset.index));
+});
+slashMenu.addEventListener('mousemove', event => {
+  const item = event.target.closest('[role=option]');
+  if (item && slash && Number(item.dataset.index) !== slash.active) { slash.active = Number(item.dataset.index); markSlashActive(); }
+});
+window.addEventListener('resize', positionSlashMenu);
+document.addEventListener('scroll', () => slash && positionSlashMenu(), true);
 
 // Stessi pulsanti logici della barra principale, senza duplicare id o data-cmd.
 // Il testo selezionato non viene mai copiato nella barra.
