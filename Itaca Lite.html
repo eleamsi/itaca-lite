@@ -25154,7 +25154,20 @@ function insertFileEntries(entries, target) {
   const before = start?.nodeType === Node.TEXT_NODE ? start.data.slice(0, selected.startOffset)
     : start?.nodeType === Node.ELEMENT_NODE && selected.startOffset > 0 ? start.childNodes[selected.startOffset - 1]?.textContent || '' : '';
   const gap = before.replaceAll(caretBoundary, '') && !/\s$/.test(before.replaceAll(caretBoundary, '')) ? '&nbsp;' : '';
-  const boundary = insertSpecialInline(gap + entries.map(entry => fileEntryLink(entry).outerHTML).join(' '));
+  // E uno spazio dopo, se il collegamento finisce attaccato a una parola (rilasciato all'inizio di una
+  // parola). Il cursore resta subito dopo il collegamento, prima dello spazio.
+  let following = '';
+  if (selected) {
+    const rest = document.createRange();
+    rest.setStart(selected.endContainer, selected.endOffset);
+    const line = (selected.endContainer.nodeType === Node.ELEMENT_NODE ? selected.endContainer : selected.endContainer.parentElement)?.closest('p, h1, h2, h3, h4, h5, h6, li, td, th, dt, dd, summary');
+    if (line && ed.contains(line)) {
+      rest.setEndAfter(line);
+      following = rest.toString().replaceAll(caretBoundary, '');
+    }
+  }
+  const space = /^[^\s\u00a0.,;:!?)\]}»”’'"…]/.test(following) ? '&nbsp;' : '';
+  const boundary = insertSpecialInline(gap + entries.map(entry => fileEntryLink(entry).outerHTML).join(' '), false, space);
   // I collegamenti appena messi stanno subito prima del separatore del cursore: si prendono da lì,
   // non cercandoli per percorso (un collegamento allo stesso file già nella riga veniva scambiato).
   const inserted = [];
@@ -51533,9 +51546,10 @@ function addCleanHTML(html) {
   }
 }
 
-function insertSpecialInline(html, selectInserted = false) {
+// after: HTML da mettere dopo il separatore del cursore (per esempio lo spazio prima della parola che segue).
+function insertSpecialInline(html, selectInserted = false, after = '') {
   if (!canEditVisual()) return;
-  addCleanHTML(html + '<span data-caret-boundary="new">' + caretBoundary + '</span>');
+  addCleanHTML(html + '<span data-caret-boundary="new">' + caretBoundary + '</span>' + after);
   const boundary = ed.querySelector('[data-caret-boundary="new"]');
   if (!boundary) return null;
   boundary.dataset.caretBoundary = '';
