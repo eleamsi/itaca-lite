@@ -97,6 +97,9 @@ async function verify(p) {
     await frame.waitForFunction(()=>document.getElementById('fontNotice').textContent.includes('ItacaProvaMancante'));
     await frame.press('.reportButton','Escape');
   }
+  // Dalla 2.10.1 il Word si apre in Pagine; l'adattamento delle tabelle si prova in Lettura.
+  assert.equal(await w.getAttribute('#pages','aria-pressed'),'true');
+  await w.click('#read');
   await p.evaluate(()=>{for(const f of document.querySelectorAll('iframe')){f.style.width='326px';f.contentWindow.postMessage({itacaTheme:'dark'},'*')}});
   await e.click('#colors');
   await w.waitForFunction(()=>document.querySelector('article table').classList.contains('wide'));
