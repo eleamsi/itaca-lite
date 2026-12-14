@@ -22555,6 +22555,7 @@ function putPreviewNodes(spot, nodes, previous = null) {
 // Un collegamento a un'immagine diventa l'immagine, nello stesso punto (frase, voce, cella).
 // La larghezza delle schermate aggiunte ora (densità dei PNG) si ricorda finché c'è il collegamento.
 const linkImageWidths = new WeakMap();
+const linkAddedSpaces = new WeakMap();
 function linkImageNode(link) {
   const wiki = link.dataset.wiki;
   const label = link.textContent.replaceAll(caretBoundary, '').trim();
@@ -22632,8 +22633,17 @@ function linksToEmbeds(links) {
     tail.setStartAfter(link);
     tail.setEndAfter(link.parentElement.closest('p, h1, h2, h3, h4, h5, h6, li, td, th, dt, dd, summary') || link.parentElement);
     const joined = /^[^\s\u00a0]/.test(tail.toString().replaceAll(caretBoundary, ''));
+    // Lo spazio dopo, se messo da Itaca, sta dopo il separatore del cursore (vuoto: se dentro c'è
+    // del testo scritto poi, lo spazio separa quel testo dalla parola che segue e resta).
+    const added = linkAddedSpaces.get(link);
+    const boundary = link.nextSibling?.matches?.('[data-caret-boundary]') ? link.nextSibling : null;
+    const following = boundary ? (boundary.textContent.replaceAll(caretBoundary, '') ? null : boundary.nextSibling) : link.nextSibling;
     link.remove();
-    if (previous?.nodeType === Node.TEXT_NODE && !joined) previous.data = previous.data.replace(/[ \u00a0]+$/, '');
+    if (added) {
+      // Spazi aggiunti da Itaca: si tolgono solo quelli, uno per lato («12,5» resta «12,5»).
+      if (added.before && previous?.nodeType === Node.TEXT_NODE) previous.data = previous.data.replace(/[ \u00a0]$/, '');
+      if (added.after && following?.nodeType === Node.TEXT_NODE) following.data = following.data.replace(/^[ \u00a0]/, '');
+    } else if (previous?.nodeType === Node.TEXT_NODE && !joined) previous.data = previous.data.replace(/[ \u00a0]+$/, '');
     putPreviewNodes(spot, nodes, anchors.get(key));
     anchors.set(key, nodes.at(-1));
     last = nodes.at(-1);
@@ -25192,6 +25202,9 @@ function insertFileEntries(entries, target) {
   inserted.forEach((link, index) => {
     const entry = entries[entries.length - inserted.length + index];
     if (entry?.width && link.dataset.href === entry.href) linkImageWidths.set(link, entry.width);
+    // Gli spazi messi da Itaca per staccare il collegamento (prima, tra due collegamenti, dopo):
+    // diventando anteprima si tolgono solo questi, quelli del testo restano.
+    linkAddedSpaces.set(link, { before: index > 0 || Boolean(gap), after: index === inserted.length - 1 && Boolean(space) });
   });
   if (inserted.length) requestAnimationFrame(() => showPasteChoice(inserted.filter(link => link.isConnected)));
 }
@@ -27657,10 +27670,12 @@ function editorDropTarget(x, y) {
       if (element && block.contains(element) && !element.closest('[contenteditable="false"], [data-code-chrome], pre')) {
         // A metà di una parola il collegamento va in fondo alla parola, senza spezzarla.
         if (node.nodeType === Node.TEXT_NODE) {
-          const letter = /[\p{L}\p{N}_]/u;
+          // Anche un numero come 12,5 o 1.000 conta come una parola sola.
+          const text = node.data;
+          const inWord = index => /[\p{L}\p{N}_]/u.test(text[index] || '') || /[.,]/.test(text[index] || '') && /\p{N}/u.test(text[index - 1] || '') && /\p{N}/u.test(text[index + 1] || '');
           let offset = range.startOffset;
-          if (letter.test(node.data[offset - 1] || '') && letter.test(node.data[offset] || '')) {
-            while (letter.test(node.data[offset] || '')) offset++;
+          if (inWord(offset - 1) && inWord(offset)) {
+            while (inWord(offset)) offset++;
             range.setStart(node, offset);
             range.collapse(true);
           }
