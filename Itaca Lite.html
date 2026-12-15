@@ -38427,14 +38427,41 @@ function dashSearch(query) {
 // arretrati. In IndexedDB, solo su questo computer: per cartella una voce con i percorsi letti (data e
 // dimensione del file di allora) e per documento una voce con il testo letto. Si controlla all'apertura
 // della cartella, tornando su Itaca e aprendo la Panoramica: niente lavoro continuo in sottofondo.
-const seenPrefix = 'itaca-seen:', seenFoldersKey = 'itaca-seen-folders', seenKeepTexts = 400, seenMaxText = 600000;
+const seenPrefix = 'itaca-seen:', seenRootsKey = 'itaca-seen-roots', seenKeepTexts = 400, seenMaxText = 600000;
 var seen = { root: null, meta: null, loading: null, known: null, changed: new Map(), fresh: new Set(), gone: new Set(),
   checkedAt: 0, checking: null, storeTimer: 0, undo: new Map(), bar: null, diff: null, index: -1 };
 function seenEnabled() {
   return settings.seenChanges !== false && Boolean(root) && !importedFolderName && root.kind === 'directory';
 }
-function seenTextKey(path, name = seen.root?.name) {
-  return seenPrefix + name + '\n' + path;
+// Ogni cartella ha il suo codice (due cartelle con lo stesso nome restano separate).
+function seenTextKey(path, id = seen.meta?.id) {
+  return seenPrefix + id + '\n' + path;
+}
+async function seenRoots() {
+  try {
+    const list = await withTimeout(workspaceRecord(seenRootsKey), 3000);
+    return Array.isArray(list) ? list.filter(item => item?.id && item.root) : [];
+  } catch { return []; }
+}
+// Il codice della cartella: quello già dato (stessa cartella sul disco) o uno nuovo.
+async function seenRootId(directory) {
+  const list = await seenRoots();
+  for (const item of list) {
+    try { if (item.root === directory || await withTimeout(directory.isSameEntry(item.root), 3000)) return item.id; } catch {}
+  }
+  const id = directory.name + ':' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const next = [{ id, root: directory }, ...list];
+  // Al massimo 20 cartelle ricordate: delle più vecchie si dimentica tutto.
+  for (const item of next.splice(20)) seenDropRecord(item.id);
+  workspaceRecord(seenRootsKey, next).catch(() => {});
+  return id;
+}
+async function seenDropRecord(id) {
+  try {
+    const record = await workspaceRecord(seenPrefix + id);
+    for (const path of Object.keys(record?.docs || {})) workspaceRecord(seenTextKey(path, id), undefined, true).catch(() => {});
+    await workspaceRecord(seenPrefix + id, undefined, true);
+  } catch {}
 }
 // Voce della cartella aperta (creata alla prima apertura: quello che c'è adesso è già «visto»).
 function seenLoad() {
@@ -38444,20 +38471,20 @@ function seenLoad() {
   const directory = root;
   const promise = (async () => {
     let meta = null;
+    const id = await seenRootId(directory);
     try {
-      const record = await withTimeout(workspaceRecord(seenPrefix + directory.name), 3000);
-      if (record?.root && record.docs && typeof record.docs === 'object' &&
-          (record.root === directory || await withTimeout(directory.isSameEntry(record.root), 3000))) meta = record;
+      const record = await withTimeout(workspaceRecord(seenPrefix + id), 3000);
+      if (record?.docs && typeof record.docs === 'object' && Array.isArray(record.known)) meta = record;
     } catch {}
     if (root !== directory) return null;
     if (!meta) {
-      meta = { root: directory, started: Date.now(), known: [...files.keys()].filter(path => isMD(path)), docs: {} };
+      meta = { started: Date.now(), known: [...files.keys()].filter(path => isMD(path)), docs: {} };
+      meta.id = id;
       seenQueueStore(meta);
-      try {
-        const names = JSON.parse(localStorage.getItem(seenFoldersKey) || '[]');
-        localStorage.setItem(seenFoldersKey, JSON.stringify([directory.name, ...(Array.isArray(names) ? names : []).filter(name => name !== directory.name)].slice(0, 20)));
-      } catch {}
     }
+    meta.id = id;
+    // «Segna da vedere» vale solo nella cartella dove hai aperto il documento.
+    if (seen.root !== directory) seen.undo = new Map();
     seen.root = directory;
     seen.meta = meta;
     seen.known = new Set(meta.known);
@@ -38474,11 +38501,11 @@ function seenLoad() {
 function seenQueueStore(meta = seen.meta) {
   clearTimeout(seen.storeTimer);
   seen.storeTimer = setTimeout(() => {
-    if (meta?.root) workspaceRecord(seenPrefix + meta.root.name, meta).catch(() => {});
+    if (meta?.id) workspaceRecord(seenPrefix + meta.id, meta).catch(() => {});
   }, 400);
 }
-async function seenText(path) {
-  try { return (await withTimeout(workspaceRecord(seenTextKey(path)), 3000))?.text ?? null; } catch { return null; }
+async function seenText(path, id = seen.meta?.id) {
+  try { return (await withTimeout(workspaceRecord(seenTextKey(path, id)), 3000))?.text ?? null; } catch { return null; }
 }
 // Il testo letto di un documento: al massimo seenKeepTexts per cartella (via i letti meno di recente).
 function seenStoreText(path, text) {
@@ -38531,7 +38558,7 @@ async function seenNoteOpened(path, text, handle) {
   seenRemember(path, file, text);
   if (!old || (who && who === userName)) return;
   if (before === text) return;
-  seen.undo.set(path, { doc: old, text: before });
+  seen.undo.set(path, { doc: old, text: before, root, handle });
   syncSeenAgain();
   seenShowBar({ path, before, after: text, read: old.at, who });
 }
@@ -38555,9 +38582,9 @@ function seenRemap(from, to, isFolder) {
     const doc = meta.docs[path];
     delete meta.docs[path];
     meta.docs[next] = doc;
-    if (doc.t) seenText(path).then(text => {
-      workspaceRecord(seenTextKey(path), undefined, true).catch(() => {});
-      if (meta.docs[next] === doc && typeof text === 'string') workspaceRecord(seenTextKey(next), { text }).catch(() => {});
+    if (doc.t) seenText(path, meta.id).then(text => {
+      workspaceRecord(seenTextKey(path, meta.id), undefined, true).catch(() => {});
+      if (meta.docs[next] === doc && typeof text === 'string') workspaceRecord(seenTextKey(next, meta.id), { text }).catch(() => {});
     });
     // Spostare vuol dire copiare: il file nuovo ha un'altra data, ma il testo è quello che avevi letto
     // (se era già cambiato resta da vedere).
@@ -38588,17 +38615,10 @@ function seenForget(target, isFolder) {
 }
 // Impostazione spenta: via tutto, per tutte le cartelle.
 async function seenForgetAll() {
-  let names = [];
-  try { names = JSON.parse(localStorage.getItem(seenFoldersKey) || '[]'); } catch {}
-  if (seen.root && !names.includes(seen.root.name)) names.push(seen.root.name);
-  for (const name of names) {
-    try {
-      const record = await workspaceRecord(seenPrefix + name);
-      for (const path of Object.keys(record?.docs || {})) workspaceRecord(seenTextKey(path, name), undefined, true).catch(() => {});
-      await workspaceRecord(seenPrefix + name, undefined, true);
-    } catch {}
-  }
-  localStorage.removeItem(seenFoldersKey);
+  const ids = new Set((await seenRoots()).map(item => item.id));
+  if (seen.meta?.id) ids.add(seen.meta.id);
+  for (const id of ids) await seenDropRecord(id);
+  await workspaceRecord(seenRootsKey, undefined, true).catch(() => {});
   Object.assign(seen, { root: null, meta: null, known: null, changed: new Map(), fresh: new Set(), gone: new Set(), undo: new Map() });
   seenHideBar();
   syncSeenAgain();
@@ -38614,7 +38634,10 @@ function seenCheck(force = false) {
     if (!meta) return;
     const directory = root, index = files;
     const changed = new Map();
-    const paths = Object.keys(meta.docs).filter(path => files.has(path) && path !== current);
+    // Il documento aperto non si controlla (lo stai vedendo), ma se l'hai rimesso da vedere ci resta.
+    const open = current, kept = seen.changed.get(open);
+    if (kept && meta.docs[open] && files.has(open)) changed.set(open, kept);
+    const paths = Object.keys(meta.docs).filter(path => files.has(path) && path !== open);
     await forEachLimited(paths, 8, async path => {
       let file;
       try { file = await withTimeout(files.get(path).getFile(), handleCheckTimeoutMs); } catch { return; }
@@ -38707,8 +38730,12 @@ function seenDismissGone(path) {
   seenMarksChanged();
 }
 // «Segna da vedere»: rimette la copia letta di prima, così il pallino e le modifiche tornano.
-function seenMarkAgain() {
+function seenUndoHere() {
   const undo = seen?.undo.get(current);
+  return undo && undo.root === root && seen.root === root && files.get(current) === undo.handle ? undo : null;
+}
+function seenMarkAgain() {
+  const undo = seenUndoHere();
   const meta = seen?.meta;
   if (!undo || !meta) return;
   const path = current;
@@ -38725,7 +38752,7 @@ function seenMarkAgain() {
 }
 function syncSeenAgain() {
   const button = document.getElementById('docSeenAgain');
-  if (button) button.hidden = !seen?.undo.has(current);
+  if (button) button.hidden = !seenUndoHere();
 }
 // ── La barra e il testo con le modifiche ──
 function seenShowBar(state) {
@@ -38839,9 +38866,8 @@ setTimeout(() => {
       seenHideBar();
     }
   });
-  // Indice o ricerca nel documento: portano al documento vero.
+  // L'indice porta al documento vero (la ricerca lo fa in openFind).
   $('outlineList')?.addEventListener('click', () => seenHideDiff(), true);
-  $('findToggle')?.addEventListener('click', () => seenHideDiff(), true);
   // Tornando su Itaca (dopo una riunione, il giorno dopo) si controlla di nuovo.
   document.addEventListener('visibilitychange', () => { if (!document.hidden) seenCheck(); });
   addEventListener('focus', () => seenCheck());
@@ -68345,7 +68371,9 @@ function openFind(withReplace = false) {
   if (!current) return;
   let selection = '';
   if (sourceMode) selection = src.value.slice(src.selectionStart, src.selectionEnd);
-  else if (ed.contains(getSelection().anchorNode)) selection = getSelection().toString();
+  else if (ed.contains(getSelection().anchorNode) || (seen?.diff && $('seenDiff').contains(getSelection().anchorNode))) selection = getSelection().toString();
+  // Con le modifiche di «Novità per te» aperte si cerca nel documento vero, che torna visibile.
+  seenHideDiff();
   if (selection && !/\n/.test(selection) && selection.length < 200) findInput.value = selection;
   findBar.hidden = false;
   $('findToggle').setAttribute('aria-expanded', 'true');
