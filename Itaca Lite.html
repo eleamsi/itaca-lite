@@ -38780,7 +38780,8 @@ function seenShowBar(state) {
   $('seenShow').textContent = state.result ? 'Mostra le modifiche' : 'Versioni precedenti';
   $('seenShow').title = state.result ? 'Il documento con le parti nuove in verde e quelle tolte in rosso' : 'Le copie che Itaca ha messo da parte: confrontale con adesso';
   bar.hidden = false;
-  if (state.result && !editingEnabled && !sourceMode) seenShowDiff();
+  // Rifatta dopo un salvataggio di altri: le modifiche tornano visibili solo se lo erano, senza spostare la pagina.
+  if (state.result && !editingEnabled && !sourceMode && (state.keep ?? true)) seenShowDiff(state.keep !== undefined);
   else syncSeenBar();
 }
 function syncSeenBar() {
@@ -38796,7 +38797,7 @@ function seenHideBar() {
   const bar = document.getElementById('seenBar');
   if (bar) bar.hidden = true;
 }
-async function seenShowDiff() {
+async function seenShowDiff(stay = false) {
   const state = seen.bar;
   if (!state?.result || state.path !== current) return;
   if (editingEnabled || sourceMode) {
@@ -38815,7 +38816,7 @@ async function seenShowDiff() {
   workspace.classList.add('seen-diffing');
   seen.index = -1;
   syncSeenBar();
-  seenGo(1);
+  seenGo(1, stay);
 }
 function seenHideDiff() {
   if (!seen?.diff) return;
@@ -38827,7 +38828,7 @@ function seenHideDiff() {
   workspace.classList.remove('seen-diffing');
   if (seen.bar) syncSeenBar();
 }
-function seenGo(step) {
+function seenGo(step, stay = false) {
   const diff = seen?.diff;
   if (!diff?.changes.length) return;
   for (const element of diff.view.querySelectorAll('.diff-current')) element.classList.remove('diff-current');
@@ -38835,6 +38836,7 @@ function seenGo(step) {
   const group = diff.changes[seen.index];
   for (const element of group) element.classList.add('diff-current');
   const first = group[0];
+  if (stay) return syncSeenBar();
   const box = first.getBoundingClientRect(), area = workspace.getBoundingClientRect();
   workspace.scrollTo({ top: workspace.scrollTop + box.top - area.top - Math.max(90, area.height / 3), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   syncSeenBar();
@@ -48698,9 +48700,13 @@ async function followDiskChanges(force = false) {
     if (!force && !canFollowDisk()) return file;
     diskFollow.stamp = stamp;
     if (text === original) return file;
-    showDiskVersion(text);
     const who = foreignLock?.path === key ? lockOwnerName(foreignLock) : '';
-    if (diskFollow.told !== key) {
+    // Con la barra di «Novità per te» aperta il confronto arriva fino a questa versione.
+    const comparing = seen?.bar?.path === key;
+    showDiskVersion(text, who);
+    if (comparing) {
+      toast(seen.bar ? 'Il documento è stato salvato di nuovo: le modifiche evidenziate arrivano alla versione più recente.' : 'Il documento è stato salvato di nuovo ed è tornato come l’avevi letto.', 'info');
+    } else if (diskFollow.told !== key) {
       diskFollow.told = key;
       toast(who ? 'Il documento si aggiorna da solo con le modifiche salvate da ' + who + '.' : 'Il documento è cambiato sul disco: ora vedi la versione aggiornata.', 'info');
     }
@@ -48714,8 +48720,9 @@ async function followDiskChanges(force = false) {
   }
 }
 // Mostra il testo nuovo senza toccare cronologia, schede ed elenco; resta alla stessa altezza.
-function showDiskVersion(text) {
+function showDiskVersion(text, who = '') {
   const scroll = workspace.scrollTop;
+  const compare = seen?.bar?.path === current ? seen.bar : null, comparing = Boolean(seen?.diff);
   original = text;
   // Si aggiorna sotto gli occhi: è già visto.
   if (standalone && current) seenOwnWrite(standalone, current, text);
@@ -48729,6 +48736,7 @@ function showDiskVersion(text) {
   invalidateSearchPath(current);
   if (search.value.trim()) queueSearchRender();
   onDocumentShown();
+  if (compare) seenShowBar({ path: compare.path, before: compare.before, after: text, read: compare.read, who: who || compare.who, keep: comparing });
   workspace.scrollTop = scroll;
 }
 function flashEditLock() {
