@@ -1235,11 +1235,14 @@ kbd.keycap { display: inline-grid; place-items: center; min-width: 20px; height:
 .tb-menu .tb-section { padding: 7px 9px 3px; color: var(--muted); font-size: var(--fs-2xs); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .tb-menu .menu-key { font-family: var(--mono); }
 /* Puntina: fissa il comando nella barra. Si vede passando sopra la voce o quando è già fissato. */
-.tb-menu .tb-pin { flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin: -4px -5px -4px auto; border-radius: var(--r-sm); color: var(--muted); opacity: 0; cursor: pointer; transition: opacity var(--dur-1) var(--ease-out); }
+/* Voci con la puntina: l'etichetta prende lo spazio libero, poi scorciatoia, spunta (solo se attiva)
+   e puntina, sempre sul bordo destro alla stessa altezza in tutte le voci. */
+.tb-menu > button:has(.tb-pin) > span:not(.tb-glyph, .tb-pin) { flex: 1; min-width: 0; }
+.tb-menu > button:has(.tb-pin) > .menu-key { margin-left: 0; }
+.tb-menu .tb-pin { flex: none; order: 2; display: grid; place-items: center; width: 22px; height: 22px; margin: -4px -5px -4px -3px; border-radius: var(--r-sm); color: var(--muted); opacity: 0; cursor: pointer; transition: opacity var(--dur-1) var(--ease-out); }
 .tb-menu .tb-pin .icon { width: 13px; height: 13px; }
-.tb-menu .menu-key + .tb-pin { margin-left: 4px; }
-.tb-menu [role=menuitemcheckbox] .tb-pin { margin-right: 2px; }
-.tb-menu [role=menuitemcheckbox]:has(.tb-pin)::after { margin-left: 4px; }
+.tb-menu [role=menuitemcheckbox]:has(.tb-pin)::after { order: 1; margin: -3px 1px 0 -1px; }
+.tb-menu [role=menuitemcheckbox]:has(.tb-pin):not([aria-checked='true'])::after { display: none; }
 .tb-menu button:is(:hover, :focus-visible) .tb-pin { opacity: 1; }
 .tb-menu .tb-pin:hover { color: var(--accent-text); background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .tb-menu button.pinned .tb-pin { opacity: 1; color: var(--accent-text); }
