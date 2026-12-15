@@ -28678,7 +28678,8 @@ ed.addEventListener('keydown', event => {
   if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || !canEditVisual() || selectedPdfBox()) return;
   if (event.shiftKey || event.altKey || event.ctrlKey || event.metaKey || selectedEditorImage?.()) return;
   if (event.target !== ed && !event.target.matches?.('.code-editor')) return;
-  if (document.querySelector('.select-menu:popover-open, .md-suggest:not([hidden])')) return;
+  // Con un menu aperto (anche quelli della barra, aperti col mouse col cursore nel testo) Esc chiude il menu.
+  if (document.querySelector('.select-menu:popover-open, .file-menu:popover-open, .md-suggest:not([hidden])')) return;
   const box = event.target.matches?.('.code-editor') ? event.target.closest('pre') : null;
   if (box) {
     event.preventDefault();
@@ -43971,11 +43972,21 @@ function renderToolbarMenu(menu, view) {
     menu.append(button);
   }
 }
+// Alla pressione del pulsante ricorda se il suo menu era aperto (il light dismiss lo chiude prima
+// del click). Vale solo per il click di quella pressione: se si rilascia fuori dal pulsante il
+// click non arriva, e il ricordo va tolto, altrimenti il primo Invio da tastiera non aprirebbe.
+function rememberMenuWasOpen(button, menu) {
+  button.menuWasOpen = menu.matches(':popover-open');
+  const done = new AbortController();
+  const clear = () => { done.abort(); setTimeout(() => { button.menuWasOpen = false; }); };
+  addEventListener('pointerup', clear, { capture: true, signal: done.signal });
+  addEventListener('pointercancel', clear, { capture: true, signal: done.signal });
+}
 function openToolbarMenu(name, pointer) {
   const { menu, button } = toolbarMenuParts(name);
   // Il secondo clic sul pulsante chiude: il popover si è già chiuso da solo alla pressione
   // (clic fuori dal menu), quindi conta com'era quando il pulsante è stato premuto.
-  const wasOpen = button.menuWasOpen || menu.matches(':popover-open');
+  const wasOpen = (pointer && button.menuWasOpen) || menu.matches(':popover-open');
   button.menuWasOpen = false;
   if (wasOpen) { if (menu.matches(':popover-open')) menu.hidePopover(); return; }
   if (!canEditVisual()) return;
@@ -44020,7 +44031,7 @@ function runToolbarMenuItem(menu, item) {
 }
 for (const name of toolbarMenuNames) {
   const { menu, button } = toolbarMenuParts(name);
-  button.addEventListener('pointerdown', () => { button.menuWasOpen = menu.matches(':popover-open'); });
+  button.addEventListener('pointerdown', () => rememberMenuWasOpen(button, menu));
   button.addEventListener('click', event => openToolbarMenu(name, event.detail > 0));
   menu.addEventListener('toggle', () => {
     const open = menu.matches(':popover-open');
@@ -44629,9 +44640,9 @@ function positionDocumentMenu() {
   docMenu.style.left = Math.max(8, Math.min(bounds.right - docMenu.offsetWidth, innerWidth - docMenu.offsetWidth - 8)) + 'px';
 }
 // Come nei menu della barra: il secondo clic sul pulsante chiude (il popover si chiude già alla pressione).
-docMenuButton.addEventListener('pointerdown', () => { docMenuButton.menuWasOpen = docMenu.matches(':popover-open'); });
+docMenuButton.addEventListener('pointerdown', () => rememberMenuWasOpen(docMenuButton, docMenu));
 docMenuButton.onclick = event => {
-  const wasOpen = docMenuButton.menuWasOpen || docMenu.matches(':popover-open');
+  const wasOpen = (event.detail > 0 && docMenuButton.menuWasOpen) || docMenu.matches(':popover-open');
   docMenuButton.menuWasOpen = false;
   if (wasOpen) { if (docMenu.matches(':popover-open')) docMenu.hidePopover(); return; }
   $('closeAllDocuments').hidden = !(multiDocs() && docTabs.length > 1);
