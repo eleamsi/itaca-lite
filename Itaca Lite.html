@@ -38764,7 +38764,10 @@ function seenShowBar(state) {
   const text = $('seenBarText');
   text.replaceChildren();
   text.append(Object.assign(document.createElement('b'), { textContent: 'Cambiato da quando l’hai letto' }), ' (' + date + ')');
-  if (state.who) text.append(Object.assign(document.createElement('span'), { className: 'seen-who', textContent: ' · da ' + state.who }));
+  // Più nomi: chi ha salvato dopo la tua lettura, non chi ha scritto ogni singola modifica.
+  if (state.who) text.append(Object.assign(document.createElement('span'), state.authors?.length > 1
+    ? { className: 'seen-who', textContent: ' · salvataggi rilevati: ' + state.who, title: 'Chi ha salvato il documento dopo la tua lettura (non chi ha scritto ogni singola modifica)' }
+    : { className: 'seen-who', textContent: ' · da ' + state.who }));
   if (typeof state.before === 'string') {
     try {
       state.result = visualDiff(state.before, state.after);
@@ -38814,10 +38817,36 @@ async function seenShowDiff(stay = false, at = -1) {
   seen.diff = { view, changes };
   host.hidden = false;
   workspace.classList.add('seen-diffing');
-  // Rifatta sotto gli occhi: resta selezionato il punto che stavi guardando (o l'ultimo, se ora sono meno).
-  seen.index = stay && at >= 0 ? Math.min(at, changes.length) - 1 : -1;
+  // Rifatta sotto gli occhi: resta selezionato il punto che stavi guardando (stesso testo cambiato
+  // oppure, se è cambiato anche lui, quello più vicino al suo posto).
+  const found = stay ? seenFindPoint(changes, at) : -1;
+  seen.index = found >= 0 ? found - 1 : -1;
   syncSeenBar();
   seenGo(1, stay);
+}
+// Il punto selezionato: il suo testo (quale, se ce ne sono di uguali) e l'altezza nel documento.
+function seenPointKey(group) {
+  return group.map(element => element.tagName + ':' + element.textContent).join('|');
+}
+function seenPointTop(group) {
+  return group[0].getBoundingClientRect().top - $('seenDiff').getBoundingClientRect().top;
+}
+function seenPoint() {
+  const diff = seen?.diff, group = diff?.changes[seen.index];
+  if (!group) return null;
+  const key = seenPointKey(group);
+  return { key, nth: diff.changes.slice(0, seen.index).filter(item => seenPointKey(item) === key).length, top: seenPointTop(group) };
+}
+function seenFindPoint(changes, point) {
+  if (!point || !changes.length) return -1;
+  const same = changes.map((group, index) => seenPointKey(group) === point.key ? index : -1).filter(index => index >= 0);
+  if (same.length) return same[Math.min(point.nth, same.length - 1)];
+  let best = 0, distance = Infinity;
+  changes.forEach((group, index) => {
+    const gap = Math.abs(seenPointTop(group) - point.top);
+    if (gap < distance) { distance = gap; best = index; }
+  });
+  return best;
 }
 function seenHideDiff() {
   if (!seen?.diff) return;
@@ -48727,7 +48756,7 @@ async function followDiskChanges(force = false) {
 // Mostra il testo nuovo senza toccare cronologia, schede ed elenco; resta alla stessa altezza.
 function showDiskVersion(text, who = '') {
   const scroll = workspace.scrollTop;
-  const compare = seen?.bar?.path === current ? seen.bar : null, comparing = Boolean(seen?.diff), at = seen?.index ?? -1;
+  const compare = seen?.bar?.path === current ? seen.bar : null, comparing = Boolean(seen?.diff), at = seenPoint();
   original = text;
   // Si aggiorna sotto gli occhi: è già visto.
   if (standalone && current) seenOwnWrite(standalone, current, text);
