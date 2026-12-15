@@ -4800,6 +4800,37 @@ code.qa-what { font: var(--fs-sm)/1.5 var(--mono); }
 .heading-cites:hover, .heading-cites:focus-visible { border-color: var(--accent); background: var(--tint); }
 .impact-notice { display: flex; align-items: center; gap: 10px; width: min(640px, 100%); padding: 7px 7px 7px 13px; border: 1px solid color-mix(in srgb, var(--warning) 45%, var(--line)); border-radius: var(--r-lg); background: var(--paper); color: var(--ink); box-shadow: var(--shadow-3); font-size: var(--fs-sm); line-height: 1.4; }
 .impact-notice[hidden] { display: none; }
+/* Novità per te: barra sopra il documento, vista con le modifiche, segni nell'elenco */
+.seen-bar { position: sticky; top: 10px; z-index: 3; display: flex; align-items: center; gap: 10px; width: min(var(--paper-width), 100%); max-width: calc(100% - 24px); margin: 12px auto 0; padding: 6px 6px 6px 12px; border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); border-radius: var(--r-lg); background: color-mix(in srgb, var(--accent) 7%, var(--paper)); color: var(--ink); box-shadow: var(--shadow-2); font: 500 var(--fs-sm)/1.4 var(--sans); }
+.seen-bar[hidden] { display: none; }
+.seen-bar-icon { flex: none; width: 16px; height: 16px; color: var(--accent-text); }
+.seen-bar-text { flex: 1; min-width: 0; }
+.seen-bar-text b { color: var(--accent-text); font-weight: 650; }
+.seen-bar-text .seen-who { color: var(--muted); }
+.seen-bar-nav { display: inline-flex; flex: none; align-items: center; gap: 2px; padding: 0 2px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.seen-bar-nav[hidden] { display: none; }
+.seen-bar-nav .icon-button { width: 26px; height: 26px; border-radius: 50%; }
+.seen-bar-count { min-width: 34px; color: var(--accent-text); font-variant-numeric: tabular-nums; text-align: center; font-size: var(--fs-xs); font-weight: 650; }
+.seen-bar-buttons { display: flex; flex: none; gap: 6px; }
+.seen-bar-buttons button { min-height: 28px; padding: 0 11px; font-size: var(--fs-sm); }
+.seen-bar-buttons button[hidden] { display: none; }
+.workspace.seen-diffing > #editor { display: none; }
+.seen-diff[hidden] { display: none; }
+.seen-diff > .diff-view { display: flow-root; }
+@media (max-width: 640px) {
+  .seen-bar { flex-wrap: wrap; }
+  .seen-bar-text { flex-basis: calc(100% - 30px); }
+  .seen-bar-buttons { margin-left: auto; }
+}
+.tree-row.unseen .row-label { color: var(--ink); font-weight: 650; }
+.tree-row .seen-mark { flex: none; width: 7px; height: 7px; margin-left: auto; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.tree-row.folder .seen-mark { width: 6px; height: 6px; box-shadow: none; opacity: .8; }
+.seen-new { flex: none; padding: 1px 7px; border-radius: var(--r-pill); background: var(--tint); color: var(--accent-text); font: 650 var(--fs-2xs)/1.4 var(--sans); letter-spacing: .02em; }
+.tree-row .seen-new { margin-left: auto; }
+.tree-row.current .seen-mark, .tree-row.current .seen-new { display: none; }
+.rc-gone { display: flex; align-items: center; gap: 8px; padding: 6px 10px; color: var(--muted); font-size: var(--fs-sm); }
+.rc-gone .rc-gone-name { flex: 1; min-width: 0; overflow: hidden; text-decoration: line-through; text-overflow: ellipsis; white-space: nowrap; }
+.rc-seen-all { display: flex; justify-content: flex-end; padding: 6px 4px 0; }
 .proposal-notice { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
 .proposal-notice > .icon { color: var(--accent-text, var(--accent)); }
 .impact-notice > .icon { flex: none; width: 16px; height: 16px; color: var(--warning); }
@@ -6112,8 +6143,22 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
             <button type="button" class="primary" id="startAction">Scegli cartella</button>
             <div class="dashboard" id="dashboard" aria-label="Panoramica della cartella" hidden></div>
           </section>
+          <div class="seen-bar" id="seenBar" role="status" aria-live="polite" hidden>
+            <i class="icon i-history seen-bar-icon" aria-hidden="true"></i>
+            <span class="seen-bar-text" id="seenBarText"></span>
+            <span class="seen-bar-nav" id="seenNav" hidden>
+              <button type="button" class="icon-button" id="seenPrev" aria-label="Modifica precedente" title="Modifica precedente (Alt/⌥ + ↑)"><i class="icon i-chevron-up" aria-hidden="true"></i></button>
+              <span class="seen-bar-count" id="seenCount"></span>
+              <button type="button" class="icon-button" id="seenNext" aria-label="Modifica successiva" title="Modifica successiva (Alt/⌥ + ↓)"><i class="icon i-chevron-down" aria-hidden="true"></i></button>
+            </span>
+            <span class="seen-bar-buttons">
+              <button type="button" class="outline" id="seenShow">Mostra le modifiche</button>
+              <button type="button" class="primary" id="seenDone" title="Chiudi la barra: le modifiche sono viste (Esc)">Ho visto</button>
+            </span>
+          </div>
           <div class="doc-tags" id="docTags" role="group" aria-label="Tag del documento" hidden></div>
           <article id="editor" class="editor paper" contenteditable="false" spellcheck="false" role="document" aria-label="Documento Markdown" hidden></article>
+          <article id="seenDiff" class="editor paper seen-diff" role="document" aria-label="Il documento con le modifiche evidenziate" hidden></article>
           <section class="similar-docs paper" id="similarDocs" aria-labelledby="similarTitle" hidden>
             <h2 id="similarTitle"><i class="icon i-tag" aria-hidden="true"></i><span>Documenti simili</span><span class="nav-count" id="similarCount"></span><small>con tag in comune</small></h2>
             <ul class="similar-list" id="similarList"></ul>
@@ -6361,6 +6406,10 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
     <button type="button" class="icon-button update-notice-close" id="whatsNewNoticeClose" aria-label="Chiudi l’avviso" title="Chiudi"><i class="icon i-close" aria-hidden="true"></i></button>
     <div class="update-notice-actions"><button type="button" class="primary" id="whatsNewNoticeOpen">Novità</button></div>
   </div>
+  <div id="seenCommands" hidden>
+    <button type="button" id="seenListButton">Documenti da vedere</button>
+    <button type="button" id="seenAllButton">Segna tutto come visto</button>
+  </div>
   <div class="file-menu doc-menu" id="docMenu" popover role="menu" aria-label="Altre azioni del documento">
     <button type="button" role="menuitem" id="exportPdf" aria-haspopup="dialog"><i class="icon i-export" aria-hidden="true"></i>Esporta PDF…</button>
     <button type="button" role="menuitem" id="exportWord" title="Un file .docx da mandare a chi usa Word"><i class="icon i-ft-word" aria-hidden="true"></i>Esporta in Word…</button>
@@ -6369,6 +6418,7 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
     <button type="button" role="menuitem" id="presentDocument" title="Il documento a schermo intero, una sezione alla volta; avanti e indietro con le frecce"><i class="icon i-present" aria-hidden="true"></i>Presenta<kbd class="menu-key" data-keys="Mod Enter"></kbd></button>
     <hr role="separator">
     <button type="button" role="menuitem" id="docVersions" aria-haspopup="dialog" title="Le copie che Itaca ha messo da parte: guardale, confrontale con adesso, ripristinale"><i class="icon i-history" aria-hidden="true"></i>Versioni precedenti…<kbd class="menu-key" data-keys="Alt Shift V"></kbd></button>
+    <button type="button" role="menuitem" id="docSeenAgain" title="Rimette il documento tra quelli da vedere, con le modifiche che hai appena visto" hidden><i class="icon i-eye" aria-hidden="true"></i>Segna da vedere</button>
     <button type="button" role="menuitem" id="gitHistory" aria-haspopup="dialog" hidden><i class="icon i-history" aria-hidden="true"></i>Versioni e confronto…</button>
     <button type="button" role="menuitem" id="gitBlame" aria-haspopup="dialog" hidden title="Chi ha scritto o cambiato per ultimo la riga dove si trova il cursore"><i class="icon i-git-blame" aria-hidden="true"></i>Chi ha modificato questo punto…</button>
     <hr role="separator">
@@ -6670,6 +6720,10 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
           <div class="set-row" data-keywords="proposta proposte correzione correggere suggerimento revisione collega accetta rifiuta">
             <label class="set-label" for="setProposals"><b>Proposte di correzione</b><small>Selezionando del testo in Lettura puoi proporre una correzione senza cambiare il documento; il testo proposto dai colleghi si vede evidenziato</small></label>
             <input type="checkbox" class="switch" id="setProposals" name="proposals">
+          </div>
+          <div class="set-row" data-keywords="novità per te cambiato modificato letto non letto pallino nuovo colleghi da vedere ultima lettura">
+            <label class="set-label" for="setSeenChanges"><b>Novità per te</b><small>Un pallino segna i documenti cambiati da quando li hai letti e, aprendoli, vedi cosa è cambiato. Per il confronto Itaca tiene il testo letto solo su questo computer</small></label>
+            <input type="checkbox" class="switch" id="setSeenChanges" name="seenChanges">
           </div>
         </div>
       </section>
@@ -23158,6 +23212,10 @@ function resetDoc(text, path, handle = null, startEditing = false, historyTarget
   syncDocTabs(path, handle);
   rememberRecentDocument(path);
   softEnterDocument(path);
+  // Novità per te: la barra del documento di prima se ne va; questo è visto (e se era cambiato lo dice).
+  seenHideBar();
+  syncSeenAgain();
+  if (handle && path) seenNoteOpened(path, text, handle);
 }
 
 // Passaggi morbidi: il documento che arriva entra con una breve dissolvenza. Niente View Transitions:
@@ -23404,6 +23462,7 @@ async function autoRefreshFolder() {
     else if (removed.includes(current)) toast(documentLabel(current) + ' non è più nella cartella: salvalo per ricrearlo.');
     if (current && !dashboardEl.hidden) queueDashboard();
     if (added.some(isImage)) loadImages();
+    if (added.some(isMD) || removed.some(isMD)) seenCheck(true);
     await rememberFolderIndex().catch(() => {});
   } catch {
     // Cartella non leggibile in questo momento (permesso, disco scollegato): si riprova al giro successivo.
@@ -25107,7 +25166,7 @@ async function writeSavedFile(handle, data, prepare) {
     throw error;
   }
   noteVersionWritten(handle);
-  recordEdit(handle);
+  recordEdit(handle, undefined, undefined, data);
 }
 
 // prepare = controllo fatto con il Markdown già aperto in scrittura (diskMatches). Se il salvataggio
@@ -29405,6 +29464,7 @@ const settingChoices = {
   deleteToTrash: [true, false],
   versionCopies: [true, false],
   rememberIndex: [true, false],
+  seenChanges: [true, false],
   qualityAge: [12, 6, 24, 0],
   updateLinks: [true, false],
   pdfAsk: [true, false],
@@ -29462,7 +29522,7 @@ const paperWidths = { narrow: '700px', medium: '860px', wide: '1100px', full: '1
 // documento, sta nel loro stesso angolo. panelOrder = ordine tra quelli nello stesso posto.
 const panelKeys = ['outline', 'backlinks', 'graph'];
 const panelPlaceNames = ['sidebar', 'top-right', 'bottom-right', 'top-left', 'bottom-left'];
-const defaultSettings = { docFont: 'serif', paperWidth: 'medium', openMode: 'read', autosave: 0, deleteConfirm: 'double', attachmentTrash: true, deleteToTrash: true, versionCopies: true, rememberIndex: true, qualityAge: 12, showDeadlines: true, showEvents: true, showTimer: true, updateLinks: true, quickInsert: false, treeLabels: 'name', treeOrder: 'title', quickFormat: true, toolbarLayout: 'essential', slashMenu: true, writingFocus: false, liveMarkdown: true, tableTools: true, autoPair: false, bracketMatch: true, codeIndent: '4', codeAssist: true, pastedImageTrueSize: true, spellcheck: false, hideSecrets: true, openDocs: 'single', updateCheck: 'startup', pdfAsk: true, showOutline: true, outlinePreview: true, showBacklinks: false, showImpact: true, proposals: true, sidebarSide: 'left', showGraph: true, graphScope: 'local', graphTags: false, showSimilar: true, critters: 'off', crittersSize: 'normal', audioPlayer: 'docked', radio: true, diagramTheme: 'simple',
+const defaultSettings = { docFont: 'serif', paperWidth: 'medium', openMode: 'read', autosave: 0, deleteConfirm: 'double', attachmentTrash: true, deleteToTrash: true, versionCopies: true, rememberIndex: true, seenChanges: true, qualityAge: 12, showDeadlines: true, showEvents: true, showTimer: true, updateLinks: true, quickInsert: false, treeLabels: 'name', treeOrder: 'title', quickFormat: true, toolbarLayout: 'essential', slashMenu: true, writingFocus: false, liveMarkdown: true, tableTools: true, autoPair: false, bracketMatch: true, codeIndent: '4', codeAssist: true, pastedImageTrueSize: true, spellcheck: false, hideSecrets: true, openDocs: 'single', updateCheck: 'startup', pdfAsk: true, showOutline: true, outlinePreview: true, showBacklinks: false, showImpact: true, proposals: true, sidebarSide: 'left', showGraph: true, graphScope: 'local', graphTags: false, showSimilar: true, critters: 'off', crittersSize: 'normal', audioPlayer: 'docked', radio: true, diagramTheme: 'simple',
   brandSize: 'normal', brandTarget: 'both', versionPlacement: 'below', logoMotion: true, welcomePage: true, dashboard: true, startView: 'document',
   navPlacement: 'sidebar', navCorner: 'top-right', graphPlacement: 'document', graphCorner: 'top-right', panelOrder: [...panelKeys] };
 const settings = structuredClone(defaultSettings);
@@ -29641,6 +29701,7 @@ function syncSettings() {
   settingsForm.deleteToTrash.checked = settings.deleteToTrash;
   settingsForm.versionCopies.checked = settings.versionCopies;
   settingsForm.rememberIndex.checked = settings.rememberIndex;
+  settingsForm.seenChanges.checked = settings.seenChanges;
   settingsForm.quickInsert.checked = settings.quickInsert;
   settingsForm.showDeadlines.checked = settings.showDeadlines;
   settingsForm.showEvents.checked = settings.showEvents;
@@ -30707,6 +30768,11 @@ settingsForm.addEventListener('change', event => {
     storeSettings();
     if (name === 'autosave') scheduleAutosave();
     if (name === 'rememberIndex' && !settings.rememberIndex) forgetSearchIndexes();
+    if (name === 'seenChanges') {
+      if (!settings.seenChanges) seenForgetAll();
+      else setTimeout(() => seenCheck(true));
+      if (dashboardEl && !dashboardEl.hidden) { dashboard.built = ''; queueDashboard(0); }
+    }
     if (name === 'navPlacement' || name === 'navCorner' || name.startsWith('show') || name === 'graphPlacement' || name === 'graphCorner') placeDocumentNav();
     if (name === 'showGraph') refreshGraph();
     if (name === 'showSimilar') queueSimilarDocs();
@@ -31371,6 +31437,10 @@ const shortcutGroups = [
     ['Dalla casella della barra laterale vuota: apri la palette', '>|@|?'],
     ['Chiudi', 'Esc'],
   ]],
+  ['Novità per te', [
+    ['Modifica successiva / precedente (con le modifiche in vista)', 'Alt ↓|Alt ↑'],
+    ['Chiudi la barra: le modifiche sono viste', 'Esc'],
+  ]],
   ['Confronto affiancato', [
     ['Differenza successiva / precedente', 'Alt ↓|Alt ↑'],
     ['Chiudi il confronto', 'Esc'],
@@ -31579,6 +31649,7 @@ const glossaryMarkdown = [
     ['Scelta della data', 'Facendo clic su un campo data si apre il calendario di Itaca, con i giorni festivi. Oggi sceglie la data di oggi, Nessuna data la toglie. Da tastiera: Alt + ↓ apre il mese, con le frecce cambi giorno, con PagSu e PagGiù il mese, Invio sceglie. La data si può anche scrivere a mano.'],
     ['Anteprime nell’indice', 'Fermati con il mouse su un titolo dell’indice o raggiungilo con Tab per leggere le prime righe. Usa ↑ e ↓ per scorrere i titoli e Invio per aprire la sezione. Esc chiude l’anteprima. Puoi disattivarla in Impostazioni › Barra e pannelli. I numeri accanto ai titoli mostrano ancora chi li cita.'],
     ['Torna al punto di lettura', 'Dopo un salto nell’indice, nella ricerca rapida o con un collegamento nello stesso documento, premi il pulsante in basso o Alt/⌥ + Maiusc + J. Ogni scheda ricorda l’ultimo punto di partenza finché non modifichi il testo, passi al Markdown o chiudi il documento.'],
+    ['Novità per te', 'Un pallino accanto a un documento nell’elenco: è cambiato da quando l’hai letto. «nuovo»: è arrivato dopo e non l’hai ancora aperto. Aprendolo, una barra dice quando l’avevi letto e chi l’ha cambiato, e in Lettura vedi le parti nuove in verde e quelle tolte in rosso: Alt/⌥ + ↓ e ↑ passano da una all’altra, «Ho visto» (o Esc) chiude. Aperto vuol dire visto; ⋯ › Segna da vedere lo rimette tra le novità. Tutti insieme: Panoramica › Recenti › Da vedere, o Ctrl/⌘ + K. Le tue modifiche non contano. Si spegne in Impostazioni › Documenti › Lettura.'],
     ['Dove si ripercuote una modifica', 'Prima di rinominare una sezione o spostare un file, i passaggi degli altri documenti che ci puntano. Nell’indice del documento, accanto ai titoli citati altrove, c’è il numero dei collegamenti; sul titolo principale contano anche i collegamenti al documento intero. Lo stesso numero compare dopo il titolo passandoci sopra: un clic mostra le righe esatte, con Apri. Per tutto il documento: menu ⋯ › Dove si ripercuote…, oppure Alt/⌥ + Maiusc + L (la sezione dove sei). Se salvi dopo aver rinominato un titolo citato, in basso compare un avviso: Aggiorna fa puntare i collegamenti al titolo nuovo (i documenti che un collega sta modificando restano come sono), Mostra fa scegliere il titolo giusto. Anche Rinomina, Sposta ed Elimina dell’elenco dei file dicono quanti collegamenti puntano al file. Contano solo i collegamenti veri, non le parole che nominano la sezione. Si spegne in Impostazioni › Barra e pannelli.'],
     ['Documentazione portatile (Esporta in HTML)', 'Il pulsante con il libro accanto a «Documenti», o ⋯ › Esporta in HTML… su un documento o una cartella dell’elenco (vale anche per più righe selezionate): tutta la cartella o solo i documenti spuntati, con l’interruttore «Aggiungi i documenti collegati» per portare anche quelli citati. Sotto, «Prima di salvare» dice cosa entra (documenti, immagini, allegati e dimensione stimata del file) e cosa resta fuori e perché: documenti citati ma non spuntati (con «Aggiungi» per includerli uno per uno, anche quelli citati dai documenti collegati), allegati oltre 25 MB, allegati lasciati fuori dall’interruttore, file che non ci sono. «Documentazione portatile» crea un solo file .html di sola lettura, con copertina (titolo e nota per chi legge), indice, ricerca nel testo (Ctrl + K), precedente/successivo, immagini e allegati dentro (PDF visibili nella pagina, gli altri file da aprire o scaricare; l’interruttore «Allegati dentro il file» li lascia fuori per un file più leggero), indice a lato da nascondere (Ctrl + \\) e percorsi di rete che si copiano con un clic: si apre con qualsiasi browser anche senza rete, da mandare a un collega in trasferta o a un tecnico esterno senza dare tutto l’archivio. I collegamenti a documenti non esportati restano testo con il suggerimento «non incluso». «Cartella di pagine HTML» crea invece una pagina per documento, per un sito o una cartella condivisa.'],
     ['Guide con le schermate', 'Nell’editor delle immagini, il gruppo Guide: Passaggio numerato (N; i numeri si aggiornano da soli, trascinando una linea indica il punto), Riflettore (S; scurisce tutto tranne le zone scelte), Lente d’ingrandimento (Z; premi sul dettaglio e trascina dove mettere la lente, 2×, 3× o 4×) e Oscura (X). L’oscuramento è definitivo: salvando, i pixel coperti vengono cancellati dal file (Itaca lo ricontrolla prima di scrivere), niente metadati dell’originale e niente copia in .itaca-backup.'],
@@ -37292,6 +37363,8 @@ function renderTree() {
       button.classList.add('folder');
       button.setAttribute('aria-expanded', expandedFolders.has(path));
       button.append(icon('chevron'), icon(expandedFolders.has(path) ? 'folder-solid-open' : 'folder-solid'), label);
+      const inside = match ? null : seenMark(path, true);
+      if (inside) button.append(inside);
       button.onclick = () => {
         if (expandedFolders.has(path)) expandedFolders.delete(path);
         else expandedFolders.add(path);
@@ -37323,6 +37396,11 @@ function renderTree() {
         if (status) button.append(statusDot(status));
         const deadline = deadlineMark(path, Boolean(match) && deadlineFilter !== null);
         if (deadline) button.append(deadline);
+        const fresh = match ? null : seenMark(path);
+        if (fresh) {
+          button.append(fresh);
+          if (fresh.className === 'seen-mark') button.classList.add('unseen');
+        }
       }
       // section: una delle sezioni mostrate sotto il risultato (si apre al suo titolo o alla prima occorrenza).
       const openResult = async section => {
@@ -38101,6 +38179,7 @@ function slideSelection(from, to) {
 }
 
 function renderMode() {
+  seenAfterMode();
   syncWritingTools();
   closeLinkEditor(false);
   // Registrazione da inserire: «Inserisci» vale solo con un documento in Modifica.
@@ -38340,6 +38419,444 @@ function dashSearch(query) {
   search.focus();
   search.setSelectionRange(search.value.length, search.value.length);
 }
+// ── Novità per te ─────────────────────────────────────────────────────────────
+// Come la posta non letta: un pallino segna i documenti cambiati da quando li hai letti, «nuovo» quelli
+// arrivati dopo e mai aperti. Aprendo un documento cambiato una barra dice cosa è cambiato e, in Lettura,
+// il testo si vede con le modifiche evidenziate (lo stesso confronto visivo delle versioni). Aperto =
+// visto; le proprie scritture aggiornano la copia letta; alla prima apertura di una cartella non ci sono
+// arretrati. In IndexedDB, solo su questo computer: per cartella una voce con i percorsi letti (data e
+// dimensione del file di allora) e per documento una voce con il testo letto. Si controlla all'apertura
+// della cartella, tornando su Itaca e aprendo la Panoramica: niente lavoro continuo in sottofondo.
+const seenPrefix = 'itaca-seen:', seenFoldersKey = 'itaca-seen-folders', seenKeepTexts = 400, seenMaxText = 600000;
+var seen = { root: null, meta: null, loading: null, known: null, changed: new Map(), fresh: new Set(), gone: new Set(),
+  checkedAt: 0, checking: null, storeTimer: 0, undo: new Map(), bar: null, diff: null, index: -1 };
+function seenEnabled() {
+  return settings.seenChanges !== false && Boolean(root) && !importedFolderName && root.kind === 'directory';
+}
+function seenTextKey(path, name = seen.root?.name) {
+  return seenPrefix + name + '\n' + path;
+}
+// Voce della cartella aperta (creata alla prima apertura: quello che c'è adesso è già «visto»).
+function seenLoad() {
+  if (!seenEnabled()) return Promise.resolve(null);
+  if (seen.root === root && seen.meta) return Promise.resolve(seen.meta);
+  if (seen.loading?.root === root) return seen.loading.promise;
+  const directory = root;
+  const promise = (async () => {
+    let meta = null;
+    try {
+      const record = await withTimeout(workspaceRecord(seenPrefix + directory.name), 3000);
+      if (record?.root && record.docs && typeof record.docs === 'object' &&
+          (record.root === directory || await withTimeout(directory.isSameEntry(record.root), 3000))) meta = record;
+    } catch {}
+    if (root !== directory) return null;
+    if (!meta) {
+      meta = { root: directory, started: Date.now(), known: [...files.keys()].filter(path => isMD(path)), docs: {} };
+      seenQueueStore(meta);
+      try {
+        const names = JSON.parse(localStorage.getItem(seenFoldersKey) || '[]');
+        localStorage.setItem(seenFoldersKey, JSON.stringify([directory.name, ...(Array.isArray(names) ? names : []).filter(name => name !== directory.name)].slice(0, 20)));
+      } catch {}
+    }
+    seen.root = directory;
+    seen.meta = meta;
+    seen.known = new Set(meta.known);
+    seen.changed = new Map();
+    seen.fresh = new Set();
+    seen.gone = new Set();
+    seen.checkedAt = 0;
+    return meta;
+  })();
+  seen.loading = { root: directory, promise };
+  promise.finally(() => { if (seen.loading?.promise === promise) seen.loading = null; });
+  return promise;
+}
+function seenQueueStore(meta = seen.meta) {
+  clearTimeout(seen.storeTimer);
+  seen.storeTimer = setTimeout(() => {
+    if (meta?.root) workspaceRecord(seenPrefix + meta.root.name, meta).catch(() => {});
+  }, 400);
+}
+async function seenText(path) {
+  try { return (await withTimeout(workspaceRecord(seenTextKey(path)), 3000))?.text ?? null; } catch { return null; }
+}
+// Il testo letto di un documento: al massimo seenKeepTexts per cartella (via i letti meno di recente).
+function seenStoreText(path, text) {
+  const meta = seen.meta, doc = meta?.docs[path];
+  if (!doc) return;
+  if (typeof text !== 'string' || text.length > seenMaxText) {
+    if (doc.t) workspaceRecord(seenTextKey(path), undefined, true).catch(() => {});
+    doc.t = 0;
+    return;
+  }
+  doc.t = 1;
+  workspaceRecord(seenTextKey(path), { text }).catch(() => { doc.t = 0; });
+  const kept = Object.entries(meta.docs).filter(([, item]) => item.t);
+  if (kept.length <= seenKeepTexts) return;
+  kept.sort((a, b) => a[1].at - b[1].at);
+  for (const [old, item] of kept.slice(0, kept.length - seenKeepTexts)) {
+    item.t = 0;
+    workspaceRecord(seenTextKey(old), undefined, true).catch(() => {});
+  }
+}
+function seenRemember(path, file, text) {
+  const meta = seen.meta;
+  if (!meta) return;
+  meta.docs[path] = { m: file.lastModified, s: file.size, at: Date.now(), t: meta.docs[path]?.t || 0 };
+  seenStoreText(path, text);
+  const had = seen.changed.delete(path) | seen.fresh.delete(path) | seen.gone.delete(path);
+  seenQueueStore();
+  if (had) seenMarksChanged();
+}
+// Documento aperto (o riaperto): è visto. Se era cambiato da quando l'avevi letto, la barra lo dice.
+async function seenNoteOpened(path, text, handle) {
+  if (!seenEnabled() || !path || !handle || !isMD(path) || files.get(path) !== handle) return;
+  const meta = await seenLoad();
+  if (!meta || current !== path || files.get(path) !== handle) return;
+  let file;
+  try { file = await withTimeout(handle.getFile(), handleCheckTimeoutMs); } catch { return; }
+  if (current !== path || original !== text) return;
+  const old = meta.docs[path];
+  const same = old && old.m === file.lastModified && old.s === file.size;
+  if (same) {
+    old.at = Date.now();
+    if (!old.t) seenStoreText(path, text);
+    seenQueueStore();
+    if (seen.changed.delete(path)) seenMarksChanged();
+    return;
+  }
+  const before = old?.t ? await seenText(path) : null;
+  if (current !== path || original !== text) return;
+  const who = old ? await lastEditor(path, file).catch(() => '') : '';
+  seenRemember(path, file, text);
+  if (!old || (who && who === userName)) return;
+  if (before === text) return;
+  seen.undo.set(path, { doc: old, text: before });
+  syncSeenAgain();
+  seenShowBar({ path, before, after: text, read: old.at, who });
+}
+// Scritture di Itaca (salvataggi, conversioni, copie): le tue modifiche non sono novità.
+async function seenOwnWrite(handle, path, text) {
+  if (!seenEnabled() || !path || !isMD(path)) return;
+  const meta = await seenLoad();
+  if (!meta) return;
+  try {
+    const file = await withTimeout(handle.getFile(), handleCheckTimeoutMs);
+    if (typeof text !== 'string') text = await withTimeout(file.text(), fileReadTimeoutMs);
+    seenRemember(path, file, text);
+  } catch {}
+}
+function seenRemap(from, to, isFolder) {
+  const meta = seen.meta;
+  if (!meta || seen.root !== root) return;
+  for (const path of Object.keys(meta.docs)) {
+    const next = isFolder ? (inFolder(path, from) ? to + path.slice(from.length) : null) : path === from ? to : null;
+    if (!next) continue;
+    const doc = meta.docs[path];
+    delete meta.docs[path];
+    meta.docs[next] = doc;
+    if (doc.t) seenText(path).then(text => {
+      workspaceRecord(seenTextKey(path), undefined, true).catch(() => {});
+      if (meta.docs[next] === doc && typeof text === 'string') workspaceRecord(seenTextKey(next), { text }).catch(() => {});
+    });
+    // Spostare vuol dire copiare: il file nuovo ha un'altra data, ma il testo è quello che avevi letto
+    // (se era già cambiato resta da vedere).
+    const pending = seen.changed.delete(path);
+    files.get(next)?.getFile().then(file => {
+      if (meta.docs[next] !== doc) return;
+      if (pending) { seen.changed.set(next, { modified: file.lastModified, who: '' }); return seenMarksChanged(); }
+      doc.m = file.lastModified;
+      doc.s = file.size;
+      seenQueueStore();
+    }).catch(() => {});
+  }
+  meta.known = meta.known.map(path => isFolder ? (inFolder(path, from) ? to + path.slice(from.length) : path) : path === from ? to : path);
+  seen.known = new Set(meta.known);
+  seenQueueStore();
+}
+function seenForget(target, isFolder) {
+  const meta = seen.meta;
+  if (!meta || seen.root !== root) return;
+  for (const path of Object.keys(meta.docs)) {
+    if (isFolder ? !inFolder(path, target) : path !== target) continue;
+    if (meta.docs[path].t) workspaceRecord(seenTextKey(path), undefined, true).catch(() => {});
+    delete meta.docs[path];
+    seen.changed.delete(path);
+    seen.gone.delete(path);
+  }
+  seenQueueStore();
+}
+// Impostazione spenta: via tutto, per tutte le cartelle.
+async function seenForgetAll() {
+  let names = [];
+  try { names = JSON.parse(localStorage.getItem(seenFoldersKey) || '[]'); } catch {}
+  if (seen.root && !names.includes(seen.root.name)) names.push(seen.root.name);
+  for (const name of names) {
+    try {
+      const record = await workspaceRecord(seenPrefix + name);
+      for (const path of Object.keys(record?.docs || {})) workspaceRecord(seenTextKey(path, name), undefined, true).catch(() => {});
+      await workspaceRecord(seenPrefix + name, undefined, true);
+    } catch {}
+  }
+  localStorage.removeItem(seenFoldersKey);
+  Object.assign(seen, { root: null, meta: null, known: null, changed: new Map(), fresh: new Set(), gone: new Set(), undo: new Map() });
+  seenHideBar();
+  syncSeenAgain();
+  seenMarksChanged();
+}
+// Quali documenti letti sono cambiati, quali sono nuovi, quali non ci sono più.
+function seenCheck(force = false) {
+  if (!seenEnabled() || !files.size || folderOpening) return Promise.resolve();
+  if (seen.checking) return seen.checking;
+  if (!force && Date.now() - seen.checkedAt < 30000) return Promise.resolve();
+  seen.checking = (async () => {
+    const meta = await seenLoad();
+    if (!meta) return;
+    const directory = root, index = files;
+    const changed = new Map();
+    const paths = Object.keys(meta.docs).filter(path => files.has(path) && path !== current);
+    await forEachLimited(paths, 8, async path => {
+      let file;
+      try { file = await withTimeout(files.get(path).getFile(), handleCheckTimeoutMs); } catch { return; }
+      const doc = meta.docs[path];
+      if (!doc || (doc.m === file.lastModified && doc.s === file.size)) return;
+      // Scritto da te (salvato con Itaca, anche da un'altra finestra): niente pallino, si aggiorna la copia.
+      const who = await lastEditor(path, file).catch(() => '');
+      if (who && who === userName) {
+        try { seenRemember(path, file, await withTimeout(file.text(), fileReadTimeoutMs)); } catch {}
+        return;
+      }
+      changed.set(path, { modified: file.lastModified, who });
+    });
+    if (root !== directory || files !== index) return;
+    const fresh = new Set([...files.keys()].filter(path => isMD(path) && !meta.docs[path] && !seen.known.has(path)));
+    // Tolti: solo con l'elenco vero della cartella (non quello ricordato all'apertura).
+    const gone = rememberedScanRoot === directory ? seen.gone : new Set(Object.keys(meta.docs).filter(path => !files.has(path)));
+    const key = map => [...(map.keys ? map.keys() : map)].sort().join('\n');
+    const different = key(changed) !== key(seen.changed) || key(fresh) !== key(seen.fresh) || key(gone) !== key(seen.gone);
+    seen.changed = changed;
+    seen.fresh = fresh;
+    seen.gone = gone;
+    seen.checkedAt = Date.now();
+    if (different) seenMarksChanged();
+  })().finally(() => { seen.checking = null; });
+  return seen.checking;
+}
+var seenMarksTimer = 0;
+function seenMarksChanged() {
+  clearTimeout(seenMarksTimer);
+  seenMarksTimer = setTimeout(() => {
+    renderTree();
+    if (dashboardEl && !dashboardEl.hidden) queueDashboard(0);
+  }, 50);
+}
+function seenCount() {
+  return seen ? seen.changed.size + seen.fresh.size + seen.gone.size : 0;
+}
+// Segno nell'elenco: pallino (cambiato) o «nuovo». Le cartelle chiuse mostrano un pallino se dentro c'è qualcosa.
+function seenMark(path, isFolder) {
+  if (!seen || !seenEnabled() || seen.root !== root) return null;
+  if (isFolder) {
+    if (expandedFolders.has(path) || ![...seen.changed.keys(), ...seen.fresh].some(item => inFolder(item, path))) return null;
+    const dot = document.createElement('span');
+    dot.className = 'seen-mark';
+    dot.title = 'Dentro ci sono documenti da vedere';
+    return dot;
+  }
+  if (path === current) return null;
+  const change = seen.changed.get(path);
+  if (change) {
+    const dot = document.createElement('span');
+    dot.className = 'seen-mark';
+    dot.title = 'Cambiato da quando l’hai letto' + (change.who ? ', da ' + change.who : '') + ' · ' + dashAgo(change.modified);
+    return dot;
+  }
+  if (seen.fresh.has(path)) {
+    const pill = document.createElement('span');
+    pill.className = 'seen-new';
+    pill.textContent = 'nuovo';
+    pill.title = 'Documento arrivato dopo e non ancora aperto';
+    return pill;
+  }
+  return null;
+}
+// Tutto come visto: i cambiati si rileggono (copia nuova), i nuovi diventano conosciuti, i tolti si dimenticano.
+async function seenMarkAll() {
+  const meta = await seenLoad();
+  if (!meta) return;
+  const changed = [...seen.changed.keys()];
+  await forEachLimited(changed, 6, async path => {
+    try {
+      const file = await withTimeout(files.get(path).getFile(), handleCheckTimeoutMs);
+      seenRemember(path, file, await withTimeout(file.text(), fileReadTimeoutMs));
+    } catch {}
+  });
+  for (const path of seen.fresh) meta.known.push(path);
+  seen.known = new Set(meta.known);
+  for (const path of seen.gone) seenForget(path, false);
+  const count = changed.length + seen.fresh.size;
+  seen.fresh = new Set();
+  seen.gone = new Set();
+  seen.changed = new Map();
+  seenQueueStore();
+  seenMarksChanged();
+  toast(count ? 'Tutto segnato come visto' : 'Nessuna novità da segnare', 'success');
+}
+function seenDismissGone(path) {
+  seenForget(path, false);
+  seenMarksChanged();
+}
+// «Segna da vedere»: rimette la copia letta di prima, così il pallino e le modifiche tornano.
+function seenMarkAgain() {
+  const undo = seen?.undo.get(current);
+  const meta = seen?.meta;
+  if (!undo || !meta) return;
+  const path = current;
+  meta.docs[path] = { ...undo.doc, t: typeof undo.text === 'string' ? 1 : 0 };
+  if (typeof undo.text === 'string') workspaceRecord(seenTextKey(path), { text: undo.text }).catch(() => {});
+  seen.undo.delete(path);
+  seenQueueStore();
+  seenHideBar();
+  syncSeenAgain();
+  seen.changed.set(path, { modified: Date.now(), who: '' });
+  toast('Il documento è di nuovo tra quelli da vedere', 'success');
+  // Il pallino si vede appena si apre un altro documento (quello aperto non lo mostra).
+  seenMarksChanged();
+}
+function syncSeenAgain() {
+  const button = document.getElementById('docSeenAgain');
+  if (button) button.hidden = !seen?.undo.has(current);
+}
+// ── La barra e il testo con le modifiche ──
+function seenShowBar(state) {
+  seenHideBar();
+  seen.bar = state;
+  const bar = $('seenBar');
+  const when = new Date(state.read);
+  const date = when.toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: when.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  const text = $('seenBarText');
+  text.replaceChildren();
+  text.append(Object.assign(document.createElement('b'), { textContent: 'Cambiato da quando l’hai letto' }), ' (' + date + ')');
+  if (state.who) text.append(Object.assign(document.createElement('span'), { className: 'seen-who', textContent: ' · da ' + state.who }));
+  if (typeof state.before === 'string') {
+    try {
+      state.result = visualDiff(state.before, state.after);
+    } catch {
+      state.result = null;
+    }
+    const count = state.result?.changes.length || 0;
+    if (state.result && !count) return void (seen.bar = null);   // cambiati solo spazi o a capo invisibili
+    if (count) text.append(' · ' + (count === 1 ? '1 punto cambiato' : count + ' punti cambiati'));
+  } else {
+    text.append(' · il confronto non è disponibile');
+  }
+  $('seenShow').textContent = state.result ? 'Mostra le modifiche' : 'Versioni precedenti';
+  $('seenShow').title = state.result ? 'Il documento con le parti nuove in verde e quelle tolte in rosso' : 'Le copie che Itaca ha messo da parte: confrontale con adesso';
+  bar.hidden = false;
+  if (state.result && !editingEnabled && !sourceMode) seenShowDiff();
+  else syncSeenBar();
+}
+function syncSeenBar() {
+  const showing = Boolean(seen?.diff);
+  $('seenNav').hidden = !showing;
+  $('seenShow').hidden = showing;
+  if (showing) $('seenCount').textContent = (seen.index + 1) + ' / ' + seen.diff.changes.length;
+}
+function seenHideBar() {
+  if (!seen) return;
+  seenHideDiff();
+  seen.bar = null;
+  const bar = document.getElementById('seenBar');
+  if (bar) bar.hidden = true;
+}
+async function seenShowDiff() {
+  const state = seen.bar;
+  if (!state?.result || state.path !== current) return;
+  if (editingEnabled || sourceMode) {
+    // Le modifiche si vedono in Lettura: il testo evidenziato non si può modificare.
+    if (dirty) return toast('Salva prima le modifiche: poi, in Lettura, vedi cosa è cambiato.', 'warning');
+    await setDocumentMode('read');
+    if (editingEnabled || sourceMode || seen.bar !== state || state.path !== current) return;
+  }
+  // La prima volta serve quello già fatto per contare i punti; poi si rifà (la vista si chiude e si riapre).
+  const { view, changes } = state.fresh === false ? visualDiff(state.before, state.after) : state.result;
+  state.fresh = false;
+  const host = $('seenDiff');
+  host.replaceChildren(view);
+  seen.diff = { view, changes };
+  host.hidden = false;
+  workspace.classList.add('seen-diffing');
+  seen.index = -1;
+  syncSeenBar();
+  seenGo(1);
+}
+function seenHideDiff() {
+  if (!seen?.diff) return;
+  seen.diff = null;
+  seen.index = -1;
+  const host = $('seenDiff');
+  host.hidden = true;
+  host.replaceChildren();
+  workspace.classList.remove('seen-diffing');
+  if (seen.bar) syncSeenBar();
+}
+function seenGo(step) {
+  const diff = seen?.diff;
+  if (!diff?.changes.length) return;
+  for (const element of diff.view.querySelectorAll('.diff-current')) element.classList.remove('diff-current');
+  seen.index = (seen.index + step + diff.changes.length) % diff.changes.length;
+  const group = diff.changes[seen.index];
+  for (const element of group) element.classList.add('diff-current');
+  const first = group[0];
+  const box = first.getBoundingClientRect(), area = workspace.getBoundingClientRect();
+  workspace.scrollTo({ top: workspace.scrollTop + box.top - area.top - Math.max(90, area.height / 3), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  syncSeenBar();
+}
+// Dopo ogni cambio di modo: in Modifica o nel Markdown il testo evidenziato lascia il posto al documento.
+function seenAfterMode() {
+  if (!seen?.diff) return;
+  if (editingEnabled || sourceMode || !current || current !== seen.bar?.path) seenHideDiff();
+}
+setTimeout(() => {
+  $('seenPrev').onclick = () => seenGo(-1);
+  $('seenNext').onclick = () => seenGo(1);
+  $('seenShow').onclick = () => seen.bar?.result ? seenShowDiff() : $('docVersions').click();
+  $('seenDone').onclick = () => seenHideBar();
+  $('docSeenAgain').onclick = () => { $('docMenu').hidePopover?.(); seenMarkAgain(); };
+  $('seenAllButton').onclick = () => seenMarkAll();
+  $('seenListButton').onclick = () => openSeenList();
+  // Alt/⌥ + ↑/↓: modifica precedente / successiva, come nel confronto; Esc chiude la barra.
+  document.addEventListener('keydown', event => {
+    if (!seen?.bar || event.defaultPrevented || document.querySelector('dialog[open]')) return;
+    if (event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && (event.key === 'ArrowDown' || event.key === 'ArrowUp') && seen.diff) {
+      event.preventDefault();
+      seenGo(event.key === 'ArrowDown' ? 1 : -1);
+    } else if (event.key === 'Escape' && !event.altKey && !event.ctrlKey && !event.metaKey && (seen.diff || !editingEnabled) &&
+        !event.target.closest?.('input, textarea, select, [contenteditable="true"], dialog') &&
+        !($('tree').contains(event.target) && (treeSelection?.size || treeClipboard)) &&
+        !document.querySelector('.file-menu:popover-open, .select-menu:popover-open, .md-suggest:not([hidden])')) {
+      event.preventDefault();
+      seenHideBar();
+    }
+  });
+  // Indice o ricerca nel documento: portano al documento vero.
+  $('outlineList')?.addEventListener('click', () => seenHideDiff(), true);
+  $('findToggle')?.addEventListener('click', () => seenHideDiff(), true);
+  // Tornando su Itaca (dopo una riunione, il giorno dopo) si controlla di nuovo.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) seenCheck(); });
+  addEventListener('focus', () => seenCheck());
+});
+// Panoramica sul riquadro Recenti, scheda «Da vedere».
+function openSeenList() {
+  if (!root) return toast('Apri prima una cartella');
+  const layout = dashState();
+  if (layout.hidden.includes('recent')) layout.hidden = layout.hidden.filter(id => id !== 'recent');
+  dashOpt('recent').tab = 'unseen';
+  storeDashLayout();
+  if (!current || !dashOver) $('showDashboard')?.click();
+  else queueDashboard(0);
+  setTimeout(() => document.querySelector('.dw[data-id="recent"]')?.scrollIntoView({ block: 'nearest' }), 200);
+}
 // ── Ricerca e comandi (Ctrl/⌘ + K) ─────────────────────────────────────────
 // Una finestra sola. Scrivendo si cerca nei documenti come nella barra laterale (stesso indice,
 // frasi, #tag con suggerimenti, stato:, scadenza:, riferimenti itaca:); sotto, al massimo tre
@@ -38363,6 +38880,7 @@ const cmdkActions = [
   ['Documento', 'exportWord', 'Esporta in Word', 'export', '', 'word docx'],
   ['Documento', 'compareTexts', 'Confronto affiancato', 'diff', '', 'confronta differenze diff testi'],
   ['Documento', 'docVersions', 'Versioni precedenti', 'history', 'Alt Shift V', 'copie di sicurezza ripristina backup'],
+  ['Documento', 'docSeenAgain', 'Segna da vedere', 'eye', '', 'novità non letto rimetti pallino'],
   ['Documento', 'gitHistory', 'Storia del documento in git', 'git-graph', '', 'git commit cronologia'],
   ['Documento', 'gitBlame', 'Chi ha cambiato questa riga', 'git-blame', '', 'git blame autore'],
   ['Documento', 'docReference', 'Copia il riferimento al documento', 'ref', '', 'riferimento teams email collega'],
@@ -38384,6 +38902,8 @@ const cmdkActions = [
   ['Cartella', 'newFolder', 'Nuova cartella', 'folder-plus', '', 'crea creare'],
   ['Cartella', 'showDashboard', 'Panoramica della cartella', 'dashboard', 'Alt P', 'riquadri widget calendario'],
   ['Cartella', 'checkLinks', 'Controllo della documentazione', 'quality', '', 'collegamenti rotti isolati simili'],
+  ['Cartella', 'seenListButton', 'Da vedere: documenti cambiati da quando li hai letti', 'history', '', 'novità per te nuovi cambiati modificati non letti colleghi'],
+  ['Cartella', 'seenAllButton', 'Segna tutto come visto', 'check', '', 'novità per te letti azzera pallini'],
   ['Cartella', 'exportSite', 'Esporta in HTML', 'book', '', 'sito html documentazione portatile'],
   ['Cartella', 'gitLog', 'Grafo dei commit', 'git-graph', '', 'git log storia'],
   ['Cartella', 'refresh', 'Aggiorna la cartella', 'refresh', '', 'ricarica'],
@@ -40259,16 +40779,56 @@ function dashFolderWidget() {
 function dashRecentWidget() {
   return {
     id: 'recent', title: 'Recenti', icon: 'history', size: 2, sizes: [1, 2, 4], data: true,
-    desc: 'Documenti modificati di recente (e da chi) o aperti da te',
+    desc: 'Documenti modificati di recente (e da chi), aperti da te o cambiati da quando li hai letti',
     mount(ctx) {
-      ctx.tools.append(dashSegmented([['modified', 'Modificati', 'Gli ultimi documenti modificati nella cartella'], ['opened', 'Aperti', 'Gli ultimi documenti che hai aperto tu, qui']],
-        ctx.opt.tab || 'modified', tab => { ctx.opt.tab = tab; storeDashLayout(); dashUpdate(ctx); ctx.body.querySelector('.df-list')?.scrollTo(0, 0); }, 'Quali documenti'));
+      const tabs = [['modified', 'Modificati', 'Gli ultimi documenti modificati nella cartella'], ['opened', 'Aperti', 'Gli ultimi documenti che hai aperto tu, qui']];
+      if (settings.seenChanges !== false) tabs.push(['unseen', 'Da vedere', 'I documenti cambiati da quando li hai letti e quelli nuovi']);
+      ctx.tools.append(dashSegmented(tabs, tabs.some(tab => tab[0] === ctx.opt.tab) ? ctx.opt.tab : 'modified',
+        tab => { ctx.opt.tab = tab; storeDashLayout(); dashUpdate(ctx); ctx.body.querySelector('.df-list')?.scrollTo(0, 0); }, 'Quali documenti'));
     },
     update(ctx) {
       const { items, byPath } = dashboardData();
       const list = dashScroller(dashEl('div', 'df-list cols'));
       const shown = 14;
-      if ((ctx.opt.tab || 'modified') === 'opened') {
+      // La Panoramica è un buon momento per guardare se qualcosa è cambiato (al massimo ogni 30 s).
+      seenCheck();
+      if (ctx.opt.tab === 'unseen' && settings.seenChanges !== false) {
+        const rows = [];
+        for (const [path, change] of seen?.changed || []) {
+          const item = byPath.get(path);
+          if (!item) continue;
+          const meta = dashEl('span', 'dash-meta');
+          const when = dashEl('span', '', dashAgo(change.modified));
+          when.title = new Date(change.modified).toLocaleString('it-IT');
+          meta.append(when);
+          if (change.who) meta.append(dashEl('span', 'who', 'da ' + change.who));
+          rows.push([change.modified, dashDocRow(item, meta)]);
+        }
+        for (const path of seen?.fresh || []) {
+          const item = byPath.get(path);
+          if (!item) continue;
+          const meta = dashEl('span', 'dash-meta');
+          meta.append(dashEl('span', 'seen-new', 'nuovo'));
+          rows.push([item.modified || 0, dashDocRow(item, meta)]);
+        }
+        rows.sort((a, b) => b[0] - a[0]);
+        for (const [, row] of rows.slice(0, 40)) list.append(row);
+        for (const path of seen?.gone || []) {
+          const row = dashEl('div', 'rc-gone');
+          row.append(dashIcon('file'), dashEl('span', 'rc-gone-name', docLabel(path)), dashEl('span', '', 'non c’è più'),
+            dashButton('icon-button', '', 'Ho visto: togli dall’elenco', () => seenDismissGone(path), 'close'));
+          list.append(row);
+        }
+        if (!seenCount()) list.append(dashEmpty('check', 'Nessuna novità: hai già visto tutto.'));
+        ctx.body.replaceChildren(list);
+        if (seenCount()) {
+          const foot = dashEl('div', 'rc-seen-all');
+          foot.append(dashButton('outline', 'Segna tutto come visto', 'I documenti cambiati e quelli nuovi escono dall’elenco', () => seenMarkAll(), 'check'));
+          ctx.body.append(foot);
+        }
+        return;
+      }
+      if (ctx.opt.tab === 'opened') {
         const opened = recentDocuments().map(path => byPath.get(path)).filter(Boolean);
         for (const item of opened.slice(0, shown)) list.append(dashDocRow(item, dashEl('span', 'dash-meta', item.modified ? dashAgo(item.modified) : '')));
         if (!opened.length) list.append(dashEmpty('book', 'I documenti che apri compariranno qui.'));
@@ -47901,7 +48461,9 @@ function pathOfHandle(handle) {
   for (const [path, item] of files) if (item === handle) return path;
   return '';
 }
-async function recordEdit(handle, path = pathOfHandle(handle), directory = root) {
+async function recordEdit(handle, path = pathOfHandle(handle), directory = root, data) {
+  // Le tue scritture non sono novità per te.
+  if (path && directory === root) seenOwnWrite(handle, path, typeof data === 'string' ? data : undefined);
   if (!path || !directory || importedFolderName || !userName) return;
   try {
     const file = await handle.getFile();
@@ -48129,6 +48691,8 @@ async function followDiskChanges(force = false) {
 function showDiskVersion(text) {
   const scroll = workspace.scrollTop;
   original = text;
+  // Si aggiorna sotto gli occhi: è già visto.
+  if (standalone && current) seenOwnWrite(standalone, current, text);
   if (sourceMode) src.value = text;
   else {
     showVisual(text);
@@ -54896,6 +55460,7 @@ async function showFolderIndex(name, { found, folders, backups, remembered = fal
     restoreOpenTabs(savedTabs);
   }
   if (directory && backups) scheduleHiddenCleanup(directory, backups);
+  if (directory) setTimeout(() => seenCheck(true), 1500);
   return true;
 }
 
@@ -58949,6 +59514,7 @@ async function manageEntry({ path, isFolder }, action, preset = null) {
       else await sourceFolder.removeEntry(name, { recursive: isFolder });
       // Più elementi insieme scivolano via tutti in una volta (deleteTreeSelection), non uno alla volta.
       if (settings.deleteConfirm === 'hold' && !preset) await slideAwayTreeRows([{ path, isFolder }]);
+      seenForget(path, isFolder);
       if (isFolder) {
         removeFolderFromIndex(path);
         if (inFolder(current, path)) await selectAfterDeletion();
@@ -58970,6 +59536,7 @@ async function manageEntry({ path, isFolder }, action, preset = null) {
       moved = true;
       remapStartDocument(path, destinationPath, isFolder);
       remapFavoriteDocs(path, destinationPath, isFolder);
+      seenRemap(path, destinationPath, isFolder);
       moveVersions(path, destinationPath, isFolder);
       recordProposalMove(path, destinationPath, isFolder);
       let message = isFolder ? (action === 'rename' ? 'Cartella rinominata' : 'Cartella spostata') :
@@ -66230,6 +66797,7 @@ async function mergeQualityDocuments(keep, drop) {
     invalidateSearchPath(drop);
     remapStartDocument(drop, keep, false);
     remapFavoriteDocs(drop, keep, false);
+    seenForget(drop, false);
     recordProposalMove(drop, keep, false);
     const links = await updateLinksAfterMove(moves, before, anchors);
     invalidateLinkIndex();
