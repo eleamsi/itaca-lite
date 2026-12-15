@@ -165,7 +165,7 @@ In **Modifica** puoi usare la barra di formattazione oppure scrivere direttament
 
 ## Notifiche
 
-I messaggi (documento salvato, errori, avvisi) compaiono in alto al centro del documento, in una piccola etichetta con un'icona colorata: verde per le operazioni riuscite, ambra per gli avvisi, rossa per gli errori. Se la barra di Lettura/Modifica occupa il centro, l'etichetta si sposta alla sua sinistra (o appena sotto, nelle finestre strette); sopra una finestra aperta compare al centro dello schermo. Scompare da sola dopo qualche secondo.
+I messaggi (documento salvato, errori, avvisi) compaiono in alto al centro del documento, in una piccola etichetta con un'icona colorata: verde per le operazioni riuscite, ambra per gli avvisi, rossa per gli errori. Se la barra di Lettura/Modifica occupa il centro, l'etichetta si sposta alla sua sinistra (o appena sotto, nelle finestre strette); sopra una finestra aperta compare al centro dello schermo. Scompare da sola dopo qualche secondo, ma resta finché ci tieni sopra il mouse; un clic la chiude subito.
 
 ## Barra di formattazione
 
