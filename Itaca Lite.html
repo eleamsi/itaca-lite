@@ -3798,7 +3798,7 @@ dialog .check-option input { width: 16px; height: 16px; margin: 0; accent-color:
   .image-paint .paint-size input[type='range'] { width: 80px; }
 }
 /* Notifiche: in alto al centro dell'area del documento (nel livello superiore, sopra anche le finestre). */
-#toast { position: fixed; inset: auto; top: 14px; left: 50%; z-index: var(--z-overlay); display: none; align-items: center; gap: 10px; width: max-content; max-width: min(460px, calc(100vw - 32px)); margin: 0; padding: 8px 16px 8px 9px; overflow: visible; border: 1px solid var(--line); border-radius: var(--r-pill); background: color-mix(in srgb, var(--paper) 94%, transparent); color: var(--ink); box-shadow: var(--shadow-3); backdrop-filter: blur(10px) saturate(1.3); -webkit-backdrop-filter: blur(10px) saturate(1.3); font: 500 var(--fs-md)/1.4 var(--sans); pointer-events: none; transform: translateX(-50%); }
+#toast { position: fixed; inset: auto; top: 14px; left: 50%; z-index: var(--z-overlay); display: none; align-items: center; gap: 10px; width: max-content; max-width: min(460px, calc(100vw - 32px)); margin: 0; padding: 8px 16px 8px 9px; overflow: visible; border: 1px solid var(--line); border-radius: var(--r-pill); background: color-mix(in srgb, var(--paper) 94%, transparent); color: var(--ink); box-shadow: var(--shadow-3); backdrop-filter: blur(10px) saturate(1.3); -webkit-backdrop-filter: blur(10px) saturate(1.3); font: 500 var(--fs-md)/1.4 var(--sans); cursor: default; transform: translateX(-50%); }
 #toast.open { display: flex; }
 /* Aggiornamenti */
 .update-dot { flex: none; width: 7px; height: 7px; margin-left: auto; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent); }
@@ -12211,14 +12211,32 @@ function toast(text, tone = toastTone(String(text)), duration) {
   }
   element.classList.toggle('multiline', element.querySelector('.toast-text').offsetHeight > 24);
   placeToast(element);
+  // Col puntatore sopra l'avviso resta: il conto alla rovescia riparte quando si esce.
+  if (!element.matches(':hover')) scheduleToastHide(duration ?? Math.min(8000, 3200 + text.length * 35));
+}
+function scheduleToastHide(delay) {
+  const element = $('toast');
+  clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     element.classList.add('leaving');
-    toastTimer = setTimeout(() => {
-      element.classList.remove('leaving', 'open');
-      try { element.hidePopover(); } catch {}
-    }, 200);
-  }, duration ?? Math.min(8000, 3200 + text.length * 35));
+    toastTimer = setTimeout(hideToast, 200);
+  }, delay);
 }
+function hideToast() {
+  const element = $('toast');
+  clearTimeout(toastTimer);
+  element.classList.remove('leaving', 'open');
+  try { element.hidePopover(); } catch {}
+}
+setTimeout(() => {
+  const element = $('toast');
+  element.title = 'Clic per chiudere';
+  element.addEventListener('pointerenter', () => { clearTimeout(toastTimer); element.classList.remove('leaving'); });
+  element.addEventListener('pointerleave', () => { if (element.matches(':popover-open, .open')) scheduleToastHide(1800); });
+  // Il clic chiude l'avviso senza togliere il cursore dal documento.
+  element.addEventListener('mousedown', event => event.preventDefault());
+  element.addEventListener('click', hideToast);
+});
 var saveConfirmationTimer;
 function confirmSaved(show) {
   const button = $('save');
@@ -43955,7 +43973,11 @@ function renderToolbarMenu(menu, view) {
 }
 function openToolbarMenu(name, pointer) {
   const { menu, button } = toolbarMenuParts(name);
-  if (menu.matches(':popover-open')) return menu.hidePopover();
+  // Il secondo clic sul pulsante chiude: il popover si è già chiuso da solo alla pressione
+  // (clic fuori dal menu), quindi conta com'era quando il pulsante è stato premuto.
+  const wasOpen = button.menuWasOpen || menu.matches(':popover-open');
+  button.menuWasOpen = false;
+  if (wasOpen) { if (menu.matches(':popover-open')) menu.hidePopover(); return; }
   if (!canEditVisual()) return;
   remember();
   renderToolbarMenu(menu, name);
@@ -43998,6 +44020,7 @@ function runToolbarMenuItem(menu, item) {
 }
 for (const name of toolbarMenuNames) {
   const { menu, button } = toolbarMenuParts(name);
+  button.addEventListener('pointerdown', () => { button.menuWasOpen = menu.matches(':popover-open'); });
   button.addEventListener('click', event => openToolbarMenu(name, event.detail > 0));
   menu.addEventListener('toggle', () => {
     const open = menu.matches(':popover-open');
@@ -44605,8 +44628,12 @@ function positionDocumentMenu() {
   docMenu.style.top = top + 'px';
   docMenu.style.left = Math.max(8, Math.min(bounds.right - docMenu.offsetWidth, innerWidth - docMenu.offsetWidth - 8)) + 'px';
 }
+// Come nei menu della barra: il secondo clic sul pulsante chiude (il popover si chiude già alla pressione).
+docMenuButton.addEventListener('pointerdown', () => { docMenuButton.menuWasOpen = docMenu.matches(':popover-open'); });
 docMenuButton.onclick = event => {
-  if (docMenu.matches(':popover-open')) return docMenu.hidePopover();
+  const wasOpen = docMenuButton.menuWasOpen || docMenu.matches(':popover-open');
+  docMenuButton.menuWasOpen = false;
+  if (wasOpen) { if (docMenu.matches(':popover-open')) docMenu.hidePopover(); return; }
   $('closeAllDocuments').hidden = !(multiDocs() && docTabs.length > 1);
   updateMoveTabItems();
   docMenu.showPopover();
