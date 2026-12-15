@@ -38781,7 +38781,7 @@ function seenShowBar(state) {
   $('seenShow').title = state.result ? 'Il documento con le parti nuove in verde e quelle tolte in rosso' : 'Le copie che Itaca ha messo da parte: confrontale con adesso';
   bar.hidden = false;
   // Rifatta dopo un salvataggio di altri: le modifiche tornano visibili solo se lo erano, senza spostare la pagina.
-  if (state.result && !editingEnabled && !sourceMode && (state.keep ?? true)) seenShowDiff(state.keep !== undefined);
+  if (state.result && !editingEnabled && !sourceMode && (state.keep ?? true)) seenShowDiff(state.keep !== undefined, state.at);
   else syncSeenBar();
 }
 function syncSeenBar() {
@@ -38797,7 +38797,7 @@ function seenHideBar() {
   const bar = document.getElementById('seenBar');
   if (bar) bar.hidden = true;
 }
-async function seenShowDiff(stay = false) {
+async function seenShowDiff(stay = false, at = -1) {
   const state = seen.bar;
   if (!state?.result || state.path !== current) return;
   if (editingEnabled || sourceMode) {
@@ -38814,7 +38814,8 @@ async function seenShowDiff(stay = false) {
   seen.diff = { view, changes };
   host.hidden = false;
   workspace.classList.add('seen-diffing');
-  seen.index = -1;
+  // Rifatta sotto gli occhi: resta selezionato il punto che stavi guardando (o l'ultimo, se ora sono meno).
+  seen.index = stay && at >= 0 ? Math.min(at, changes.length) - 1 : -1;
   syncSeenBar();
   seenGo(1, stay);
 }
@@ -48701,9 +48702,13 @@ async function followDiskChanges(force = false) {
     diskFollow.stamp = stamp;
     if (text === original) return file;
     const who = foreignLock?.path === key ? lockOwnerName(foreignLock) : '';
-    // Con la barra di «Novità per te» aperta il confronto arriva fino a questa versione.
+    // Con la barra di «Novità per te» aperta il confronto arriva fino a questa versione,
+    // e tra gli autori c'è chi ha salvato adesso (anche se è già uscito da Modifica).
     const comparing = seen?.bar?.path === key;
-    showDiskVersion(text, who);
+    const editor = comparing ? await lastEditor(key, file).catch(() => '') : '';
+    if (current !== key || standalone !== handle || revision !== editRevision || dirty) return file;
+    if (!force && !canFollowDisk()) return file;
+    showDiskVersion(text, editor || who);
     if (comparing) {
       toast(seen.bar ? 'Il documento è stato salvato di nuovo: le modifiche evidenziate arrivano alla versione più recente.' : 'Il documento è stato salvato di nuovo ed è tornato come l’avevi letto.', 'info');
     } else if (diskFollow.told !== key) {
@@ -48722,7 +48727,7 @@ async function followDiskChanges(force = false) {
 // Mostra il testo nuovo senza toccare cronologia, schede ed elenco; resta alla stessa altezza.
 function showDiskVersion(text, who = '') {
   const scroll = workspace.scrollTop;
-  const compare = seen?.bar?.path === current ? seen.bar : null, comparing = Boolean(seen?.diff);
+  const compare = seen?.bar?.path === current ? seen.bar : null, comparing = Boolean(seen?.diff), at = seen?.index ?? -1;
   original = text;
   // Si aggiorna sotto gli occhi: è già visto.
   if (standalone && current) seenOwnWrite(standalone, current, text);
@@ -48736,7 +48741,11 @@ function showDiskVersion(text, who = '') {
   invalidateSearchPath(current);
   if (search.value.trim()) queueSearchRender();
   onDocumentShown();
-  if (compare) seenShowBar({ path: compare.path, before: compare.before, after: text, read: compare.read, who: who || compare.who, keep: comparing });
+  if (compare) {
+    const authors = [...new Set([...(compare.authors || (compare.who ? [compare.who] : [])), ...(who && who !== userName ? [who] : [])])];
+    const names = authors.length > 1 ? authors.slice(0, -1).join(', ') + ' e ' + authors.at(-1) : authors[0] || '';
+    seenShowBar({ path: compare.path, before: compare.before, after: text, read: compare.read, who: names, authors, keep: comparing, at });
+  }
   workspace.scrollTop = scroll;
 }
 function flashEditLock() {
