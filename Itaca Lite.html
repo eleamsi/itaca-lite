@@ -34017,6 +34017,7 @@ function revealSearchMatch(terms, nth = 0) {
     searchImage.classList.add('search-image-match');
   }
 
+  revealInGridTable(range);
   const viewer = before.node.parentElement.closest('.code-scroll');
   if (viewer) {
     const bounds = viewer.getBoundingClientRect();
@@ -38961,32 +38962,67 @@ function seenFindPoint(changes, point) {
   return best;
 }
 // Le immagini del confronto: quelle già lette dal documento si riusano, le altre (anche quelle tolte,
-// se il file c'è ancora) si leggono dalla cartella. Senza, restavano segnaposto grigi.
-var seenDiffUrls = [];
+// se il file c'è ancora) si leggono dalla cartella quando stanno per comparire, come nel documento
+// (le immagini dei blocchi invariati nascosti non si leggono mai). Senza, restavano segnaposto grigi.
+var seenDiffUrls = [], seenDiffObserver = null;
 function seenDiffImages(view) {
   for (const url of seenDiffUrls.splice(0)) URL.revokeObjectURL(url);
-  const path = current, loaded = new Map();
+  seenDiffObserver?.disconnect();
+  seenDiffObserver = null;
+  const path = current, loaded = new Map(), queue = [];
+  let busy = 0;
   for (const image of ed.querySelectorAll('img[data-src][src^="blob:"]')) loaded.set(image.dataset.src, image);
-  for (const image of view.querySelectorAll('img[data-src]')) {
-    const same = loaded.get(image.dataset.src);
-    if (same) {
-      image.src = same.src;
-      image.classList.toggle('diagram-own', same.classList.contains('diagram-own'));
-      continue;
-    }
-    documentImage(image, path).then(async file => {
+  const read = async image => {
+    try {
+      const file = await documentImage(image, path);
       if (!image.isConnected || seen.diff?.view !== view) return;
       if (!file) return image.classList.add('missing');
       await markDiagramLook(image, findImagePath(image, path), file);
+      if (seen.diff?.view !== view) return;
       const url = URL.createObjectURL(file);
       seenDiffUrls.push(url);
       image.src = url;
-    }).catch(() => image.classList.add('missing'));
+    } catch {
+      image.classList.add('missing');
+    }
+  };
+  const pump = () => {
+    while (busy < 6 && queue.length) {
+      busy++;
+      (async () => {
+        try { while (queue.length) await read(queue.shift()); } finally { busy--; }
+      })();
+    }
+  };
+  const pending = [];
+  for (const image of view.querySelectorAll('img[data-src]')) {
+    const same = loaded.get(image.dataset.src);
+    if (!same) {
+      pending.push(image);
+      continue;
+    }
+    image.src = same.src;
+    image.classList.toggle('diagram-own', same.classList.contains('diagram-own'));
   }
+  if (!pending.length) return;
+  if (typeof IntersectionObserver !== 'function') {
+    queue.push(...pending);
+    return pump();
+  }
+  const observer = seenDiffObserver = new IntersectionObserver(entries => {
+    if (observer !== seenDiffObserver) return;
+    const near = entries.filter(entry => entry.isIntersecting).map(entry => entry.target);
+    for (const image of near) observer.unobserve(image);
+    queue.push(...near);
+    pump();
+  }, { root: workspace, rootMargin: '150% 0px' });
+  for (const image of pending) observer.observe(image);
 }
 function seenHideDiff() {
   if (!seen?.diff) return;
   for (const url of seenDiffUrls.splice(0)) URL.revokeObjectURL(url);
+  seenDiffObserver?.disconnect();
+  seenDiffObserver = null;
   seen.diff = null;
   seen.index = -1;
   const host = $('seenDiff');
@@ -68861,6 +68897,31 @@ function queueFindRefresh() {
   findState.timer = setTimeout(() => refreshFind(), 150);
 }
 
+// Tabella grande (scorre da sola, con intestazione e prima colonna ferme): la parola trovata va portata
+// in vista anche lì dentro, altrimenti resta nascosta finché non si scorre la tabella.
+// Usata da Ctrl/⌘ + F e dalla ricerca della barra laterale.
+function revealInGridTable(range) {
+  const start = range.startContainer;
+  const grid = (start.nodeType === Node.ELEMENT_NODE ? start : start.parentElement)?.closest('table[data-grid]');
+  if (!grid) return;
+  const cellRect = range.getClientRects()[0] || range.getBoundingClientRect();
+  const bounds = grid.getBoundingClientRect();
+  const cell = (start.nodeType === Node.ELEMENT_NODE ? start : start.parentElement).closest('td, th');
+  const head = cell?.tagName === 'TH' ? null : grid.querySelector(':scope > thead th, :scope > tbody > tr:first-child > th');
+  const caption = grid.querySelector(':scope > caption');
+  const top = Math.max(bounds.top, head?.getBoundingClientRect().bottom || 0, caption?.getBoundingClientRect().bottom || 0);
+  const bottom = bounds.top + grid.clientHeight;
+  if (cellRect.top < top || cellRect.bottom > bottom) grid.scrollTop += cellRect.top - top - (bottom - top) / 3;
+  const frozen = grid.hasAttribute('data-wide') && cell && cell.cellIndex !== 0 ? cell.parentElement.cells[0]?.getBoundingClientRect().right || bounds.left : bounds.left;
+  const right = bounds.left + grid.clientWidth;
+  // Margine solo se c'è posto: con una prima colonna ferma larga e una finestra stretta, 24 px fissi
+  // spingevano la fine della parola oltre il bordo destro.
+  const room = right - frozen - cellRect.width;
+  const margin = Math.max(0, Math.min(24, room / 2));
+  if (room < 0 || cellRect.left < frozen) grid.scrollLeft += cellRect.left - frozen - margin;
+  else if (cellRect.right > right) grid.scrollLeft += cellRect.right - right + margin;
+}
+
 function revealFindMatch() {
   const match = findState.matches[findState.index];
   if (!match) return;
@@ -68908,22 +68969,7 @@ function revealFindMatch() {
       input.scrollLeft = viewer.scrollLeft;
     }
   }
-  // Tabella grande (scorre da sola, con intestazione e prima colonna ferme): la parola trovata
-  // va portata in vista anche lì dentro, altrimenti resta nascosta finché non si scorre la tabella.
-  const grid = range.startContainer.parentElement.closest('table[data-grid]');
-  if (grid) {
-    const cellRect = range.getClientRects()[0] || range.getBoundingClientRect();
-    const bounds = grid.getBoundingClientRect();
-    const cell = range.startContainer.parentElement.closest('td, th');
-    const head = cell?.tagName === 'TH' ? null : grid.querySelector(':scope > thead th, :scope > tbody > tr:first-child > th');
-    const caption = grid.querySelector(':scope > caption');
-    const top = Math.max(bounds.top, head?.getBoundingClientRect().bottom || 0, caption?.getBoundingClientRect().bottom || 0);
-    const bottom = bounds.top + grid.clientHeight;
-    if (cellRect.top < top || cellRect.bottom > bottom) grid.scrollTop += cellRect.top - top - (bottom - top) / 3;
-    const frozen = grid.hasAttribute('data-wide') && cell && cell.cellIndex !== 0 ? cell.parentElement.cells[0]?.getBoundingClientRect().right || bounds.left : bounds.left;
-    const right = bounds.left + grid.clientWidth;
-    if (cellRect.left < frozen || cellRect.right > right) grid.scrollLeft += cellRect.left - frozen - 24;
-  }
+  revealInGridTable(range);
   const rect = range.getClientRects()[0] || range.getBoundingClientRect();
   const box = workspace.getBoundingClientRect();
   const dockTop = dock.getBoundingClientRect().top;
