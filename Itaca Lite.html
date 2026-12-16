@@ -23805,7 +23805,28 @@ function scheduleAutosave() {
 // force = si sta lasciando il documento (guard, cambio di scheda): si scrive adesso anche se
 // un'apertura o un cambio di cartella è in corso. Bloccato da qualcosa che passa (una finestra
 // aperta, un'operazione sui file): si riprova più tardi, altrimenti restava non salvato per sempre.
+// Un salvataggio alla volta: con una cartella lenta il primo salvataggio di una bozza al volo era
+// ancora in corso quando l'uscita ne faceva partire un altro, che trovava la bozza «non ancora
+// scritta» e creava un secondo file («Nota lenta finale.md», «Nota lenta (2).md»). Chi arriva dopo
+// aspetta: all'uscita (force) e da Salva; il salvataggio a tempo si limita a riprovare più tardi.
+var autosaveRunning = null;
 async function autosave(force = false) {
+  if (autosaveRunning) {
+    if (!force) {
+      scheduleAutosave();
+      return;
+    }
+    await autosaveRunning.catch(() => {});
+  }
+  const run = autosaveNow(force);
+  autosaveRunning = run;
+  try {
+    return await run;
+  } finally {
+    if (autosaveRunning === run) autosaveRunning = null;
+  }
+}
+async function autosaveNow(force) {
   flushMark();
   if (pendingNewDocument && quickDraftHere()) return saveQuickDraft(force);
   const handle = standalone;
@@ -23877,7 +23898,15 @@ async function save() {
     return false;
   }
   if (!current || loading || fileActionBusy) return false;
+  // Un salvataggio automatico in corso finisce prima (stesso file, niente copie); una bozza al volo
+  // ancora da scrivere prende il suo nome dalla prima riga come sempre.
+  if (autosaveRunning) await autosaveRunning.catch(() => {});
   flushMark();
+  if (pendingNewDocument && quickDraftHere() && dirty) {
+    await autosave(true);
+    flushMark();
+  }
+  if (!current || loading || fileActionBusy) return false;
   if (!dirty) {
     toast('Nessuna modifica da salvare');
     return true;
@@ -38892,13 +38921,27 @@ async function saveQuickDraft(force = false) {
       try { if ((await handle.getFile()).size === 0) await root.removeEntry(path); } catch {}
       throw error;
     }
-    if (root !== folder || current !== path) return true;
+    if (root === folder) files.set(path, handle);
+    quickDrafts.delete(path);
+    if (root !== folder || current !== path) {
+      // Passati a un'altra scheda durante la scrittura: la scheda della bozza ora ha il suo file.
+      const tab = docTabs?.find(item => item.path === path);
+      if (tab) {
+        tab.handle = handle;
+        if (tab.draft) {
+          tab.draft.pendingNewDocument = false;
+          tab.draft.original = data;
+          if (tab.draft.text === data && !tab.draft.images?.length) tab.draft = null;
+        }
+        renderDocTabs();
+      }
+      if (root === folder) renderTree();
+      return true;
+    }
     standalone = handle;
-    files.set(path, handle);
     recordEdit(handle, path);
     original = data;
     pendingNewDocument = false;
-    quickDrafts.delete(path);
     attachmentsAfterSave(path, '', data);
     updateSavedVisit();
     invalidateSearchPath(path);
