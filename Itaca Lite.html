@@ -537,6 +537,10 @@
 .tx-item:hover { background: var(--hover); color: var(--ink); }
 .tx-item[aria-selected='true'] { background: var(--tint); color: var(--accent-text); box-shadow: inset 3px 0 0 var(--accent); }
 .tx-item small { color: var(--muted); font: 500 var(--fs-2xs)/1.3 var(--sans); }
+.tx-dialog .tx-work { overflow-y: auto; scrollbar-width: thin; }
+/* Finestra bassa: i due riquadri hanno sempre un'altezza utile, la zona di lavoro scorre. */
+.tx-panes { min-height: 190px; }
+.tx-nomatch .tx-work { opacity: .45; pointer-events: none; }
 .tx-none { margin: 12px 8px; color: var(--muted); font-size: var(--fs-sm); }
 .tx-item.idle:not([aria-selected='true']) { color: color-mix(in srgb, var(--muted) 85%, transparent); }
 .tx-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 2px 2px 8px; padding: 0 2px 9px; border-bottom: 1px solid var(--line-soft); }
@@ -625,10 +629,20 @@
   .tx-dialog { width: calc(100vw - 16px); height: calc(100dvh - 16px); }
   .tx-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(120px, 32%) minmax(0, 1fr); }
   .tx-ops { border-right: 0; border-bottom: 1px solid var(--line-soft); }
-  .tx-panes { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .tx-panes { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); min-height: 300px; }
   .tx-keys { display: none; }
   .tx-head .tx-source { display: none; }
 }
+@media (max-height: 560px) {
+  .tx-dialog { height: calc(100dvh - 16px); }
+  .tx-work { padding-top: 10px; gap: 8px; }
+  .tx-op-help { display: none; }
+}
+@media (max-height: 560px) and (max-width: 760px) {
+  .tx-main { grid-template-rows: minmax(92px, 24%) minmax(0, 1fr); }
+  .tx-recent { display: none; }
+}
+
 textarea.cmp-paste { width: 100%; min-height: 260px; font: var(--fs-sm)/1.5 var(--mono); resize: vertical; }
 :is(.code-compare, .code-download) { display: inline-grid; place-items: center; width: 26px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--paper); color: var(--copy); cursor: pointer; }
 :is(.code-compare, .code-download):hover { color: var(--ink); background: var(--hover); }
@@ -73666,6 +73680,7 @@ function buildTransformDialog() {
   q('.tx-before').addEventListener('input', () => {
     transformState.source.text = q('.tx-before').value;
     transformState.source.lines = splitLines(transformState.source.text);
+    transformState.resuggest = true;
     queueTransformPreview();
   });
   // Testo e risultato scorrono insieme (in proporzione), così le righe restano una di fronte all'altra.
@@ -73690,7 +73705,9 @@ function buildTransformDialog() {
     if (target.matches('button') && !target.matches('.tx-chip, .tx-seg button')) return;
     if (target.matches('textarea') && !(event.ctrlKey || event.metaKey)) return;
     event.preventDefault();
-    q('.tx-apply').click();
+    // Direttamente (non con un clic sul pulsante): se l'anteprima è vecchia il pulsante può essere
+    // ancora spento, ma transformFinish la ricalcola prima di decidere.
+    transformFinish(transformState.source.editable ? 'apply' : 'copy');
   });
   transformDialog.addEventListener('close', () => {
     // L'evento arriva dopo: se la finestra è già stata riaperta (Invio e subito Alt/⌥ + Maiusc + T) non si tocca.
@@ -73706,7 +73723,7 @@ function buildTransformDialog() {
 // chiare. Solo su testi piccoli, una volta all'apertura.
 function txIdleOps(source) {
   const idle = new Set();
-  if (!source || source.kind === 'none' || source.text.length > 20000) return idle;
+  if (!source || !source.text.trim() || source.text.length > 20000) return idle;
   for (const op of txOps) {
     const result = computeTransform(op, transformOptions(op), source);
     if (!result.error && result.text === source.text) idle.add(op.id);
@@ -73717,30 +73734,44 @@ function txIdleOps(source) {
 // numerazione, codici…) e saltano quelle che non cambierebbero niente. Al massimo tre.
 function txSuggest(source, idle) {
   const list = [];
-  if (!source || source.kind === 'none' || source.text.length > 200000) return list;
+  if (!source || !source.text.trim() || source.text.length > 200000) return list;
   const lines = source.lines, full = lines.filter(line => line.trim());
   const add = (id, why) => { if (!idle.has(id) && !list.some(item => item.id === id)) list.push({ id, why }); };
   if (!full.length) return list;
+  // Il tipo di selezione conta più del testo. Nel dubbio, nessun suggerimento.
+  // Codice (istruzioni, chiamate, assegnazioni): riordinare o dividere lo cambierebbe.
+  const codeWords = /[(){};=<>]|^\s*(?:dim|if|else|elseif|end|call|set|sub|function|var|let|const|return|select|insert|update|delete|from|where|for|next|while|wend|loop|private|public|import|def|class)\b/i;
+  if (full.filter(line => codeWords.test(line)).length >= Math.max(1, full.length * 0.3)) return list;
+  // Una tabella del documento è già una tabella: solo doppioni e righe vuote.
+  const table = source.kind === 'table';
+  // Prosa: paragrafi o titoli del documento, o un pezzo di riga.
+  const prose = source.kind === 'part' || (source.kind === 'blocks' && source.units.some(unit => !/^LI$/.test(unit.tagName)));
+  const short = full.every(line => line.trim().length <= 60 && line.trim().split(/\s+/).length <= 6);
   const seen = new Set();
   let doubles = 0;
   for (const line of full) { const key = line.trim(); if (seen.has(key)) doubles++; else seen.add(key); }
   if (doubles) add('dedupe', txPlural(doubles, 'riga ripetuta', 'righe ripetute'));
-  if (full.length === 1 && /[,;]/.test(full[0]) && full[0].split(/[,;]/).length > 2) add('split', 'Valori separati da virgola o punto e virgola');
+  if (table) return list.slice(0, 3);
+  // Dividi solo un elenco di valori («A001, B002, C003»), non una frase con delle virgole.
+  const parts = full.length === 1 ? full[0].split(/[,;]/).map(part => part.trim()) : [];
+  if (parts.length > 2 && !/[.!?:]$/.test(full[0].trim()) && parts.every(part => part && part.length <= 30 && part.split(/\s+/).length <= 3)) add('split', 'Valori separati da virgola o punto e virgola');
   const separator = full.length > 1 ? txGuessSeparator(full) : '';
   const columns = separator && separator !== 'spaces' && separator !== '|' && full.every(line => line.includes(separator === '\t' ? '\t' : separator));
   if (columns || /^\s*-{2,}(?:\s+-{2,})*\s*$/.test(full[1] || '')) {
     add('toTable', 'Sembrano righe copiate da Excel o SSMS');
     add('sqlValues', 'Righe con più colonne');
   }
-  if (full.length > 1 && full.filter(line => /^\s*(?:\d+[.)]|[-*•–])\s+/.test(line)).length >= full.length / 2) add('unnumber', 'Righe numerate o con i puntini');
+  // Nel Markdown i trattini e i numeri sono gli elenchi stessi: non si propone di toglierli.
+  const markdown = source.kind === 'field' && !source.field.matches('.code-editor');
+  if (!markdown && full.length > 1 && full.filter(line => /^\s*(?:\d+[.)]|[-*•–])\s+/.test(line)).length >= full.length / 2) add('unnumber', 'Righe numerate o con i puntini');
   if (full.length > 1 && !columns && full.every(line => /^\S{1,40}$/.test(line.trim()))) add('sqlIn', 'Un codice per riga');
   if (full.some(line => { txHexToken.lastIndex = 0; return txHexToken.test(line); })) add('hex', 'Ci sono numeri esadecimali o binari');
   if (full.some(line => /(?:^[a-z]:\\|^\\\\|\\[^\\\s]+\\)/i.test(line.trim()))) add('slashes', 'Ci sono percorsi di Windows');
   const broken = full.length > 2 && full.reduce((sum, line) => sum + line.length, 0) / full.length > 45 &&
     full.slice(0, -1).filter((line, index) => !/[.!?:;]\s*$/.test(line) && /^\s*\p{Ll}/u.test(full[index + 1])).length >= (full.length - 1) / 2;
-  if (broken) add('unwrap', 'Frasi spezzate a metà, come da un PDF');
+  if (broken && !prose) add('unwrap', 'Frasi spezzate a metà, come da un PDF');
   if (lines.some((line, index) => !line.trim() && index > 0 && index < lines.length - 1)) add('removeEmpty', 'Ci sono righe vuote');
-  if (full.length > 2 && list.length < 3) add('sort', 'Le righe non sono in ordine');
+  if (full.length > 2 && list.length < 3 && short && !prose && !columns) add('sort', 'Le righe non sono in ordine');
   return list.slice(0, 3);
 }
 function txItemRow(op, sub = '') {
@@ -73759,15 +73790,19 @@ function renderTransformList(filtering = false) {
   const state = transformState;
   const list = transformDialog.querySelector('.tx-list');
   const query = transformDialog.querySelector('.tx-search-input').value.trim();
+  const was = state.noMatch;
   list.replaceChildren();
   if (query) {
     // Cercando: un solo elenco, con il gruppo sotto ogni voce.
     const items = txOps.map(op => ({ ...op, words: cmdkFold(op.title + ' ' + op.group + ' ' + op.words) }));
     state.shown = cmdkFilter(items, cmdkFold(query), 60).map(item => txOpById.get(item.id));
     for (const op of state.shown) list.append(txItemRow(op, op.group));
+    state.noMatch = !state.shown.length;
+    transformDialog.classList.toggle('tx-nomatch', state.noMatch);
+    for (const button of transformDialog.querySelectorAll('.tx-copy, .tx-draft, .tx-apply')) if (state.noMatch) button.disabled = true;
     if (!state.shown.length) list.append(Object.assign(document.createElement('p'), { className: 'tx-none', textContent: 'Nessuna operazione con questo nome.' }));
     if (filtering && state.shown.length && !state.shown.includes(state.op)) chooseTransform(state.shown[0], true);
-    else markTransformActive();
+    else { markTransformActive(); if (was && !state.noMatch) runTransformPreview(); }
     // «snake», «maiuscolo»…: si sceglie anche lo stile giusto.
     const folded = cmdkFold(query);
     const alias = Object.entries(txAliases).find(([id, [, , title]]) => folded.length > 2 && (cmdkFold(id).startsWith(folded) || cmdkFold(title).startsWith(folded)));
@@ -73778,6 +73813,9 @@ function renderTransformList(filtering = false) {
     }
     return;
   }
+  state.noMatch = false;
+  transformDialog.classList.remove('tx-nomatch');
+  if (was) runTransformPreview();
   state.shown = [...txOps];
   // In alto, tre pillole: le operazioni adatte a questo testo (col motivo) oppure le ultime usate.
   const suggested = state.suggest || [];
@@ -74003,6 +74041,13 @@ function runTransformPreview() {
   clearTimeout(state.timer);
   state.stale = false;
   const q = selector => transformDialog.querySelector(selector);
+  // Testo incollato o scritto nella finestra: i suggerimenti seguono il testo.
+  if (state.resuggest) {
+    state.resuggest = false;
+    state.idle = txIdleOps(state.source);
+    state.suggest = txSuggest(state.source, state.idle);
+    if (!q('.tx-search-input').value.trim()) renderTransformList();
+  }
   const result = state.result = computeTransform(state.op, state.options, state.source);
   const after = q('.tx-after');
   const empty = q('.tx-empty');
@@ -74048,11 +74093,14 @@ function runTransformPreview() {
     empty.querySelector('.icon').className = 'icon i-info';
     empty.querySelector('span').textContent = state.source.editable ? 'Nessuna riga resta: applicando, le righe scelte si tolgono.' : 'Nessuna riga resta.';
   }
+  if (state.noMatch) for (const button of [q('.tx-copy'), q('.tx-draft'), q('.tx-apply')]) button.disabled = true;
   q('.tx-apply').title = state.source.editable ? keyHint('Mette il risultato al posto del testo (Invio) · si annulla con Ctrl/⌘ + Z') : 'Copia il risultato negli appunti (Invio)';
 }
 async function transformFinish(how) {
   const state = transformState;
   if (!state) return;
+  // La ricerca non trova nessuna operazione: non si applica quella di prima.
+  if (state.noMatch) return;
   // Invio subito dopo aver scritto: l'anteprima di prima è vecchia, si ricalcola adesso.
   if (state.stale || !state.result) runTransformPreview();
   const button = transformDialog.querySelector(how === 'copy' ? '.tx-copy' : how === 'draft' ? '.tx-draft' : '.tx-apply');
