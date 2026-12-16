@@ -561,7 +561,30 @@ Prima di rinominare una sezione o spostare un file, Itaca mostra i passaggi esat
 
 ## Confronto affiancato
 
-Due testi uno accanto all’altro, come in WinMerge: righe uguali, cambiate (in giallo, con le parole diverse evidenziate), solo a sinistra (rosso) o solo a destra (verde). Si apre dal pulsante **±** di un blocco di codice, dal menu ⋯ di un file di testo (**Confronta con…**), selezionando due file nell’elenco o dal menu ⋯ del documento (**Confronta testi…**, anche con un testo incollato). In alto si sceglie cosa mettere da ogni lato con un elenco che si può cercare; si possono ignorare spazi e maiuscole, vedere solo le differenze, mandare a capo le righe lunghe; `Alt + ↓/↑` passa da una differenza all’altra.
+Due testi uno accanto all’altro, come in WinMerge: righe uguali, cambiate (in giallo, con le parole diverse evidenziate), solo a sinistra (rosso) o solo a destra (verde). Si apre dal pulsante **±** di un blocco di codice, dal menu ⋯ di un file di testo (**Confronta con…**), selezionando due file nell’elenco o dal menu ⋯ del documento (**Confronta testi…**: con del testo selezionato, la selezione va a sinistra). Da ogni lato si mette il **testo selezionato**, gli **appunti**, un blocco di codice, un file o un testo incollato, scegliendo da un elenco che si può cercare; si possono ignorare spazi e maiuscole, vedere solo le differenze, mandare a capo le righe lunghe; `Alt + ↓/↑` passa da una differenza all’altra.
+
+**Confronta per** sceglie come confrontare:
+
+- **Righe**: nell’ordine, come sopra. Per script, query e testi.
+- **Elenchi**: cosa c’è solo a sinistra, solo a destra e in entrambi, senza badare all’ordine. Per due esportazioni di tag o di allarmi.
+- **Tabelle**: le righe si abbinano con la colonna **Chiave** (un codice, un nome di tag) e si vedono le righe aggiunte, tolte e le celle cambiate, anche se l’ordine è diverso. Vale per tabelle Markdown, righe copiate da Excel e risultati di SSMS.
+
+**Copia le differenze** le mette negli appunti; **In una bozza** apre una bozza al volo con il risultato.
+
+## Trasforma il testo
+
+Le operazioni che di solito si fanno in Excel o con un’espressione regolare scritta ogni volta. Seleziona le righe (in un documento, in un blocco di codice o nel Markdown) e premi **Alt/⌥ + Maiusc + T**, oppure **⋯ › Trasforma il testo…**, scrivi `/Trasforma` o cerca in **Ctrl/⌘ + K** (per esempio `> doppioni`, `> snake`). Senza selezione vale l’elenco, il paragrafo o il blocco di codice dove sta il cursore.
+
+- **Righe**: ordina (in ordine naturale: `MOTOR_2` prima di `MOTOR_10`), inverti, togli i doppioni o le righe vuote, conta le ripetizioni, filtra (tieni o togli le righe che contengono un testo), numera o togli la numerazione, unisci in una riga o dividi, riunisci le righe spezzate di un testo copiato da un PDF.
+- **Intorno a ogni riga**: aggiungi o togli un testo all’inizio e alla fine, racchiudi tra apici, aggiungi una virgola tranne all’ultima.
+- **SQL Server**: l’elenco `IN ('A', 'B')` con gli apostrofi raddoppiati, senza vuoti e con i codici come `001` che restano testo; le righe copiate da Excel o SSMS in `INSERT … VALUES`; il risultato di SSMS (griglia o testo) in una tabella.
+- **Colonne**: tieni e riordina le colonne (`3, 1`), allinea il testo su `=` o `:`.
+- **Maiuscole e nomi**: MAIUSCOLO, minuscolo, Iniziali, `PascalCase`, `camelCase`, `snake_case`, `CONSTANT_CASE`, `kebab-case`.
+- **Spazi**: togli gli spazi ai margini e quelli doppi, converti tabulazioni e spazi.
+- **Genera righe**: una riga per ogni nome da un modello come `Dim {testo} As String`, oppure una sequenza come `RM_MOTOR_{n:000}_STATUS` da 1 a 64.
+- **Numeri e percorsi**: esadecimale, decimale e binario (`16#1F`, `0x1F`, `1Fh`), barre dei percorsi.
+
+L’anteprima mostra prima e dopo. **Invio** applica e un solo `Ctrl/⌘ + Z` torna indietro. Ordinare, invertire e togliere righe spostano le righe vere, quindi grassetto, collegamenti e caselle restano. In **Lettura** il documento non cambia: il risultato si copia oppure va in una bozza al volo. Le ultime operazioni usate stanno in cima, con le scelte di allora.
 
 ## Cestino di Itaca
 
