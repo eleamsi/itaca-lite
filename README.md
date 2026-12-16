@@ -578,7 +578,7 @@ Le operazioni che di solito si fanno in Excel o con un’espressione regolare sc
 A sinistra le operazioni sono in sei gruppi e se ne apre uno alla volta. In alto, **Per questo testo** propone quelle adatte (per esempio «Togli i doppioni» se ci sono righe ripetute, «Tabella Markdown» se il testo ha delle colonne). Senza proposte, lì trovi le ultime usate. Le operazioni scritte più chiare, su quel testo, non cambierebbero niente.
 
 - **Ordina e filtra**: ordina (in ordine naturale: `MOTOR_2` prima di `MOTOR_10`), inverti, togli i doppioni o le righe vuote, filtra (tieni o togli le righe che contengono un testo), conta le ripetizioni.
-- **Unisci e dividi**: unisci in una riga o dividi, ricuci le righe spezzate di un testo copiato da un PDF.
+- **Unisci e dividi**: unisci in una riga o dividi (il testo fra virgolette, come nei CSV, resta un valore solo), ricuci le righe spezzate di un testo copiato da un PDF.
 - **Inizio e fine riga**: aggiungi o togli un testo all’inizio e alla fine, racchiudi tra apici, metti una virgola fra le righe, numera o togli la numerazione, crea righe da un modello come `Dim {testo} As String` oppure una sequenza come `RM_MOTOR_{n:000}_STATUS` da 1 a 64.
 - **SQL e tabelle**: l’elenco `IN ('A', 'B')` per SQL Server con gli apostrofi raddoppiati, senza vuoti e con i codici come `001` che restano testo; le righe copiate da Excel o SSMS in `INSERT … VALUES`; il risultato di SSMS (griglia o testo) o un CSV in una tabella Markdown; scegli e riordina le colonne (`3, 1`), allinea il testo su `=` o `:`.
 - **Maiuscole e nomi**: MAIUSCOLO, minuscolo, Iniziali o come una frase; nomi per il codice in `PascalCase`, `camelCase`, `snake_case`, `CONSTANT_CASE`, `kebab-case`.

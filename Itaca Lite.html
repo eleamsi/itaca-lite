@@ -72757,6 +72757,42 @@ function txCells(line, separator) {
   cells.push(cell);
   return cells;
 }
+// Una riga divisa dal separatore (anche di più caratteri) rispettando le virgolette dei CSV:
+// «A; "Pompa; ricambio"; C» → A | Pompa; ricambio | C. "" dentro le virgolette è una virgoletta.
+// Una virgoletta che non chiude, o testo dopo quella di chiusura, resta com'è.
+function txSplitQuoted(line, separator) {
+  const out = [];
+  let at = 0;
+  for (;;) {
+    // Spazi prima della virgoletta d'apertura (non se gli spazi sono il separatore stesso).
+    const lead = separator.includes(' ') ? '' : line.slice(at).match(/^ */)[0];
+    const open = at + lead.length;
+    if (line[open] === '"') {
+      let index = open + 1, value = '', closed = false;
+      while (index < line.length) {
+        if (line[index] === '"') {
+          if (line[index + 1] === '"') { value += '"'; index += 2; continue; }
+          closed = true;
+          index++;
+          break;
+        }
+        value += line[index++];
+      }
+      const next = closed ? line.indexOf(separator, index) : -1;
+      const tail = closed ? line.slice(index, next < 0 ? undefined : next) : '';
+      if (closed && !tail.trim()) {
+        out.push(lead + value + tail);
+        if (next < 0) return out;
+        at = next + separator.length;
+        continue;
+      }
+    }
+    const next = line.indexOf(separator, at);
+    if (next < 0) { out.push(line.slice(at)); return out; }
+    out.push(line.slice(at, next));
+    at = next + separator.length;
+  }
+}
 // Righe → tabella { rows, separator }. Toglie la riga di trattini delle tabelle Markdown e quella
 // di SSMS «in testo» (usandola per tagliare le colonne fisse) e «(12 righe interessate)».
 // Una cella fra virgolette può andare a capo (CSV, copia da Excel): si riuniscono le righe fisiche.
@@ -72983,11 +73019,13 @@ const txOps = [
   { id: 'split', group: 'Righe', title: 'Dividi in righe', help: 'Una riga diventa più righe, dove c’è il separatore.', words: 'dividere separa spezza split virgola a capo',
     opts: [{ key: 'sep', type: 'choice', label: 'Dove', def: ',', choices: [[',', 'virgola'], [';', 'punto e virgola'], ['\t', 'tabulazione'], [' ', 'spazio'], ['custom', 'altro']] },
       { key: 'custom', type: 'text', label: 'Testo', def: '|', width: 6, showIf: o => o.sep === 'custom' },
+      { key: 'quotes', type: 'check', label: 'Rispetta le virgolette', def: true, title: 'Come nei CSV: «"Pompa; ricambio"» resta un valore solo, senza le virgolette' },
       { key: 'trim', type: 'check', label: 'Togli gli spazi ai margini', def: true }, txSkip],
     run(lines, o) {
       const separator = o.sep === 'custom' ? txTab(o.custom) : o.sep;
       if (!separator) return { error: 'Scrivi il separatore' };
-      let out = lines.flatMap(line => separator === ' ' ? line.split(/ +/) : line.split(separator));
+      const cut = line => o.quotes && line.includes('"') ? txSplitQuoted(line, separator) : line.split(separator);
+      let out = lines.flatMap(line => separator === ' ' ? cut(line).filter(part => part !== '') : cut(line));
       if (o.trim) out = out.map(line => line.trim());
       if (o.skipEmpty) out = out.filter(line => line.trim());
       return { lines: out };
@@ -73750,8 +73788,10 @@ function txSuggest(source, idle) {
   // Una riga di valori («A001; B002; C003») si riconosce prima di tutto: il punto e virgola non è codice.
   // Il punto e virgola ha la precedenza: con i numeri italiani (12,5; 8,2) la virgola è il decimale.
   // Solo virgole ma fra due cifre (1,5 o 1,2,3): non si capisce se sono decimali, nessun suggerimento.
-  const splitter = full.length === 1 && source.kind !== 'table' ? (full[0].includes(';') ? ';' : /\d,\d/.test(full[0]) ? '' : ',') : '';
-  const parts = splitter ? full[0].split(splitter).map(part => part.trim()) : [];
+  // Il separatore si sceglie fuori dalle virgolette: in «A001, "x; y", C003» conta la virgola.
+  const bare = full.length === 1 ? full[0].replace(/"(?:[^"]|"")*"/g, '""') : '';
+  const splitter = full.length === 1 && source.kind !== 'table' ? (bare.includes(';') ? ';' : /\d,\d/.test(bare) ? '' : ',') : '';
+  const parts = splitter ? txSplitQuoted(full[0], splitter).map(part => part.trim()) : [];
   if (parts.length > 2 && !/[.!?:]$/.test(full[0].trim()) && parts.every(part => part && part.length <= 30 && part.split(/\s+/).length <= 3 && !/[(){}=<>]/.test(part))) {
     add('split', splitter === ';' ? 'Valori separati da punto e virgola' : 'Valori separati da virgola', { sep: splitter });
     return list;
@@ -73926,6 +73966,8 @@ function renderTransformOptions() {
     if (spec.showIf && !spec.showIf(options)) continue;
     // «Salta le righe vuote» solo se ce ne sono: altrimenti è una scelta che non fa niente.
     if (spec.key === 'skipEmpty' && !blanks) continue;
+    // «Rispetta le virgolette» solo se nel testo ce ne sono.
+    if (spec.key === 'quotes' && transformState.source.kind !== 'none' && !transformState.source.text.includes('"')) continue;
     const change = value => {
       options[spec.key] = value;
       if ((op.opts || []).some(item => item.showIf)) {
