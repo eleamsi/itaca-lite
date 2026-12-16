@@ -575,7 +575,7 @@ Due testi uno accanto all’altro, come in WinMerge: righe uguali, cambiate (in 
 
 Le operazioni che di solito si fanno in Excel o con un’espressione regolare scritta ogni volta. Seleziona le righe (in un documento, in un blocco di codice o nel Markdown) e premi **Alt/⌥ + Maiusc + T**, oppure **⋯ › Trasforma il testo…**, scrivi `/Trasforma` o cerca in **Ctrl/⌘ + K** (per esempio `> doppioni`, `> snake`). Senza selezione vale l’elenco, il paragrafo o il blocco di codice dove sta il cursore.
 
-A sinistra le operazioni sono in sei gruppi e se ne apre uno alla volta. Quelle scritte più chiare, su quel testo, non cambierebbero niente.
+A sinistra le operazioni sono in sei gruppi e se ne apre uno alla volta. In alto, **Per questo testo** propone quelle adatte (per esempio «Togli i doppioni» se ci sono righe ripetute, «Tabella Markdown» se il testo ha delle colonne). Senza proposte, lì trovi le ultime usate. Le operazioni scritte più chiare, su quel testo, non cambierebbero niente.
 
 - **Ordina e filtra**: ordina (in ordine naturale: `MOTOR_2` prima di `MOTOR_10`), inverti, togli i doppioni o le righe vuote, filtra (tieni o togli le righe che contengono un testo), conta le ripetizioni.
 - **Unisci e dividi**: unisci in una riga o dividi, ricuci le righe spezzate di un testo copiato da un PDF.
@@ -584,7 +584,7 @@ A sinistra le operazioni sono in sei gruppi e se ne apre uno alla volta. Quelle 
 - **Maiuscole e nomi**: MAIUSCOLO, minuscolo, Iniziali o come una frase; nomi per il codice in `PascalCase`, `camelCase`, `snake_case`, `CONSTANT_CASE`, `kebab-case`.
 - **Spazi e numeri**: togli gli spazi in più, converti tabulazioni e spazi, esadecimale, decimale e binario (`16#1F`, `0x1F`, `1Fh`), barre dei percorsi.
 
-L’anteprima mostra prima e dopo. **Invio** applica e un solo `Ctrl/⌘ + Z` torna indietro. Ordinare, invertire e togliere righe spostano le righe vere, quindi grassetto, collegamenti e caselle restano. In **Lettura** il documento non cambia: il risultato si copia oppure va in una bozza al volo. Le ultime tre operazioni usate stanno in cima, con le scelte di allora.
+L’anteprima mostra il testo e il risultato, uno accanto all’altro: le righe tolte sono barrate in rosso, quelle nuove o cambiate segnate in verde, e in alto si legge quante sono. **Invio** applica e un solo `Ctrl/⌘ + Z` torna indietro. Ordinare, invertire e togliere righe spostano le righe vere, quindi grassetto, collegamenti e caselle restano. In **Lettura** il documento non cambia: il risultato si copia oppure va in una bozza al volo. Le ultime tre operazioni usate stanno in cima, con le scelte di allora.
 
 ## Cestino di Itaca
 
