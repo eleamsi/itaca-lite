@@ -23717,6 +23717,7 @@ const documentLabel = path => '«' + (path || '').split('/').pop().replace(/\.md
 // where: 'here' apre nella scheda attiva, 'new' in una scheda nuova (con più documenti aperti).
 // Un documento già aperto in un'altra scheda viene solo attivato.
 async function openPath(path, skip = false, anchor = '', historyTarget = null, where = 'here') {
+  if (!await afterSaves()) return false;
   // Dalla panoramica sopra un documento: si torna ai documenti (quello chiesto si apre come sempre).
   if (dashOver) setDashOver(false);
   if (multiDocs() && tabIntent === null && !tabSwitching && docTabs.length) {
@@ -23892,7 +23893,28 @@ function diskMatches(handle, expected) {
 }
 
 var saveWaiting = false;   // salvataggio in attesa della cartella (lenta)
+// Salvataggi in corso (Salva e automatico): un documento cliccato intanto si apre appena finiscono,
+// invece di essere ignorato (openPathHere e activateTab si fermano finché loading è acceso).
+// Se intanto si clicca altro, vale l'ultimo clic.
+var savesRunning = new Set();
+var openWaitToken = 0;
+async function afterSaves() {
+  if (!savesRunning.size && !autosaveRunning) return true;
+  const token = ++openWaitToken;
+  $('status').textContent = 'Salvataggio in corso: apro il documento appena finisce';
+  while (savesRunning.size || autosaveRunning) await Promise.allSettled([...savesRunning, autosaveRunning]);
+  return token === openWaitToken;
+}
 async function save() {
+  const run = saveDocumentNow();
+  savesRunning.add(run);
+  try {
+    return await run;
+  } finally {
+    savesRunning.delete(run);
+  }
+}
+async function saveDocumentNow() {
   if (saveWaiting) {
     toast('Il salvataggio di prima aspetta ancora la cartella: le modifiche nuove si salvano dopo.', 'info');
     return false;
@@ -46326,6 +46348,8 @@ async function leaveActiveTab(keep = true) {
 
 // Attiva la scheda «index» (documento già aperto).
 async function activateTab(index, anchor = '', keep = true) {
+  // Scheda cliccata durante un salvataggio: si apre appena finisce (prima il clic si perdeva).
+  if (!tabSwitching && !await afterSaves()) return false;
   const tab = docTabs[index];
   const previousIndex = activeTab;
   if (!tab || index === activeTab) return Boolean(tab);
