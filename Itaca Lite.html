@@ -39232,7 +39232,9 @@ function guideSections(text) {
 }
 // I titoli della parte, portati sotto la sezione scelta: il più alto diventa di un livello sotto
 // (sotto «## Avvio» un «# Nota» diventa «### Nota», e gli altri scendono insieme a lui), così la
-// parte resta dentro la sezione e non si porta via i titoli che seguono. Mai oltre «######».
+// parte resta dentro la sezione e non si porta via i titoli che seguono. Un titolo che andrebbe
+// oltre «######» (sotto una sezione già di sesto livello) non può stare dentro: diventa
+// un'etichetta in grassetto, che resta nella sezione e non ne apre una sorella.
 function fitHeadings(markdown, level) {
   if (!level) return markdown;
   const sections = guideSections(markdown);
@@ -39240,10 +39242,21 @@ function fitHeadings(markdown, level) {
   const shift = level + 1 - Math.min(...sections.map(item => item.level));
   if (shift <= 0) return markdown;
   const lines = markdown.split(/\r\n?|\n/);
+  const label = text => {
+    const attrs = /\s*(\{:?[^{}\n]*\})\s*$/.exec(text);
+    const plain = (attrs && attributeListPattern.test(attrs[1]) ? text.slice(0, attrs.index) : text).trim();
+    return /^(\*\*|__).*\1$/.test(plain) ? plain : '**' + plain + '**';
+  };
   for (const item of [...sections].reverse()) {
-    const marks = '#'.repeat(Math.min(6, item.level + shift));
-    if (item.under === undefined) lines[item.line] = lines[item.line].replace(/^( {0,3})#{1,6}/, '$1' + marks);
-    else lines.splice(item.line, item.under - item.line + 1, marks + ' ' + lines.slice(item.line, item.under).map(line => line.trim()).join(' '));
+    const next = item.level + shift;
+    if (item.under === undefined) {
+      lines[item.line] = next > 6
+        ? label(lines[item.line].replace(/^ {0,3}#{1,6}[ \t]+/, '').replace(/[ \t]+#+[ \t]*$/, ''))
+        : lines[item.line].replace(/^( {0,3})#{1,6}/, '$1' + '#'.repeat(next));
+    } else {
+      const text = lines.slice(item.line, item.under).map(line => line.trim()).join(' ');
+      lines.splice(item.line, item.under - item.line + 1, next > 6 ? label(text) : '#'.repeat(next) + ' ' + text);
+    }
   }
   return lines.join('\n');
 }
