@@ -23348,7 +23348,7 @@ async function guard() {
   // Le mie bozze si salvano da sole; una bozza al volo ancora vuota si scarta senza domande.
   if (quickDraftBlank()) return true;
   if (inDraftsFolder() && !emergencyFor(current)) {
-    await saveDraftsNow();
+    await saveDraftsNow(true);
     if (!dirty) return true;
   }
   const dialog = $('dialog');
@@ -23390,7 +23390,11 @@ async function guard() {
     if (pendingImageCopies?.size) setTimeout(() => trashPendingImageCopies(doc), 1500);
     return true;
   }
-  return choice === 'ok' && await save();
+  if (choice !== 'ok') {
+    scheduleAutosave();
+    return false;
+  }
+  return await save();
 }
 // ── Cartelle di rete lente o irraggiungibili ───────────────────────────────
 // Su una cartella di rete (\\server\condivisione) una lettura può restare in
@@ -23798,12 +23802,20 @@ function scheduleAutosave() {
   if (delay && dirty) autosaveTimer = setTimeout(autosave, delay * 1000);
 }
 
-async function autosave() {
+// force = si sta lasciando il documento (guard, cambio di scheda): si scrive adesso anche se
+// un'apertura o un cambio di cartella è in corso. Bloccato da qualcosa che passa (una finestra
+// aperta, un'operazione sui file): si riprova più tardi, altrimenti restava non salvato per sempre.
+async function autosave(force = false) {
   flushMark();
-  if (pendingNewDocument && quickDraftHere()) return saveQuickDraft();
+  if (pendingNewDocument && quickDraftHere()) return saveQuickDraft(force);
   const handle = standalone;
-  if (!dirty || !current || !handle || importedFolderName || pendingNewDocument || draftImages.size || pendingTextDrafts().length ||
-      loading || fileActionBusy || documentOpening || folderOpening || document.querySelector('dialog[open]')) return;
+  // In Le mie bozze anche le immagini e gli allegati incollati: la cartella è solo tua.
+  const drafts = inDraftsFolder();
+  if (!dirty || !current || !handle || importedFolderName || pendingNewDocument || draftImages.size && !drafts || pendingTextDrafts().length) return;
+  if (loading || !force && (fileActionBusy || documentOpening || folderOpening || document.querySelector('dialog[open]'))) {
+    if (!force) scheduleAutosave();
+    return;
+  }
   if (!sourceMode && $('hint').style.display === 'block') return;
   const path = current, revision = editRevision;
   // Qualcuno ha scelto «Modifica comunque»: non si scrive più in silenzio.
@@ -23817,7 +23829,8 @@ async function autosave() {
     const data = getMarkdown();
     const previous = original;
     // Di nuovo con il file aperto in scrittura: un salvataggio di un collega arrivato adesso resta.
-    await writeSavedFile(handle, data, diskMatches(handle, original));
+    if (drafts && draftImages.size) await saveDocumentFile(handle, data, diskMatches(handle, original));
+    else await writeSavedFile(handle, data, diskMatches(handle, original));
     if (path !== current || handle !== standalone) return;
     original = data;
     attachmentsAfterSave(path, previous, data);
@@ -38559,9 +38572,15 @@ function dashSearch(query) {
 // prende il nome dalla prima riga (per una query la tabella, per un percorso l'ultima parte).
 // Se nasce mentre leggi una guida, l'intestazione ricorda da dove (origine: riferimento di Itaca
 // con davanti il nome della cartella) e l'etichetta «Da …» sopra il documento riporta lì.
-var quickDraft = null;            // { path, root, auto } della bozza al volo aperta (auto = nome ancora automatico)
+// Bozze al volo non ancora scritte, anche in altre schede: percorso → { root, auto } (auto = nome
+// ancora automatico). Prima ce n'era una sola: aprendone una seconda la prima non si salvava più.
+var quickDrafts = new Map();
 var quickDraftBusy = false;
-var quickOrigins = new Map();     // nome cartella → { handle, id } delle cartelle lasciate in questa sessione
+var quickDraftOpenedAt = 0;
+// Cartelle da cui sono nate bozze: un codice per cartella (origine-cartella nell'intestazione),
+// perché due cartelle possono avere lo stesso nome. In IndexedDB con il loro riferimento.
+var quickFoldersKey = 'itaca-quick-folders';
+var quickFolders = null;          // [{ id, name, handle }], le più recenti prima (al massimo 30)
 var quickDraftDelay = 3;          // secondi: in Le mie bozze si salva da sola anche con il salvataggio automatico spento
 
 function frontField(metadata, key) {
@@ -38591,7 +38610,7 @@ function inDraftsFolder() {
   return Boolean(root && (draftsRoot === root || openedSaved?.root === root && openedSaved.id === 'drafts'));
 }
 function quickDraftHere() {
-  return Boolean(quickDraft && current === quickDraft.path && root === quickDraft.root);
+  return Boolean(current && quickDrafts.get(current)?.root === root && root);
 }
 function quickDraftBody(text) {
   return frontSplit(String(text || ''))[1] || '';
@@ -38605,7 +38624,7 @@ function quickDraftBlank() {
   }
 }
 function blankQuickTab(tab) {
-  return Boolean(tab?.draft?.pendingNewDocument && quickDraft && tab.path === quickDraft.path && !tab.draft.images?.length &&
+  return Boolean(tab?.draft?.pendingNewDocument && quickDrafts.get(tab.path)?.root === root && !tab.draft.images?.length &&
     !quickDraftBody(tab.draft.text).trim());
 }
 
@@ -38670,7 +38689,43 @@ function quickDraftOrigin() {
   if (!root || inDraftsFolder() || !current || !isMD(current) || pendingNewDocument) return null;
   const entry = sectionEntryHere();
   const title = docLabel(current) + (entry ? ' › ' + entry.text : '');
-  return { reference: documentReference(root.name + '/' + current, entry?.anchor || ''), title };
+  return { reference: documentReference(root.name + '/' + current, entry?.anchor || ''), title, handle: root };
+}
+async function loadQuickFolders() {
+  if (!quickFolders) {
+    let stored = null;
+    try { stored = await workspaceRecord(quickFoldersKey); } catch {}
+    quickFolders = Array.isArray(stored) ? stored.filter(item => item?.id && item.handle?.kind === 'directory') : [];
+  }
+  return quickFolders;
+}
+function storeQuickFolders() {
+  workspaceRecord(quickFoldersKey, quickFolders.map(({ id, name, handle }) => ({ id, name, handle }))).catch(() => {});
+}
+// Il codice della cartella (lo stesso a ogni bozza che nasce da lì): prima per riferimento, poi
+// chiedendo al browser se è la stessa cartella (solo per quelle con lo stesso nome).
+async function quickFolderId(handle) {
+  const list = await loadQuickFolders();
+  let item = list.find(entry => entry.handle === handle);
+  for (const entry of item ? [] : list.filter(entry => entry.name === handle.name)) {
+    try {
+      if (await withTimeout(entry.handle.isSameEntry(handle), 4000)) {
+        item = entry;
+        break;
+      }
+    } catch {}
+  }
+  if (!item) item = { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: handle.name, handle };
+  else item.handle = handle;
+  quickFolders = [item, ...list.filter(entry => entry !== item)].slice(0, 30);
+  storeQuickFolders();
+  return item.id;
+}
+async function sameFolder(a, b) {
+  if (!a || !b) return false;
+  if (a === b) return true;
+  if (a.name !== b.name) return false;
+  try { return Boolean(await withTimeout(a.isSameEntry(b), 4000)); } catch { return false; }
 }
 
 async function offerDraftsFolder() {
@@ -38681,11 +38736,10 @@ async function offerDraftsFolder() {
 }
 
 // Salva subito la bozza aperta in Le mie bozze (prima di lasciarla): così non serve chiedere.
-async function saveDraftsNow() {
+async function saveDraftsNow(force = true) {
   flushMark();
   if (!dirty || !inDraftsFolder()) return;
-  if (quickDraftHere() && pendingNewDocument) await saveQuickDraft();
-  else await autosave();
+  await autosave(force);
 }
 
 async function openQuickDraft(paste = null) {
@@ -38695,8 +38749,8 @@ async function openQuickDraft(paste = null) {
     return false;
   }
   if (document.querySelector('dialog[open]')) return false;
-  // Già in una bozza al volo vuota: basta scriverci.
-  if (!paste && quickDraftBlank()) {
+  // Già in una bozza al volo vuota, o appena aperta (tasto premuto due volte): basta scriverci.
+  if (!paste && (quickDraftBlank() || quickDraftHere() && Date.now() - quickDraftOpenedAt < 1500)) {
     if (typeof setDashOver === 'function' && dashOver) setDashOver(false);
     focusQuickDraft();
     return true;
@@ -38705,8 +38759,8 @@ async function openQuickDraft(paste = null) {
   try {
     if (!draftsFolder && !await offerDraftsFolder()) return false;
     const origin = quickDraftOrigin();
+    if (origin) origin.folder = await quickFolderId(origin.handle);
     if (!inDraftsFolder()) {
-      if (root) quickOrigins.set(root.name, { handle: root, id: (await matchSavedFolder(root).catch(() => ({}))).item?.id || null });
       await chooseFolder(false, '', { id: 'drafts', name: 'Le mie bozze', handle: draftsFolder });
       if (!inDraftsFolder()) return false;
     } else await saveDraftsNow();
@@ -38714,7 +38768,7 @@ async function openQuickDraft(paste = null) {
     const newTab = multiDocs() && docTabs.length > 0 && Boolean(current);
     if (!newTab && !await guard()) return false;
     let header = '';
-    if (origin) header = frontWithField(frontWithField('', 'origine', origin.reference), 'origine-titolo', origin.title);
+    if (origin) header = frontWithField(frontWithField(frontWithField('', 'origine', origin.reference), 'origine-titolo', origin.title), 'origine-cartella', origin.folder);
     const content = paste?.markdown || '';
     const path = freeQuickDraftPath(content ? quickDraftTitle(content) : quickDraftTime());
     folderRevision++;
@@ -38723,7 +38777,8 @@ async function openQuickDraft(paste = null) {
     resetDoc(header + content, path, null, true);
     if (previous) finishNewTab(previous);
     pendingNewDocument = true;
-    quickDraft = { path, root, auto: true };
+    quickDrafts.set(path, { root, auto: true });
+    quickDraftOpenedAt = Date.now();
     mark(true);
     renderDocTags();
     focusQuickDraft();
@@ -38810,15 +38865,19 @@ function pastedCodeBlock(plain, html, images) {
 
 // Primo salvataggio della bozza al volo: nome dalla prima riga, poi il file. Non usa save()
 // (che rende la pagina inerte durante la scrittura): si continua a scrivere senza perdere tasti.
-async function saveQuickDraft() {
+async function saveQuickDraft(force = false) {
   flushMark();
-  if (!quickDraftHere() || !pendingNewDocument || !root || loading || fileActionBusy || documentOpening || folderOpening) return false;
+  if (!quickDraftHere() || !pendingNewDocument || !root) return false;
+  if (loading || !force && (fileActionBusy || documentOpening || folderOpening || document.querySelector('dialog[open]'))) {
+    if (!force) scheduleAutosave();
+    return false;
+  }
   const data = getMarkdown();
   if (!quickDraftBody(data).trim() && !draftImages.size) return false;
   const revision = editRevision, folder = root;
   try {
     if (await root.queryPermission(writeAccess) !== 'granted') return false;
-    if (quickDraft.auto) {
+    if (quickDrafts.get(current).auto) {
       const wanted = freeQuickDraftPath(quickDraftTitle(quickDraftBody(data)), current);
       if (wanted.toLowerCase() !== current.toLowerCase()) renameQuickDraft(wanted);
     }
@@ -38839,7 +38898,7 @@ async function saveQuickDraft() {
     recordEdit(handle, path);
     original = data;
     pendingNewDocument = false;
-    quickDraft.auto = false;
+    quickDrafts.delete(path);
     attachmentsAfterSave(path, '', data);
     updateSavedVisit();
     invalidateSearchPath(path);
@@ -38859,14 +38918,20 @@ async function saveQuickDraft() {
     $('status').textContent = 'Bozza salvata in Le mie bozze';
     return true;
   } catch (error) {
-    $('status').textContent = 'Bozza non salvata: ' + error.message;
+    $('status').textContent = 'Bozza non salvata: ' + error.message + ' · riprovo tra poco';
+    // Si riprova da sola (prima restava ferma finché non si scriveva ancora).
+    const path = current;
+    clearTimeout(autosaveTimer);
+    if (!force) autosaveTimer = setTimeout(() => { if (current === path && dirty) autosave(); }, 15000);
     return false;
   }
 }
 function renameQuickDraft(path) {
   const before = current;
   if (!quickDraftHere() || path === before) return;
-  current = quickDraft.path = path;
+  quickDrafts.set(path, quickDrafts.get(before));
+  quickDrafts.delete(before);
+  current = path;
   const tab = docTabs?.[activeTab];
   if (tab?.path === before) tab.path = path;
   if (textDraftsByDoc.has(before)) {
@@ -38899,27 +38964,39 @@ function renderDocOrigin(bar) {
   button.title = 'Scritta mentre leggevi «' + title + '» nella cartella «' + folder + '»\nClic per tornarci';
   return true;
 }
+// La cartella giusta per codice (origine-cartella): due cartelle possono chiamarsi allo stesso modo.
+// Senza codice ricordato (bozza di un altro computer, memoria cancellata) vale il nome, ma solo se
+// fra le cartelle salvate ce n'è una sola con quel nome.
+async function originFolder(folder, id) {
+  const list = id ? await loadQuickFolders() : [];
+  const known = list.find(item => item.id === id);
+  if (known) return { handle: known.handle, name: known.name };
+  if (id) return null;
+  await loadSavedFolders();
+  const same = savedFolders.filter(item => item.name === folder);
+  return same.length === 1 ? { handle: same[0].handle, name: folder } : same.length ? { ambiguous: true } : null;
+}
 async function returnToOrigin() {
   const parsed = parseDocumentReference(frontField(front, 'origine'));
   if (!parsed) return;
   const [folder, ...rest] = parsed.path.split('/');
   const path = rest.join('/');
   const label = frontField(front, 'origine-titolo') || path;
+  const id = frontField(front, 'origine-cartella');
   if (!path) return;
-  if (root && root.name === folder && !inDraftsFolder()) return openOriginHere(path, parsed.anchor, label);
-  await loadSavedFolders();
-  const known = quickOrigins.get(folder);
-  const saved = savedFolders.find(item => known?.id && item.id === known.id) || savedFolders.find(item => item.name === folder);
-  const handle = saved?.handle || known?.handle;
-  if (!handle) {
-    toast('Apri la cartella «' + folder + '»: la bozza è nata da «' + label + '».', 'warning');
+  const target = await originFolder(folder, id);
+  if (!target?.handle) {
+    toast(target?.ambiguous ? 'Ci sono più cartelle «' + folder + '»: apri quella giusta e cerca «' + label + '».' :
+      'Apri la cartella «' + folder + '»: la bozza è nata da «' + label + '».', 'warning');
     return;
   }
+  if (root && !inDraftsFolder() && await sameFolder(root, target.handle)) return openOriginHere(path, parsed.anchor, label);
   await saveDraftsNow();
+  const saved = (await matchSavedFolder(target.handle).catch(() => ({}))).item;
   // Con più documenti aperti la cartella torna con le sue schede, poi si apre la guida di partenza.
-  const tabs = settings.openDocs !== 'single' && Boolean(openTabsStore()[folder]);
-  await chooseFolder(false, tabs ? '' : path, { id: saved?.id || 'origin', name: folder, handle });
-  if (!root || root.name !== folder || inDraftsFolder()) return;
+  const tabs = settings.openDocs !== 'single' && Boolean(openTabsStore()[target.name]);
+  await chooseFolder(false, tabs ? '' : path, { id: saved?.id || 'origin', name: saved?.name || target.name, handle: saved?.handle || target.handle });
+  if (!root || inDraftsFolder() || !await sameFolder(root, target.handle)) return;
   openOriginHere(path, parsed.anchor, label);
 }
 async function openOriginHere(path, anchor, label) {
@@ -38934,10 +39011,13 @@ async function openOriginHere(path, anchor, label) {
 $('quickDraftButton').onclick = () => openQuickDraft();
 $('quickPasteButton').onclick = () => pasteQuickDraft();
 addEventListener('keydown', event => {
-  if (!event.altKey || event.ctrlKey || event.metaKey || event.code !== 'KeyN' || event.isComposing || event.repeat) return;
+  if (!event.altKey || event.ctrlKey || event.metaKey || event.code !== 'KeyN' || event.isComposing) return;
   if (document.querySelector('dialog[open]')) return;
+  // Anche il tasto tenuto premuto: prima la ripetizione scriveva nella bozza («˜» su Mac) e il
+  // tasto successivo, trovandola non più vuota, ne apriva un'altra.
   event.preventDefault();
   event.stopPropagation();
+  if (event.repeat || quickDraftBusy) return;
   if (event.shiftKey) pasteQuickDraft();
   else openQuickDraft();
 }, true);
@@ -46197,7 +46277,7 @@ function restoreTabDraft(tab) {
 }
 
 async function leaveActiveTab(keep = true) {
-  if (keep && settings.autosave && dirty) await autosave();
+  if (keep && dirty && (settings.autosave || inDraftsFolder())) await autosave(true);
   return keep ? stashActiveTab() : docTabs[activeTab] || null;
 }
 
