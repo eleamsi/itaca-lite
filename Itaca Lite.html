@@ -73793,7 +73793,7 @@ function txSuggest(source, idle) {
   const splitter = full.length === 1 && source.kind !== 'table' ? (bare.includes(';') ? ';' : /\d,\d/.test(bare) ? '' : ',') : '';
   const parts = splitter ? txSplitQuoted(full[0], splitter).map(part => part.trim()) : [];
   if (parts.length > 2 && !/[.!?:]$/.test(full[0].trim()) && parts.every(part => part && part.length <= 30 && part.split(/\s+/).length <= 3 && !/[(){}=<>]/.test(part))) {
-    add('split', splitter === ';' ? 'Valori separati da punto e virgola' : 'Valori separati da virgola', { sep: splitter });
+    add('split', splitter === ';' ? 'Valori separati da punto e virgola' : 'Valori separati da virgola', { sep: splitter, quotes: true }); // il suggerimento protegge sempre le virgolette; a mano resta la scelta ricordata
     return list;
   }
   // Codice (istruzioni, chiamate, assegnazioni): riordinare o dividere lo cambierebbe.
