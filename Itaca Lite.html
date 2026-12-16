@@ -39216,7 +39216,7 @@ function guideSections(text) {
       continue;
     }
     if (paragraph.length && /^ {0,3}(?:=+|-+)[ \t]*$/.test(line)) {
-      found.push({ level: /=/.test(line) ? 1 : 2, line: i - paragraph.length, raw: paragraph.join(' ') });
+      found.push({ level: /=/.test(line) ? 1 : 2, line: i - paragraph.length, under: i, raw: paragraph.join(' ') });
       paragraph = [];
       continue;
     }
@@ -39227,8 +39227,25 @@ function guideSections(text) {
   const anchors = headingAnchors(entries);
   return found.map((item, index) => {
     const next = found.slice(index + 1).find(other => other.level <= item.level);
-    return { level: item.level, line: item.line, text: entries[index].text, anchor: anchors[index], end: next ? next.line : lines.length };
+    return { level: item.level, line: item.line, under: item.under, text: entries[index].text, anchor: anchors[index], end: next ? next.line : lines.length };
   }).filter(item => item.text);
+}
+// I titoli della parte, portati sotto la sezione scelta: il più alto diventa di un livello sotto
+// (sotto «## Avvio» un «# Nota» diventa «### Nota», e gli altri scendono insieme a lui), così la
+// parte resta dentro la sezione e non si porta via i titoli che seguono. Mai oltre «######».
+function fitHeadings(markdown, level) {
+  if (!level) return markdown;
+  const sections = guideSections(markdown);
+  if (!sections.length) return markdown;
+  const shift = level + 1 - Math.min(...sections.map(item => item.level));
+  if (shift <= 0) return markdown;
+  const lines = markdown.split(/\r\n?|\n/);
+  for (const item of [...sections].reverse()) {
+    const marks = '#'.repeat(Math.min(6, item.level + shift));
+    if (item.under === undefined) lines[item.line] = lines[item.line].replace(/^( {0,3})#{1,6}/, '$1' + marks);
+    else lines.splice(item.line, item.under - item.line + 1, marks + ' ' + lines.slice(item.line, item.under).map(line => line.trim()).join(' '));
+  }
+  return lines.join('\n');
 }
 // Il testo nuovo della guida: la parte in fondo alla sezione (prima della sezione dopo dello stesso
 // livello), con una riga vuota prima e dopo. section = null: in fondo al documento.
@@ -39321,7 +39338,11 @@ async function addDraftToGuide() {
   const state = { target: null, found: null, guide: null, text: '', handle: null, sections: [], lock: null };
   let loadToken = 0, guideToken = 0;
   const usePart = () => Boolean(selection) && body.querySelector('[name=what]:checked')?.value === 'part';
-  const partText = () => withoutOrigin(usePart() ? selection.markdown : whole).trim();
+  const chosenSection = () => {
+    const value = field('section').value;
+    return value === '' || field('section').disabled ? null : state.sections[Number(value)] || null;
+  };
+  const partText = () => fitHeadings(withoutOrigin(usePart() ? selection.markdown : whole).trim(), chosenSection()?.level);
   const message = (text, error = false) => {
     note.textContent = text;
     note.classList.toggle('error', error);
@@ -39398,13 +39419,15 @@ async function addDraftToGuide() {
       else if (!docs.includes(field('guide').value)) field('guide').value = '';
       message(docs.length ? '' : 'In «' + target.name + '» non ci sono guide.', !docs.length);
       await loadGuide();
+      showPart();
       if (!field('guide').value) field('guide').focus();
     } catch (error) {
       if (token === loadToken) message(error.message, true);
     }
   };
   field('target').addEventListener('change', loadTarget);
-  field('guide').addEventListener('change', loadGuide);
+  field('guide').addEventListener('change', () => loadGuide().then(showPart));
+  field('section').addEventListener('change', showPart);
   for (const radio of body.querySelectorAll('[name=what]')) radio.addEventListener('change', showPart);
   showPart();
   accept.disabled = true;
@@ -39417,7 +39440,7 @@ async function addDraftToGuide() {
   const partChosen = answer.what === 'part' && selection;
   const section = answer.section === '' || answer.section === undefined ? null : state.sections[Number(answer.section)] || null;
   await writePartToGuide({
-    part: withoutOrigin(partChosen ? selection.markdown : whole).trim(), selection: partChosen ? selection : null, remove: answer.remove === 'on',
+    part: fitHeadings(withoutOrigin(partChosen ? selection.markdown : whole).trim(), section?.level), selection: partChosen ? selection : null, remove: answer.remove === 'on',
     target: state.target, guide: state.guide, guideHandle: state.handle, guideText: state.text, section,
     draftPath, draftHandle, draftText, draftRoot, index,
   });
@@ -39431,13 +39454,20 @@ async function writePartToGuide(job) {
   fileActionBusy = true;
   startLoading('Aggiungo a «' + docLabelFromPath(job.guide) + '»…', 0);
   const where = '«' + docLabelFromPath(job.guide) + (job.section ? ' › ' + job.section.text : '') + '» in «' + job.target.name + '»';
-  let tone = 'success', message = '';
+  const dir = job.target.handle;
+  const readText = handle => withTimeout(handle.getFile(), fileReadTimeoutMs).then(file => withTimeout(file.text(), fileReadTimeoutMs));
+  // La bozza deve essere ancora quella dell'anteprima (sul disco e nell'editor): altrimenti si
+  // porterebbe il testo vecchio, o si toglierebbe dalla bozza quello che non è stato aggiunto.
+  const draftSame = async () => current === job.draftPath && standalone === job.draftHandle && !dirty &&
+    original === job.draftText && await readText(job.draftHandle).catch(() => null) === job.draftText;
+  let tone = 'success', message = '', written = false;
+  const copied = [];
   try {
-    const dir = job.target.handle;
-    // Ancora libera? (il collega potrebbe aver cominciato adesso) e guida ancora quella letta.
     const lock = await readLock(job.guide, dir).catch(() => null);
     if (lockLiveFor(lock)) throw new Error(lockOwnerName(lock) + ' ha appena cominciato a modificare la guida: riprova quando ha finito.');
-    // 1. Allegati.
+    if (!await draftSame()) throw new Error('la bozza è cambiata dopo l’anteprima. Riapri «Aggiungi a una guida» per vedere il testo di adesso.');
+    if (await readText(job.guideHandle) !== job.guideText) throw new Error('la guida è cambiata dopo l’anteprima. Riapri «Aggiungi a una guida» e riprova.');
+    // 1. Allegati: si copiano solo quelli che mancano; se poi la guida non si scrive, si tolgono.
     const { assets } = partAssets(job.part, job.draftPath, job.index);
     const there = new Set((await withTimeout(scanFolder(dir), 60000, '«' + job.target.name + '»')).found.keys());
     const moves = new Map(), copies = [];
@@ -39457,9 +39487,12 @@ async function writePartToGuide(job) {
     }
     const added = rewriteMovedLinks(job.part, job.draftPath, job.guide, moves, job.index, there).text;
     const next = guideWithPart(job.guideText, job.section, added);
-    for (const item of copies) await writeNewFile(item.holder, item.to.split('/').pop(), item.file);
-    // 2. La guida: copia di sicurezza (Versioni precedenti), poi scrittura con il file aperto in
-    // scrittura e il controllo che sia ancora quella letta (un collega può aver salvato adesso).
+    for (const item of copies) {
+      await writeNewFile(item.holder, item.to.split('/').pop(), item.file);
+      copied.push(item);
+    }
+    // 2. La guida: copia di sicurezza (Versioni precedenti), poi scrittura con il controllo, a file
+    // aperto, che sia ancora quella letta (un collega o un altro programma può averla salvata adesso).
     await withTimeout(keepVersion(job.guideHandle, job.guide, next, false, dir), 25000).catch(() => {});
     const writer = await job.guideHandle.createWritable({ mode: 'exclusive' });
     try {
@@ -39468,38 +39501,46 @@ async function writePartToGuide(job) {
       await writer.close();
     } catch (error) {
       try { await writer.abort(); } catch {}
-      if (error.name === 'ItacaConflict') throw new Error('Qualcuno ha salvato la guida proprio adesso: non ho aggiunto niente. Riprova.');
+      if (error.name === 'ItacaConflict') throw new Error('la guida è stata salvata proprio adesso da qualcun altro. Riprova.');
       throw error;
     }
+    written = true;
     await recordEdit(job.guideHandle, job.guide, dir);
     message = 'Aggiunto a ' + where + (copies.length ? ' · ' + (copies.length === 1 ? '1 allegato copiato' : copies.length + ' allegati copiati') : '');
-    // 3. La bozza: tolta la parte, o tutta nel cestino di Itaca se non resta niente.
-    if (job.remove && root === job.draftRoot && current === job.draftPath && !dirty && standalone === job.draftHandle) {
+  } catch (error) {
+    // Niente aggiunto: gli allegati appena copiati non restano nella cartella condivisa.
+    for (const item of copied) await item.holder.removeEntry(item.to.split('/').pop()).catch(() => {});
+    tone = 'error';
+    message = 'Non ho aggiunto niente a ' + where + ': ' + error.message;
+  }
+  // 3. La bozza: tolta la parte, o tutta nel cestino di Itaca se non resta niente. La guida ormai è
+  // scritta: un problema qui non è «non aggiunto» (riprovando si duplicherebbe il testo).
+  if (written && job.remove) {
+    try {
+      if (!await draftSame()) throw new Error('la bozza è cambiata intanto ed è rimasta com’è');
       const rest = job.selection ? draftWithoutPart(job.selection) : '';
       if (!frontSplit(rest)[1].trim()) {
-        if (await trashFile(root, job.draftPath, { reason: 'deleted', from: '', merged: job.guide })) {
-          invalidateSearchPath(job.draftPath);
-          seenForget(job.draftPath, false);
-          removeMissingHistory();
-          await selectAfterDeletion();
-          renderTree();
-          message += '. La bozza è nel cestino di Itaca';
-        }
+        if (!await trashFile(root, job.draftPath, { reason: 'deleted', from: '', merged: job.guide })) throw new Error('la bozza è cambiata intanto ed è rimasta com’è');
+        invalidateSearchPath(job.draftPath);
+        seenForget(job.draftPath, false);
+        removeMissingHistory();
+        await selectAfterDeletion();
+        renderTree();
+        message += '. La bozza è nel cestino di Itaca';
       } else {
         await writeSavedFile(job.draftHandle, rest, diskMatches(job.draftHandle, job.draftText));
         invalidateSearchPath(job.draftPath);
         resetDoc(rest, job.draftPath, job.draftHandle, editingEnabled);
         message += '. Nella bozza resta il resto';
       }
+    } catch (error) {
+      tone = 'warning';
+      message += '. Il testo aggiunto è ancora nella bozza: ' + (error.name === 'ItacaConflict' ? 'la bozza è cambiata intanto ed è rimasta com’è' : error.message);
     }
-  } catch (error) {
-    tone = 'error';
-    message = 'Non aggiunto a ' + where + ': ' + error.message;
-  } finally {
-    stopLoading();
-    fileActionBusy = false;
   }
-  toast(message + '.', tone);
+  stopLoading();
+  fileActionBusy = false;
+  toast(message.replace(/\.*$/, '.'), tone);
 }
 
 // Pubblica… dalle bozze: prima di confermare, cosa esce (documenti e allegati).
