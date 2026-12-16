@@ -73670,12 +73670,12 @@ function buildTransformDialog() {
       // Un gruppo alla volta: aprendolo si sceglie la sua prima operazione (o quella già scelta).
       const group = txGroups.find(item => item.name === head.dataset.group);
       if (transformState.open === group.name) { transformState.open = ''; renderTransformList(); }
-      else if (transformState.op.group === group.name) { transformState.open = group.name; renderTransformList(); }
+      else if (transformState.op?.group === group.name) { transformState.open = group.name; renderTransformList(); }
       else chooseTransform(txOpById.get(group.ids[0]));
       return q('.tx-search-input').focus();
     }
     const row = event.target.closest('.tx-item, .tx-recent-chip');
-    if (row) chooseTransform(txOpById.get(row.dataset.op));
+    if (row) chooseTransform(txOpById.get(row.dataset.op), false, row.matches('.tx-recent-chip') ? transformState.suggest?.find(item => item.id === row.dataset.op)?.preset : null);
   });
   q('.tx-before').addEventListener('input', () => {
     transformState.source.text = q('.tx-before').value;
@@ -73732,16 +73732,30 @@ function txIdleOps(source) {
 }
 // Operazioni adatte a questo testo, con il motivo: guardano solo il testo (righe ripetute, colonne,
 // numerazione, codici…) e saltano quelle che non cambierebbero niente. Al massimo tre.
+// Codice: almeno un terzo delle righe con parentesi, graffe, assegnazioni, confronti, «;» in fondo o
+// parole chiave (VBA, SQL, JS, Python…).
+function txLooksCode(lines) {
+  const full = lines.filter(line => line.trim());
+  const code = /[(){}=<>]|;\s*$|^\s*(?:dim|if|else|elseif|end|call|set|sub|function|var|let|const|return|select|insert|update|delete|from|where|for|next|while|wend|loop|private|public|import|def|class)\b/i;
+  return full.length > 0 && full.filter(line => code.test(line)).length >= Math.max(1, full.length * 0.3);
+}
 function txSuggest(source, idle) {
   const list = [];
   if (!source || !source.text.trim() || source.text.length > 200000) return list;
   const lines = source.lines, full = lines.filter(line => line.trim());
-  const add = (id, why) => { if (!idle.has(id) && !list.some(item => item.id === id)) list.push({ id, why }); };
+  // preset: scelte da usare con il suggerimento (per esempio il separatore giusto per «Dividi»).
+  const add = (id, why, preset = null) => { if ((preset || !idle.has(id)) && !list.some(item => item.id === id)) list.push({ id, why, preset }); };
   if (!full.length) return list;
   // Il tipo di selezione conta più del testo. Nel dubbio, nessun suggerimento.
+  // Una riga di valori («A001; B002; C003») si riconosce prima di tutto: il punto e virgola non è codice.
+  const parts = full.length === 1 && source.kind !== 'table' ? full[0].split(/[,;]/).map(part => part.trim()) : [];
+  if (parts.length > 2 && !/[.!?:]$/.test(full[0].trim()) && parts.every(part => part && part.length <= 30 && part.split(/\s+/).length <= 3 && !/[(){}=<>]/.test(part))) {
+    const semicolon = (full[0].match(/;/g) || []).length > (full[0].match(/,/g) || []).length;
+    add('split', semicolon ? 'Valori separati da punto e virgola' : 'Valori separati da virgola', { sep: semicolon ? ';' : ',' });
+    return list;
+  }
   // Codice (istruzioni, chiamate, assegnazioni): riordinare o dividere lo cambierebbe.
-  const codeWords = /[(){};=<>]|^\s*(?:dim|if|else|elseif|end|call|set|sub|function|var|let|const|return|select|insert|update|delete|from|where|for|next|while|wend|loop|private|public|import|def|class)\b/i;
-  if (full.filter(line => codeWords.test(line)).length >= Math.max(1, full.length * 0.3)) return list;
+  if (txLooksCode(full)) return list;
   // Una tabella del documento è già una tabella: solo doppioni e righe vuote.
   const table = source.kind === 'table';
   // Prosa: paragrafi o titoli del documento, o un pezzo di riga.
@@ -73752,11 +73766,10 @@ function txSuggest(source, idle) {
   for (const line of full) { const key = line.trim(); if (seen.has(key)) doubles++; else seen.add(key); }
   if (doubles) add('dedupe', txPlural(doubles, 'riga ripetuta', 'righe ripetute'));
   if (table) return list.slice(0, 3);
-  // Dividi solo un elenco di valori («A001, B002, C003»), non una frase con delle virgole.
-  const parts = full.length === 1 ? full[0].split(/[,;]/).map(part => part.trim()) : [];
-  if (parts.length > 2 && !/[.!?:]$/.test(full[0].trim()) && parts.every(part => part && part.length <= 30 && part.split(/\s+/).length <= 3)) add('split', 'Valori separati da virgola o punto e virgola');
-  const separator = full.length > 1 ? txGuessSeparator(full) : '';
-  const columns = separator && separator !== 'spaces' && separator !== '|' && full.every(line => line.includes(separator === '\t' ? '\t' : separator));
+  // Colonne: mai nella prosa del documento; altrove solo con celle brevi (dati, non frasi con virgole).
+  const separator = full.length > 1 && !prose ? txGuessSeparator(full) : '';
+  const columns = separator && separator !== 'spaces' && separator !== '|' && full.every(line => line.includes(separator === '\t' ? '\t' : separator)) &&
+    full.every(line => txCells(line, separator).every(cell => cell.trim().split(/\s+/).length <= 6 && cell.length <= 60));
   if (columns || /^\s*-{2,}(?:\s+-{2,})*\s*$/.test(full[1] || '')) {
     add('toTable', 'Sembrano righe copiate da Excel o SSMS');
     add('sqlValues', 'Righe con più colonne');
@@ -73806,7 +73819,7 @@ function renderTransformList(filtering = false) {
     // «snake», «maiuscolo»…: si sceglie anche lo stile giusto.
     const folded = cmdkFold(query);
     const alias = Object.entries(txAliases).find(([id, [, , title]]) => folded.length > 2 && (cmdkFold(id).startsWith(folded) || cmdkFold(title).startsWith(folded)));
-    if (filtering && alias && state.op.id === alias[1][0] && state.options.style !== alias[1][1]) {
+    if (filtering && alias && state.op?.id === alias[1][0] && state.options.style !== alias[1][1]) {
       state.options.style = alias[1][1];
       renderTransformOptions();
       runTransformPreview();
@@ -73873,10 +73886,10 @@ function markTransformActive() {
     if (on) { transformDialog.querySelector('.tx-search-input').setAttribute('aria-activedescendant', row.id); scrollWithin(list, row); }
   }
 }
-function chooseTransform(op, keepFocus = false) {
+function chooseTransform(op, keepFocus = false, preset = null) {
   if (!op) return;
   transformState.op = op;
-  transformState.options = transformOptions(op);
+  transformState.options = { ...transformOptions(op), ...(preset || {}) };
   const query = transformDialog.querySelector('.tx-search-input').value.trim();
   if (!query && transformState.open !== op.group) { transformState.open = op.group; renderTransformList(); }
   for (const chip of transformDialog.querySelectorAll('.tx-recent-chip')) chip.setAttribute('aria-pressed', String(chip.dataset.op === op.id));
@@ -73891,6 +73904,15 @@ function chooseTransform(op, keepFocus = false) {
 function renderTransformOptions() {
   const { op, options } = transformState;
   const box = transformDialog.querySelector('.tx-options');
+  transformDialog.classList.toggle('tx-noop', !op);
+  if (!op) {
+    transformDialog.querySelector('.tx-op-title').textContent = 'Scegli un’operazione';
+    const help = transformDialog.querySelector('.tx-op-help');
+    help.textContent = 'A sinistra, nei gruppi o cercandola per nome. L’anteprima compare qui sotto.';
+    help.hidden = false;
+    box.replaceChildren();
+    return;
+  }
   transformDialog.querySelector('.tx-op-title').textContent = op.title;
   const help = transformDialog.querySelector('.tx-op-help');
   // I segnaposto ({testo}, {n:000}…) si leggono meglio come piccoli codici.
@@ -74048,7 +74070,7 @@ function runTransformPreview() {
     state.suggest = txSuggest(state.source, state.idle);
     if (!q('.tx-search-input').value.trim()) renderTransformList();
   }
-  const result = state.result = computeTransform(state.op, state.options, state.source);
+  const result = state.result = state.op ? computeTransform(state.op, state.options, state.source) : { error: 'Scegli un’operazione a sinistra', none: true };
   const after = q('.tx-after');
   const empty = q('.tx-empty');
   const count = text => txPlural(text ? splitLines(text).length : 0, 'riga', 'righe');
@@ -74058,9 +74080,9 @@ function runTransformPreview() {
   after.hidden = Boolean(result.error);
   empty.hidden = !result.error;
   if (result.error) {
-    empty.className = 'tx-empty ' + (/^Scrivi/.test(result.error) ? 'need' : /^Non riesco/.test(result.error) ? 'error' : 'warn');
-    empty.querySelector('.icon').className = 'icon i-' + (/^Scrivi/.test(result.error) ? 'edit' : 'info');
-    empty.querySelector('span').textContent = result.error + (/^Scrivi/.test(result.error) ? ' qui sopra' : '');
+    empty.className = 'tx-empty ' + (result.none || /^Scrivi/.test(result.error) ? 'need' : /^Non riesco/.test(result.error) ? 'error' : 'warn');
+    empty.querySelector('.icon').className = 'icon i-' + (result.none ? 'wand' : /^Scrivi/.test(result.error) ? 'edit' : 'info');
+    empty.querySelector('span').textContent = result.error + (/^Scrivi/.test(result.error) ? ' qui sopra' : result.none ? ': il testo non cambia finché non la scegli.' : '');
   }
   const marks = result.error ? null : txChangedLines(state.source.lines, result.markdown ? splitLines(result.text) : splitLines(result.text));
   if (state.source.kind !== 'none') txRenderLines(q('.tx-before-view'), state.source.lines, marks?.removed, 'removed');
@@ -74100,7 +74122,7 @@ async function transformFinish(how) {
   const state = transformState;
   if (!state) return;
   // La ricerca non trova nessuna operazione: non si applica quella di prima.
-  if (state.noMatch) return;
+  if (state.noMatch || !state.op) return;
   // Invio subito dopo aver scritto: l'anteprima di prima è vecchia, si ricalcola adesso.
   if (state.stale || !state.result) runTransformPreview();
   const button = transformDialog.querySelector(how === 'copy' ? '.tx-copy' : how === 'draft' ? '.tx-draft' : '.tx-apply');
@@ -74135,13 +74157,17 @@ function openTransform(opId = '', range = null) {
   if (!transformDialog) buildTransformDialog();
   const memory = transformMemory();
   const alias = txAliases[opId];
-  const op = txOpById.get(alias ? alias[0] : opId) || txOpById.get(memory.recent[0]) || txOps[0];
+  const asked = txOpById.get(alias ? alias[0] : opId);
   const idle = txIdleOps(source);
   const suggest = txSuggest(source, idle);
-  // Senza un'operazione chiesta: l'ultima usata, se qui cambia qualcosa; altrimenti la prima adatta al testo.
-  let start = op;
-  if (!opId && idle.has(op.id) && suggest.length) start = txOpById.get(suggest[0].id);
-  transformState = { source, op: start, options: transformOptions(start), shown: [], timer: 0, result: null, open: start.group, idle, suggest };
+  // Senza un'operazione chiesta: l'ultima usata, se qui cambia qualcosa; altrimenti la prima adatta al
+  // testo; altrimenti nessuna (Invio non fa niente finché non se ne sceglie una). Sul codice mai una
+  // scelta già fatta: riordinare o dividere istruzioni le cambierebbe senza accorgersene.
+  const last = txOpById.get(memory.recent[0]);
+  let start = asked || null;
+  if (!start && !txLooksCode(source.lines)) start = last && !idle.has(last.id) ? last : txOpById.get(suggest[0]?.id) || (source.kind === 'none' ? last : null) || null;
+  const preset = start && !asked && start.id === suggest[0]?.id ? suggest[0].preset : null;
+  transformState = { source, op: start, options: start ? { ...transformOptions(start), ...(preset || {}) } : {}, shown: [], timer: 0, result: null, open: start?.group || '', idle, suggest };
   if (alias) transformState.options.style = alias[1];
   const q = selector => transformDialog.querySelector(selector);
   q('.tx-source').textContent = source.where;
