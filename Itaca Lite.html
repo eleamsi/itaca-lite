@@ -2633,6 +2633,11 @@ dialog label.status-tone input { position: absolute; inset: 0; width: 100%; heig
 .doc-deadline .icon { width: 13px; height: 13px; }
 .doc-deadline.empty { gap: 3px; padding-left: 7px; border: 1px dashed var(--line); background: none; color: var(--muted); font-weight: 500; opacity: .75; }
 .doc-deadline.empty:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-text); opacity: 1; }
+.doc-origin { flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 24px; max-width: min(100%, 420px); padding: 2px 10px 2px 8px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--panel); color: var(--muted); font-size: var(--fs-sm); font-weight: 500; }
+.doc-origin span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-weight: 600; }
+.doc-origin .icon { flex: none; width: 13px; height: 13px; }
+.doc-origin:hover { border-color: var(--accent); color: var(--accent-text); background: var(--tint); }
+@media print { .doc-origin { display: none !important; } }
 .deadline-mark { flex: none; padding: 0 6px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--st-tone) 15%, transparent); color: color-mix(in srgb, var(--st-tone) 82%, var(--ink)); font: 650 var(--fs-2xs)/16px var(--sans); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tree-row .deadline-mark { margin-left: 1px; }
 .deadline-menu { width: 272px; padding: 10px; }
@@ -6485,6 +6490,8 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
   <div id="seenCommands" hidden>
     <button type="button" id="seenListButton">Documenti da vedere</button>
     <button type="button" id="seenAllButton">Segna tutto come visto</button>
+    <button type="button" id="quickDraftButton">Bozza al volo</button>
+    <button type="button" id="quickPasteButton">Incolla in una nuova bozza</button>
   </div>
   <div class="file-menu doc-menu" id="docMenu" popover role="menu" aria-label="Altre azioni del documento">
     <button type="button" role="menuitem" id="exportPdf" aria-haspopup="dialog"><i class="icon i-export" aria-hidden="true"></i>Esporta PDF…</button>
@@ -6946,7 +6953,7 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
         <h4>Bozze</h4>
         <div class="set-card">
           <div class="set-row">
-            <label class="set-label" for="setDrafts"><b>Bozze personali</b><small>Una cartella solo tua, fuori da quelle condivise: i documenti che scrivi lì non li vede nessuno finché non li pubblichi</small></label>
+            <label class="set-label" for="setDrafts"><b>Bozze personali</b><small>Una cartella solo tua, fuori da quelle condivise: i documenti che scrivi lì non li vede nessuno finché non li pubblichi e si salvano da soli. Alt/⌥ + N apre una bozza al volo</small></label>
             <input type="checkbox" class="switch" id="setDrafts">
           </div>
           <div class="set-row" id="draftsFolderRow" hidden>
@@ -23338,6 +23345,12 @@ function softEnterDocument(path) {
 async function guard() {
   flushMark();
   if (!dirty) return true;
+  // Le mie bozze si salvano da sole; una bozza al volo ancora vuota si scarta senza domande.
+  if (quickDraftBlank()) return true;
+  if (inDraftsFolder() && !emergencyFor(current)) {
+    await saveDraftsNow();
+    if (!dirty) return true;
+  }
   const dialog = $('dialog');
   const discard = document.createElement('button');
   discard.value = 'discard';
@@ -23780,11 +23793,14 @@ let autosaveTimer;
 var autosaveConflictTold = null;
 function scheduleAutosave() {
   clearTimeout(autosaveTimer);
-  if (settings.autosave && dirty) autosaveTimer = setTimeout(autosave, settings.autosave * 1000);
+  // In Le mie bozze ci si salva da sé anche con il salvataggio automatico spento (Bozza al volo).
+  const delay = settings.autosave || (typeof inDraftsFolder === 'function' && inDraftsFolder() ? quickDraftDelay : 0);
+  if (delay && dirty) autosaveTimer = setTimeout(autosave, delay * 1000);
 }
 
 async function autosave() {
   flushMark();
+  if (pendingNewDocument && quickDraftHere()) return saveQuickDraft();
   const handle = standalone;
   if (!dirty || !current || !handle || importedFolderName || pendingNewDocument || draftImages.size || pendingTextDrafts().length ||
       loading || fileActionBusy || documentOpening || folderOpening || document.querySelector('dialog[open]')) return;
@@ -27924,7 +27940,7 @@ document.addEventListener('keydown', event => {
 });
 window.addEventListener('beforeunload', event => {
   flushMark();
-  if ((!dirty || reloadApproved) && !(otherTabDrafts().length && !reloadApproved) && !imagePaintState?.historyIndex && !imagePaintState?.writing) return;
+  if ((!dirty || reloadApproved || quickDraftBlank()) && !(otherTabDrafts().length && !reloadApproved) && !imagePaintState?.historyIndex && !imagePaintState?.writing) return;
   if (dirty) checkpointDraft();
   event.preventDefault();
   event.returnValue = true;
@@ -31484,6 +31500,8 @@ const shortcutGroups = [
     ['Indice del documento, primo o ultimo titolo', 'Home|End'],
     ['Torna al punto di lettura dopo un salto nel documento', 'Alt Shift J'],
     ['Panoramica della cartella (anche clic sul logo) / di nuovo per tornare ai documenti', 'Alt P'],
+    ['Bozza al volo: una bozza nuova in Le mie bozze, con il cursore pronto', 'Alt N'],
+    ['Incolla in una nuova bozza quello che hai copiato', 'Alt Shift N'],
     ['Presenta il documento (a schermo intero, una sezione alla volta)', 'Mod Enter'],
     ['Versioni precedenti del documento (copie di sicurezza)', 'Alt Shift V'],
     ['Copia riferimento alla sezione dove sei (in cima: al documento)', 'Alt Shift C'],
@@ -31753,6 +31771,7 @@ const glossaryMarkdown = [
     ['Anteprime nell’indice', 'Fermati con il mouse su un titolo dell’indice o raggiungilo con Tab per leggere le prime righe. Usa ↑ e ↓ per scorrere i titoli e Invio per aprire la sezione. Esc chiude l’anteprima. Puoi disattivarla in Impostazioni › Barra e pannelli. I numeri accanto ai titoli mostrano ancora chi li cita.'],
     ['Torna al punto di lettura', 'Dopo un salto nell’indice, nella ricerca rapida o con un collegamento nello stesso documento, premi il pulsante in basso o Alt/⌥ + Maiusc + J. Ogni scheda ricorda l’ultimo punto di partenza finché non modifichi il testo, passi al Markdown o chiudi il documento.'],
     ['Novità per te', 'Un pallino accanto a un documento nell’elenco: è cambiato da quando l’hai letto. «nuovo»: è arrivato dopo e non l’hai ancora aperto. Aprendolo, una barra dice quando l’avevi letto e chi l’ha cambiato, e in Lettura vedi le parti nuove in verde e quelle tolte in rosso: Alt/⌥ + ↓ e ↑ passano da una all’altra, «Ho visto» (o Esc) chiude. Aperto vuol dire visto; ⋯ › Segna da vedere lo rimette tra le novità. Tutti insieme: Panoramica › Recenti › Da vedere, o Ctrl/⌘ + K. Le tue modifiche non contano. Si spegne in Impostazioni › Documenti › Lettura.'],
+    ['Bozza al volo', 'Alt/⌥ + N, da qualsiasi punto (anche dalla Panoramica): Itaca apre una bozza nuova in Le mie bozze con il cursore pronto. Non devi scegliere nome, cartella o tag: si salva da sola e prende il nome dalla prima riga (per una query il nome della tabella, per un percorso l’ultima parte, altrimenti «Bozza delle 14.32»). Una bozza lasciata vuota non viene salvata. Alt/⌥ + Maiusc + N, o «Incolla in una nuova bozza» in Ctrl/⌘ + K, la crea con quello che hai copiato: query e testi con tabulazioni restano com’erano, in un blocco di codice. Se la apri mentre leggi una guida, sopra il testo l’etichetta «Da …» ti riporta alla guida e alla sezione di partenza. Le bozze sono documenti come gli altri: le ritrovi con la ricerca, i tag e la Panoramica quando apri Le mie bozze.'],
     ['Dove si ripercuote una modifica', 'Prima di rinominare una sezione o spostare un file, i passaggi degli altri documenti che ci puntano. Nell’indice del documento, accanto ai titoli citati altrove, c’è il numero dei collegamenti; sul titolo principale contano anche i collegamenti al documento intero. Lo stesso numero compare dopo il titolo passandoci sopra: un clic mostra le righe esatte, con Apri. Per tutto il documento: menu ⋯ › Dove si ripercuote…, oppure Alt/⌥ + Maiusc + L (la sezione dove sei). Se salvi dopo aver rinominato un titolo citato, in basso compare un avviso: Aggiorna fa puntare i collegamenti al titolo nuovo (i documenti che un collega sta modificando restano come sono), Mostra fa scegliere il titolo giusto. Anche Rinomina, Sposta ed Elimina dell’elenco dei file dicono quanti collegamenti puntano al file. Contano solo i collegamenti veri, non le parole che nominano la sezione. Si spegne in Impostazioni › Barra e pannelli.'],
     ['Documentazione portatile (Esporta in HTML)', 'Il pulsante con il libro accanto a «Documenti», o ⋯ › Esporta in HTML… su un documento o una cartella dell’elenco (vale anche per più righe selezionate): tutta la cartella o solo i documenti spuntati, con l’interruttore «Aggiungi i documenti collegati» per portare anche quelli citati. Sotto, «Prima di salvare» dice cosa entra (documenti, immagini, allegati e dimensione stimata del file) e cosa resta fuori e perché: documenti citati ma non spuntati (con «Aggiungi» per includerli uno per uno, anche quelli citati dai documenti collegati), allegati oltre 25 MB, allegati lasciati fuori dall’interruttore, file che non ci sono. «Documentazione portatile» crea un solo file .html di sola lettura, con copertina (titolo e nota per chi legge), indice, ricerca nel testo (Ctrl + K), precedente/successivo, immagini e allegati dentro (PDF visibili nella pagina, gli altri file da aprire o scaricare; l’interruttore «Allegati dentro il file» li lascia fuori per un file più leggero), indice a lato da nascondere (Ctrl + \\) e percorsi di rete che si copiano con un clic: si apre con qualsiasi browser anche senza rete, da mandare a un collega in trasferta o a un tecnico esterno senza dare tutto l’archivio. I collegamenti a documenti non esportati restano testo con il suggerimento «non incluso». «Cartella di pagine HTML» crea invece una pagina per documento, per un sito o una cartella condivisa.'],
     ['Guide con le schermate', 'Nell’editor delle immagini, il gruppo Guide: Passaggio numerato (N; i numeri si aggiornano da soli, trascinando una linea indica il punto), Riflettore (S; scurisce tutto tranne le zone scelte), Lente d’ingrandimento (Z; premi sul dettaglio e trascina dove mettere la lente, 2×, 3× o 4×) e Oscura (X). L’oscuramento è definitivo: salvando, i pixel coperti vengono cancellati dal file (Itaca lo ricontrolla prima di scrivere), niente metadati dell’originale e niente copia in .itaca-backup.'],
@@ -34993,6 +35012,7 @@ function renderDocTags() {
   const hasStatus = renderDocStatus(bar, editable);
   const hasDeadline = renderDocDeadline(bar, editable);
   const hasProposals = renderDocProposals(bar);
+  const hasOrigin = renderDocOrigin(bar);
   if (!docTagEditor) {
     docTagEditor = createTagEditor({ tags, editable, onChange: setDocumentTags, onPick: searchTag, onManage: showTagMenu });
     const label = document.createElement('i');
@@ -35003,7 +35023,7 @@ function renderDocTags() {
   // Mentre si scrive un tag non si ridisegna (si perderebbe il testo).
   if (!bar.contains(document.activeElement) || !sameTags(docTagEditor.tags, tags)) docTagEditor.setTags(tags);
   docTagEditor.setEditable(editable);
-  bar.hidden = !current || sourceMode || (!tags.length && !hasStatus && !hasDeadline && !hasProposals && !editable);
+  bar.hidden = !current || sourceMode || (!tags.length && !hasStatus && !hasDeadline && !hasProposals && !hasOrigin && !editable);
   bar.querySelector('.doc-tags-icon').hidden = !tags.length && !editable;
   bar.classList.toggle('editable', editable);
   queueSimilarDocs();
@@ -38532,6 +38552,396 @@ function dashSearch(query) {
   search.focus();
   search.setSelectionRange(search.value.length, search.value.length);
 }
+// ── Bozza al volo (Alt/⌥ + N) ─────────────────────────────────────────────────
+// Una bozza nuova in Le mie bozze, con il cursore pronto: niente nome, cartella o tag da
+// scegliere. Nasce come documento non ancora scritto (pendingNewDocument): finché resta vuota
+// non c'è nessun file e si scarta da sola. Al primo salvataggio, da solo dopo qualche secondo,
+// prende il nome dalla prima riga (per una query la tabella, per un percorso l'ultima parte).
+// Se nasce mentre leggi una guida, l'intestazione ricorda da dove (origine: riferimento di Itaca
+// con davanti il nome della cartella) e l'etichetta «Da …» sopra il documento riporta lì.
+var quickDraft = null;            // { path, root, auto } della bozza al volo aperta (auto = nome ancora automatico)
+var quickDraftBusy = false;
+var quickOrigins = new Map();     // nome cartella → { handle, id } delle cartelle lasciate in questa sessione
+var quickDraftDelay = 3;          // secondi: in Le mie bozze si salva da sola anche con il salvataggio automatico spento
+
+function frontField(metadata, key) {
+  if (!metadata) return '';
+  const lines = frontLines(metadata);
+  const pattern = new RegExp('^' + key + '[ \\t]*:(.*)$');
+  for (let i = 1; i < lines.length - 1; i++) {
+    const match = pattern.exec(lines[i]);
+    if (match) return yamlUnquote(match[1]);
+  }
+  return '';
+}
+function frontWithField(metadata, key, value) {
+  const eol = /\r\n/.test(metadata) ? '\r\n' : '\n';
+  const line = value ? [key + ': ' + JSON.stringify(value)] : [];
+  if (!metadata) return line.length ? ['---', ...line, '---'].join(eol) + eol : '';
+  const lines = frontLines(metadata);
+  const pattern = new RegExp('^' + key + '[ \\t]*:');
+  const at = lines.findIndex((text, i) => i > 0 && i < lines.length - 1 && pattern.test(text));
+  if (at > 0) lines.splice(at, 1, ...line);
+  else lines.splice(lines.length - 1, 0, ...line);
+  if (lines.slice(1, -1).every(text => !text.trim())) return '';
+  return lines.join(eol) + eol;
+}
+
+function inDraftsFolder() {
+  return Boolean(root && (draftsRoot === root || openedSaved?.root === root && openedSaved.id === 'drafts'));
+}
+function quickDraftHere() {
+  return Boolean(quickDraft && current === quickDraft.path && root === quickDraft.root);
+}
+function quickDraftBody(text) {
+  return frontSplit(String(text || ''))[1] || '';
+}
+// Bozza al volo ancora vuota (al massimo l'intestazione con l'origine): niente domande, niente file.
+function quickDraftBlank() {
+  try {
+    return quickDraftHere() && pendingNewDocument && !draftImages.size && !quickDraftBody(getMarkdown()).trim();
+  } catch {
+    return false;
+  }
+}
+function blankQuickTab(tab) {
+  return Boolean(tab?.draft?.pendingNewDocument && quickDraft && tab.path === quickDraft.path && !tab.draft.images?.length &&
+    !quickDraftBody(tab.draft.text).trim());
+}
+
+// Nome dalla prima riga. Query: la tabella (l'ultima parte di [dbo].[Ricette]); percorso: l'ultima
+// parte; altrimenti la riga senza segni del Markdown. Niente di utile → «Bozza delle 14.32».
+function quickDraftTime() {
+  const now = new Date();
+  return 'Bozza delle ' + String(now.getHours()).padStart(2, '0') + '.' + String(now.getMinutes()).padStart(2, '0');
+}
+function quickDraftTitle(body) {
+  const lines = String(body || '').replace(/\r\n?/g, '\n').split('\n');
+  const meaningful = lines.map(line => line.trim()).filter(line => line && !/^(```|~~~)/.test(line) && !/^(<!--.*-->|---+|\*\*\*+|___+)$/.test(line));
+  const first = meaningful[0] || '';
+  const clean = text => text.replace(/[<>:"/\\|?*\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^[.\s]+|[.\s]+$/g, '');
+  const short = text => {
+    if (text.length <= 60) return text;
+    const cut = text.slice(0, 60);
+    const space = cut.lastIndexOf(' ');
+    return (space > 30 ? cut.slice(0, space) : cut).trim();
+  };
+  if (!first) return quickDraftTime();
+  // SQL: dalla prima parola chiave si cerca la tabella.
+  const code = meaningful.join('\n');
+  if (/^(select|insert|update|delete|with|merge|create|alter|drop|truncate|exec|execute|declare|use)\b/i.test(first)) {
+    const name = '(?:\\[[^\\]]+\\]|"[^"]+"|`[^`]+`|[\\w#@$]+)';
+    const match = new RegExp('\\b(?:from|into|update|join|table|merge(?:\\s+into)?|procedure|proc|view|exec(?:ute)?)\\s+((?:' + name + '\\s*\\.\\s*){0,3}' + name + ')', 'i').exec(code);
+    if (match) {
+      const table = match[1].split(/\s*\.\s*/).pop().replace(/^[\["`]|[\]"`]$/g, '');
+      const title = clean(table);
+      if (title && !/^(select|set|where|values|as)$/i.test(title)) return short(title);
+    }
+  }
+  // Percorso: C:\…, \\server\…, file://…, /usr/…
+  if (/^(?:<?file:\/\/|[a-z]:[\\/]|\\\\|\/[^\s/])/i.test(first) && !/\s{2,}/.test(first)) {
+    const parts = first.replace(/^<|>$/g, '').replace(/^file:\/+/i, '').split(/[\\/]+/).filter(Boolean);
+    const title = clean(decodeSafe(parts.at(-1) || '').replace(/\.[a-z0-9]{1,5}$/i, ''));
+    if (title) return short(title);
+  }
+  const text = first
+    .replace(/^#{1,6}\s+/, '')
+    .replace(/^>\s*/, '')
+    .replace(/^(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?/, '')
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[*_`~=]+/g, '')
+    .replace(/<[^>]+>/g, '');
+  return short(clean(text)) || quickDraftTime();
+}
+// except = il nome provvisorio della bozza stessa, che non conta come già preso.
+function freeQuickDraftPath(title, except = '') {
+  const taken = new Set([...files.keys(), ...(docTabs || []).map(tab => tab.path)].map(path => path.toLowerCase()));
+  if (current) taken.add(current.toLowerCase());
+  if (except) taken.delete(except.toLowerCase());
+  for (let n = 1; ; n++) {
+    const path = (n === 1 ? title : title + ' (' + n + ')') + '.md';
+    if (!taken.has(path.toLowerCase())) return path;
+  }
+}
+
+// Riferimento alla sezione dove sei, con davanti il nome della cartella.
+function quickDraftOrigin() {
+  if (!root || inDraftsFolder() || !current || !isMD(current) || pendingNewDocument) return null;
+  const entry = sectionEntryHere();
+  const title = docLabel(current) + (entry ? ' › ' + entry.text : '');
+  return { reference: documentReference(root.name + '/' + current, entry?.anchor || ''), title };
+}
+
+async function offerDraftsFolder() {
+  const answer = await modal('Bozza al volo', '<p>Le bozze al volo vanno in <strong>Le mie bozze</strong>: una cartella solo tua, sul tuo computer, che gli altri non vedono.</p>' +
+    '<p>Scegli una volta la cartella (per esempio <em>Documenti › Bozze</em>). Potrai cambiarla in Impostazioni › File.</p>', 'Scegli la cartella…');
+  if (!answer) return false;
+  return chooseDraftsFolder();
+}
+
+// Salva subito la bozza aperta in Le mie bozze (prima di lasciarla): così non serve chiedere.
+async function saveDraftsNow() {
+  flushMark();
+  if (!dirty || !inDraftsFolder()) return;
+  if (quickDraftHere() && pendingNewDocument) await saveQuickDraft();
+  else await autosave();
+}
+
+async function openQuickDraft(paste = null) {
+  if (quickDraftBusy || fileActionBusy || documentOpening || folderOpening || loading) return false;
+  if (!window.showDirectoryPicker) {
+    toast('Le bozze al volo funzionano in Chrome o Edge su computer.');
+    return false;
+  }
+  if (document.querySelector('dialog[open]')) return false;
+  // Già in una bozza al volo vuota: basta scriverci.
+  if (!paste && quickDraftBlank()) {
+    if (typeof setDashOver === 'function' && dashOver) setDashOver(false);
+    focusQuickDraft();
+    return true;
+  }
+  quickDraftBusy = true;
+  try {
+    if (!draftsFolder && !await offerDraftsFolder()) return false;
+    const origin = quickDraftOrigin();
+    if (!inDraftsFolder()) {
+      if (root) quickOrigins.set(root.name, { handle: root, id: (await matchSavedFolder(root).catch(() => ({}))).item?.id || null });
+      await chooseFolder(false, '', { id: 'drafts', name: 'Le mie bozze', handle: draftsFolder });
+      if (!inDraftsFolder()) return false;
+    } else await saveDraftsNow();
+    if (typeof setDashOver === 'function' && dashOver) setDashOver(false);
+    const newTab = multiDocs() && docTabs.length > 0 && Boolean(current);
+    if (!newTab && !await guard()) return false;
+    let header = '';
+    if (origin) header = frontWithField(frontWithField('', 'origine', origin.reference), 'origine-titolo', origin.title);
+    const content = paste?.markdown || '';
+    const path = freeQuickDraftPath(content ? quickDraftTitle(content) : quickDraftTime());
+    folderRevision++;
+    search.value = '';
+    const previous = newTab ? beginNewTab() : null;
+    resetDoc(header + content, path, null, true);
+    if (previous) finishNewTab(previous);
+    pendingNewDocument = true;
+    quickDraft = { path, root, auto: true };
+    mark(true);
+    renderDocTags();
+    focusQuickDraft();
+    if (paste?.event) {
+      ed.dispatchEvent(paste.event);
+      await new Promise(resolve => setTimeout(resolve, 60));
+    }
+    $('status').textContent = 'Bozza al volo: scrivi, si salva da sola in Le mie bozze';
+    return true;
+  } catch (error) {
+    toast('Impossibile aprire la bozza: ' + error.message, 'error');
+    return false;
+  } finally {
+    quickDraftBusy = false;
+  }
+}
+function focusQuickDraft() {
+  if (sourceMode) {
+    src.focus();
+    src.setSelectionRange(src.value.length, src.value.length);
+    return;
+  }
+  ed.focus({ preventScroll: true });
+  const range = document.createRange();
+  range.selectNodeContents(ed);
+  range.collapse(false);
+  const selection = getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  remember();
+}
+
+// Incolla in una nuova bozza: query e testi con tabulazioni restano come sono (blocco di codice);
+// il resto passa dall'incolla di sempre (tabelle di Excel, immagini, testo con formattazione).
+async function pasteQuickDraft() {
+  if (quickDraftBusy) return false;
+  let plain = '', html = '';
+  const images = [];
+  try {
+    if (navigator.clipboard?.read) {
+      for (const item of await navigator.clipboard.read()) {
+        for (const type of item.types) {
+          if (type === 'text/plain') plain = await (await item.getType(type)).text();
+          else if (type === 'text/html') html = await (await item.getType(type)).text();
+          else if (type.startsWith('image/')) {
+            const blob = await item.getType(type);
+            images.push(new File([blob], 'immagine.' + (type.split('/')[1] || 'png'), { type }));
+          }
+        }
+      }
+    } else plain = await navigator.clipboard.readText();
+  } catch {
+    toast('Il browser non ha permesso di leggere gli appunti. Apri una bozza con ' + menuKeyLabel('Alt N') + ' e incolla con ' + menuKeyLabel('Mod V') + '.', 'warning');
+    return false;
+  }
+  if (!plain.trim() && !html.trim() && !images.length) {
+    toast('Gli appunti sono vuoti: copia prima qualcosa.');
+    return false;
+  }
+  const code = pastedCodeBlock(plain, html, images);
+  if (code) return openQuickDraft({ markdown: code });
+  const data = new DataTransfer();
+  if (plain) data.setData('text/plain', plain);
+  if (html) data.setData('text/html', html);
+  for (const file of images) data.items.add(file);
+  return openQuickDraft({ event: new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }) });
+}
+// Testo da tenere com'è: una query, del codice o righe con tabulazioni (senza una tabella HTML,
+// che l'incolla di sempre trasforma in tabella). Restituisce il blocco di codice, o ''.
+function pastedCodeBlock(plain, html, images) {
+  if (!plain.trim() || images.length && !plain.includes('\n')) return '';
+  if (/<table[\s>]/i.test(html)) return '';
+  const text = plain.replace(/\r\n?/g, '\n').replace(/^\n+|\s+$/g, '');
+  const sql = /^\s*(select|insert|update|delete|with|merge|create|alter|drop|truncate|exec|execute|declare|use|begin)\b/i.test(text) &&
+    /\b(from|into|set|table|procedure|proc|view|as|values|where|go)\b/i.test(text);
+  const lines = text.split('\n');
+  const tabs = lines.some(line => line.includes('\t'));
+  const indented = lines.length > 1 && lines.filter(line => /^( {2,}|\t)/.test(line)).length >= Math.max(1, lines.length / 4) && /[;{}()=]/.test(text);
+  if (!sql && !tabs && !indented) return '';
+  const longest = Math.max(2, ...[...text.matchAll(/`+/g)].map(match => match[0].length));
+  const fence = '`'.repeat(longest + 1);
+  return fence + (sql ? 'sql' : '') + '\n' + text + '\n' + fence + '\n';
+}
+
+// Primo salvataggio della bozza al volo: nome dalla prima riga, poi il file. Non usa save()
+// (che rende la pagina inerte durante la scrittura): si continua a scrivere senza perdere tasti.
+async function saveQuickDraft() {
+  flushMark();
+  if (!quickDraftHere() || !pendingNewDocument || !root || loading || fileActionBusy || documentOpening || folderOpening) return false;
+  const data = getMarkdown();
+  if (!quickDraftBody(data).trim() && !draftImages.size) return false;
+  const revision = editRevision, folder = root;
+  try {
+    if (await root.queryPermission(writeAccess) !== 'granted') return false;
+    if (quickDraft.auto) {
+      const wanted = freeQuickDraftPath(quickDraftTitle(quickDraftBody(data)), current);
+      if (wanted.toLowerCase() !== current.toLowerCase()) renameQuickDraft(wanted);
+    }
+    // Un file con lo stesso nome fatto fuori da Itaca: il nome successivo libero.
+    const base = current.replace(/\.md$/i, '');
+    for (let n = 2; await existingFile(root, current); n++) renameQuickDraft(freeQuickDraftPath(base + ' (' + n + ')'));
+    const path = current;
+    const handle = await root.getFileHandle(path, { create: true });
+    try {
+      await saveDocumentFile(handle, data, null);
+    } catch (error) {
+      try { if ((await handle.getFile()).size === 0) await root.removeEntry(path); } catch {}
+      throw error;
+    }
+    if (root !== folder || current !== path) return true;
+    standalone = handle;
+    files.set(path, handle);
+    recordEdit(handle, path);
+    original = data;
+    pendingNewDocument = false;
+    quickDraft.auto = false;
+    attachmentsAfterSave(path, '', data);
+    updateSavedVisit();
+    invalidateSearchPath(path);
+    settleEmergencyDraft(path, data);
+    renderTree();
+    renderPath();
+    renderDocTabs();
+    storeOpenTabs();
+    if (revision !== editRevision) {
+      mark();
+      scheduleAutosave();
+    } else {
+      savedVisualMarkdown = sourceMode ? undefined : serializeVisualMarkdown();
+      if (!sourceMode) visualSnapshot = { markdown: data, canonical: savedVisualMarkdown };
+      mark(false);
+    }
+    $('status').textContent = 'Bozza salvata in Le mie bozze';
+    return true;
+  } catch (error) {
+    $('status').textContent = 'Bozza non salvata: ' + error.message;
+    return false;
+  }
+}
+function renameQuickDraft(path) {
+  const before = current;
+  if (!quickDraftHere() || path === before) return;
+  current = quickDraft.path = path;
+  const tab = docTabs?.[activeTab];
+  if (tab?.path === before) tab.path = path;
+  if (textDraftsByDoc.has(before)) {
+    textDraftsByDoc.set(path, textDraftsByDoc.get(before));
+    textDraftsByDoc.delete(before);
+  }
+  renderPath();
+  renderDocTabs();
+}
+
+// Etichetta «Da …» sopra il documento: riporta alla guida e alla sezione dove è nata la bozza.
+function renderDocOrigin(bar) {
+  let button = bar.querySelector('.doc-origin');
+  if (!button) {
+    button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'doc-origin';
+    button.onclick = () => returnToOrigin();
+    bar.prepend(button);
+  }
+  const reference = current && !sourceMode ? frontField(front, 'origine') : '';
+  const parsed = reference ? parseDocumentReference(reference) : null;
+  button.hidden = !parsed;
+  if (!parsed) return false;
+  const folder = parsed.path.split('/')[0];
+  const title = frontField(front, 'origine-titolo') || parsed.path.split('/').pop().replace(/\.(md|markdown)$/i, '');
+  const text = document.createElement('span');
+  text.textContent = title;
+  button.replaceChildren(icon('undo'), document.createTextNode('Da '), text);
+  button.title = 'Scritta mentre leggevi «' + title + '» nella cartella «' + folder + '»\nClic per tornarci';
+  return true;
+}
+async function returnToOrigin() {
+  const parsed = parseDocumentReference(frontField(front, 'origine'));
+  if (!parsed) return;
+  const [folder, ...rest] = parsed.path.split('/');
+  const path = rest.join('/');
+  const label = frontField(front, 'origine-titolo') || path;
+  if (!path) return;
+  if (root && root.name === folder && !inDraftsFolder()) return openOriginHere(path, parsed.anchor, label);
+  await loadSavedFolders();
+  const known = quickOrigins.get(folder);
+  const saved = savedFolders.find(item => known?.id && item.id === known.id) || savedFolders.find(item => item.name === folder);
+  const handle = saved?.handle || known?.handle;
+  if (!handle) {
+    toast('Apri la cartella «' + folder + '»: la bozza è nata da «' + label + '».', 'warning');
+    return;
+  }
+  await saveDraftsNow();
+  // Con più documenti aperti la cartella torna con le sue schede, poi si apre la guida di partenza.
+  const tabs = settings.openDocs !== 'single' && Boolean(openTabsStore()[folder]);
+  await chooseFolder(false, tabs ? '' : path, { id: saved?.id || 'origin', name: folder, handle });
+  if (!root || root.name !== folder || inDraftsFolder()) return;
+  openOriginHere(path, parsed.anchor, label);
+}
+async function openOriginHere(path, anchor, label) {
+  const found = resolveReferencePath(path);
+  if (!found?.path) {
+    toast('«' + label + '» non c’è più in questa cartella: forse è stato rinominato o tolto.', 'warning');
+    return;
+  }
+  await openDocumentReference({ path: found.path, anchor }, found);
+}
+
+$('quickDraftButton').onclick = () => openQuickDraft();
+$('quickPasteButton').onclick = () => pasteQuickDraft();
+addEventListener('keydown', event => {
+  if (!event.altKey || event.ctrlKey || event.metaKey || event.code !== 'KeyN' || event.isComposing || event.repeat) return;
+  if (document.querySelector('dialog[open]')) return;
+  event.preventDefault();
+  event.stopPropagation();
+  if (event.shiftKey) pasteQuickDraft();
+  else openQuickDraft();
+}, true);
+
 // ── Novità per te ─────────────────────────────────────────────────────────────
 // Come la posta non letta: un pallino segna i documenti cambiati da quando li hai letti, «nuovo» quelli
 // arrivati dopo e mai aperti. Aprendo un documento cambiato una barra dice cosa è cambiato e, in Lettura,
@@ -39135,6 +39545,8 @@ const cmdkActions = [
   ['Inserisci', 'voiceMemo', 'Registra un memo vocale', 'mic', 'Mod Shift M', 'audio microfono voce'],
   ['Inserisci', 'screenRecord', 'Registra lo schermo', 'screen-record', 'Alt Shift R', 'video registrazione'],
   ['Cartella', 'newDoc', 'Nuovo documento', 'plus', '', 'crea creare file'],
+  ['Cartella', 'quickDraftButton', 'Bozza al volo in Le mie bozze', 'edit', 'Alt N', 'appunti nota veloce scrivi subito bozze notepad'],
+  ['Cartella', 'quickPasteButton', 'Incolla in una nuova bozza', 'copy', 'Alt Shift N', 'appunti incolla query sql testo bozze clipboard'],
   ['Cartella', 'newFolder', 'Nuova cartella', 'folder-plus', '', 'crea creare'],
   ['Cartella', 'showDashboard', 'Panoramica della cartella', 'dashboard', 'Alt P', 'riquadri widget calendario'],
   ['Cartella', 'checkLinks', 'Controllo della documentazione', 'quality', '', 'collegamenti rotti isolati simili'],
@@ -45755,7 +46167,7 @@ function stashActiveTab() {
 }
 
 function otherTabDrafts() {
-  return (docTabs || []).filter((tab, index) => index !== activeTab && tab.draft);
+  return (docTabs || []).filter((tab, index) => index !== activeTab && tab.draft && !blankQuickTab(tab));
 }
 
 // Come guard(), ma anche per i documenti non salvati nelle altre schede (cambio di cartella, ricarica).
@@ -57519,9 +57931,10 @@ async function copyDocumentReference(path, anchor = '', sectionTitle = '') {
   toast((sectionTitle ? 'Riferimento a «' + sectionTitle + '» copiato' : 'Riferimento copiato') + ': incollalo nella ricerca di Itaca (Ctrl/⌘ + K) e premi Invio');
 }
 // Sezione: il titolo indicato, oppure quello dove sta il cursore (Modifica) o che si sta leggendo.
-function copySectionReference(heading = null) {
-  if (!current || !isMD(current)) return;
-  if (sourceMode && !heading) return copyDocumentReference(current);
+// Sezione dove sei: quella del cursore (se l'editor ha il fuoco), altrimenti quella in vista.
+// null = il documento intero (anche il primo titolo di livello 1, che è il titolo del documento).
+function sectionEntryHere(heading = null) {
+  if (sourceMode && !heading) return null;
   const entries = editorHeadingEntries(ed);
   if (!heading) {
     const selection = getSelection();
@@ -57534,9 +57947,14 @@ function copySectionReference(heading = null) {
     } else heading = headings[outlineActive] || null;
   }
   const index = entries.findIndex(entry => entry.heading === heading);
-  // Il titolo del documento (primo titolo di livello 1) = il documento intero.
-  if (index < 0 || (index === 0 && heading.tagName === 'H1')) return copyDocumentReference(current);
-  copyDocumentReference(current, entries[index].anchor, entries[index].text);
+  if (index < 0 || (index === 0 && heading.tagName === 'H1')) return null;
+  return entries[index];
+}
+function copySectionReference(heading = null) {
+  if (!current || !isMD(current)) return;
+  const entry = sectionEntryHere(heading);
+  if (!entry) return copyDocumentReference(current);
+  copyDocumentReference(current, entry.anchor, entry.text);
 }
 
 // Pulsante «#» accanto al titolo sotto il mouse (Lettura e Modifica): copia il riferimento alla sezione.
