@@ -575,16 +575,16 @@ Due testi uno accanto all’altro, come in WinMerge: righe uguali, cambiate (in 
 
 Le operazioni che di solito si fanno in Excel o con un’espressione regolare scritta ogni volta. Seleziona le righe (in un documento, in un blocco di codice o nel Markdown) e premi **Alt/⌥ + Maiusc + T**, oppure **⋯ › Trasforma il testo…**, scrivi `/Trasforma` o cerca in **Ctrl/⌘ + K** (per esempio `> doppioni`, `> snake`). Senza selezione vale l’elenco, il paragrafo o il blocco di codice dove sta il cursore.
 
-- **Righe**: ordina (in ordine naturale: `MOTOR_2` prima di `MOTOR_10`), inverti, togli i doppioni o le righe vuote, conta le ripetizioni, filtra (tieni o togli le righe che contengono un testo), numera o togli la numerazione, unisci in una riga o dividi, riunisci le righe spezzate di un testo copiato da un PDF.
-- **Intorno a ogni riga**: aggiungi o togli un testo all’inizio e alla fine, racchiudi tra apici, aggiungi una virgola tranne all’ultima.
-- **SQL Server**: l’elenco `IN ('A', 'B')` con gli apostrofi raddoppiati, senza vuoti e con i codici come `001` che restano testo; le righe copiate da Excel o SSMS in `INSERT … VALUES`; il risultato di SSMS (griglia o testo) in una tabella.
-- **Colonne**: tieni e riordina le colonne (`3, 1`), allinea il testo su `=` o `:`.
-- **Maiuscole e nomi**: MAIUSCOLO, minuscolo, Iniziali, `PascalCase`, `camelCase`, `snake_case`, `CONSTANT_CASE`, `kebab-case`.
-- **Spazi**: togli gli spazi ai margini e quelli doppi, converti tabulazioni e spazi.
-- **Genera righe**: una riga per ogni nome da un modello come `Dim {testo} As String`, oppure una sequenza come `RM_MOTOR_{n:000}_STATUS` da 1 a 64.
-- **Numeri e percorsi**: esadecimale, decimale e binario (`16#1F`, `0x1F`, `1Fh`), barre dei percorsi.
+A sinistra le operazioni sono in sei gruppi e se ne apre uno alla volta. Quelle scritte più chiare, su quel testo, non cambierebbero niente.
 
-L’anteprima mostra prima e dopo. **Invio** applica e un solo `Ctrl/⌘ + Z` torna indietro. Ordinare, invertire e togliere righe spostano le righe vere, quindi grassetto, collegamenti e caselle restano. In **Lettura** il documento non cambia: il risultato si copia oppure va in una bozza al volo. Le ultime operazioni usate stanno in cima, con le scelte di allora.
+- **Ordina e filtra**: ordina (in ordine naturale: `MOTOR_2` prima di `MOTOR_10`), inverti, togli i doppioni o le righe vuote, filtra (tieni o togli le righe che contengono un testo), conta le ripetizioni.
+- **Unisci e dividi**: unisci in una riga o dividi, ricuci le righe spezzate di un testo copiato da un PDF.
+- **Inizio e fine riga**: aggiungi o togli un testo all’inizio e alla fine, racchiudi tra apici, metti una virgola fra le righe, numera o togli la numerazione, crea righe da un modello come `Dim {testo} As String` oppure una sequenza come `RM_MOTOR_{n:000}_STATUS` da 1 a 64.
+- **SQL e tabelle**: l’elenco `IN ('A', 'B')` per SQL Server con gli apostrofi raddoppiati, senza vuoti e con i codici come `001` che restano testo; le righe copiate da Excel o SSMS in `INSERT … VALUES`; il risultato di SSMS (griglia o testo) o un CSV in una tabella Markdown; scegli e riordina le colonne (`3, 1`), allinea il testo su `=` o `:`.
+- **Maiuscole e nomi**: MAIUSCOLO, minuscolo, Iniziali o come una frase; nomi per il codice in `PascalCase`, `camelCase`, `snake_case`, `CONSTANT_CASE`, `kebab-case`.
+- **Spazi e numeri**: togli gli spazi in più, converti tabulazioni e spazi, esadecimale, decimale e binario (`16#1F`, `0x1F`, `1Fh`), barre dei percorsi.
+
+L’anteprima mostra prima e dopo. **Invio** applica e un solo `Ctrl/⌘ + Z` torna indietro. Ordinare, invertire e togliere righe spostano le righe vere, quindi grassetto, collegamenti e caselle restano. In **Lettura** il documento non cambia: il risultato si copia oppure va in una bozza al volo. Le ultime tre operazioni usate stanno in cima, con le scelte di allora.
 
 ## Cestino di Itaca
 

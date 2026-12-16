@@ -525,19 +525,36 @@
 .tx-dialog h2 { margin: 0; font: 650 16px/1.2 var(--display); white-space: nowrap; }
 .tx-close { margin-left: auto; }
 .tx-source { overflow: hidden; padding: 2px 10px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--muted) 12%, transparent); color: var(--copy); font: 600 var(--fs-xs)/1.6 var(--sans); white-space: nowrap; text-overflow: ellipsis; }
-.tx-main { display: grid; grid-template-columns: minmax(220px, 290px) minmax(0, 1fr); min-height: 0; }
-.tx-ops { display: flex; flex-direction: column; min-height: 0; padding: 10px 8px 8px; border-right: 1px solid var(--line-soft); background: color-mix(in srgb, var(--muted) 4%, var(--panel)); }
+.tx-main { display: grid; grid-template-columns: minmax(184px, 224px) minmax(0, 1fr); min-height: 0; }
+.tx-ops { display: flex; flex-direction: column; min-height: 0; padding: 10px 6px 8px; border-right: 1px solid var(--line-soft); background: color-mix(in srgb, var(--muted) 4%, var(--panel)); }
 .tx-dialog label.tx-search { display: flex; align-items: center; gap: 8px; margin: 0 2px 6px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--paper); }
 .tx-search:focus-within { border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 22%, transparent); }
 .tx-search .icon { flex: none; width: 14px; height: 14px; color: var(--muted); }
 .tx-dialog .tx-search-input { flex: 1; min-width: 0; height: 32px; padding: 0; border: 0; outline: none; background: none; box-shadow: none; color: var(--ink); font: var(--fs-md) var(--sans); }
 .tx-list { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; }
 .tx-group { padding: 10px 8px 4px; color: var(--muted); font: 700 var(--fs-2xs)/1.2 var(--sans); letter-spacing: .05em; text-transform: uppercase; }
-.tx-item { display: grid; gap: 1px; padding: 6px 9px; border-radius: var(--r-md); color: var(--copy); font: 550 var(--fs-sm)/1.35 var(--sans); cursor: pointer; }
+.tx-item { display: grid; gap: 1px; padding: 5px 8px; border-radius: var(--r-md); color: var(--copy); font: 550 var(--fs-sm)/1.35 var(--sans); cursor: pointer; }
 .tx-item:hover { background: var(--hover); color: var(--ink); }
 .tx-item[aria-selected='true'] { background: var(--tint); color: var(--accent-text); box-shadow: inset 3px 0 0 var(--accent); }
 .tx-item small { color: var(--muted); font: 500 var(--fs-2xs)/1.3 var(--sans); }
 .tx-none { margin: 12px 8px; color: var(--muted); font-size: var(--fs-sm); }
+.tx-item.idle:not([aria-selected='true']) { color: color-mix(in srgb, var(--muted) 85%, transparent); }
+.tx-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 2px 2px 8px; padding: 0 2px 9px; border-bottom: 1px solid var(--line-soft); }
+.tx-recent-label { width: 100%; padding: 2px 6px 1px; color: var(--muted); font: 700 var(--fs-2xs)/1.2 var(--sans); letter-spacing: .05em; text-transform: uppercase; }
+.tx-dialog .tx-recent-chip { max-width: 100%; height: 24px; overflow: hidden; padding: 0 9px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--paper); color: var(--copy); font: 550 var(--fs-xs)/22px var(--sans); white-space: nowrap; text-overflow: ellipsis; }
+.tx-dialog .tx-recent-chip:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); color: var(--ink); }
+.tx-dialog .tx-recent-chip[aria-pressed='true'] { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: var(--tint); color: var(--accent-text); }
+.tx-section + .tx-section { margin-top: 2px; }
+.tx-dialog .tx-section-head { display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; padding: 0 7px; border: 0; border-radius: var(--r-md); background: none; color: var(--ink); font: 600 var(--fs-sm)/1.2 var(--sans); text-align: left; }
+.tx-dialog .tx-section-head:hover { background: var(--hover); }
+.tx-section-head .icon { flex: none; width: 15px; height: 15px; color: var(--muted); }
+.tx-section.open .tx-section-head > .icon:first-child { color: var(--accent); }
+.tx-section-head span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tx-section-count { min-width: 20px; padding: 0 6px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--muted) 12%, transparent); color: var(--muted); font: 650 var(--fs-2xs)/18px var(--sans); text-align: center; }
+.tx-section-head .i-chevron-down { width: 13px; height: 13px; transition: transform .16s ease; }
+.tx-section.open .tx-section-head .i-chevron-down { transform: rotate(180deg); }
+.tx-section-body { display: grid; gap: 1px; margin: 1px 0 6px 14px; padding-left: 5px; border-left: 1px solid var(--line-soft); }
+@media (prefers-reduced-motion: reduce) { .tx-section-head .i-chevron-down { transition: none; } }
 .tx-work { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 10px; min-width: 0; min-height: 0; padding: 14px 16px 12px; }
 .tx-op-head { display: grid; gap: 2px; }
 .tx-op-title { font: 650 15px/1.3 var(--sans); }
@@ -1379,6 +1396,7 @@ kbd.keycap { display: inline-grid; place-items: center; min-width: 20px; height:
 #toolbar .slash-menu [role=option][aria-selected='true'] { color: var(--accent-text); background: var(--tint); }
 #toolbar .slash-menu [role=option][aria-selected='true'] .tb-glyph { color: inherit; }
 .slash-menu .tb-glyph b { font: 700 10px var(--sans); }
+.slash-menu .menu-key + .slash-group { margin-left: 8px; }
 .slash-menu .slash-group { margin-left: auto; color: var(--muted); font-size: var(--fs-2xs); white-space: nowrap; }
 .slash-foot { position: sticky; bottom: -4px; margin: 4px -4px -4px; padding: 6px 12px; border-top: 1px solid var(--line-soft); background: var(--panel); color: var(--muted); font-size: var(--fs-2xs); }
 .slash-menu::after { display: none; }
@@ -20226,7 +20244,7 @@ function delimitedHasHeader(rows) {
 
 // header false = anche la prima riga è un dato: le colonne si chiamano «Colonna 1», «Colonna 2»…
 function delimitedMarkdown(rows, header = true) {
-  const width = Math.max(...rows.map(row => row.length));
+  const width = rows.reduce((max, row) => Math.max(max, row.length), 0);
   if (!header) rows = [Array.from({ length: width }, (_, index) => 'Colonna ' + (index + 1)), ...rows];
   const cell = value => String(value ?? '').trim().replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>');
   const line = row => '| ' + Array.from({ length: width }, (_, index) => cell(row[index])).join(' | ') + ' |';
@@ -32012,7 +32030,7 @@ const glossaryMarkdown = [
     ['Versioni precedenti', 'Menu ⋯ › Versioni precedenti (o Alt/⌥ + Maiusc + V): le copie che Itaca mette da parte quando salvi un documento (al massimo una ogni 15 minuti; subito se il documento si accorcia di almeno un quinto o se l’ultima versione l’ha scritta un’altra persona), divise per giorno, con chi aveva fatto quella versione. Per ognuna: Confronto con adesso (verde aggiunto, rosso tolto) o con la copia precedente, Markdown, Anteprima. «Copia blocco» (al passaggio del mouse su un blocco del Confronto o dell’Anteprima) copia solo quel blocco, per esempio una checklist cancellata, con il suo Markdown com’era scritto: lo incolli tu dove serve, senza perdere le modifiche fatte dopo; nella vista Markdown «Copia» prende le righe di un punto cambiato. «Ripristina questa versione» invece rimette tutto il documento nell’editor come modifica da salvare (si annulla con Ctrl/⌘ + Z) e la versione di adesso resta tra le copie. Restano sempre le ultime 20; delle più vecchie una all’ora per 2 giorni, una al giorno per un mese e una al mese per un anno. Valgono uguali per tutti quelli che lavorano sulla cartella. Si possono eliminare a mano (la × al passaggio del mouse), ma di solito non serve. Stanno nella cartella nascosta .itaca-versions; si spengono in Impostazioni › File.'],
     ['Controllo ortografico', 'Si accende in Impostazioni › Documenti › Scrittura: le parole sbagliate sono sottolineate in rosso. Il dizionario è quello del browser: clic destro sulla parola per le correzioni; per una parola giusta che il browser non conosce (un nome, una sigla, un termine tecnico) scegli «Aggiungi al dizionario» e non verrà più segnata, in tutti i documenti. Le parole aggiunte si gestiscono nel browser (Chrome ed Edge: Impostazioni › Lingue › Controllo ortografico).'],
     ['Confronto affiancato', 'Due testi uno accanto all’altro, come in WinMerge: righe uguali bianche, cambiate in giallo con le parole diverse evidenziate, solo a sinistra in rosso, solo a destra in verde. Si apre dal pulsante ± di un blocco di codice (con due soli blocchi li confronta subito), dal menu ⋯ di un file di testo («Confronta con…»), selezionando due file nell’elenco (Ctrl/⌘ + clic) o dal menu ⋯ del documento («Confronta testi…»): con del testo selezionato, la selezione va a sinistra. Da ogni lato puoi mettere il testo selezionato, gli appunti, un blocco di codice, un file o un testo incollato. «Confronta per» sceglie come: Righe (nell’ordine), Elenchi (cosa c’è solo a sinistra, solo a destra e in entrambi, senza badare all’ordine: utile per due esportazioni di tag) o Tabelle (le righe si abbinano con la colonna Chiave e si vedono righe aggiunte, tolte e celle cambiate, anche in un altro ordine). Si possono ignorare spazi e maiuscole, mostrare solo le differenze, decidere se le righe lunghe vanno a capo; Alt + ↓/↑ passa da una differenza all’altra. «Copia le differenze» e «In una bozza» portano via il risultato.'],
-    ['Trasforma il testo', 'Seleziona delle righe (in un documento, in un blocco di codice o nel Markdown) e premi Alt/⌥ + Maiusc + T, oppure scegli ⋯ › Trasforma il testo…, scrivi / Trasforma o cerca in Ctrl/⌘ + K (per esempio «> doppioni»). Senza selezione vale l’elenco, il paragrafo o il blocco di codice dove sta il cursore. A sinistra scegli l’operazione: ordinare (MOTOR_2 prima di MOTOR_10), invertire, togliere doppioni o righe vuote, contare le ripetizioni, filtrare, numerare, unire o dividere, riunire le righe spezzate di un testo copiato da un PDF; aggiungere testo o apici intorno a ogni riga; per SQL Server l’elenco IN (…) (apostrofi raddoppiati, vuoti saltati, codici come 001 restano testo), le righe in INSERT … VALUES e il risultato di SSMS in una tabella; tenere e riordinare colonne, allineare su = o :; maiuscole e nomi (PascalCase, snake_case, CONSTANT_CASE…); spazi e tabulazioni; una riga per ogni nome da un modello come Dim {testo} As String o una sequenza RM_MOTOR_{n:000}; esadecimale, decimale e binario (16#1F, 0x1F); barre dei percorsi. L’anteprima mostra prima e dopo, Invio applica e un solo Ctrl/⌘ + Z torna indietro. Ordinare, invertire e togliere righe spostano le righe vere, con grassetto e caselle. In Lettura il risultato si copia o va in una bozza al volo. Le ultime operazioni usate stanno in cima, con le scelte di allora.'],
+    ['Trasforma il testo', 'Seleziona delle righe (in un documento, in un blocco di codice o nel Markdown) e premi Alt/⌥ + Maiusc + T, oppure scegli ⋯ › Trasforma il testo…, scrivi / Trasforma o cerca in Ctrl/⌘ + K (per esempio «> doppioni»). Senza selezione vale l’elenco, il paragrafo o il blocco di codice dove sta il cursore. A sinistra le operazioni sono in sei gruppi (se ne apre uno alla volta; quelle più chiare su questo testo non cambierebbero niente): ordinare (MOTOR_2 prima di MOTOR_10), invertire, togliere doppioni o righe vuote, contare le ripetizioni, filtrare, numerare, unire o dividere, riunire le righe spezzate di un testo copiato da un PDF; aggiungere testo o apici intorno a ogni riga; per SQL Server l’elenco IN (…) (apostrofi raddoppiati, vuoti saltati, codici come 001 restano testo), le righe in INSERT … VALUES e il risultato di SSMS in una tabella; tenere e riordinare colonne, allineare su = o :; maiuscole e nomi (PascalCase, snake_case, CONSTANT_CASE…); spazi e tabulazioni; una riga per ogni nome da un modello come Dim {testo} As String o una sequenza RM_MOTOR_{n:000}; esadecimale, decimale e binario (16#1F, 0x1F); barre dei percorsi. L’anteprima mostra prima e dopo, Invio applica e un solo Ctrl/⌘ + Z torna indietro. Ordinare, invertire e togliere righe spostano le righe vere, con grassetto e caselle. In Lettura il risultato si copia o va in una bozza al volo. Le ultime tre operazioni usate stanno in cima come pillole, con le scelte di allora.'],
     ['Impostazioni su un altro PC', 'Impostazioni › Su un altro PC › Esporta crea un file con tema, impostazioni, barra in basso e panoramica, preferiti e le tue cose da fare. Sull’altro computer: Importa. I preferiti si aggiungono ai tuoi, il resto prende il posto di quello di prima. Le cartelle vanno riaperte (il browser le dà solo a chi le sceglie).'],
   ]],
   ['Panoramica', [
@@ -46393,10 +46411,13 @@ function renderSlashMenu(query) {
     icon.className = 'tb-glyph';
     icon.setAttribute('aria-hidden', 'true');
     if (item.glyph) icon.innerHTML = item.glyph;
-    else if (item.source?.children.length) icon.append(...[...item.source.children].map(child => child.cloneNode(true)));
+    else if (item.source?.children.length) icon.append(...[...item.source.querySelectorAll(':scope > :not(.menu-key)')].map(child => child.cloneNode(true)));
     const label = document.createElement('span');
     label.textContent = item.label;
     button.append(icon, label);
+    // La scorciatoia (dalle voci dei menu, come Trasforma il testo) va a destra, non nell'icona.
+    const key = item.source?.querySelector(':scope > .menu-key');
+    if (key?.textContent) button.append(key.cloneNode(true));
     if (query) {
       const where = document.createElement('small');
       where.className = 'slash-group';
@@ -71873,7 +71894,7 @@ function renderCompare() {
     return;
   }
   const { rows, a, b } = compareLines(left, right);
-  compareState.longest = Math.max(0, ...[...a, ...b].map(line => line.replace(/\t/g, '    ').length));
+  compareState.longest = [...a, ...b].reduce((max, line) => Math.max(max, line.replace(/\t/g, '    ').length), 0);
   const language = left.language || right.language;
   compareState.highlight = a.length + b.length <= 12000;
   let added = 0, removed = 0, changed = 0;
@@ -72136,8 +72157,8 @@ function syncComparePicks() {
   }
 }
 
-async function setCompareSide(side, key, render = true) {
-  if (key === 'paste' && (!compareState.pasted[side] || compareState[side]?.key === 'paste')) {
+async function setCompareSide(side, key, render = true, asked = false) {
+  if (key === 'paste' && !asked && (!compareState.pasted[side] || compareState[side]?.key === 'paste')) {
     if (!await askCompareText(side)) return;
   }
   // Gli appunti si leggono quando si sceglie (il browser può chiedere il permesso la prima volta).
@@ -72272,7 +72293,7 @@ function buildCompareDialog() {
     const box = q('.cmp-side[data-side="' + name + '"]');
     box.querySelector('.cmp-pick').onclick = () => openCompareMenu(name);
     box.querySelector('.cmp-edit').onclick = async () => {
-      if (await askCompareText(name)) await setCompareSide(name, 'paste');
+      if (await askCompareText(name)) await setCompareSide(name, 'paste', true, true);
     };
   }
   for (const button of compareDialog.querySelectorAll('[data-option]')) {
@@ -72409,52 +72430,71 @@ function compareSets(left, right) {
 }
 function compareTableOf(text) {
   const table = txTable(splitLines(text));
-  const header = table.rows.length > 1 && (table.header ?? delimitedHasHeader(table.rows));
-  return { header: header ? table.rows[0].map(name => name.trim()) : null, rows: header ? table.rows.slice(1) : table.rows };
+  // Le tabelle Markdown e il risultato di SSMS hanno sempre l'intestazione, anche senza righe sotto.
+  const header = table.header ?? (table.rows.length > 1 && delimitedHasHeader(table.rows));
+  return { header: header && table.rows.length ? table.rows[0].map(name => name.trim()) : null, rows: header ? table.rows.slice(1) : table.rows };
+}
+// Colonne abbinate per nome: la seconda «Valore» va con la seconda «Valore» dell'altro lato.
+function compareColumnIds(header) {
+  const seen = new Map();
+  return header.map(name => {
+    const key = compareFold(name);
+    const count = (seen.get(key) || 0) + 1;
+    seen.set(key, count);
+    return key + '\u0000' + count;
+  });
 }
 function compareKeyed(left, right) {
   const a = compareTableOf(left.text), b = compareTableOf(right.text);
-  const width = Math.max(1, ...[...a.rows, ...b.rows].map(row => row.length), a.header?.length || 0, b.header?.length || 0);
+  const width = Math.max(1, txMaxLength([...a.rows, ...b.rows]), a.header?.length || 0, b.header?.length || 0);
   // Colonne: per nome se ci sono le intestazioni, altrimenti per posizione.
   let names, fromA, fromB;
+  const onlyA = [], onlyB = [];
   if (a.header && b.header) {
-    names = [...a.header];
-    for (const name of b.header) if (!names.some(item => compareFold(item) === compareFold(name))) names.push(name);
-    fromA = names.map(name => a.header.findIndex(item => compareFold(item) === compareFold(name)));
-    fromB = names.map(name => b.header.findIndex(item => compareFold(item) === compareFold(name)));
+    const idsA = compareColumnIds(a.header), idsB = compareColumnIds(b.header);
+    const ids = [...idsA, ...idsB.filter(id => !idsA.includes(id))];
+    names = ids.map(id => a.header[idsA.indexOf(id)] ?? b.header[idsB.indexOf(id)]);
+    fromA = ids.map(id => idsA.indexOf(id));
+    fromB = ids.map(id => idsB.indexOf(id));
+    names.forEach((name, index) => { if (fromB[index] < 0) onlyA.push(name); if (fromA[index] < 0) onlyB.push(name); });
   } else {
     names = Array.from({ length: width }, (_, index) => a.header?.[index] || b.header?.[index] || 'Colonna ' + (index + 1));
     fromA = fromB = names.map((_, index) => index);
   }
   const keyIndex = Math.min(compareState.key, names.length - 1);
   const cellsOf = (row, from) => from.map(index => index < 0 ? null : (row[index] ?? '').trim());
+  // Chiavi ripetute (anche vuote): la prima con la prima, la seconda con la seconda…
   const keyed = (rows, from) => {
     const map = new Map();
     let doubles = 0;
     for (const row of rows) {
       const cells = cellsOf(row, from);
       const key = compareFold(cells[keyIndex] ?? '');
-      if (map.has(key)) { doubles++; continue; }
-      map.set(key, cells);
+      const list = map.get(key);
+      if (list) { doubles++; list.push(cells); }
+      else map.set(key, [cells]);
     }
     return { map, doubles };
   };
   const A = keyed(a.rows, fromA), B = keyed(b.rows, fromB);
   const added = [], removed = [], changed = [];
   let same = 0;
-  for (const [key, cells] of A.map) {
-    const other = B.map.get(key);
-    if (!other) { removed.push(cells); continue; }
-    const diff = new Set();
-    cells.forEach((cell, index) => {
-      if (cell === null || other[index] === null) return;
-      if (compareFold(cell) !== compareFold(other[index])) diff.add(index);
+  for (const [key, list] of A.map) {
+    const others = B.map.get(key) || [];
+    list.forEach((cells, at) => {
+      const other = others[at];
+      if (!other) return void removed.push(cells);
+      const diff = new Set();
+      cells.forEach((cell, index) => {
+        // Una colonna che c'è da un lato solo è una differenza se ha un valore.
+        if (compareFold(cell ?? '') !== compareFold(other[index] ?? '')) diff.add(index);
+      });
+      if (diff.size) changed.push({ a: cells, b: other, diff });
+      else same++;
     });
-    if (diff.size) changed.push({ a: cells, b: other, diff });
-    else same++;
   }
-  for (const [key, cells] of B.map) if (!A.map.has(key)) added.push(cells);
-  return { names, keyIndex, added, removed, changed, same, doubles: A.doubles + B.doubles, headers: Boolean(a.header || b.header) };
+  for (const [key, list] of B.map) list.slice((A.map.get(key) || []).length).forEach(cells => added.push(cells));
+  return { names, keyIndex, added, removed, changed, same, doubles: A.doubles + B.doubles, onlyA, onlyB, headers: Boolean(a.header || b.header) };
 }
 const comparePill = (className, text, title = '') => Object.assign(document.createElement('span'), { className: 'cmp-pill' + (className ? ' ' + className : ''), textContent: text, title });
 function renderCompareSets(view, stats) {
@@ -72495,6 +72535,7 @@ function renderCompareSets(view, stats) {
 function renderCompareKeys(view, stats) {
   const result = compareState.result = compareKeyed(compareState.left, compareState.right);
   const { names, keyIndex, added, removed, changed, same, doubles } = result;
+  const columnSide = index => result.onlyA.includes(names[index]) && !result.onlyB.includes(names[index]) ? ' (solo a sinistra)' : result.onlyB.includes(names[index]) && !result.onlyA.includes(names[index]) ? ' (solo a destra)' : '';
   const select = compareDialog.querySelector('.cmp-key');
   select.replaceChildren(...names.map((name, index) => Object.assign(document.createElement('option'), { value: index, textContent: name, selected: index === keyIndex })));
   stats.replaceChildren();
@@ -72504,7 +72545,8 @@ function renderCompareKeys(view, stats) {
   if (removed.length) stats.append(comparePill('del', removed.length + (removed.length === 1 ? ' tolta' : ' tolte'), 'Solo a sinistra'));
   if (added.length) stats.append(comparePill('add', added.length + (added.length === 1 ? ' aggiunta' : ' aggiunte'), 'Solo a destra'));
   stats.append(comparePill('', same + (same === 1 ? ' uguale' : ' uguali')));
-  if (doubles) stats.append(comparePill('change', doubles + ' chiavi ripetute', 'Righe con la stessa chiave: conta solo la prima. Scegli un’altra colonna chiave'));
+  if (doubles) stats.append(comparePill('change', doubles + ' chiavi ripetute', 'Più righe con la stessa chiave: si abbinano nell’ordine (la prima con la prima). Se puoi, scegli una colonna con valori unici'));
+  if (result.onlyA.length || result.onlyB.length) stats.append(comparePill('change', 'Colonne diverse', [result.onlyA.length ? 'Solo a sinistra: ' + result.onlyA.join(', ') : '', result.onlyB.length ? 'Solo a destra: ' + result.onlyB.join(', ') : ''].filter(Boolean).join(' · ')));
   const box = document.createElement('div');
   box.className = 'cmp-keys-wrap';
   if (!differences) {
@@ -72515,7 +72557,7 @@ function renderCompareKeys(view, stats) {
   const table = document.createElement('table');
   table.className = 'cmp-keys';
   const head = table.createTHead().insertRow();
-  head.append(Object.assign(document.createElement('th'), { textContent: '' }), ...names.map((name, index) => Object.assign(document.createElement('th'), { textContent: name, className: index === keyIndex ? 'key' : '' })));
+  head.append(Object.assign(document.createElement('th'), { textContent: '' }), ...names.map((name, index) => Object.assign(document.createElement('th'), { textContent: name + columnSide(index), className: index === keyIndex ? 'key' : '' })));
   const body = table.createTBody();
   const add = (type, label, cells, other = null, diff = null) => {
     const row = body.insertRow();
@@ -72639,6 +72681,8 @@ const txCollator = new Intl.Collator('it', { numeric: true, sensitivity: 'varian
 const txCollatorBase = new Intl.Collator('it', { numeric: true, sensitivity: 'base' });
 const txTab = text => String(text ?? '').replace(/\\t/g, '\t');
 const txNonEmpty = lines => lines.filter(line => line.trim());
+// La riga più lunga senza «Math.max(...righe)»: con decine di migliaia di righe lo spread esaurisce lo stack.
+const txMaxLength = rows => rows.reduce((max, row) => row.length > max ? row.length : max, 0);
 const txPlural = (count, one, many) => count + ' ' + (count === 1 ? one : many);
 
 // Separatore delle colonne: tabulazione (Excel, SSMS), punto e virgola, virgola, | (tabella
@@ -72659,7 +72703,7 @@ function txGuessSeparator(lines) {
 function txCells(line, separator) {
   if (separator === '|') return line.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map(cell => cell.trim().replace(/\\\|/g, '|'));
   if (separator === 'spaces') return line.trim().split(/ {2,}|\t/);
-  if (separator === '\t') return line.split('\t');
+  if (separator === '\t' && !line.includes('"')) return line.split('\t');
   const cells = [];
   let cell = '', quoted = false;
   for (let index = 0; index < line.length; index++) {
@@ -72675,7 +72719,21 @@ function txCells(line, separator) {
 }
 // Righe → tabella { rows, separator }. Toglie la riga di trattini delle tabelle Markdown e quella
 // di SSMS «in testo» (usandola per tagliare le colonne fisse) e «(12 righe interessate)».
+// Una cella fra virgolette può andare a capo (CSV, copia da Excel): si riuniscono le righe fisiche.
+function txJoinQuoted(lines) {
+  const out = [];
+  let open = false;
+  for (const line of lines) {
+    if (open) out[out.length - 1] += '\n' + line;
+    else out.push(line);
+    const quotes = (line.match(/"/g) || []).length;
+    if (open) open = quotes % 2 === 0;
+    else open = quotes % 2 === 1 && /(?:^|[,;\t])\s*"/.test(line);
+  }
+  return out;
+}
 function txTable(lines, wanted = 'auto') {
+  if (lines.some(line => line.includes('"'))) lines = txJoinQuoted(lines);
   let list = lines.filter(line => line.trim() && !/^\s*\((?:\d+|una) (?:righe|riga|rows?) (?:interessat[ae]|affected)\)\s*$/i.test(line) && !/^\s*completion time:/i.test(line));
   const dashes = list.findIndex(line => /^\s*-{2,}(?:\s+-{2,})*\s*$/.test(line));
   if (wanted === 'auto' && dashes === 1) {
@@ -72690,9 +72748,9 @@ function txTable(lines, wanted = 'auto') {
 }
 function txJoinRow(cells, separator) {
   if (separator === 'spaces') separator = '\t';
-  if (separator === '|') return '| ' + cells.map(cell => String(cell).replace(/\|/g, '\\|')).join(' | ') + ' |';
+  if (separator === '|') return '| ' + cells.map(cell => String(cell).replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>')).join(' | ') + ' |';
   if (separator === ',' || separator === ';') return cells.map(cell => /["\n]/.test(cell) || cell.includes(separator) ? '"' + cell.replace(/"/g, '""') + '"' : cell).join(separator);
-  return cells.join(separator);
+  return cells.map(cell => /\n/.test(cell) ? '"' + cell.replace(/"/g, '""') + '"' : cell).join(separator);
 }
 // Numero per SQL: niente zeri davanti (001 resta testo), al massimo un punto decimale.
 const txSqlNumber = value => /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(value);
@@ -72742,10 +72800,12 @@ function txFill(template, values) {
 function txSequence(o) {
   const from = Number(o.from), to = Number(o.to), step = Math.abs(Number(o.step) || 1);
   if (![from, to].every(Number.isFinite)) return { error: 'Scrivi i numeri di inizio e fine' };
-  const count = Math.floor(Math.abs(to - from) / step) + 1;
+  // Decimali come scritti (0.1 + 0.2 non fa 0.3 esatto: si arrotonda alle cifre dei numeri dati).
+  const decimals = Math.min(10, Math.max(...[o.from, o.to, o.step].map(value => (String(value ?? '').split(/[.,]/)[1] || '').length)));
+  const count = Math.floor(Math.abs(to - from) / step + 1e-9) + 1;
   if (count > 10000) return { error: 'Al massimo 10.000 righe' };
   const direction = to >= from ? 1 : -1;
-  return { values: Array.from({ length: count }, (_, index) => +(from + direction * step * index).toFixed(6)) };
+  return { values: Array.from({ length: count }, (_, index) => +(from + direction * step * index).toFixed(decimals)) };
 }
 // Numeri dei PLC: 0x1F, 16#1F (Siemens e IEC), 1Fh, 2#0001_0000, 0b1010.
 const txHexToken = /(?<![\w#.])(?:0x([0-9a-f]+)|16#([0-9a-f_]+)|([0-9][0-9a-f]*)h|2#([01_]+)|0b([01]+))(?![\w#.])/gi;
@@ -72755,11 +72815,12 @@ function txNumbers(lines, o) {
     if (o.dir === 'toDec') return line.replace(txHexToken, (all, x, iec, h, iecBin, bin) => {
       changed++;
       const hex = x || iec || h;
-      return String(hex ? parseInt(hex.replace(/_/g, ''), 16) : parseInt((iecBin || bin).replace(/_/g, ''), 2));
+      // BigInt: oltre 2^53 i numeri normali perdono le ultime cifre (0xFFFFFFFFFFFFFFFF).
+      return hex ? BigInt('0x' + hex.replace(/_/g, '')).toString() : BigInt('0b' + (iecBin || bin).replace(/_/g, '')).toString();
     });
     return line.replace(/(?<![\w#.])-?\d+(?![\w#.])/g, all => {
-      const value = Number(all);
-      if (!Number.isSafeInteger(value) || value < 0) return all;
+      if (all.startsWith('-')) return all;
+      const value = BigInt(all);
       changed++;
       if (o.dir === 'toBin') {
         let bits = value.toString(2);
@@ -72788,7 +72849,7 @@ const txOps = [
       if (o.order === 'za') full.reverse();
       return { lines: [...full, ...Array(empty).fill('')], note: empty ? txPlural(empty, 'riga vuota in fondo', 'righe vuote in fondo') : '' };
     } },
-  { id: 'reverse', group: 'Righe', title: 'Inverti l’ordine delle righe', words: 'capovolgi rovescia contrario ultima prima reverse',
+  { id: 'reverse', group: 'Righe', title: 'Inverti l’ordine', words: 'capovolgi rovescia contrario ultima prima reverse',
     run: lines => ({ lines: [...lines].reverse() }) },
   { id: 'dedupe', group: 'Righe', title: 'Togli i doppioni', words: 'duplicati ripetuti uguali unici distinct univoci',
     opts: [{ key: 'ignoreCase', type: 'check', label: 'Ignora maiuscole', def: false }, { key: 'trim', type: 'check', label: 'Ignora spazi ai margini', def: true }, { ...txSkip, label: 'Togli anche le righe vuote' }],
@@ -72865,14 +72926,14 @@ const txOps = [
       let n = start;
       return { lines: lines.map(line => o.skipEmpty && !line.trim() ? line : (o.pad ? String(n++).padStart(width, '0') : String(n++)) + o.style + line) };
     } },
-  { id: 'unnumber', group: 'Righe', title: 'Togli la numerazione e i puntini', words: 'numeri elenco puntato trattini bullet pallini 1. a) togli numerazione',
+  { id: 'unnumber', group: 'Righe', title: 'Togli la numerazione', words: 'numeri elenco puntato trattini bullet pallini 1. a) togli numerazione',
     help: 'Toglie 1. 2) a) - * • e le caselle [ ] all’inizio delle righe.',
     run(lines) {
       let changed = 0;
       const out = lines.map(line => line.replace(/^(\s*)(?:(?:\d{1,4}|[a-zA-Z])[.)]|\(\d{1,4}\)|[-*+•·–—▪►])\s+(?:\[[ xX]\]\s+)?/, (all, lead) => { changed++; return lead; }));
       return { lines: out, note: txPlural(changed, 'riga cambiata', 'righe cambiate') };
     } },
-  { id: 'join', group: 'Righe', title: 'Unisci le righe in una', words: 'unire concatena separatore virgola una riga join',
+  { id: 'join', group: 'Righe', title: 'Unisci in una riga', words: 'unire concatena separatore virgola una riga join',
     opts: [{ key: 'sep', type: 'text', label: 'Separatore', def: ', ', width: 6, title: '\\t per la tabulazione' }, txSkip, { key: 'trim', type: 'check', label: 'Togli gli spazi ai margini', def: true }],
     run(lines, o) {
       let list = o.trim ? lines.map(line => line.trim()) : lines;
@@ -72891,7 +72952,7 @@ const txOps = [
       if (o.skipEmpty) out = out.filter(line => line.trim());
       return { lines: out };
     } },
-  { id: 'unwrap', group: 'Righe', title: 'Unisci le righe spezzate (testo da PDF)', words: 'pdf a capo spezzate paragrafi unwrap ricomponi manuale copiato trattino sillabe',
+  { id: 'unwrap', group: 'Righe', title: 'Ricuci il testo da PDF', words: 'pdf a capo spezzate paragrafi unwrap ricomponi manuale copiato trattino sillabe',
     help: 'Le righe di un paragrafo tornano una sola; le righe vuote separano i paragrafi. Gli elenchi restano su righe proprie.',
     opts: [{ key: 'hyphen', type: 'check', label: 'Ricongiungi le parole col trattino', def: true, title: '«eti-» + «chetta» diventa «etichetta»' }],
     run(lines, o) {
@@ -72911,10 +72972,10 @@ const txOps = [
       return { lines: out.filter((line, index) => line || out[index - 1]), note: txPlural(lines.length, 'riga', 'righe') + ' → ' + out.filter(Boolean).length };
     } },
   // Intorno a ogni riga
-  { id: 'affix', group: 'Intorno a ogni riga', title: 'Aggiungi prima e dopo ogni riga', words: 'prefisso suffisso inizio fine aggiungi testo davanti dietro',
+  { id: 'affix', group: 'Intorno a ogni riga', title: 'Aggiungi prima e dopo', help: 'Lo stesso testo all’inizio e alla fine di ogni riga.', words: 'prefisso suffisso inizio fine aggiungi testo davanti dietro',
     opts: [{ key: 'before', type: 'text', label: 'Prima', def: '', width: 12 }, { key: 'after', type: 'text', label: 'Dopo', def: '', width: 12 }, txSkip],
     run: (lines, o) => ({ lines: lines.map(line => o.skipEmpty && !line.trim() ? line : txTab(o.before) + line + txTab(o.after)) }) },
-  { id: 'strip', group: 'Intorno a ogni riga', title: 'Togli il testo all’inizio o alla fine', words: 'togli prefisso suffisso rimuovi inizio fine commento',
+  { id: 'strip', group: 'Intorno a ogni riga', title: 'Togli all’inizio o alla fine', words: 'togli prefisso suffisso rimuovi inizio fine commento',
     help: 'Toglie il testo solo dove c’è davvero, per esempio un commento « -- » o « ' + "'" + ' ».',
     opts: [{ key: 'before', type: 'text', label: 'All’inizio', def: '', width: 12 }, { key: 'after', type: 'text', label: 'Alla fine', def: '', width: 12 },
       { key: 'trim', type: 'check', label: 'Ignora gli spazi ai margini', def: true }],
@@ -72933,7 +72994,8 @@ const txOps = [
       });
       return { lines: out, note: txPlural(changed, 'riga cambiata', 'righe cambiate') };
     } },
-  { id: 'quote', group: 'Intorno a ogni riga', title: 'Racchiudi ogni riga tra apici', words: 'apici virgolette quote stringhe parentesi quadre',
+  { id: 'quote', group: 'Intorno a ogni riga', title: 'Racchiudi tra apici', words: 'apici virgolette quote stringhe parentesi quadre',
+    help: 'Ogni riga fra apici, virgolette o parentesi quadre.',
     opts: [{ key: 'quote', type: 'choice', label: 'Tra', def: "'", choices: [["'", "'…'"], ['"', '"…"'], ['[', '[…]'], ['`', '`…`']] },
       { key: 'double', type: 'check', label: 'Raddoppia gli apici interni', def: true, title: "Come vuole SQL: l'olio → 'l''olio'" },
       { key: 'comma', type: 'check', label: 'Virgola (non all’ultima)', def: false }, txSkip],
@@ -72947,7 +73009,8 @@ const txOps = [
         return o.quote + text + close + (o.comma && index !== last ? ',' : '');
       }) };
     } },
-  { id: 'comma', group: 'Intorno a ogni riga', title: 'Aggiungi una virgola (non all’ultima)', words: 'virgola separatore elenco sql colonne',
+  { id: 'comma', group: 'Intorno a ogni riga', title: 'Virgola fra le righe', words: 'virgola separatore elenco sql colonne fondo',
+    help: 'In fondo a ogni riga tranne l’ultima, oppure all’inizio tranne la prima.',
     opts: [{ key: 'sep', type: 'text', label: 'Segno', def: ',', width: 4 }, { key: 'place', type: 'choice', label: 'Dove', def: 'end', choices: [['end', 'Alla fine'], ['start', 'All’inizio']] }, txSkip],
     run(lines, o) {
       const sep = txTab(o.sep);
@@ -72960,7 +73023,7 @@ const txOps = [
       }) };
     } },
   // SQL Server
-  { id: 'sqlIn', group: 'SQL Server', title: 'Elenco IN (…) per SQL Server', words: 'sql in where elenco query valori lista apici tag codici',
+  { id: 'sqlIn', group: 'SQL Server', title: 'Elenco IN (…)', words: 'sql in where elenco query valori lista apici tag codici',
     help: 'Gli apostrofi diventano due, i vuoti si saltano e i codici come 001 restano testo.',
     opts: [{ key: 'type', type: 'choice', label: 'Valori', def: 'auto', choices: [['auto', 'Automatico'], ['text', 'Testo'], ['number', 'Numeri']] },
       { key: 'layout', type: 'choice', label: 'Forma', def: 'line', choices: [['line', 'Su una riga'], ['lines', 'Uno per riga']] },
@@ -72982,7 +73045,7 @@ const txOps = [
       if (total > values.length) notes.push(txPlural(total - values.length, 'doppione tolto', 'doppioni tolti'));
       return { lines: out, note: notes.join(' · ') };
     } },
-  { id: 'sqlValues', group: 'SQL Server', title: 'Righe in INSERT … VALUES', words: 'sql insert values righe tabella excel inserisci dati',
+  { id: 'sqlValues', group: 'SQL Server', title: 'INSERT … VALUES', words: 'sql insert values righe tabella excel inserisci dati',
     help: 'Da righe copiate da Excel o SSMS: testo tra apici, numeri senza, celle vuote e NULL diventano NULL. Ogni 1000 righe un nuovo INSERT.',
     table: 'all',
     opts: [{ key: 'name', type: 'text', label: 'Tabella', def: '', placeholder: 'dbo.Tabella', width: 14 },
@@ -72995,7 +73058,7 @@ const txOps = [
       const names = header ? rows[0].map(name => /^[A-Za-z_][\w]*$/.test(name.trim()) ? name.trim() : '[' + name.trim().replace(/]/g, ']]') + ']') : null;
       const data = header ? rows.slice(1) : rows;
       if (!data.length) return { error: 'Ci sono solo i nomi delle colonne' };
-      const width = Math.max(...data.map(row => row.length), names?.length || 0);
+      const width = Math.max(txMaxLength(data), names?.length || 0);
       const isNull = value => !value.trim() || /^null$/i.test(value.trim());
       const numeric = Array.from({ length: width }, (_, column) => data.some(row => !isNull(row[column] ?? '')) && data.every(row => isNull(row[column] ?? '') || txSqlNumber(row[column].trim())));
       const literal = (value = '', column) => isNull(value) ? 'NULL' : numeric[column] ? value.trim() : txSqlText(value.trim(), o.unicode);
@@ -73008,7 +73071,7 @@ const txOps = [
       }
       return { lines: out, note: txPlural(data.length, 'riga', 'righe') + ' · ' + txPlural(width, 'colonna', 'colonne') };
     } },
-  { id: 'toTable', group: 'SQL Server', title: 'Righe di Excel o SSMS → tabella Markdown', words: 'tabella markdown ssms risultato griglia excel csv tsv tabulazioni colonne fisse',
+  { id: 'toTable', group: 'SQL Server', title: 'Tabella Markdown', words: 'tabella markdown ssms risultato griglia excel csv tsv tabulazioni colonne fisse',
     help: 'Riconosce tabulazioni, ; , | e il risultato di SSMS «in testo» con la riga di trattini.',
     table: 'all', markdown: true,
     opts: [{ key: 'sep', type: 'choice', label: 'Colonne', def: 'auto', choices: [['auto', 'Automatico'], ['\t', 'Tabulazione'], [';', ';'], [',', ','], ['spaces', 'Spazi']] },
@@ -73016,13 +73079,13 @@ const txOps = [
     run(lines, o) {
       const { rows, header: known } = txTable(lines, o.sep);
       if (!rows.length) return { error: 'Non ci sono righe' };
-      if (Math.max(...rows.map(row => row.length)) < 2) return { error: 'Una sola colonna: scegli il separatore delle colonne' };
+      if (txMaxLength(rows) < 2) return { error: 'Una sola colonna: scegli il separatore delle colonne' };
       const header = o.header === 'yes' || (o.header === 'auto' && (known ?? delimitedHasHeader(rows)));
       return { text: delimitedMarkdown(rows.map(row => row.map(cell => /^null$/i.test(cell.trim()) ? '' : cell)), header), markdown: true,
-        note: txPlural(rows.length - (header ? 1 : 0), 'riga', 'righe') + ' · ' + txPlural(Math.max(...rows.map(row => row.length)), 'colonna', 'colonne') };
+        note: txPlural(rows.length - (header ? 1 : 0), 'riga', 'righe') + ' · ' + txPlural(txMaxLength(rows), 'colonna', 'colonne') };
     } },
   // Colonne
-  { id: 'columns', group: 'Colonne', title: 'Tieni e riordina le colonne', words: 'colonne tieni scambia ordine excel tabulazioni campi cut',
+  { id: 'columns', group: 'Colonne', title: 'Scegli le colonne', words: 'colonne tieni scambia ordine excel tabulazioni campi cut',
     help: 'Numeri delle colonne nell’ordine voluto: «3, 1» tiene la terza e la prima. Anche intervalli: «2-4».',
     table: 'all',
     opts: [{ key: 'cols', type: 'text', label: 'Colonne', def: '1', width: 10, placeholder: '3, 1' },
@@ -73067,17 +73130,15 @@ const txOps = [
       return { lines: lines.map((line, index) => parts[index] ? (separator === ':' ? (parts[index][0] + ':').padEnd(width + 1) + ' ' + parts[index][1] : parts[index][0].padEnd(width) + glue + parts[index][1]).trimEnd() : line) };
     } },
   // Maiuscole e nomi
-  { id: 'upper', group: 'Maiuscole e nomi', title: 'TUTTO MAIUSCOLO', words: 'maiuscolo maiuscole uppercase', run: lines => txCase(lines, 'upper') },
-  { id: 'lower', group: 'Maiuscole e nomi', title: 'tutto minuscolo', words: 'minuscolo minuscole lowercase', run: lines => txCase(lines, 'lower') },
-  { id: 'title', group: 'Maiuscole e nomi', title: 'Iniziali Maiuscole', words: 'iniziali maiuscole title case parole', run: lines => txCase(lines, 'title') },
-  { id: 'sentence', group: 'Maiuscole e nomi', title: 'Come una frase', words: 'frase prima lettera maiuscola sentence', run: lines => txCase(lines, 'sentence') },
-  { id: 'pascal', group: 'Maiuscole e nomi', title: 'PascalCase', words: 'pascal case nomi variabili vba identificatore', run: lines => txCase(lines, 'pascal') },
-  { id: 'camel', group: 'Maiuscole e nomi', title: 'camelCase', words: 'camel case nomi variabili identificatore', run: lines => txCase(lines, 'camel') },
-  { id: 'snake', group: 'Maiuscole e nomi', title: 'snake_case', words: 'snake case trattino basso underscore nomi', run: lines => txCase(lines, 'snake') },
-  { id: 'constant', group: 'Maiuscole e nomi', title: 'CONSTANT_CASE', words: 'constant costanti maiuscole trattino basso tag plc nomi', run: lines => txCase(lines, 'constant') },
-  { id: 'kebab', group: 'Maiuscole e nomi', title: 'kebab-case', words: 'kebab trattini nomi file url', run: lines => txCase(lines, 'kebab') },
+  { id: 'case', group: 'Maiuscole e nomi', title: 'Maiuscole e minuscole', words: 'maiuscolo maiuscole minuscolo minuscole uppercase lowercase iniziali title case frase sentence',
+    opts: [{ key: 'style', type: 'choice', label: 'Come', def: 'upper', choices: [['upper', 'MAIUSCOLO'], ['lower', 'minuscolo'], ['title', 'Iniziali Maiuscole'], ['sentence', 'Come una frase']] }],
+    run: (lines, o) => txCase(lines, o.style) },
+  { id: 'names', group: 'Maiuscole e nomi', title: 'Nomi per il codice', words: 'nomi variabili identificatore pascal camel snake constant costanti kebab case trattino basso underscore tag plc vba url',
+    help: 'Le parole del nome nello stile del codice: «Motore pompa 2» → MotorePompa2.',
+    opts: [{ key: 'style', type: 'choice', label: 'Stile', def: 'constant', choices: [['pascal', 'PascalCase'], ['camel', 'camelCase'], ['snake', 'snake_case'], ['constant', 'CONSTANT_CASE'], ['kebab', 'kebab-case']] }],
+    run: (lines, o) => txCase(lines, o.style) },
   // Spazi
-  { id: 'spaces', group: 'Spazi', title: 'Togli gli spazi ai margini e quelli doppi', words: 'spazi trim margini doppi pulisci bianchi',
+  { id: 'spaces', group: 'Spazi', title: 'Togli gli spazi in più', words: 'spazi trim margini doppi pulisci bianchi',
     opts: [{ key: 'edges', type: 'check', label: 'Ai margini', def: true }, { key: 'doubles', type: 'check', label: 'Doppi in mezzo', def: true }],
     run(lines, o) {
       let changed = 0;
@@ -73102,7 +73163,7 @@ const txOps = [
       }) };
     } },
   // Genera
-  { id: 'template', group: 'Genera righe', title: 'Una riga per ogni nome (da un modello)', words: 'modello genera righe sequenza numeri template dim tag ripeti serie',
+  { id: 'template', group: 'Genera righe', title: 'Righe da un modello', words: 'modello genera righe sequenza numeri template dim tag ripeti serie',
     help: '{testo} la riga · {n} il numero · {n:000} con gli zeri · {1}, {2} le colonne separate da tabulazione, ; o ,',
     opts: [{ key: 'tpl', type: 'text', label: 'Modello', def: '', placeholder: 'es. Dim {testo} As String oppure RM_MOTOR_{n:000}', wide: true },
       { key: 'from', type: 'choice', label: 'Per', def: 'lines', choices: [['lines', 'Ogni riga selezionata'], ['range', 'Una sequenza']] },
@@ -73128,7 +73189,7 @@ const txOps = [
       return { lines: out, note: txPlural(out.length, 'riga creata', 'righe create') };
     } },
   // Numeri e percorsi
-  { id: 'hex', group: 'Numeri e percorsi', title: 'Esadecimale, decimale e binario', words: 'esadecimale hex decimale binario plc indirizzi 16# 0x parola bit word conversione',
+  { id: 'hex', group: 'Numeri e percorsi', title: 'Esadecimale e binario', words: 'esadecimale hex decimale binario plc indirizzi 16# 0x parola bit word conversione',
     help: 'Riconosce 0x1F, 16#1F (Siemens e IEC), 1Fh, 2#0101 e 0b0101.',
     opts: [{ key: 'dir', type: 'choice', label: 'Converti', def: 'toDec', choices: [['toDec', '→ decimale'], ['toHex', 'Decimale → esadecimale'], ['toBin', 'Decimale → binario']] },
       { key: 'prefix', type: 'choice', label: 'Scrittura', def: '16#', choices: [['16#', '16#1F'], ['0x', '0x1F'], ['h', '1Fh'], ['', '1F']], showIf: o => o.dir === 'toHex' },
@@ -73142,7 +73203,24 @@ const txOps = [
       return { lines: lines.map(map[o.dir]) };
     } },
 ];
+// Sei gruppi, ognuno con la sua icona: nella finestra se ne apre uno alla volta.
+const txGroups = [
+  { name: 'Ordina e filtra', icon: 'filter', ids: ['sort', 'reverse', 'dedupe', 'filter', 'count', 'removeEmpty'] },
+  { name: 'Unisci e dividi', icon: 'row', ids: ['join', 'split', 'unwrap'] },
+  { name: 'Inizio e fine riga', icon: 'list', ids: ['affix', 'strip', 'quote', 'comma', 'number', 'unnumber', 'template'] },
+  { name: 'SQL e tabelle', icon: 'table', ids: ['sqlIn', 'sqlValues', 'toTable', 'columns', 'align'] },
+  { name: 'Maiuscole e nomi', icon: 'edit', ids: ['case', 'names'] },
+  { name: 'Spazi e numeri', icon: 'code', ids: ['spaces', 'tabs', 'hex', 'slashes'] }
+];
+{
+  const order = txGroups.flatMap(group => group.ids);
+  for (const group of txGroups) for (const id of group.ids) { const op = txOps.find(item => item.id === id); if (op) op.group = group.name; }
+  txOps.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+}
 const txOpById = new Map(txOps.map(op => [op.id, op]));
+// Nomi di prima (Ctrl/⌘ + K, memoria): ora sono scelte di «Maiuscole e minuscole» e «Nomi per il codice».
+const txAliases = { upper: ['case', 'upper', 'TUTTO MAIUSCOLO'], lower: ['case', 'lower', 'tutto minuscolo'], title: ['case', 'title', 'Iniziali Maiuscole'], sentence: ['case', 'sentence', 'Come una frase'],
+  pascal: ['names', 'pascal', 'PascalCase'], camel: ['names', 'camel', 'camelCase'], snake: ['names', 'snake', 'snake_case'], constant: ['names', 'constant', 'CONSTANT_CASE'], kebab: ['names', 'kebab', 'kebab-case'] };
 
 function transformMemory() {
   try {
@@ -73243,7 +73321,7 @@ function txVisualSource(range) {
     units = item && ed.contains(item) ? [...item.parentElement.children].filter(child => child.tagName === 'LI') : [unit];
   } else {
     const fragment = range.cloneContents();
-    if (fragment.querySelector('pre, table, img, hr, iframe, video, audio, [data-ext], [contenteditable="false"]')) return { error: 'La selezione comprende immagini, tabelle, codice o altri oggetti: seleziona solo righe di testo.' };
+    if (fragment.querySelector('pre, table, img, hr, iframe, video, audio, [data-ext], [contenteditable="false"]:not(input[data-task-checkbox])')) return { error: 'La selezione comprende immagini, tabelle, codice o altri oggetti: seleziona solo righe di testo.' };
     units = [...ed.querySelectorAll(txBlockSelector)].filter(node => range.intersectsNode(node) && leaf(node));
     // Il paragrafo dentro una voce d'elenco vale come la voce.
     units = [...new Set(units.map(node => node.parentElement?.tagName === 'LI' && node.parentElement.children.length === 1 ? node.parentElement : node))];
@@ -73306,13 +73384,37 @@ function txSelectNodes(nodes) {
   selection.addRange(range);
   remember();
 }
-function txNewLine(tag, text, checkbox) {
+function txNewLine(tag, text, checkbox, checked = false) {
   const node = document.createElement(tag);
-  if (checkbox) node.append(Object.assign(document.createElement('input'), { type: 'checkbox' }), ' ');
+  if (checkbox) node.append(Object.assign(document.createElement('input'), { type: 'checkbox', checked }), ' ');
   node.querySelector('input')?.setAttribute('data-task-checkbox', '');
+  if (checked) node.querySelector('input')?.setAttribute('checked', '');
   if (text) node.append(text);
   else node.append(document.createElement('br'));
   return node;
+}
+// Spunte delle righe di partenza: per testo, più quella comune a tutte (null se miste o assenti).
+function txTicks(source) {
+  const ticks = new Map();
+  const states = new Set();
+  const known = [];
+  if (source.kind !== 'blocks') return Object.assign(ticks, { common: false, mixed: false, of: () => false });
+  source.units.forEach((unit, index) => {
+    const box = unit.querySelector('input[data-task-checkbox]');
+    if (!box) return;
+    states.add(box.checked);
+    for (const line of splitLines(source.texts[index] || '')) if (line.trim()) { ticks.set(line.trim(), box.checked); known.push([line.trim(), box.checked]); }
+  });
+  const common = states.size === 1 ? [...states][0] : false;
+  // Riga nuova: uguale a una di prima, oppure un suo pezzo («MOTORE» da «MOTORE,POMPA»), oppure
+  // l'unione di righe con la stessa spunta. Se non si capisce: null.
+  const of = line => {
+    line = line.trim();
+    if (ticks.has(line)) return ticks.get(line);
+    const found = new Set(known.filter(([text]) => text.includes(line) || line.includes(text)).map(([, checked]) => checked));
+    return found.size === 1 ? [...found][0] : states.size > 1 ? null : common;
+  };
+  return Object.assign(ticks, { common, mixed: states.size > 1, of });
 }
 function txSetText(unit, text) {
   const box = unit.tagName === 'LI' && unit.children.length === 1 && unit.firstElementChild.matches('p') ? unit.firstElementChild : unit;
@@ -73399,15 +73501,22 @@ function applyTransformResult(source, result) {
     marker.remove();
     inserted = reused;
   }
-  if (!inserted.length && source.kind === 'blocks' && lines.length === units.length && source.texts.every(item => !item.includes('\n')) && !result.markdown) {
+  if (!inserted.length && output !== '' && source.kind === 'blocks' && lines.length === units.length && source.texts.every(item => !item.includes('\n')) && !result.markdown) {
     units.forEach((unit, index) => { if (source.texts[index] !== lines[index]) txSetText(unit, lines[index]); });
     inserted = [...units];
   } else if (!inserted.length) {
     const allItems = units.every(unit => unit.tagName === 'LI' && unit.parentElement === units[0].parentElement);
     const checkbox = allItems && units.some(unit => unit.querySelector('input[data-task-checkbox]'));
-    inserted = lines.filter(line => line.trim()).map(line => txNewLine(allItems ? 'li' : 'p', line, checkbox));
-    if (!inserted.length) inserted = [txNewLine(allItems ? 'li' : 'p', '')];
+    // Spunte: una riga uguale a una di prima tiene la sua; le altre (divise, unite…) quella comune
+    // alle righe di partenza. Se erano miste, restano da spuntare (l'anteprima lo dice).
+    const ticks = txTicks(source);
+    inserted = lines.filter(line => line.trim()).map(line => txNewLine(allItems ? 'li' : 'p', line, checkbox, Boolean(ticks.of(line))));
+    // Risultato vuoto (un filtro che toglie tutto): le righe si tolgono e basta. Una riga vuota
+    // resta solo se senza di lei il documento resterebbe senza paragrafi.
+    if (!inserted.length && ed.children.length <= units.length) inserted = [txNewLine('p', '')];
   }
+  const spot = units[0].closest('ul, ol') || units[0];
+  const neighbor = spot.previousElementSibling || spot.nextElementSibling;
   if (!reused) {
     // Dove va: al posto della prima riga (stesso contenitore) oppure prima del blocco più esterno.
     const first = units[0];
@@ -73415,24 +73524,55 @@ function applyTransformResult(source, result) {
     const listParent = /^(UL|OL)$/.test(first.parentElement.tagName);
     const fits = inserted.every(node => node.nodeType !== Node.ELEMENT_NODE || (listParent ? node.tagName === 'LI' : node.tagName !== 'LI'));
     let anchor = first;
-    if (!sameParent || !fits) {
+    if (listParent && sameParent && !fits) {
+      // Voci in mezzo a un elenco diventate altro (una tabella): l'elenco si divide in due e il
+      // risultato va fra le due parti, al posto delle voci.
+      const list = first.parentElement;
+      const last = units[units.length - 1];
+      if (last.nextElementSibling) {
+        const tail = list.cloneNode(false);
+        tail.removeAttribute('id');
+        if (list.tagName === 'OL') tail.setAttribute('start', String((Number(list.getAttribute('start')) || 1) + [...list.children].indexOf(last) + 1));
+        while (last.nextSibling) tail.append(last.nextSibling);
+        list.after(tail);
+      }
+      anchor = list.nextSibling ? list.nextSibling : null;
+      const parent = list.parentElement;
+      for (const node of inserted) parent.insertBefore(node, anchor);
+      for (const unit of units) unit.remove();
+      if (!list.querySelector('li')) list.remove();
+      anchor = 'done';
+    }
+    if (anchor !== 'done' && (!sameParent || !fits)) {
       anchor = listParent && fits ? first : first.closest('ul, ol') || first;
       while (anchor.parentElement && anchor.parentElement !== ed && !anchor.parentElement.matches('blockquote, .admonition, details, [data-markdown-block], li') ) anchor = anchor.parentElement;
     }
-    if (inserted.some(node => node === anchor)) anchor = inserted.find(node => node.isConnected) || anchor;
-    const parent = anchor.parentElement;
-    const reference = anchor;
-    for (const node of inserted) if (!units.includes(node)) parent.insertBefore(node, reference);
-    for (const unit of units) if (!inserted.includes(unit)) {
-      const list = unit.parentElement;
-      unit.remove();
-      if (/^(UL|OL)$/.test(list?.tagName) && !list.querySelector('li')) list.remove();
+    if (anchor !== 'done') {
+      if (inserted.some(node => node === anchor)) anchor = inserted.find(node => node.isConnected) || anchor;
+      const parent = anchor.parentElement;
+      const reference = anchor;
+      for (const node of inserted) if (!units.includes(node)) parent.insertBefore(node, reference);
+      for (const unit of units) if (!inserted.includes(unit)) {
+        const list = unit.parentElement;
+        unit.remove();
+        if (/^(UL|OL)$/.test(list?.tagName) && !list.querySelector('li')) list.remove();
+      }
     }
   }
   unnestEditorBlocks();
   configureVisualContent();
   loadImages();
-  txSelectNodes(inserted);
+  if (inserted.some(node => node.isConnected)) txSelectNodes(inserted);
+  else if (neighbor?.isConnected) {
+    // Cursore alla fine del blocco vicino.
+    const range = document.createRange();
+    range.selectNodeContents(neighbor);
+    range.collapse(false);
+    ed.focus({ preventScroll: true });
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    remember();
+  }
   if (ed.innerHTML !== before.html) pushLiveUndo(before);
   mark();
   queueOutline();
@@ -73453,7 +73593,7 @@ function buildTransformDialog() {
     '<span class="tx-source" title="Il testo che verrà trasformato"></span>' +
     '<button type="button" class="icon-button tx-close" title="Chiudi (Esc)" aria-label="Chiudi">' + txIcon('close') + '</button></header>' +
     '<div class="tx-main"><nav class="tx-ops" aria-label="Operazioni"><label class="tx-search">' + txIcon('search') +
-    '<input type="search" class="tx-search-input" placeholder="Cerca: ordina, doppioni, IN, snake…" aria-label="Cerca un’operazione" autocomplete="off" spellcheck="false" role="combobox" aria-controls="txList" aria-expanded="true"></label>' +
+    '<input type="search" class="tx-search-input" placeholder="Cerca: ordina, IN, snake…" aria-label="Cerca un’operazione" autocomplete="off" spellcheck="false" role="combobox" aria-controls="txList" aria-expanded="true"></label>' +
     '<div class="tx-list" id="txList" role="listbox" aria-label="Operazioni"></div></nav>' +
     '<section class="tx-work"><div class="tx-op-head"><b class="tx-op-title"></b><small class="tx-op-help"></small></div>' +
     '<div class="tx-options"></div>' +
@@ -73483,7 +73623,16 @@ function buildTransformDialog() {
   });
   q('.tx-list').addEventListener('mousedown', event => event.preventDefault());
   q('.tx-list').addEventListener('click', event => {
-    const row = event.target.closest('.tx-item');
+    const head = event.target.closest('.tx-section-head');
+    if (head) {
+      // Un gruppo alla volta: aprendolo si sceglie la sua prima operazione (o quella già scelta).
+      const group = txGroups.find(item => item.name === head.dataset.group);
+      if (transformState.open === group.name) { transformState.open = ''; renderTransformList(); }
+      else if (transformState.op.group === group.name) { transformState.open = group.name; renderTransformList(); }
+      else chooseTransform(txOpById.get(group.ids[0]));
+      return q('.tx-search-input').focus();
+    }
+    const row = event.target.closest('.tx-item, .tx-recent-chip');
     if (row) chooseTransform(txOpById.get(row.dataset.op));
   });
   q('.tx-before').addEventListener('input', () => {
@@ -73513,37 +73662,98 @@ function buildTransformDialog() {
     else if (source && source.kind !== 'read' && source.kind !== 'none' && canEditVisual()) restore();
   });
 }
+// Operazioni che su questo testo non cambierebbero niente (con le scelte ricordate): si vedono più
+// chiare. Solo su testi piccoli, una volta all'apertura.
+function txIdleOps(source) {
+  const idle = new Set();
+  if (!source || source.kind === 'none' || source.text.length > 20000) return idle;
+  for (const op of txOps) {
+    const result = computeTransform(op, transformOptions(op), source);
+    if (!result.error && result.text === source.text) idle.add(op.id);
+  }
+  return idle;
+}
+function txItemRow(op, sub = '') {
+  const row = document.createElement('div');
+  row.className = 'tx-item';
+  row.id = 'tx-op-' + op.id;
+  row.dataset.op = op.id;
+  row.setAttribute('role', 'option');
+  row.setAttribute('aria-selected', String(op === transformState.op));
+  row.append(Object.assign(document.createElement('span'), { textContent: op.title }));
+  if (sub) row.append(Object.assign(document.createElement('small'), { textContent: sub }));
+  if (transformState.idle?.has(op.id)) { row.classList.add('idle'); row.title = 'Su questo testo non cambia niente'; }
+  return row;
+}
 function renderTransformList(filtering = false) {
   const state = transformState;
   const list = transformDialog.querySelector('.tx-list');
   const query = transformDialog.querySelector('.tx-search-input').value.trim();
-  const items = txOps.map(op => ({ ...op, words: cmdkFold(op.title + ' ' + op.group + ' ' + op.words) }));
-  const recent = transformMemory().recent;
-  let shown;
-  if (query) shown = cmdkFilter(items, cmdkFold(query), 60).map(item => txOpById.get(item.id));
-  else shown = [...recent.map(id => txOpById.get(id)), ...txOps.filter(op => !recent.includes(op.id))];
-  state.shown = shown;
   list.replaceChildren();
-  let group = '';
-  shown.forEach((op, index) => {
-    const heading = !query && index < recent.length ? 'Usate di recente' : query ? 'Risultati' : op.group;
-    if (heading !== group) {
-      group = heading;
-      list.append(Object.assign(document.createElement('div'), { className: 'tx-group', textContent: group, role: 'presentation' }));
+  if (query) {
+    // Cercando: un solo elenco, con il gruppo sotto ogni voce.
+    const items = txOps.map(op => ({ ...op, words: cmdkFold(op.title + ' ' + op.group + ' ' + op.words) }));
+    state.shown = cmdkFilter(items, cmdkFold(query), 60).map(item => txOpById.get(item.id));
+    for (const op of state.shown) list.append(txItemRow(op, op.group));
+    if (!state.shown.length) list.append(Object.assign(document.createElement('p'), { className: 'tx-none', textContent: 'Nessuna operazione con questo nome.' }));
+    if (filtering && state.shown.length && !state.shown.includes(state.op)) chooseTransform(state.shown[0], true);
+    else markTransformActive();
+    // «snake», «maiuscolo»…: si sceglie anche lo stile giusto.
+    const folded = cmdkFold(query);
+    const alias = Object.entries(txAliases).find(([id, [, , title]]) => folded.length > 2 && (cmdkFold(id).startsWith(folded) || cmdkFold(title).startsWith(folded)));
+    if (filtering && alias && state.op.id === alias[1][0] && state.options.style !== alias[1][1]) {
+      state.options.style = alias[1][1];
+      renderTransformOptions();
+      runTransformPreview();
     }
-    const row = document.createElement('div');
-    row.className = 'tx-item';
-    row.id = 'tx-op-' + op.id;
-    row.dataset.op = op.id;
-    row.setAttribute('role', 'option');
-    row.setAttribute('aria-selected', String(op === state.op));
-    row.append(Object.assign(document.createElement('span'), { textContent: op.title }));
-    if (query) row.append(Object.assign(document.createElement('small'), { textContent: op.group }));
-    list.append(row);
-  });
-  if (!shown.length) list.append(Object.assign(document.createElement('p'), { className: 'tx-none', textContent: 'Nessuna operazione con questo nome.' }));
-  if (filtering && shown.length && !shown.includes(state.op)) chooseTransform(shown[0], true);
-  else markTransformActive();
+    return;
+  }
+  state.shown = [...txOps];
+  // Le ultime usate: tre pillole in alto, per ripeterle con un clic.
+  const recent = transformMemory().recent.slice(0, 3).map(id => txOpById.get(id)).filter(Boolean);
+  if (recent.length) {
+    const box = document.createElement('div');
+    box.className = 'tx-recent';
+    box.setAttribute('role', 'presentation');
+    box.append(Object.assign(document.createElement('span'), { className: 'tx-recent-label', textContent: 'Recenti' }));
+    for (const op of recent) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'tx-recent-chip';
+      chip.dataset.op = op.id;
+      chip.tabIndex = -1;
+      chip.textContent = op.title;
+      chip.title = op.title + ' (' + op.group + ')';
+      chip.setAttribute('aria-pressed', String(op === state.op));
+      box.append(chip);
+    }
+    list.append(box);
+  }
+  for (const group of txGroups) {
+    const ops = group.ids.map(id => txOpById.get(id)).filter(Boolean);
+    const open = state.open === group.name;
+    const section = document.createElement('div');
+    section.className = 'tx-section' + (open ? ' open' : '');
+    const head = document.createElement('button');
+    head.type = 'button';
+    head.className = 'tx-section-head';
+    head.dataset.group = group.name;
+    head.tabIndex = -1;
+    head.setAttribute('aria-expanded', String(open));
+    head.title = open ? 'Chiudi il gruppo' : 'Mostra: ' + ops.map(op => op.title).join(' · ');
+    head.innerHTML = txIcon(group.icon) + '<span></span><small class="tx-section-count"></small>' + txIcon('chevron-down');
+    head.querySelector('span').textContent = group.name;
+    head.querySelector('small').textContent = ops.length;
+    section.append(head);
+    if (open) {
+      const body = document.createElement('div');
+      body.className = 'tx-section-body';
+      for (const op of ops) body.append(txItemRow(op));
+      section.append(body);
+    }
+    list.append(section);
+  }
+  markTransformActive();
 }
 function markTransformActive() {
   const list = transformDialog.querySelector('.tx-list');
@@ -73557,6 +73767,9 @@ function chooseTransform(op, keepFocus = false) {
   if (!op) return;
   transformState.op = op;
   transformState.options = transformOptions(op);
+  const query = transformDialog.querySelector('.tx-search-input').value.trim();
+  if (!query && transformState.open !== op.group) { transformState.open = op.group; renderTransformList(); }
+  for (const chip of transformDialog.querySelectorAll('.tx-recent-chip')) chip.setAttribute('aria-pressed', String(chip.dataset.op === op.id));
   markTransformActive();
   renderTransformOptions();
   runTransformPreview();
@@ -73637,6 +73850,7 @@ function renderTransformOptions() {
 }
 function queueTransformPreview() {
   clearTimeout(transformState.timer);
+  transformState.stale = true;
   transformState.timer = setTimeout(runTransformPreview, transformState.source.text.length > 200000 ? 250 : 60);
 }
 function computeTransform(op, options, source) {
@@ -73650,6 +73864,8 @@ function computeTransform(op, options, source) {
 function runTransformPreview() {
   const state = transformState;
   if (!state) return;
+  clearTimeout(state.timer);
+  state.stale = false;
   const q = selector => transformDialog.querySelector(selector);
   const result = state.result = computeTransform(state.op, state.options, state.source);
   const after = q('.tx-after');
@@ -73658,11 +73874,15 @@ function runTransformPreview() {
   after.placeholder = result.error || '';
   const count = text => txPlural(text ? splitLines(text).length : 0, 'riga', 'righe');
   q('.tx-count-before').textContent = count(state.source.text);
-  q('.tx-count-after').textContent = result.error ? '' : [count(result.text), result.note].filter(Boolean).join(' · ');
+  q('.tx-count-after').textContent = result.error ? '' : [result.markdown ? '' : count(result.text), result.note].filter(Boolean).join(' · ');
   const warn = q('.tx-warn');
   const notes = [];
   if (result.error) notes.push(result.error);
   else if (state.source.formatted && state.source.editable && result.text !== state.source.text && !txReusedUnits(state.source, result)) notes.push('Grassetto, collegamenti e altri stili delle righe trasformate si perdono.');
+  if (!result.error && result.text && state.source.editable && state.source.kind === 'blocks' && !result.markdown && !txReusedUnits(state.source, result)) {
+    const ticks = txTicks(state.source);
+    if (ticks.mixed && splitLines(result.text).some(line => line.trim() && ticks.of(line) === null)) notes.push('Le righe nuove restano da spuntare: le spunte di partenza erano diverse fra loro.');
+  }
   if (!result.error && state.source.kind === 'table' && state.source.editable && !result.markdown && !splitLines(result.text).filter(line => line.trim()).every(line => line.split('\t').length === state.source.header.length)) {
     notes.push('Il risultato non è più una tabella con le stesse colonne: andrà al posto della tabella come testo.');
   }
@@ -73671,12 +73891,19 @@ function runTransformPreview() {
   warn.classList.toggle('error', Boolean(result.error));
   const same = !result.error && result.text === state.source.text;
   for (const button of [q('.tx-copy'), q('.tx-draft'), q('.tx-apply')]) button.disabled = Boolean(result.error) || !result.text;
+  // Un risultato vuoto (un filtro che toglie tutto) si può applicare: le righe spariscono.
+  if (!result.error && !result.text && state.source.editable) q('.tx-apply').disabled = false;
   if (same && state.source.editable) q('.tx-apply').disabled = true;
+  if (!result.error && !result.text) q('.tx-count-after').textContent = state.source.editable ? 'Nessuna riga: applicando, le righe scelte si tolgono' : 'Nessuna riga';
   q('.tx-apply').title = state.source.editable ? keyHint('Mette il risultato al posto del testo (Invio) · si annulla con Ctrl/⌘ + Z') : 'Copia il risultato negli appunti (Invio)';
 }
 async function transformFinish(how) {
   const state = transformState;
-  if (!state || state.result?.error) return;
+  if (!state) return;
+  // Invio subito dopo aver scritto: l'anteprima di prima è vecchia, si ricalcola adesso.
+  if (state.stale || !state.result) runTransformPreview();
+  const button = transformDialog.querySelector(how === 'copy' ? '.tx-copy' : how === 'draft' ? '.tx-draft' : '.tx-apply');
+  if (state.result?.error || button.disabled) return;
   const { op, options, source, result } = state;
   storeTransformMemory(op, options);
   cmdkRemember('tx:' + op.id);
@@ -73706,8 +73933,10 @@ function openTransform(opId = '', range = null) {
   }
   if (!transformDialog) buildTransformDialog();
   const memory = transformMemory();
-  const op = txOpById.get(opId) || txOpById.get(memory.recent[0]) || txOps[0];
-  transformState = { source, op, options: transformOptions(op), shown: [], timer: 0, result: null };
+  const alias = txAliases[opId];
+  const op = txOpById.get(alias ? alias[0] : opId) || txOpById.get(memory.recent[0]) || txOps[0];
+  transformState = { source, op, options: transformOptions(op), shown: [], timer: 0, result: null, open: op.group, idle: txIdleOps(source) };
+  if (alias) transformState.options.style = alias[1];
   const q = selector => transformDialog.querySelector(selector);
   q('.tx-source').textContent = source.where;
   q('.tx-search-input').value = '';
@@ -73731,6 +73960,9 @@ function cmdkTransformCommands() {
   const last = txOpById.get(memory.recent[0]);
   const list = txOps.map(op => ({ id: 'tx:' + op.id, group: 'Trasforma', title: 'Trasforma: ' + op.title, sub: 'Trasforma il testo · ' + op.group, icon: 'wand',
     words: cmdkFold(op.title + ' trasforma testo righe selezione ' + op.group + ' ' + op.words), run: () => openTransform(op.id, cmdkSavedRange()) }));
+  // Ogni stile di maiuscole e nomi si trova anche da solo («> snake»).
+  for (const [id, [, , title]] of Object.entries(txAliases)) list.push({ id: 'tx:' + id, group: 'Trasforma', title: 'Trasforma: ' + title, sub: 'Trasforma il testo · ' + txOpById.get(txAliases[id][0]).title, icon: 'wand',
+    words: cmdkFold(title + ' ' + id + ' case trasforma testo maiuscole nomi'), run: () => openTransform(id, cmdkSavedRange()) });
   list.unshift({ id: 'transformText', group: 'Trasforma', title: 'Trasforma il testo…', sub: 'Righe, SQL, maiuscole e nomi, colonne', icon: 'wand', keys: 'Alt Shift T',
     words: cmdkFold('trasforma testo righe selezione ordina doppioni sql in maiuscole colonne converti'), run: () => openTransform('', cmdkSavedRange()) });
   if (last) list.splice(1, 0, { id: 'tx-repeat', group: 'Trasforma', title: 'Ripeti: ' + last.title, sub: 'L’ultima trasformazione, con le stesse scelte', icon: 'redo',
