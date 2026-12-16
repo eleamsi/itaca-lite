@@ -39245,7 +39245,9 @@ function fitHeadings(markdown, level) {
   const label = text => {
     const attrs = /\s*(\{:?[^{}\n]*\})\s*$/.exec(text);
     const plain = (attrs && attributeListPattern.test(attrs[1]) ? text.slice(0, attrs.index) : text).trim();
-    return /^(\*\*|__).*\1$/.test(plain) ? plain : '**' + plain + '**';
+    // Segnata, per separarla dopo con righe vuote: due titoli di fila senza riga vuota in mezzo,
+    // diventati grassetto, sarebbero un paragrafo solo.
+    return '\uE010' + (/^(\*\*|__).*\1$/.test(plain) ? plain : '**' + plain + '**');
   };
   for (const item of [...sections].reverse()) {
     const next = item.level + shift;
@@ -39258,7 +39260,15 @@ function fitHeadings(markdown, level) {
       lines.splice(item.line, item.under - item.line + 1, next > 6 ? label(text) : '#'.repeat(next) + ' ' + text);
     }
   }
-  return lines.join('\n');
+  const out = [];
+  let after = false;
+  for (const line of lines) {
+    const isLabel = line.startsWith('\uE010');
+    if ((isLabel || after) && out.length && out[out.length - 1].trim() && line.trim()) out.push('');
+    out.push(isLabel ? line.slice(1) : line);
+    after = isLabel;
+  }
+  return out.join('\n');
 }
 // Il testo nuovo della guida: la parte in fondo alla sezione (prima della sezione dopo dello stesso
 // livello), con una riga vuota prima e dopo. section = null: in fondo al documento.
