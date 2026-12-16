@@ -28540,8 +28540,11 @@ function insertEditorBlock(html, focus = '', options = {}) {
   const before = blockSnapshot();
   const range = !selectedPdfBox() && selection.rangeCount && ed.contains(selection.anchorNode) ? selection.getRangeAt(0).cloneRange() : null;
   const startElement = range && (range.startContainer.nodeType === Node.ELEMENT_NODE ? range.startContainer : range.startContainer.parentElement);
-  const item = options.inListItem && startElement?.closest('li');
-  const listItem = item && ed.contains(item) && !item.closest('td, th, pre') ? item : null;
+  // In una voce di elenco il blocco resta nella voce, sotto il suo testo (come le anteprime dei
+  // collegamenti); se il cursore sta in un riquadro dentro la voce, il blocco va nel riquadro.
+  const item = options.inListItem !== false && startElement?.closest('li');
+  const holder = item && startElement.closest(blockFlowParents);
+  const listItem = item && ed.contains(item) && !item.closest('td, th, pre') && (!holder || holder.contains(item)) ? item : null;
   const itemHadText = Boolean(listItem && range && !range.collapsed && listItemHasOwnText(listItem));
   if (range && !range.collapsed) deleteSelectionForBlock(range);
   const template = document.createElement('template');
@@ -38923,6 +38926,7 @@ async function seenShowDiff(stay = false, at = -1) {
   const host = $('seenDiff');
   host.replaceChildren(view);
   seen.diff = { view, changes };
+  seenDiffImages(view);
   host.hidden = false;
   workspace.classList.add('seen-diffing');
   // Rifatta sotto gli occhi: resta selezionato il punto che stavi guardando (stesso testo cambiato
@@ -38956,8 +38960,33 @@ function seenFindPoint(changes, point) {
   });
   return best;
 }
+// Le immagini del confronto: quelle già lette dal documento si riusano, le altre (anche quelle tolte,
+// se il file c'è ancora) si leggono dalla cartella. Senza, restavano segnaposto grigi.
+var seenDiffUrls = [];
+function seenDiffImages(view) {
+  for (const url of seenDiffUrls.splice(0)) URL.revokeObjectURL(url);
+  const path = current, loaded = new Map();
+  for (const image of ed.querySelectorAll('img[data-src][src^="blob:"]')) loaded.set(image.dataset.src, image);
+  for (const image of view.querySelectorAll('img[data-src]')) {
+    const same = loaded.get(image.dataset.src);
+    if (same) {
+      image.src = same.src;
+      image.classList.toggle('diagram-own', same.classList.contains('diagram-own'));
+      continue;
+    }
+    documentImage(image, path).then(async file => {
+      if (!image.isConnected || seen.diff?.view !== view) return;
+      if (!file) return image.classList.add('missing');
+      await markDiagramLook(image, findImagePath(image, path), file);
+      const url = URL.createObjectURL(file);
+      seenDiffUrls.push(url);
+      image.src = url;
+    }).catch(() => image.classList.add('missing'));
+  }
+}
 function seenHideDiff() {
   if (!seen?.diff) return;
+  for (const url of seenDiffUrls.splice(0)) URL.revokeObjectURL(url);
   seen.diff = null;
   seen.index = -1;
   const host = $('seenDiff');
@@ -68856,6 +68885,15 @@ function revealFindMatch() {
       activateTabFor(element);
       reopened = true;
     }
+    // Riga nascosta dal filtro della tabella: il filtro si svuota, così la parola trovata si vede.
+    if (element.tagName === 'TR' && element.hidden) {
+      const field = element.closest('table')?.querySelector(':scope > caption.table-filter input[type="search"]');
+      if (field?.value) {
+        field.value = '';
+        field.dispatchEvent(new Event('input'));
+        reopened = true;
+      }
+    }
   }
   if (reopened) range = findRange(findState.segments, match) || range;
   const viewer = range.startContainer.parentElement.closest('.code-scroll');
@@ -68869,6 +68907,22 @@ function revealFindMatch() {
       input.scrollTop = viewer.scrollTop;
       input.scrollLeft = viewer.scrollLeft;
     }
+  }
+  // Tabella grande (scorre da sola, con intestazione e prima colonna ferme): la parola trovata
+  // va portata in vista anche lì dentro, altrimenti resta nascosta finché non si scorre la tabella.
+  const grid = range.startContainer.parentElement.closest('table[data-grid]');
+  if (grid) {
+    const cellRect = range.getClientRects()[0] || range.getBoundingClientRect();
+    const bounds = grid.getBoundingClientRect();
+    const cell = range.startContainer.parentElement.closest('td, th');
+    const head = cell?.tagName === 'TH' ? null : grid.querySelector(':scope > thead th, :scope > tbody > tr:first-child > th');
+    const caption = grid.querySelector(':scope > caption');
+    const top = Math.max(bounds.top, head?.getBoundingClientRect().bottom || 0, caption?.getBoundingClientRect().bottom || 0);
+    const bottom = bounds.top + grid.clientHeight;
+    if (cellRect.top < top || cellRect.bottom > bottom) grid.scrollTop += cellRect.top - top - (bottom - top) / 3;
+    const frozen = grid.hasAttribute('data-wide') && cell && cell.cellIndex !== 0 ? cell.parentElement.cells[0]?.getBoundingClientRect().right || bounds.left : bounds.left;
+    const right = bounds.left + grid.clientWidth;
+    if (cellRect.left < frozen || cellRect.right > right) grid.scrollLeft += cellRect.left - frozen - 24;
   }
   const rect = range.getClientRects()[0] || range.getBoundingClientRect();
   const box = workspace.getBoundingClientRect();
@@ -74468,8 +74522,36 @@ function indentedBlock(src, start) {
 
 const lineStart = pattern => blockStartScanner(pattern);
 
+// Dentro una voce di elenco i blocchi rientrati di 4 spazi (come vuole MkDocs) arrivano qui con
+// 1–3 spazi davanti (marked toglie solo la larghezza del segno «- » o «1. »): il blocco si legge
+// senza quegli spazi, e il pezzo usato si misura sulle stesse righe del testo originale.
+function indentTolerant(extension) {
+  const tokenize = extension.tokenizer;
+  extension.tokenizer = function (src) {
+    const shift = /^( {1,3})\S/.exec(src)?.[1].length;
+    if (!shift) return tokenize.call(this, src);
+    // Solo le righe rientrate almeno quanto la prima (si legge una riga alla volta, non tutto il resto).
+    const lines = [];
+    for (let at = 0; at <= src.length;) {
+      const next = src.indexOf('\n', at), line = src.slice(at, next < 0 ? src.length : next);
+      if (line.trim() && /^ */.exec(line)[0].length < shift) break;
+      lines.push(line);
+      if (next < 0) break;
+      at = next + 1;
+    }
+    const end = lines.length;
+    const token = tokenize.call(this, lines.slice(0, end).map(line => line.slice(Math.min(shift, /^ */.exec(line)[0].length))).join('\n'));
+    if (!token) return;
+    const used = token.raw.split('\n').length - (token.raw.endsWith('\n') ? 1 : 0);
+    token.ownRaw = token.raw;   // il blocco senza il rientro (le formule lo conservano così)
+    token.raw = lines.slice(0, used).join('\n') + (token.raw.endsWith('\n') ? '\n' : '');
+    return token;
+  };
+  return extension;
+}
+
 marked.use({ extensions: [
-  {
+  indentTolerant({
     name: 'admonition', level: 'block', start: lineStart(/^(?:!!!|\?\?\?)[ \t]*[\w-]/m), childTokens: ['tokens'],
     tokenizer(src) {
       const match = /^(!!!|\?\?\?\+?)[ \t]*([\w-]+)((?:[ \t]+[\w-]+)*)(?:[ \t]+"((?:[^"\\\n]|\\.)*)")?[ \t]*(?:\n|$)/.exec(src);
@@ -74488,8 +74570,8 @@ marked.use({ extensions: [
         (token.mods ? ' data-ext-mods="' + escapeHtml(token.mods) + '"' : '') + (explicit ? ' data-ext-explicit=""' : '') +
         (token.marker === '???+' ? ' open' : '') + '>' + head + this.parser.parse(token.tokens) + '</' + tag + '>\n';
     },
-  },
-  {
+  }),
+  indentTolerant({
     name: 'contentTab', level: 'block', start: lineStart(/^===[!+]{0,2}[ \t]+"/m), childTokens: ['tokens'],
     tokenizer(src) {
       const match = /^(===[!+]{0,2})[ \t]+"((?:[^"\\\n]|\\.)*)"[^\n]*(?:\n|$)/.exec(src);
@@ -74500,7 +74582,7 @@ marked.use({ extensions: [
     renderer(token) {
       return '<div data-ext="tab" data-ext-marker="' + token.marker + '" data-ext-label="' + escapeHtml(token.label) + '">' + this.parser.parse(token.tokens) + '</div>\n';
     },
-  },
+  }),
   {
     name: 'footnote', level: 'block', start: lineStart(/^\[\^[^\]\s]+\]:/m), childTokens: ['tokens'],
     tokenizer(src) {
@@ -74521,7 +74603,7 @@ marked.use({ extensions: [
       return '<div data-ext="footnote" data-ext-id="' + escapeHtml(token.id) + '">' + this.parser.parse(token.tokens) + '</div>\n';
     },
   },
-  {
+  indentTolerant({
     name: 'deflist', level: 'block',
     tokenizer(src) {
       const match = /^((?:(?![ \t]*\n)(?!(?:[:>|<]|#{1,6}\s|[-*+]\s|\d+[.)]\s|```|~~~|!!!|\?\?\?|===|\[\^| {4}|\t))[^\n]+\n)+)\n?(?=:[ \t]+\S)/.exec(src);
@@ -74552,18 +74634,18 @@ marked.use({ extensions: [
       return '<dl data-ext="deflist">' + token.terms.map(term => '<dt>' + this.parser.parseInline(term) + '</dt>').join('') +
         token.definitions.map(definition => '<dd>' + this.parser.parse(definition) + '</dd>').join('') + '</dl>\n';
     },
-  },
-  {
+  }),
+  indentTolerant({
     name: 'mathBlock', level: 'block', start: lineStart(/^\$\$/m),
     tokenizer(src) {
       const match = /^\$\$([\s\S]*?)\$\$[ \t]*(?:\n|$)/.exec(src);
       if (match) return { type: 'mathBlock', raw: match[0], tex: match[1].trim() };
     },
     renderer(token) {
-      return '<div data-ext="math" data-ext-display="" data-ext-raw="' + escapeHtml(token.raw.replace(/\n+$/, '')) + '" data-ext-tex="' +
+      return '<div data-ext="math" data-ext-display="" data-ext-raw="' + escapeHtml((token.ownRaw ?? token.raw).replace(/\n+$/, '')) + '" data-ext-tex="' +
         escapeHtml(token.tex) + '">' + escapeHtml(token.tex) + '</div>\n';
     },
-  },
+  }),
   {
     name: 'abbreviations', level: 'block', start: lineStart(/^\*\[[^\]\n]+\]:/m),
     tokenizer(src) {
@@ -74590,7 +74672,7 @@ marked.use({ extensions: [
       return '<div data-ext="block" data-ext-kind="' + escapeHtml(token.kind) + '" data-ext-head="' + escapeHtml(token.head) + '">' + this.parser.parse(token.tokens) + '</div>\n';
     },
   },
-  {
+  indentTolerant({
     name: 'markdownHtml', level: 'block', start: lineStart(/^<(?:div|section|article|aside|figure|p|span)\b[^>\n]*\bmarkdown\b/mi), childTokens: ['tokens'],
     tokenizer(src) {
       const match = /^<(div|section|article|aside|figure|p|span)\b([^>\n]*\bmarkdown\b[^>\n]*)>[ \t]*(?:\n|$)/i.exec(src);
@@ -74614,7 +74696,7 @@ marked.use({ extensions: [
       return '<div data-ext="mdhtml" data-ext-open="' + escapeHtml(token.open) + '" data-ext-close="' + escapeHtml(token.close) + '" data-ext-class="' +
         escapeHtml(token.className) + '">' + this.parser.parse(token.tokens) + '</div>\n';
     },
-  },
+  }),
   {
     name: 'footnoteRef', level: 'inline', start: src => src.indexOf('[^'),
     tokenizer(src) {
