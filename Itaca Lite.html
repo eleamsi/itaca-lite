@@ -34011,6 +34011,7 @@ function revealSearchMatch(terms, nth = 0) {
   else range.setStartBefore(before.node);
   if (after.node.nodeType === Node.TEXT_NODE) range.setEnd(after.node, end - after.offset);
   else range.setEndAfter(after.node);
+  revealHiddenAround(range.startContainer);
   if (CSS.highlights && typeof Highlight === 'function') CSS.highlights.set('document-search', new Highlight(range));
   if (before.node.tagName === 'IMG' || after.node.tagName === 'IMG') {
     searchImage = before.node.tagName === 'IMG' ? before.node : after.node;
@@ -38964,15 +38965,21 @@ function seenFindPoint(changes, point) {
 // Le immagini del confronto: quelle già lette dal documento si riusano, le altre (anche quelle tolte,
 // se il file c'è ancora) si leggono dalla cartella quando stanno per comparire, come nel documento
 // (le immagini dei blocchi invariati nascosti non si leggono mai). Senza, restavano segnaposto grigi.
-var seenDiffUrls = [], seenDiffObserver = null;
-function seenDiffImages(view) {
+// Chiudendo il confronto (o rifacendolo) le letture in coda si fermano: finiscono solo quelle già partite.
+var seenDiffUrls = [], seenDiffObserver = null, seenDiffQueue = [];
+function seenStopDiffImages() {
   for (const url of seenDiffUrls.splice(0)) URL.revokeObjectURL(url);
   seenDiffObserver?.disconnect();
   seenDiffObserver = null;
-  const path = current, loaded = new Map(), queue = [];
+  seenDiffQueue.length = 0;
+}
+function seenDiffImages(view) {
+  seenStopDiffImages();
+  const path = current, loaded = new Map(), queue = seenDiffQueue = [];
   let busy = 0;
   for (const image of ed.querySelectorAll('img[data-src][src^="blob:"]')) loaded.set(image.dataset.src, image);
   const read = async image => {
+    if (seen.diff?.view !== view || !image.isConnected) return;
     try {
       const file = await documentImage(image, path);
       if (!image.isConnected || seen.diff?.view !== view) return;
@@ -38990,7 +38997,7 @@ function seenDiffImages(view) {
     while (busy < 6 && queue.length) {
       busy++;
       (async () => {
-        try { while (queue.length) await read(queue.shift()); } finally { busy--; }
+        try { while (queue.length && seenDiffQueue === queue) await read(queue.shift()); } finally { busy--; }
       })();
     }
   };
@@ -39020,9 +39027,7 @@ function seenDiffImages(view) {
 }
 function seenHideDiff() {
   if (!seen?.diff) return;
-  for (const url of seenDiffUrls.splice(0)) URL.revokeObjectURL(url);
-  seenDiffObserver?.disconnect();
-  seenDiffObserver = null;
+  seenStopDiffImages();
   seen.diff = null;
   seen.index = -1;
   const host = $('seenDiff');
@@ -68897,6 +68902,32 @@ function queueFindRefresh() {
   findState.timer = setTimeout(() => refreshFind(), 150);
 }
 
+// Quello che nasconde un risultato trovato si apre: sezioni espandibili chiuse, schede non attive,
+// righe tolte dal filtro della tabella (il filtro si svuota, l'ordinamento resta). Vero se ha aperto qualcosa.
+// Usata da Ctrl/⌘ + F e dalla ricerca della barra laterale.
+function revealHiddenAround(node) {
+  let reopened = false;
+  for (let element = node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement; element && element !== ed; element = element.parentElement) {
+    if (element.tagName === 'DETAILS' && !element.open) {
+      element.open = true;
+      reopened = true;
+    }
+    if (element.dataset.ext === 'tab' && !element.hasAttribute('data-tab-active')) {
+      activateTabFor(element);
+      reopened = true;
+    }
+    if (element.tagName === 'TR' && element.hidden) {
+      const field = element.closest('table')?.querySelector(':scope > caption.table-filter input[type="search"]');
+      if (field?.value) {
+        field.value = '';
+        field.dispatchEvent(new Event('input'));
+        reopened = true;
+      }
+    }
+  }
+  return reopened;
+}
+
 // Tabella grande (scorre da sola, con intestazione e prima colonna ferme): la parola trovata va portata
 // in vista anche lì dentro, altrimenti resta nascosta finché non si scorre la tabella.
 // Usata da Ctrl/⌘ + F e dalla ricerca della barra laterale.
@@ -68936,27 +68967,7 @@ function revealFindMatch() {
   }
   let range = findRange(findState.segments, match);
   if (!range) return;
-  let reopened = false;
-  for (let element = range.startContainer.parentElement; element && element !== ed; element = element.parentElement) {
-    if (element.tagName === 'DETAILS' && !element.open) {
-      element.open = true;
-      reopened = true;
-    }
-    if (element.dataset.ext === 'tab' && !element.hasAttribute('data-tab-active')) {
-      activateTabFor(element);
-      reopened = true;
-    }
-    // Riga nascosta dal filtro della tabella: il filtro si svuota, così la parola trovata si vede.
-    if (element.tagName === 'TR' && element.hidden) {
-      const field = element.closest('table')?.querySelector(':scope > caption.table-filter input[type="search"]');
-      if (field?.value) {
-        field.value = '';
-        field.dispatchEvent(new Event('input'));
-        reopened = true;
-      }
-    }
-  }
-  if (reopened) range = findRange(findState.segments, match) || range;
+  if (revealHiddenAround(range.startContainer)) range = findRange(findState.segments, match) || range;
   const viewer = range.startContainer.parentElement.closest('.code-scroll');
   if (viewer) {
     const bounds = viewer.getBoundingClientRect();
