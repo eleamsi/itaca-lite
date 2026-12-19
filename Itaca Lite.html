@@ -1094,7 +1094,9 @@ button.asst-free:hover, button.asst-free:focus-visible { color: var(--accent-tex
 .asst-pop input.ap-input:focus { outline: none; }
 .ap-ask .icon-button { flex: none; width: 32px; height: 32px; }
 .ap-send { color: var(--accent-text); }
-.ap-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 12px 38px; }
+.ap-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 12px; }
+.ap-chips .ap-chip { padding: 0 11px; }
+.ap-chips .ap-chip.ap-more { width: 32px; padding: 0; justify-content: center; }
 .ap-chips[hidden] { display: none; }
 /* Sotto la selezione: prima la richiesta, poi la proposta. Sopra: la richiesta resta l'ultima riga. */
 .asst-pop.pop-below .ap-ask, .asst-pop.pop-below .ap-chips { order: -1; }
@@ -1114,7 +1116,10 @@ button.asst-free:hover, button.asst-free:focus-visible { color: var(--accent-tex
 #dialog .asst-choice legend { margin: 0 0 6px; padding: 0; font-weight: 650; }
 #dialog .asst-choice label.asst-option { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--r-md); font-weight: 400; cursor: pointer; }
 #dialog .asst-choice label.asst-option:has(input:checked) { border-color: var(--accent); background: var(--tint); }
-#dialog .asst-choice input[type=radio] { flex: none; width: auto; margin: 3px 0 0; accent-color: var(--accent); }
+#dialog .asst-choice input[type=radio], #dialog .asst-choice input[type=checkbox] { flex: none; width: auto; margin: 3px 0 0; accent-color: var(--accent); }
+#dialog .asst-choice .asst-inuse { display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px; border: 1px dashed var(--line); border-radius: var(--r-md); color: var(--muted); cursor: default; }
+#dialog .asst-choice .asst-inuse > .icon { flex: none; width: 15px; height: 15px; margin: 3px 0 0; color: var(--accent); }
+#dialog .asst-choice .asst-inuse b { color: var(--ink); }
 #dialog .asst-choice small { display: block; margin-top: 1px; color: var(--muted); font-size: var(--fs-xs); }
 #dialog textarea[name=style] { min-height: 150px; font: var(--fs-md)/1.5 var(--sans); }
 .asst-style-note { margin: 8px 0 0; color: var(--muted); font-size: var(--fs-xs); }
@@ -2945,6 +2950,7 @@ button.cal-item:hover { background: var(--tint); }
 .tag-add:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-text); opacity: 1; }
 .tag-add[hidden], .tag-input[hidden], .tag-note[hidden] { display: none; }
 .tag-input { flex: 1 1 8em; min-width: 8em; max-width: 16em; height: 24px; padding: 0 4px; border: 0; background: none; color: var(--ink); font: inherit; outline: none; }
+:root:not(.asst-on) .pdf-ai { display: none !important; }
 .asst-keep { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 0 !important; font-size: 13px; color: var(--muted); }
 .asst-keep input { margin: 3px 0 0 !important; flex: none; }
 .asst-badge { margin-left: 4px; padding: 1px 7px; border-radius: var(--r-pill); background: var(--tint); color: var(--accent-text); font: 650 var(--fs-2xs)/1.5 var(--sans); font-style: normal; white-space: nowrap; }
@@ -7035,6 +7041,8 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
     <button type="button" data-file-action="favorite"><i class="icon i-star" aria-hidden="true"></i><span id="favoriteActionLabel">Aggiungi ai preferiti</span></button>
     <button type="button" data-file-action="versions" title="Le copie che Itaca ha messo da parte di questo documento"><i class="icon i-history" aria-hidden="true"></i>Versioni precedenti…</button>
     <button type="button" data-file-action="markdown" title="Crea un documento Markdown con il testo, i titoli, gli elenchi, le tabelle e le immagini del file"><i class="icon i-ft-word" aria-hidden="true"></i>Converti in Markdown</button>
+    <button type="button" data-file-action="ask-file" title="L’assistente risponde leggendo solo questo file, con le parti citate"><i class="icon i-ask" aria-hidden="true"></i>Chiedi a questo file…</button>
+    <button type="button" data-file-action="summary-file" title="L’assistente legge tutto il file e scrive un riassunto"><i class="icon i-summary" aria-hidden="true"></i>Riassumi il file…</button>
     <button type="button" data-file-action="compare" title="Confronta questo file con un altro file di testo, riga per riga (se ne hai selezionati due, li confronta)"><i class="icon i-diff" aria-hidden="true"></i>Confronta con…</button>
     <button type="button" data-file-action="unused" title="File di questa cartella che nessun documento usa, e il cestino di Itaca"><i class="icon i-attach" aria-hidden="true"></i>Allegati non usati…</button>
     <hr>
@@ -7442,7 +7450,7 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
           </div>
           <div class="set-row" id="assistantModelRow" data-keywords="assistente qwen modello gguf motore wllama webgpu scarica scaricare memoria libera" hidden>
             <span class="set-label"><b>Modello dell’assistente</b><small id="assistantModelInfo"></small><span class="set-progress" id="assistantBar" hidden><span></span></span></span>
-            <span class="set-buttons"><button type="button" class="outline" id="assistantDownload" title="Scarica una sola volta il modello Qwen e il motore: nel browser o in una cartella">Scarica…</button><button type="button" class="outline" id="assistantPick" title="Scegli il file .gguf del modello che hai già (e, se lo hai, il motore wllama.wasm)">Ho già il file…</button><button type="button" class="outline" id="assistantCopy" title="Copia il modello nei dati del browser (occupa altro spazio sul disco; il file originale poi puoi cancellarlo): Chrome non chiederà più il permesso di leggerlo" hidden>Copia nel browser</button><button type="button" class="outline" id="assistantCancel" title="Ferma lo scaricamento o la copia" hidden>Annulla</button><button type="button" class="outline" id="assistantUnload" title="Toglie il modello dalla memoria: si ricarica alla prossima domanda" hidden>Libera memoria</button><button type="button" class="outline" id="assistantSwitch" title="Scegli un altro profilo: Qualità, Bilanciato o Leggero. Quelli già scaricati si usano subito" hidden>Cambia modello…</button><button type="button" class="outline" id="assistantForget" title="Toglie dal browser i modelli tenuti da parte (non quello in uso) e libera spazio sul disco" hidden>Libera spazio…</button><button type="button" class="outline" id="assistantRemove" title="Toglie da questo browser il motore e il collegamento al modello (i file nella cartella restano)" hidden>Togli</button></span>
+            <span class="set-buttons"><button type="button" class="outline" id="assistantDownload" title="Scarica una sola volta il modello Qwen e il motore: nel browser o in una cartella">Scarica…</button><button type="button" class="outline" id="assistantPick" title="Scegli il file .gguf del modello che hai già (e, se lo hai, il motore wllama.wasm)">Ho già il file…</button><button type="button" class="outline" id="assistantCopy" title="Copia il modello nei dati del browser (occupa altro spazio sul disco; il file originale poi puoi cancellarlo): Chrome non chiederà più il permesso di leggerlo" hidden>Copia nel browser</button><button type="button" class="outline" id="assistantCancel" title="Ferma lo scaricamento o la copia" hidden>Annulla</button><button type="button" class="outline" id="assistantUnload" title="Toglie il modello dalla memoria: si ricarica alla prossima domanda" hidden>Libera memoria</button><button type="button" class="outline" id="assistantSwitch" title="Scegli un altro profilo: Qualità, Bilanciato o Leggero. Quelli già scaricati si usano subito" hidden>Cambia modello…</button><button type="button" class="outline" id="assistantForget" title="Scegli quali modelli tenuti da parte togliere dal browser (non quello in uso), per liberare spazio sul disco" hidden>Libera spazio…</button><button type="button" class="outline" id="assistantRemove" title="Toglie da questo browser il motore e il collegamento al modello (i file nella cartella restano)" hidden>Togli</button></span>
           </div>
           <div class="set-row" id="assistantTextRow" data-keywords="assistente animazione testo scrive scorrimento dissolvenza sfumatura parole chatgpt" hidden>
             <span class="set-label" id="assistantTextLabel"><b>Mentre scrive</b><small>Come compare il testo dell’assistente: scorre lettera per lettera, oppure parola per parola in dissolvenza</small></span>
@@ -13364,7 +13372,8 @@ function decoratePdfEmbeds(container, editable) {
         item.dataset.view = view;
         views.append(item);
       }
-      actions.append(button('contents', 'i-list', 'Contenuto', ''), button('edit', 'i-edit', 'Modifica', ''), button('inline', 'i-code', 'Nel documento', ''),
+      actions.append(button('ask', 'i-ask', 'Chiedi', ''), button('summary', 'i-summary', 'Riassumi', ''),
+        button('contents', 'i-list', 'Contenuto', ''), button('edit', 'i-edit', 'Modifica', ''), button('inline', 'i-code', 'Nel documento', ''),
         button('open', 'i-export', 'Apri', ''), button('download', 'i-download', 'Scarica', ''), button('link', 'i-link', 'Collegamento', ''));
       head.append(icon, names, views, actions);
       const frame = Object.assign(document.createElement('div'), { className: 'pdf-frame' });
@@ -13428,6 +13437,15 @@ function decoratePdfEmbeds(container, editable) {
       editButton.hidden = !textTools || /^https?:\/\//i.test(source);
       editButton.title = 'Modifica il contenuto di «' + fileName + '» (il file cambia quando salvi il documento)';
     }
+    // Assistente AI su Word (.docx), PDF e PowerPoint della cartella (si vedono solo con l'assistente acceso).
+    const aiReady = !/^https?:\/\//i.test(source) && qaFileTest.test(fileName);
+    for (const [action, help] of [['ask', 'Fai una domanda: l’assistente risponde leggendo solo «' + fileName + '»'], ['summary', 'L’assistente legge tutto «' + fileName + '» e scrive un riassunto']]) {
+      const item = box.querySelector('[data-pdf-action="' + action + '"]');
+      if (!item) continue;
+      item.hidden = !aiReady;
+      item.classList.add('pdf-ai');
+      item.title = help;
+    }
     const inlineButton = box.querySelector('[data-pdf-action="inline"]');
     if (inlineButton) {
       inlineButton.hidden = binaryWord || (!textTools && !(editable && (kind === 'word' || kind === 'pdf')));
@@ -13463,7 +13481,7 @@ function decorateWebCard(box, url, editable) {
   box.querySelector('.pdf-frame').hidden = true;
   box.querySelector('[data-pdf-action="open"]').title = 'Apri ' + url + ' in una nuova scheda';
   box.querySelector('[data-pdf-action="download"]').hidden = true;
-  for (const action of ['edit', 'inline', 'contents']) {
+  for (const action of ['edit', 'inline', 'contents', 'ask', 'summary']) {
     const item = box.querySelector('[data-pdf-action="' + action + '"]');
     if (item) item.hidden = true;
   }
@@ -20214,6 +20232,10 @@ async function runPdfAction(box, action) {
   if (!box.dataset.pdfState || box.dataset.pdfState === 'loading') box.dataset.pdfPath = pdfEmbedTarget(box, from).path || '';
   const target = pdfEmbedTarget(box, from);
   if (action === 'link') return pdfEmbedToLink(box);
+  if (action === 'ask' || action === 'summary') {
+    if (!qaFileOk(target.path)) return toast('Il file non è ancora nella cartella: salva prima il documento', 'info');
+    return action === 'ask' ? cmdkAskOpen(target.path) : qaDocOpen(null, target.path);
+  }
   if (action === 'edit') return editEmbeddedText(box);
   if (action === 'inline') return boxKind(box) === 'word' || boxKind(box) === 'pdf' ? inlineEmbeddedDocument(box) : inlineEmbeddedText(box);
   if (action === 'contents') return toggleFileList(box);
@@ -32516,9 +32538,10 @@ const glossaryMarkdown = [
     ['Chiedere a un solo documento', 'Con l’assistente AI acceso e un documento aperto: Alt/⌥ + Maiusc + K, oppure ⋯ del documento › Chiedi a questo documento…. Si apre Ctrl/⌘ + K con «Chiedi a «nome»» nella casella: scrivi la domanda e premi Invio, oppure scegli una domanda pronta. Sotto compaiono le sezioni del documento con le stesse parole (frecce e Invio per andarci). Un documento breve si legge tutto; uno lungo per i passaggi più vicini. Backspace a casella vuota, o un clic sull’etichetta, torna a cercare in tutti i documenti. Nella barra laterale fa lo stesso «Solo in questo documento» sotto «Chiedi all’assistente».'],
     ['Riassumere un documento intero', 'Con l’assistente AI acceso: ⋯ del documento › Riassumi il documento…, oppure Ctrl/⌘ + K. Scegli In poche righe, In punti, In una frase o Per non esperti e premi Genera. Un documento lungo si legge a pezzi: prima gli appunti di ogni parte, con una breve pausa fra l’una e l’altra, poi il riassunto; prima di partire vedi quanto ci vorrà. Mentre lavora, «In sottofondo» chiude la finestra: in basso a destra il pulsante «Riassunto 3/8» mostra a che punto è (passandoci sopra, quanto manca); un clic lo riapre, il quadratino lo ferma. Intanto puoi scrivere e fare domande all’assistente, che rispondono fra una parte e l’altra. Quando ha finito arriva un avviso e il pulsante diventa «Riassunto pronto». Se lo fermi o chiudi la finestra, le parti già lette restano finché Itaca è aperta. Il riassunto si copia, va in una bozza al volo o, in Modifica, in cima al documento (un Annulla lo toglie).'],
     ['Nome suggerito dall’assistente', 'Con l’assistente AI acceso, nella finestra Rinomina di un documento c’è «Suggerisci un nome»: l’assistente legge titoli e inizio del testo e propone tre nomi, scritti come gli altri file della cartella (per esempio minuscole e trattini). Un clic ne sceglie uno (anche come titolo, se nell’elenco vedi i titoli); «Altre proposte» ne chiede di diverse. Anche da Ctrl/⌘ + K › Suggerisci un nome per il documento.'],
+    ['Chiedere a Word, PDF e PowerPoint', 'Con l’assistente AI acceso, i file .docx, .pdf e .pptx della cartella hanno nel menu ⋯ «Chiedi a questo file…» e «Riassumi il file…»; gli stessi pulsanti compaiono sul riquadro quando il file è incorporato in un documento. Itaca legge il testo in memoria, con la stessa conversione di «Converti in Markdown», senza creare file; delle presentazioni legge titoli, testi, tabelle e note. Le fonti citate aprono il file. I PDF scansionati (pagine fotografate) non hanno testo da leggere.'],
     ['Tradurre con l’assistente', 'Seleziona il testo: nella nuvoletta dell’assistente «Traduci» porta l’italiano in inglese e le altre lingue in italiano. Nella finestra completa (Alt/⌥ + Maiusc + A, oppure «Altro») ci sono inglese, italiano, francese, tedesco e spagnolo; per altre lingue scrivi la richiesta, per esempio «in portoghese». Accetta sostituisce il testo, Inserisci sotto lo lascia e aggiunge la traduzione.'],
     ['Tag suggeriti dall’assistente', 'Con l’assistente AI acceso e il documento in Modifica, accanto ai tag c’è «Suggerisci» (anche da Ctrl/⌘ + K). L’assistente legge i titoli e alcuni pezzi del testo (anche di un documento lungo) e propone fino a 4 tag, scelti prima fra quelli già usati nella cartella; al massimo uno è nuovo e lo dice. Un clic su una proposta la aggiunge, la × le lascia stare. Le proposte restano anche cambiando scheda.'],
-    ['Profili dell’assistente', 'Impostazioni › File › Assistente AI › Modello: Qualità (Qwen 3.5 9B, 5,3 GB: le risposte migliori, serve una buona scheda grafica), Bilanciato (4B, 2,6 GB: più veloce, va bene con schede integrate) e Leggero (2B, 1,2 GB: per riscrivere, correggere, tradurre, nomi e tag; sulle procedure le risposte possono essere incomplete). Itaca segna quello consigliato per il computer. «Cambia modello…» passa a un altro profilo: quello di prima resta nel browser (se lasci la spunta «Tieni anche…») o nella sua cartella, e tornarci non lo scarica di nuovo. «Libera spazio…» toglie dal browser i modelli tenuti da parte.'],
+    ['Profili dell’assistente', 'Impostazioni › File › Assistente AI › Modello: Qualità (Qwen 3.5 9B, 5,3 GB: le risposte migliori, serve una buona scheda grafica), Bilanciato (4B, 2,6 GB: più veloce, va bene con schede integrate) e Leggero (2B, 1,2 GB: per riscrivere, correggere, tradurre, nomi e tag; sulle procedure le risposte possono essere incomplete). Itaca segna quello consigliato per il computer. «Cambia modello…» passa a un altro profilo: quello di prima resta nel browser (se lasci la spunta «Tieni anche…») o nella sua cartella, e tornarci non lo scarica di nuovo. «Libera spazio…» fa scegliere quali modelli tenuti da parte togliere dal browser.'],
     ['Mentre l’assistente scrive', 'Impostazioni › File › Assistente AI › Mentre scrive: «Scorre» mostra il testo a velocità regolare con il cursore; «In dissolvenza» fa comparire una parola alla volta, sfumando, senza cursore. Con «riduci movimento» del sistema il testo appare subito.'],
     ['Riassumere e riscrivere con l’assistente', 'Con l’assistente AI acceso, seleziona il testo in Modifica: nella barra sopra la selezione c’è il pulsante con le stelline. Si apre una nuvoletta: scrivi cosa vuoi («più breve», «tono amichevole», «in inglese»…) e premi Invio, oppure scegli Correggi, Più chiaro, Più breve o Riassumi. La proposta mostra le parole tolte (barrate) e aggiunte (in verde): Invio o «Accetta» la mette al posto del testo, «Rifiuta» (Esc) lascia tutto com’è, e una nuova richiesta la corregge. «Altro» (o Alt/⌥ + Maiusc + A, o Ctrl/⌘ + K «Assistente AI sul testo selezionato») apre la finestra con tutte le scelte e le indicazioni: lì non parte nulla finché non premi «Genera» (Ctrl/⌘ + Invio); se poi cambi scelta, «Genera di nuovo». «Inserisci sotto» aggiunge il risultato dopo il testo, Ctrl/⌘ + Z annulla. Tutto avviene sul tuo computer.'],
     ['Ricerca e comandi', 'Ctrl/⌘ + K (o «Cerca…» in alto nella panoramica): scrivendo si cerca nei documenti, e con #tag compaiono i tag da completare con Tab. Il primo carattere cambia cosa si cerca: > i comandi di Itaca e le Impostazioni («> tema scuro», «> esporta pdf»), @ le sezioni del documento aperto e, scrivendo, quelle degli altri documenti, ? le voci del Glossario e le scorciatoie. Bastano le iniziali o qualche lettera («> nd» per Nuovo documento). Tab apre le scelte della riga evidenziata (le opzioni di un’impostazione, le sezioni di un documento); Esc o Backspace tornano indietro. A finestra vuota compaiono i documenti e i comandi usati di recente e quelli utili in quel momento. I comandi che non si possono usare restano grigi e dicono perché. Dalla casella della barra laterale vuota, >, @ e ? aprono la palette.'],
@@ -35609,15 +35632,20 @@ async function qaPartsPrune() {
 async function qaForget() {
   const kept = ((await qaStore('kept')) || []).filter(item => item.browser);
   if (!kept.length) return;
-  const total = kept.reduce((sum, item) => sum + item.size, 0);
-  const ok = await modal('Liberare spazio?', '<p>Si tolgono dal browser i modelli tenuti da parte: ' + kept.map(item => '<b>' + escapeHtml(qaModelLabel(item)) + '</b> (' + formatBytes(item.size) + ')').join(', ')
-    + '. Si liberano ' + formatBytes(total) + '. Il modello in uso resta; per tornare a uno di questi andrà scaricato di nuovo.</p>', 'Togli', true);
-  if (!ok) return;
-  await qaStore('kept', ((await qaStore('kept')) || []).filter(item => !item.browser));
+  const asked = modal('Liberare spazio?', '<p>Scegli i modelli da togliere dal browser. Quello in uso resta; per tornare a uno tolto andrà scaricato di nuovo.</p>'
+    + '<fieldset class="asst-choice">' + kept.map((item, index) => '<label class="asst-option"><input type="checkbox" name="drop' + index + '" value="1" checked><span><b>' + escapeHtml(qaModelLabel(item)) + '</b> · ' + formatBytes(item.size)
+      + '<small>Scaricato il ' + new Date(item.saved || Date.now()).toLocaleDateString('it-IT') + '</small></span></label>').join('') + '</fieldset>', 'Togli', true);
+  $('dialog').dataset.backdrop = 'close';
+  const answer = await asked;
+  if (!answer) return;
+  const drop = kept.filter((item, index) => answer['drop' + index]);
+  if (!drop.length) return;
+  const names = new Set(drop.map(item => item.name));
+  await qaStore('kept', ((await qaStore('kept')) || []).filter(item => !(item.browser && names.has(item.name))));
   await qaPartsPrune().catch(() => {});
   await qaReadInfo();
   qaChanged(true);
-  toast('Spazio liberato: ' + formatBytes(total), 'success');
+  toast('Spazio liberato: ' + formatBytes(drop.reduce((sum, item) => sum + item.size, 0)), 'success');
 }
 // Si usa come la scrittura di un file (write, close, abort): i dati arrivano a blocchi e ogni 64 MB
 // diventano un pezzo nel browser.
@@ -35800,8 +35828,13 @@ function qaSettingChanged() {
   } else {
     state.ask?.controller?.abort();
     state.ask = null;
+    // Spento: si ferma anche ciò che lavora in sottofondo (riassunto, tag).
+    if (qaBg) { qaWriteStop(qaBg); qaBg = null; qaBgPaint(); }
+    for (const run of qaTagRuns.values()) run.controller.abort();
+    qaTagRuns.clear();
     qaUnload();
   }
+  document.documentElement.classList.toggle('asst-on', qaOn());
   qaChanged(true);
   lastSearchRender = null;
   queueSearchRender();
@@ -35930,9 +35963,9 @@ async function qaDownload(change = false) {
   const keptOf = model => kept.find(item => qaModelOf(item) === model) || null;
   const pick = qaModels.find(model => model.id === advised && model !== inUse) || qaModels.find(model => model !== inUse);
   const choice = needModel ? '<fieldset class="asst-choice"><legend>Quale profilo?</legend>' + qaModels.map(model =>
-    '<label class="asst-option"><input type="radio" name="model" value="' + model.id + '"' + (model === pick ? ' checked' : '') + (model === inUse ? ' disabled' : '') + '><span><b>' + model.profile + '</b> · ' + model.name + ' · ' + formatBytes(model.size)
+    (model === inUse ? '<div class="asst-option asst-inuse" title="È il modello che usi adesso">' + txIcon('check') : '<label class="asst-option"><input type="radio" name="model" value="' + model.id + '"' + (model === pick ? ' checked' : '') + '>') + '<span><b>' + model.profile + '</b> · ' + model.name + ' · ' + formatBytes(model.size)
     + (model === inUse ? ' <em class="asst-badge">in uso</em>' : keptOf(model) ? ' <em class="asst-badge" title="Già scaricato: si usa subito, senza scaricarlo di nuovo">già scaricato</em>' : model.id === advised ? ' <em class="asst-badge" title="Stima in base alla scheda grafica e alla memoria di questo computer">consigliato qui</em>' : '')
-    + '<small>' + model.hint + '</small></span></label>').join('') + '</fieldset>' : '';
+    + '<small>' + model.hint + '</small></span>' + (model === inUse ? '</div>' : '</label>')).join('') + '</fieldset>' : '';
   const asked = modal(change ? 'Cambiare modello?' : needModel ? 'Preparare l’assistente?' : 'Scaricare il motore dell’assistente?',
     (change && before ? '<p>Scegli il profilo. Quelli già scaricati si usano subito; gli altri Itaca li scarica da Hugging Face, senza inviare nessun testo dei tuoi documenti.</p>'
       : needModel ? '<p>Itaca scarica una sola volta il modello che scrive le risposte (Qwen, da Hugging Face)' + (needEngine ? ' e il motore che lo fa funzionare (wllama, ' + formatBytes(qaEngineFile.size) + ', da jsDelivr)' : '') + '. Non invia nessun testo dei tuoi documenti; dopo, l’assistente funziona anche senza internet.</p>'
@@ -35943,6 +35976,8 @@ async function qaDownload(change = false) {
       : change && before ? '<p class="asst-style-note">' + escapeHtml(qaModelLabel(before)) + ' resta nella sua cartella e si può riprendere da qui.</p>' : '')
     + '<details class="e5-manual"><summary>Scaricarli a mano</summary><p>Se la rete blocca questi siti, apri gli indirizzi, salva i file in una cartella e poi usa «Ho già il file…» (puoi sceglierli insieme).</p><ul>' + links + '</ul></details>',
     'Scarica');
+  // Come le altre finestre di scelta: un clic fuori equivale ad Annulla.
+  $('dialog').dataset.backdrop = 'close';
   // Lo spazio nel browser segue il profilo scelto; uno già scaricato non chiede dove tenerlo.
   const fit = radio => {
     const model = qaModels.find(item => item.id === radio.value), body = $('dialogBody');
@@ -36377,12 +36412,18 @@ function qaQuestion(raw) {
   const text = parts.text.trim();
   return text.length <= 400 && qaTerms(text).length >= 1 ? text : '';
 }
-// Il pulsante «Chiedi all'assistente» compare da solo per le frasi che sembrano domande (punto di domanda,
-// «come…», «dove…») o lunghe; per due parole cercate c'è comunque Ctrl/⌘ + Invio.
+// Il pulsante «Chiedi all'assistente» compare da solo per tutto ciò che somiglia a una frase: punto di
+// domanda, una richiesta («come…», «spiega…», «elenca…», «mi serve…»), tre parole importanti, oppure tre
+// parole con articoli o preposizioni («riavviare il PC»). Le ricerche di una o due parole («copia
+// automatica») restano solo ricerche; per quelle c'è comunque Ctrl/⌘ + Invio.
+const qaLinkWords = new Set('il lo la i gli le un una di a da in su per con tra fra e o che del della dello dei degli delle al allo alla ai agli alle dal dalla dai nel nella nei negli sul sulla sui se non mi ci si'.split(' '));
 function qaLooksAsked(question) {
   if (!question) return false;
+  const folded = foldSearch(question).trim();
+  const words = folded.split(/[^a-z0-9à-ÿ]+/).filter(Boolean);
   return /\?\s*$/.test(question) || qaTerms(question).length >= 3
-    || /^(come|dove|quando|perch|chi |cosa|cos[’'`]|che cos|qual|quant|posso|devo|si pu|serve|servono|spiega|dimmi|riassumi|a cosa|in che|differenza)/i.test(foldSearch(question).trim());
+    || words.length >= 3 && words.some(word => qaLinkWords.has(word) || qaStopwords.has(word))
+    || /^(come|dove|quando|perch|chi |cosa|cos[’'`]|che cos|qual|quant|posso|devo|si pu|serve|servono|spiega|dimmi|riassumi|a cosa|in che|differenz|elenca|descriv|illustra|confronta|mostrami|aiutami|mi serve|vorrei|ho bisogno|cerco info|c[’'`]e|ci sono|esiste|esistono|bisogna|occorre|va |vanno )/i.test(folded);
 }
 function qaSectionOf(content, at) {
   const headings = content.headings || [];
@@ -36717,6 +36758,12 @@ async function qaSources(question, live, only = '') {
   const terms = qaTerms(question);
   // Un documento breve si legge tutto, sezione per sezione: più sicuro dei passaggi scelti per parole.
   let whole = null;
+  if (only && !isMD(only)) {
+    const text = await qaFileTextShared(only);
+    if (text.length <= 3600) return { sources: qaDocSources(only, text, 3600), dropped: 0 };
+    const found = qaFileSources(only, text, terms);
+    return { sources: found.length ? found : qaDocSources(only, text, 2400), dropped: 0 };
+  }
   if (only) {
     const markdown = await qaReadNow(only).catch(() => null);
     whole = markdown ? qaCleanMarkdown(frontSplit(markdown)[1]) : '';
@@ -36795,6 +36842,105 @@ function qaDocSources(path, text, budget) {
       key: part.title ? searchTitleKey(part.title) : '', nth: 0 });
   }
   return sources;
+}
+// ── Word, PDF e PowerPoint: il testo per domande e riassunti, convertito in memoria (nessun file nuovo) ──
+// Si usano le stesse conversioni di «Converti in Markdown»; il testo resta in memoria finché il file non cambia.
+const qaFileTest = /\.(docx|pdf|pptx)$/i;
+function qaFileOk(path) {
+  return Boolean(path) && qaFileTest.test(path) && files.has(path);
+}
+var qaFileTexts = new Map();
+// Una lettura già in corso (partita aprendo la domanda) si aspetta invece di rifarla.
+async function qaFileText(path, signal = null, progress = () => {}) {
+  const file = await withTimeout(files.get(path).getFile(), fileReadTimeoutMs);
+  const key = file.size + ':' + file.lastModified;
+  const kept = qaFileTexts.get(path);
+  if (kept?.key === key) return kept.job;
+  const job = (async () => {
+    const options = { from: path, imageDir: '_assistente', name: path.split('/').pop(), signal: signal || new AbortController().signal, progress };
+    const markdown = /\.docx$/i.test(path) ? (await docxToMarkdown(file, options)).markdown
+      : /\.pdf$/i.test(path) ? (await pdfToMarkdown(file, options)).markdown
+      : await qaPptxText(file);
+    const text = qaCleanMarkdown(markdown).replace(/<br\s*\/?>/gi, '\n').replace(/^\s*\[immagine[^\]\n]*\]\s*$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
+    if ((text.match(/\p{L}{2,}/gu) || []).length < 20) throw qaProblem('setup', /\.pdf$/i.test(path)
+      ? '«' + path.split('/').pop() + '» non ha testo da leggere: forse è una scansione (pagine fotografate).'
+      : '«' + path.split('/').pop() + '» non ha abbastanza testo da leggere.');
+    return text;
+  })();
+  if (qaFileTexts.size >= 8) qaFileTexts.delete(qaFileTexts.keys().next().value);
+  const entry = { key, job };
+  qaFileTexts.set(path, entry);
+  // Una lettura fallita o annullata non resta: la prossima volta si riprova.
+  job.catch(() => { if (qaFileTexts.get(path) === entry) qaFileTexts.delete(path); });
+  return job;
+}
+const qaFileTextShared = qaFileText;
+// PowerPoint: per ogni diapositiva titolo, testi, tabelle e note del relatore.
+async function qaPptxText(file) {
+  if (typeof JSZip?.loadAsync !== 'function') throw new Error('JSZip mancante');
+  const zip = await JSZip.loadAsync(await file.arrayBuffer());
+  const xml = async path => {
+    const entry = zip.file(path);
+    return entry ? new DOMParser().parseFromString(await entry.async('string'), 'application/xml') : null;
+  };
+  const rels = async path => {
+    const base = path.replace(/[^/]+$/, '');
+    const doc = await xml(base + '_rels/' + path.split('/').pop() + '.rels');
+    const map = new Map();
+    for (const rel of doc?.getElementsByTagName('Relationship') || [])
+      map.set(rel.getAttribute('Id'), { target: decodeURIComponent(new URL(rel.getAttribute('Target'), 'http://x/' + base).pathname.slice(1)), type: rel.getAttribute('Type') || '' });
+    return map;
+  };
+  const kids = (node, name) => [...(node?.getElementsByTagNameNS('*', name) || [])];
+  const paragraphs = node => kids(node, 'p').map(paragraph => kids(paragraph, 't').map(text => text.textContent).join('').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const presentation = await xml('ppt/presentation.xml');
+  if (!presentation) throw new Error('non è una presentazione .pptx');
+  const links = await rels('ppt/presentation.xml');
+  const out = [];
+  let number = 0;
+  for (const id of kids(presentation, 'sldId')) {
+    const path = links.get(id.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || id.getAttribute('r:id'))?.target;
+    const slide = path && await xml(path);
+    if (!slide) continue;
+    number++;
+    let title = '';
+    const lines = [];
+    for (const shape of kids(slide, 'sp')) {
+      const type = kids(shape, 'ph')[0]?.getAttribute('type') || '';
+      const texts = paragraphs(shape);
+      if (!texts.length) continue;
+      if (!title && /^(title|ctrTitle)$/.test(type)) title = texts.join(' ');
+      else lines.push(...texts.map(text => '- ' + text));
+    }
+    for (const row of kids(slide, 'tr')) {
+      const cells = kids(row, 'tc').map(cell => paragraphs(cell).join(' ')).filter(Boolean);
+      if (cells.length) lines.push('- ' + cells.join(' | '));
+    }
+    const notesPath = [...(await rels(path)).values()].find(rel => /\/notesSlide$/.test(rel.type))?.target;
+    const notesDoc = notesPath && await xml(notesPath);
+    const notes = notesDoc ? kids(notesDoc, 'sp').filter(shape => kids(shape, 'ph')[0]?.getAttribute('type') === 'body').flatMap(paragraphs) : [];
+    if (notes.length) lines.push('', 'Note: ' + notes.join(' '));
+    out.push('## Diapositiva ' + number + (title ? ': ' + title : '') + '\n\n' + lines.join('\n'));
+  }
+  return out.join('\n\n');
+}
+// Le sezioni di un file lungo più vicine alla domanda (contando le parole), nell'ordine del file.
+function qaFileSources(path, text, terms) {
+  const parts = qaDocParts(text, 900, false);
+  const scored = parts.map((part, index) => {
+    const title = foldSearch(part.title || ''), body = foldSearch(part.text);
+    const hits = terms.filter(term => qaFind(body, term) !== -1).length;
+    return { part, index, score: hits + terms.filter(term => qaFind(title, term) !== -1).length };
+  }).filter(entry => entry.score).sort((a, b) => b.score - a.score);
+  const picked = [];
+  let used = 0;
+  for (const entry of scored) {
+    if (picked.length >= 4 || used + entry.part.text.length > 3600 && picked.length) break;
+    used += entry.part.text.length;
+    picked.push(entry);
+  }
+  return picked.sort((a, b) => a.index - b.index).map((entry, n) => ({ n: n + 1, path, doc: docLabel(path), section: entry.part.title, text: entry.part.text,
+    key: entry.part.title ? searchTitleKey(entry.part.title) : '', nth: 0 }));
 }
 // Il documento aperto, se si può limitare la domanda a lui.
 function qaScopePath() {
@@ -36919,6 +37065,7 @@ async function qaOpenSource(source) {
   if (cmdkDialog.open) cmdkDialog.close();
   if (source.help) return source.open?.();
   if (!files.has(source.path)) return toast('Il documento «' + source.doc + '» non c’è più', 'info');
+  if (!isMD(source.path)) return openAttachment(source.path);
   if (source.path !== current) {
     if (!await openPath(source.path, false, '', null, 'new')) return;
   } else closeSidebarOnNarrow(true);
@@ -37744,7 +37891,7 @@ function qaPopBuild() {
     + '<input type="text" class="ap-input" maxlength="300" autocomplete="off" spellcheck="true" aria-label="Richiesta all’assistente">'
     + '<button type="submit" class="icon-button ap-send" title="Invia (Invio)" aria-label="Invia">' + txIcon('arrow-up') + '</button>'
     + '<button type="button" class="icon-button ap-stop" title="Ferma (Esc)" aria-label="Ferma" hidden>' + txIcon('stop') + '</button></form>'
-    + '<div class="ap-chips" role="group" aria-label="Scelte veloci"><button type="button" class="ap-chip ap-more" title="Tutte le scelte e le indicazioni, in una finestra (' + menuKeyLabel('Alt Shift A') + ')">' + txIcon('sliders') + '<span>Altro</span></button></div>';
+    + '<div class="ap-chips" role="group" aria-label="Scelte veloci"><button type="button" class="ap-chip ap-more" title="Altre scelte (anche altre lingue) e indicazioni, in una finestra (' + menuKeyLabel('Alt Shift A') + ')" aria-label="Altre scelte">' + txIcon('sliders') + '</button></div>';
   document.body.append(pop);
   const q = selector => pop.querySelector(selector);
   q('.ap-more').before(...qaQuickActions.map(id => {
@@ -37955,21 +38102,32 @@ function qaWriteOpen(action = null, range = null) {
   qaWriteWindow(qaWriteNew(captured, 'window', action));
 }
 // Riassunto del documento intero (⋯ del documento, Ctrl/⌘ + K): anche lungo, a parti.
-function qaDocOpen(action = null) {
+async function qaDocOpen(action = null, path = '') {
   if (document.querySelector('dialog[open]')) return;
   if (!qaOn()) { toast('Accendi prima l’assistente: Impostazioni › File › Assistente AI', 'info'); return; }
-  if (!qaScopePath()) { toast('Apri prima un documento', 'info'); return; }
+  // path: un altro documento o un file Word, PDF o PowerPoint; senza, il documento aperto.
+  const target = path || qaScopePath();
+  if (!target) { toast('Apri prima un documento', 'info'); return; }
+  const isFile = !isMD(target);
   // Un riassunto alla volta: quello in sottofondo si riapre, o si aspetta che finisca.
   if (qaBg) {
-    if (qaBg.path === current || !['loading', 'writing'].includes(qaBg.phase)) return qaBgOpen();
+    if (qaBg.path === target || !['loading', 'writing'].includes(qaBg.phase)) return qaBgOpen();
     toast('Sto già riassumendo «' + docLabel(qaBg.path) + '»: aspetta che finisca o fermalo dal pulsante in basso', 'info');
     return;
   }
-  const text = qaCleanMarkdown(frontSplit(getMarkdown())[1]);
-  if ((text.match(/\S+/g) || []).length < 40) { toast('Il documento è troppo breve da riassumere', 'info'); return; }
+  let text;
+  if (isFile) {
+    startLoading('Lettura di «' + target.split('/').pop() + '»…', 0);
+    const task = conversionProgress();
+    try { text = await qaFileTextShared(target, task.signal, task.progress); }
+    catch (error) { error?.name === 'AbortError' ? toast('Lettura annullata.') : toast(qaPlain(error), 'warning'); return; }
+    finally { task.done(); stopLoading(); }
+    if (document.querySelector('dialog[open]')) return;
+  } else text = qaCleanMarkdown(frontSplit(target === current ? getMarkdown() : await qaReadNow(target))[1]);
+  if ((text.match(/\S+/g) || []).length < 40) { toast(isFile ? 'Il file è troppo breve da riassumere' : 'Il documento è troppo breve da riassumere', 'info'); return; }
   const parts = text.length > qaPartChars ? qaDocParts(text, qaPartChars).length : 1;
   if (parts > qaPartsMax) { toast('Documento troppo lungo da riassumere tutto insieme: seleziona una parte e usa «Riassumi».', 'warning'); return; }
-  const captured = { source: { kind: 'doc', editable: false }, text, range: null, whole: true, path: current, parts, canTop: !sourceMode && canEditVisual() };
+  const captured = { source: { kind: 'doc', editable: false }, text, range: null, whole: true, path: target, parts, canTop: target === current && !sourceMode && canEditVisual() };
   if (qaWriteAction(action)?.group !== 'summary') action = qaWriteAction(qaWriteLast)?.group === 'summary' ? qaWriteLast : 'summary';
   qaWriteWindow(qaWriteNew(captured, 'window', action));
 }
@@ -37989,7 +38147,7 @@ function qaWriteWindow(state) {
   // Del documento intero si mostra l'inizio: il testo completo resta nel documento.
   quote.replaceChildren(qaFormat(state.whole && state.text.length > 1600 ? state.text.slice(0, 1600).replace(/\s+\S*$/, '') + ' …' : state.text, [], new Set()));
   quote.classList.add('aw-clamp');
-  q('.aw-src-title').textContent = state.whole ? 'Documento' : 'Testo selezionato';
+  q('.aw-src-title').textContent = state.whole ? (state.path && !isMD(state.path) ? 'File «' + state.path.split('/').pop() + '»' : 'Documento') : 'Testo selezionato';
   q('.aw-group[data-group="rewrite"]').hidden = q('.aw-group[data-group="translate"]').hidden = Boolean(state.whole);
   const count = q('.aw-count-before');
   count.textContent = qaWriteWords(state.text) + (state.parts > 1 ? ' · ' + state.parts + ' parti' : '');
@@ -38479,6 +38637,7 @@ function qaWriteCommands() {
   ];
 }
 qaModuleReady = true;
+document.documentElement.classList.toggle('asst-on', qaOn());
 
 function queueSearchRender() {
   if (searchRenderTimer !== undefined) return;
@@ -45034,7 +45193,8 @@ function cmdkRender() {
   if (mode === 'ask' && items.length) foot.push(cmdkFootKey('↑↓', raw.trim() ? 'sezioni' : 'domande pronte', 'cmdk-extra'));
   const tabHint = cmdkFootKey('Tab', 'scelte', 'cmdk-tab');
   foot.push(tabHint);
-  if (mode === 'search' && qaOn() && qaLooksAsked(qaQuestion(raw))) foot.push(cmdkFootKey(menuKeyLabel('Mod Enter'), 'chiedi all’assistente'));
+  // Il tasto per chiedere si vede per ogni testo che si può chiedere, anche quando il pulsante non c'è.
+  if (mode === 'search' && qaOn() && qaQuestion(raw)) foot.push(cmdkFootKey(menuKeyLabel('Mod Enter'), 'chiedi all’assistente'));
   if (mode === 'ask') foot.push(...(raw ? [] : [cmdkFootKey('⌫', 'tutti i documenti')]), cmdkFootKey('Esc', 'chiudi', 'cmdk-count'));
   else if (mode === 'level') foot.push(cmdkFootKey('Esc', 'indietro', 'cmdk-count'));
   else if (mode === 'search' && !raw.trim()) {
@@ -45111,7 +45271,7 @@ function cmdkBack() {
 // Le sezioni del documento con almeno una parola della domanda (radici, come per l'assistente), le più vicine prima.
 function cmdkAskSections(raw) {
   const terms = qaTerms(raw);
-  if (!terms.length) return [];
+  if (!terms.length || cmdkAsk !== current) return [];
   return cmdkCurrentSections().map(item => {
     const title = foldSearch(item.title);
     return { item, hits: terms.filter(term => qaFind(title, term) !== -1).length };
@@ -45120,10 +45280,12 @@ function cmdkAskSections(raw) {
 }
 // Domande pronte per il documento (a casella vuota): un clic o Invio la fa.
 function cmdkAskIdeas() {
-  return ['Di cosa parla questo documento?', 'Quali sono i passaggi principali?', 'Ci sono divieti, avvertenze o scadenze?'].map((text, index) => ({
+  const path = cmdkAsk, noun = isMD(path) ? 'documento' : 'file';
+  return ['Di cosa parla questo ' + noun + '?', 'Quali sono i passaggi principali?', 'Ci sono divieti, avvertenze o scadenze?'].map((text, index) => ({
     kind: 'ask', group: 'Prova a chiedere', id: 'ask:' + index, title: text, icon: 'ask', words: '',
     run: () => { cmdkInput.value = text; cmdkAskNav = false; cmdkLastQuery = ''; cmdkRender(); qaAsk(text, cmdkAsk); },
-  }));
+  })).concat({ kind: 'ask', group: 'Prova a chiedere', id: 'ask:summary', title: 'Riassumi tutto «' + docLabel(path) + '»', icon: 'summary', words: '',
+    run: () => { cmdkDialog.close(); qaDocOpen(null, path); } });
 }
 // Apre (o porta) Ctrl/⌘ + K in «Chiedi a questo documento»; con Ctrl/⌘ + K già aperta tiene il testo scritto.
 function cmdkAskOpen(path = qaScopePath()) {
@@ -45138,6 +45300,8 @@ function cmdkAskOpen(path = qaScopePath()) {
   cmdkStack = [];
   cmdkAsk = path;
   cmdkAskNav = false;
+  // Un Word, PDF o PowerPoint si comincia a leggere subito, mentre si scrive la domanda.
+  if (!isMD(path)) qaFileTextShared(path).catch(() => {});
   cmdkItems = [];
   cmdkRender();
   cmdkInput.focus();
@@ -63190,6 +63354,7 @@ function showFileMenu(item, trigger, pointer = false) {
     toMarkdown.querySelector('.icon').className = 'icon ' + (markdownSource.label === 'PDF' ? 'i-ft-pdf' : 'i-ft-word');
     toMarkdown.title = 'Crea un documento Markdown accanto al file ' + markdownSource.label + ', con testo, titoli, elenchi, tabelle e immagini' + (markdownSource.label === 'PDF' ? ' (le pagine scansionate restano immagini)' : '');
   }
+  for (const action of ['ask-file', 'summary-file']) fileMenu.querySelector('[data-file-action="' + action + '"]').hidden = item.isFolder || !qaFileTest.test(item.path) || !(typeof qaOn === 'function' && qaOn());
   fileMenu.querySelector('[data-file-action="compare"]').hidden = item.isFolder || !comparablePath(item.path);
   fileMenu.querySelector('[data-file-action="export"]').hidden = !item.isFolder && !isMD(item.path);
   fileMenu.querySelector('[data-file-action="unused"]').hidden = !item.isFolder || item.path.split('/').pop() !== attachmentFolderName || !root;
@@ -63761,6 +63926,8 @@ function runFileAction(item, action) {
   }
   if (action === 'unused') return showTrash({ tab: 'unused' });
   if (action === 'compare') return compareFileFrom(item.path);
+  if (action === 'ask-file') return cmdkAskOpen(item.path);
+  if (action === 'summary-file') return qaDocOpen(null, item.path);
   if (action === 'export') return exportSiteDialog(treeSelection.size > 1 && treeSelection.has(item.path) ? treeSelectionItems() : [item]);
   if (!canChangeFiles()) return;
   if (action === 'markdown') return convertFileToMarkdown(item.path);
