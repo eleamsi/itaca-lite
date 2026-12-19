@@ -18,6 +18,19 @@ python3 build.py controlla   # riscrivere deve lasciare l'HTML identico byte per
 
 Prima del commit di una versione: scrivere `X.Y.Z.md`, aggiungere la data in `dates.txt`, lanciare `build.py`.
 
+## assistente/
+
+Assistente AI (Qwen). Si incorporano nell'HTML la libreria e il manuale; il motore (wasm) e il modello
+si scaricano da Itaca.
+
+```
+python3 build.py               # libreria wllama → script #itacaQwenLib
+python3 manuale.py             # README.md fino a «## Versioni» → script #itacaManual (la «Guida di Itaca»)
+python3 manuale.py controlla   # errore se il manuale nell'HTML non corrisponde al README
+```
+
+A ogni rilascio, dopo aver aggiornato il README: `manuale.py`.
+
 ## critters/
 
 Animazioni in pixel art (Loki, barchetta, slitta). Si versionano solo i sorgenti:
