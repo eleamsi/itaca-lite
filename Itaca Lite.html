@@ -972,80 +972,100 @@ button.asst-more:hover, button.asst-more:focus-visible { background: var(--tint)
 .asst-foot { margin: 0; padding: 6px 12px 8px; border-top: 1px solid var(--line-soft); color: var(--muted); font: var(--fs-2xs)/1.45 var(--sans); }
 @media (prefers-reduced-motion: reduce) { .asst-caret, .asst-line { animation: none; } }
 /* Scrivere con l'assistente: la finestra (Alt/⌥ + Maiusc + A) e la nuvoletta sulla selezione. */
-.aw-dialog { width: min(680px, calc(100vw - 32px)); max-width: none; max-height: min(760px, calc(100vh - 32px)); padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-2xl); background: var(--panel); color: var(--ink); box-shadow: var(--menu-shadow); }
+.aw-dialog { width: min(640px, calc(100vw - 32px)); max-width: none; max-height: min(780px, calc(100vh - 32px)); padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-2xl); background: var(--panel); color: var(--ink); box-shadow: var(--menu-shadow); }
 .aw-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .aw-dialog::backdrop { background: var(--overlay); }
-.aw-head { display: flex; align-items: center; gap: 10px; padding: 12px 10px 10px 16px; border-bottom: 1px solid var(--line-soft); }
+.aw-head { display: flex; align-items: center; gap: 10px; padding: 12px 10px 12px 18px; border-bottom: 1px solid var(--line-soft); }
 .aw-dialog h2 { margin: 0; font: 650 16px/1.2 var(--display); white-space: nowrap; }
 .aw-close { margin-left: auto; }
-.aw-main { display: grid; align-content: start; gap: 16px; min-height: 0; padding: 14px 16px 16px; overflow: auto; }
+.aw-main { display: grid; align-content: start; gap: 18px; min-height: 0; padding: 16px 18px 18px; overflow: auto; }
 .aw-section { display: grid; gap: 8px; min-width: 0; }
-.aw-sec-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: var(--fs-sm); }
+.aw-sec-head { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 24px; font-size: var(--fs-sm); }
 .aw-sec-head b { font-weight: 650; }
 .aw-sec-head small { color: var(--muted); font-size: var(--fs-xs); }
-.aw-sec-head .tx-count { color: var(--muted); font-size: var(--fs-xs); }
-.aw-sec-head .tx-count { margin-left: auto; }
-.aw-sec-head .link-button { margin-left: 4px; font-size: var(--fs-xs); }
-.aw-quote { max-height: 220px; overflow: auto; padding: 9px 12px; border-left: 3px solid var(--line); border-radius: 0 var(--r-md) var(--r-md) 0; background: color-mix(in srgb, var(--muted) 7%, transparent); color: var(--copy); }
-.aw-quote.aw-clamp { max-height: calc(1.55em * 3 + 18px); overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
-.aw-group { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: start; gap: 8px; }
-.aw-group-name { padding-top: 4px; color: var(--muted); font-size: var(--fs-xs); font-weight: 600; }
+.aw-sec-head .tx-count { margin-left: auto; color: var(--muted); font-size: var(--fs-xs); white-space: nowrap; }
+.aw-sec-head .link-button { margin-left: 2px; font-size: var(--fs-xs); }
+.aw-quote { max-height: 220px; overflow: auto; padding: 8px 12px; border-left: 3px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 0 var(--r-md) var(--r-md) 0; background: color-mix(in srgb, var(--muted) 7%, transparent); color: var(--copy); font-size: var(--fs-sm); line-height: 1.55; }
+.aw-quote > :first-child { margin-top: 0; }
+.aw-quote > :last-child { margin-bottom: 0; }
+.aw-quote.aw-clamp { max-height: calc(1.55em * 3 + 16px); overflow: hidden; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+.aw-group { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: start; gap: 8px; }
+.aw-group-name { padding-top: 6px; color: var(--muted); font-size: var(--fs-xs); font-weight: 600; }
 .aw-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.aw-chip, .ap-chip { height: 28px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--paper); color: var(--copy); font: 550 var(--fs-xs)/26px var(--sans); white-space: nowrap; cursor: pointer; }
-.aw-chip:hover, .ap-chip:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); color: var(--ink); }
-.aw-chip[aria-pressed='true'] { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: var(--tint); color: var(--accent-text); }
+.aw-chip, .ap-chip { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--paper); color: var(--copy); font: 550 var(--fs-xs)/1 var(--sans); white-space: nowrap; cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out); }
+.aw-chip:hover, .ap-chip:hover, .aw-chip:focus-visible, .ap-chip:focus-visible { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); color: var(--ink); }
+.aw-chip[aria-pressed='true'] { border-color: color-mix(in srgb, var(--accent) 60%, transparent); background: var(--tint); color: var(--accent-text); font-weight: 650; }
 .aw-chip:disabled { opacity: .55; cursor: default; }
-.aw-dialog label.aw-advice-label { margin: 4px 0 0; }
+.ap-chip .icon { width: 14px; height: 14px; }
+.ap-chip.ap-more { border-style: dashed; background: transparent; color: var(--muted); }
+.aw-dialog label.aw-advice-label { margin: 2px 0 0; }
 .aw-dialog textarea.aw-advice { width: 100%; min-height: 0; margin: 0; padding: 8px 10px; resize: vertical; border-radius: var(--r-md); font: var(--fs-sm)/1.45 var(--sans); }
-.aw-result { padding: 10px 12px 12px; border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); border-radius: var(--r-lg); background: color-mix(in srgb, var(--accent) 4%, var(--paper)); }
-.aw-result .aw-sec-head { align-items: center; }
-.aw-status { color: var(--muted); font-size: var(--fs-xs); }
-.aw-view, .ap-view { margin-left: auto; }
+.aw-result { gap: 6px; padding: 10px 12px 12px 14px; border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); border-radius: var(--r-lg); background: color-mix(in srgb, var(--accent) 4%, var(--paper)); }
+.aw-status, .ap-status { color: var(--muted); font-size: var(--fs-xs); white-space: nowrap; }
+.aw-view, .ap-view { flex: none; flex-wrap: nowrap; margin-left: auto; white-space: nowrap; }
 .aw-view[hidden], .ap-view[hidden] { display: none; }
-.aw-view:not([hidden]) + .tx-count { margin-left: 0; }
+.aw-view:not([hidden]) + .tx-count { margin-left: 2px; }
 .aw-view button, .ap-view button { height: 22px; padding: 0 8px; font-size: var(--fs-xs); }
-.aw-copy { width: 26px; height: 26px; }
-.aw-copy .icon { width: 14px; height: 14px; }
-.aw-text { max-height: 300px; overflow: auto; padding: 0; font: var(--fs-md)/1.6 var(--sans); }
+.aw-result .icon-button { flex: none; width: 28px; height: 28px; }
+.aw-result .icon-button .icon { width: 15px; height: 15px; }
+.aw-result.stale .aw-text { opacity: .5; }
+.aw-text { max-height: 320px; overflow: auto; padding: 0; font: var(--fs-md)/1.6 var(--sans); }
+.aw-text > :first-child, .ap-text > :first-child { margin-top: 0; }
+.aw-text > :last-child, .ap-text > :last-child { margin-bottom: 0; }
 .aw-text.asst-wait, .ap-text.asst-wait { display: grid; align-content: start; gap: 8px; padding-top: 4px; }
 :is(.aw-text, .ap-text) ins.diff-ins { padding: 0 1px; border-radius: 3px; background: color-mix(in srgb, var(--edit-green) 24%, transparent); color: inherit; text-decoration: none; }
 :is(.aw-text, .ap-text) del.diff-del { padding: 0 1px; border-radius: 3px; background: color-mix(in srgb, var(--danger) 13%, transparent); color: var(--danger-text); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--danger) 60%, transparent); }
 .aw-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line-soft); }
-.aw-note { flex: 1; min-width: 160px; color: var(--muted); font-size: var(--fs-xs); }
-.aw-foot button { display: inline-flex; align-items: center; gap: 6px; }
+.aw-note { flex: 1; min-width: 0; color: var(--muted); font-size: var(--fs-xs); }
+.aw-note:empty { display: block; }
+.aw-foot button, .ap-actions button:not(.icon-button) { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .aw-foot .icon { width: 14px; height: 14px; }
+/* Il tasto del pulsante: ↵ / Ctrl+Invio sul principale, Esc su Rifiuta e Ferma. */
+.ap-key { display: inline-block; margin: 0 -3px 0 2px; padding: 0 5px; border: 0; border-radius: var(--r-xs); background: color-mix(in srgb, currentColor 14%, transparent); color: inherit; font: 600 var(--fs-2xs)/17px var(--sans); opacity: .8; }
+:is(.aw-below, .aw-accept, .aw-go, .ap-below, .ap-accept, .ap-copy):not(.primary) .ap-key { display: none; }
 @media (max-width: 640px) {
   .aw-group { grid-template-columns: 1fr; gap: 4px; }
   .aw-group-name { padding-top: 0; }
-  .aw-note { flex-basis: 100%; }
+  .aw-note:empty { display: none; }
+  .aw-note { flex-basis: 100%; order: -1; }
+  .aw-result .tx-count { display: none; }
+  .aw-result .aw-sec-head { gap: 4px; }
   .aw-foot .aw-reject { margin-right: auto; }
-  .aw-foot button.primary { margin-left: auto; }
+  .ap-key { display: none; }
 }
 /* La nuvoletta: sotto (o sopra) il testo selezionato, con la richiesta e le scelte veloci. */
-.asst-pop { position: fixed; z-index: 8; display: grid; gap: 0; overflow: hidden; border: 1px solid var(--surface-edge); border-radius: var(--r-xl); background: var(--panel); color: var(--ink); box-shadow: var(--menu-shadow);
+.asst-pop { position: fixed; z-index: 30; display: grid; overflow: hidden; border: 1px solid var(--surface-edge); border-radius: var(--r-xl); background: var(--panel); color: var(--ink); box-shadow: var(--menu-shadow);
   transition: opacity var(--dur-1) var(--ease-out), translate var(--dur-1) var(--ease-out); }
 .asst-pop[hidden] { display: none; }
 @starting-style { .asst-pop { opacity: 0; translate: 0 4px; } }
-.ap-result { display: grid; gap: 6px; padding: 10px 12px 8px; border-bottom: 1px solid var(--line-soft); background: color-mix(in srgb, var(--accent) 4%, var(--panel)); }
-.ap-result[hidden] { display: none; }
-.ap-result-head { display: flex; align-items: center; gap: 8px; min-height: 22px; font-size: var(--fs-xs); }
-.ap-title { display: inline-flex; align-items: center; gap: 5px; color: var(--accent-text); }
-.ap-title .icon { width: 13px; height: 13px; }
-.ap-status { color: var(--muted); }
-.ap-text { max-height: min(260px, 40vh); overflow: auto; padding: 0; font: var(--fs-sm)/1.55 var(--sans); }
-.ap-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 2px; }
-.ap-actions button { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; font-size: var(--fs-xs); }
-.ap-actions .icon { width: 13px; height: 13px; }
+.ap-result { display: grid; gap: 8px; padding: 10px 12px 10px 14px; border-bottom: 1px solid var(--line-soft); background: color-mix(in srgb, var(--accent) 4%, var(--panel)); }
+.ap-result[hidden], .ap-actions[hidden] { display: none; }
+.ap-head { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 22px; font-size: var(--fs-xs); }
+.ap-title { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: var(--accent-text); font-weight: 650; }
+.ap-title .icon { flex: none; width: 14px; height: 14px; }
+.ap-what { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap-text { max-height: min(260px, 40vh); overflow: auto; padding: 0; font: var(--fs-sm)/1.6 var(--sans); }
+.ap-actions { display: flex; align-items: center; gap: 6px; }
+.ap-actions button:not(.icon-button) { height: 30px; padding: 0 11px; font-size: var(--fs-xs); }
+.ap-actions .ap-reject { padding-left: 6px; }
+.ap-actions .icon { width: 14px; height: 14px; }
+.ap-actions .icon-button { flex: none; width: 30px; height: 30px; }
 .ap-gap { flex: 1; }
-.ap-ask { display: flex; align-items: center; gap: 4px; margin: 0; padding: 6px 6px 6px 10px; }
+.ap-ask { display: flex; align-items: center; gap: 4px; margin: 0; padding: 6px 6px 6px 12px; }
 .ap-icon { display: grid; place-items: center; flex: none; color: var(--accent); }
 .ap-icon .icon { width: 16px; height: 16px; }
-.asst-pop input.ap-input { flex: 1; min-width: 0; height: 30px; margin: 0; padding: 0 6px; border: 0; background: transparent; box-shadow: none; font: var(--fs-sm) var(--sans); }
+.asst-pop input.ap-input { flex: 1; min-width: 0; height: 32px; margin: 0; padding: 0 6px; border: 0; background: transparent; box-shadow: none; font: var(--fs-sm) var(--sans); }
 .asst-pop input.ap-input:focus { outline: none; }
-.ap-ask .icon-button { flex: none; width: 30px; height: 30px; }
+.ap-ask .icon-button { flex: none; width: 32px; height: 32px; }
 .ap-send { color: var(--accent-text); }
-.ap-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 10px 10px 36px; }
+.ap-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 12px 38px; }
 .ap-chips[hidden] { display: none; }
+/* Sotto la selezione: prima la richiesta, poi la proposta. Sopra: la richiesta resta l'ultima riga. */
+.asst-pop.pop-below .ap-ask, .asst-pop.pop-below .ap-chips { order: -1; }
+.asst-pop:not(.pop-below) .ap-chips { order: -1; padding-top: 12px; padding-bottom: 0; }
+.asst-pop.pop-below .ap-result { border-top: 1px solid var(--line-soft); border-bottom: 0; }
+@media (max-width: 640px) { .ap-chips { padding-left: 12px; } }
 ::highlight(asst-target) { background-color: color-mix(in srgb, var(--accent) 22%, transparent); }
 .quick-format .quick-ai { position: relative; margin-left: 9px; color: var(--accent-text); }
 .quick-format .quick-ai::before { content: ''; position: absolute; left: -6px; height: 17px; width: 1px; background: var(--line); }
@@ -4802,7 +4822,8 @@ dialog .check-option input { width: 16px; height: 16px; margin: 0; accent-color:
   .toolbar .tools { flex: none; }
   /* Quando i comandi non ci stanno la barra si stringe e lascia ai lati il posto per ‹ ›: le frecce
      stanno accanto alla barra, mai sopra un comando (che resterebbe coperto anche col focus). */
-  .toolbar.scrolls { max-width: calc(100% - 64px); scroll-padding-inline: 22px; }
+  /* Con la sfumatura ai lati niente sfocatura dello sfondo: insieme, in Chrome, la barra poteva sparire (tema chiaro). */
+  .toolbar.scrolls { max-width: calc(100% - 64px); scroll-padding-inline: 22px; background: var(--panel); backdrop-filter: none; }
   .toolbar.more-right { mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent); }
   .toolbar.more-left { mask-image: linear-gradient(to left, #000 calc(100% - 22px), transparent); }
   .toolbar.more-left.more-right { mask-image: linear-gradient(to right, transparent, #000 22px, #000 calc(100% - 22px), transparent); }
@@ -32405,7 +32426,7 @@ const glossaryMarkdown = [
     ['Cercare nei documenti', 'Ctrl/⌘ + K apre la ricerca: si scrive e i documenti compaiono subito (Maiusc + Invio li porta tutti nella barra laterale). La casella in cima alla barra laterale tiene l’elenco completo, che resta mentre apri i documenti. Vengono prima i documenti con il titolo uguale alla ricerca, poi quelli con una sezione che ha quel titolo, poi i titoli che contengono tutte le parole e infine il testo. Sotto un documento compaiono fino a due sezioni (§) da aprire direttamente, con il numero di occorrenze; Invio apre il primo risultato già alla sezione giusta e un nuovo clic sul risultato passa all’occorrenza successiva. Puoi cercare frasi tra virgolette. Scrivi #, stato: o scadenza: e scegli un suggerimento con Tab o Invio.'],
     ['Cercare per significato', 'Facoltativa: Impostazioni › File › Ricerca › Ricerca per significato. Trova anche i documenti che dicono la stessa cosa con parole diverse: «dove rinvio la copia automatica?» trova la guida sul backup. I risultati di sempre compaiono subito; sotto, in «Per significato», arrivano gli altri. Il clic apre il documento al punto giusto. Funziona nella barra laterale e in Ctrl/⌘ + K, con #tag, stato: e scadenza:; con le virgolette cerca solo la frase esatta. La prima volta «Scarica…» prende i file che servono (circa 143 MB, una volta sola) e ne salva una copia nella cartella che scegli, utile per altri computer; lì si usa «Ho già i file…». Poi Itaca legge i documenti mentre lavori e, quando cambi qualcosa, rilegge solo le parti cambiate. Nessun testo esce dal computer. «Togli» libera lo spazio; spenta o senza file, la ricerca funziona come prima.'],
     ['Chiedere all’assistente', 'Facoltativo: Impostazioni › File › Assistente AI › Risposte dall’assistente. Scrivi una domanda nella ricerca (barra laterale o Ctrl/⌘ + K) e premi «Chiedi all’assistente» o Ctrl/⌘ + Invio. Itaca sceglie al massimo tre passaggi dei documenti, controlla che nei file siano ancora uguali e li dà a un modello Qwen che gira sul tuo computer. La risposta cita le fonti con [1], [2], [3]: un clic apre il documento al punto giusto. Se non trova passaggi adatti, non chiede nulla. La prima volta «Scarica…» prende il modello (4B da 2,6 GB o 9B da 5,3 GB) e il motore (10 MB) e li salva nella cartella che scegli; «Ho già il file…» usa un modello che hai già. Serve Chrome o Edge con l’accelerazione grafica (WebGPU). Il modello si carica alla prima domanda e lascia la memoria dopo 10 minuti senza domande. «Come risponde» cambia le istruzioni per le risposte. Nessun testo esce dal computer; le risposte vanno controllate sulle fonti.'],
-    ['Riassumere e riscrivere con l’assistente', 'Con l’assistente AI acceso, seleziona il testo in Modifica: nella barra sopra la selezione c’è il pulsante con le stelline. Si apre una nuvoletta: scrivi cosa vuoi («più breve», «tono amichevole», «in inglese»…) e premi Invio, oppure scegli Correggi, Più chiaro, Più breve o Riassumi. La proposta mostra le parole tolte (barrate) e aggiunte (in verde): Invio o «Accetta» la mette al posto del testo, «Rifiuta» (Esc) lascia tutto com’è, e una nuova richiesta la corregge. Il pulsante con i cursori (o Alt/⌥ + Maiusc + A, o Ctrl/⌘ + K «Assistente AI sul testo selezionato») apre la finestra con tutte le scelte e le indicazioni: lì non parte nulla finché non premi «Genera». «Inserisci sotto» aggiunge il risultato dopo il testo, Ctrl/⌘ + Z annulla. Tutto avviene sul tuo computer.'],
+    ['Riassumere e riscrivere con l’assistente', 'Con l’assistente AI acceso, seleziona il testo in Modifica: nella barra sopra la selezione c’è il pulsante con le stelline. Si apre una nuvoletta: scrivi cosa vuoi («più breve», «tono amichevole», «in inglese»…) e premi Invio, oppure scegli Correggi, Più chiaro, Più breve o Riassumi. La proposta mostra le parole tolte (barrate) e aggiunte (in verde): Invio o «Accetta» la mette al posto del testo, «Rifiuta» (Esc) lascia tutto com’è, e una nuova richiesta la corregge. «Altro» (o Alt/⌥ + Maiusc + A, o Ctrl/⌘ + K «Assistente AI sul testo selezionato») apre la finestra con tutte le scelte e le indicazioni: lì non parte nulla finché non premi «Genera» (Ctrl/⌘ + Invio); se poi cambi scelta, «Genera di nuovo». «Inserisci sotto» aggiunge il risultato dopo il testo, Ctrl/⌘ + Z annulla. Tutto avviene sul tuo computer.'],
     ['Ricerca e comandi', 'Ctrl/⌘ + K (o «Cerca…» in alto nella panoramica): scrivendo si cerca nei documenti, e con #tag compaiono i tag da completare con Tab. Il primo carattere cambia cosa si cerca: > i comandi di Itaca e le Impostazioni («> tema scuro», «> esporta pdf»), @ le sezioni del documento aperto e, scrivendo, quelle degli altri documenti, ? le voci del Glossario e le scorciatoie. Bastano le iniziali o qualche lettera («> nd» per Nuovo documento). Tab apre le scelte della riga evidenziata (le opzioni di un’impostazione, le sezioni di un documento); Esc o Backspace tornano indietro. A finestra vuota compaiono i documenti e i comandi usati di recente e quelli utili in quel momento. I comandi che non si possono usare restano grigi e dicono perché. Dalla casella della barra laterale vuota, >, @ e ? aprono la palette.'],
     ['Spazio usato', 'In Panoramica trovi lo spazio occupato dai file elencati da Itaca, con una mappa in cui ogni rettangolo è grande quanto lo spazio che occupa (clic per entrare). Cartelle somma anche le sottocartelle. Entra in una cartella, scegli File per vedere i più grandi o Tipi per confrontare immagini, PDF e altri formati. Premi la freccia per risalire e Aggiorna per rileggere le dimensioni. Restano esclusi gli elementi nascosti, node_modules e le modifiche non salvate. Se mancano dati il totale è parziale.'],
     ['Stati e scadenze', 'Due viste. Scadenze: i documenti con una data, dalle scadute alle più lontane (clic su un numero in alto per andarci). Stati: quanti documenti ha ogni stato, anche quelli creati da te; clic su uno per vedere quali, la lente li cerca nella barra laterale.'],
@@ -36825,10 +36846,10 @@ const qaWriteActions = [
   { id: 'short', label: 'Più breve', group: 'rewrite', task: 'Riscrivi il testo più breve, togliendo ripetizioni e parole inutili, senza perdere informazioni.' },
   { id: 'simple', label: 'Più semplice', group: 'rewrite', task: 'Riscrivi il testo con parole semplici e frasi brevi.' },
   { id: 'formal', label: 'Più formale', group: 'rewrite', warm: true, task: 'Riscrivi il testo con un tono formale e professionale.' },
-  { id: 'summary', label: 'Riassumi', group: 'summary', task: 'Riassumi il testo in 2 o 3 frasi brevi con i punti essenziali, in meno della metà delle sue parole.' },
+  { id: 'summary', label: 'In poche righe', pop: 'Riassumi', group: 'summary', task: 'Riassumi il testo in 2 o 3 frasi brevi con i punti essenziali, in meno della metà delle sue parole.' },
   { id: 'points', label: 'In punti', group: 'summary', task: 'Riassumi il testo in un elenco puntato di 3–5 punti brevi.' },
   { id: 'one', label: 'In una frase', group: 'summary', task: 'Riassumi il testo in una sola frase.' },
-  { id: 'easy', label: 'Per chi non lo conosce', group: 'summary', task: 'Riassumi il testo in 2 o 3 frasi semplici, comprensibili anche da chi non conosce l’argomento.' },
+  { id: 'easy', label: 'Per non esperti', group: 'summary', task: 'Riassumi il testo in 2 o 3 frasi semplici, comprensibili anche da chi non conosce l’argomento.' },
 ];
 // Nella nuvoletta le scelte più usate; le altre stanno nella finestra.
 const qaQuickActions = ['fix', 'clear', 'short', 'summary'];
@@ -36836,6 +36857,13 @@ const qaWriteMax = 5000;
 var qaWriteState = null, qaWriteDialog = null, qaPop = null, qaWriteLast = 'clear';
 function qaWriteAction(id) {
   return qaWriteActions.find(action => action.id === id) || null;
+}
+// Cosa è stato chiesto, in breve: il nome della scelta o la richiesta scritta.
+function qaWriteAsked(state) {
+  const action = qaWriteAction(state.action);
+  if (action) return action.pop || action.label;
+  const asked = state.instruction.trim().replace(/\s+/g, ' ');
+  return asked ? '«' + (asked.length > 42 ? asked.slice(0, 40).trimEnd() + '…' : asked) + '»' : 'Proposta';
 }
 function qaWriteWords(text) {
   const count = (String(text).match(/\S+/g) || []).length;
@@ -36901,7 +36929,7 @@ async function qaWriteRun(state) {
   const id = ++state.seq;
   const live = () => qaWriteState === state && state.seq === id && !controller.signal.aborted;
   if (state.action) qaWriteLast = state.action;
-  Object.assign(state, { out: '', error: '', detail: '', phase: 'writing', started: performance.now() });
+  Object.assign(state, { out: '', error: '', detail: '', phase: 'writing', started: performance.now(), dirty: false, stopped: false });
   let tick = 0;
   try {
     if (!shared.engine) {
@@ -37025,26 +37053,26 @@ function qaPopBuild() {
   pop.setAttribute('role', 'dialog');
   pop.setAttribute('aria-label', 'Assistente AI sul testo selezionato');
   pop.hidden = true;
-  pop.innerHTML = '<div class="ap-result" hidden><div class="ap-result-head"><span class="ap-title">' + txIcon('sparkles') + '<b>Proposta</b></span><span class="ap-status"></span>'
+  const key = text => '<kbd class="ap-key">' + text + '</kbd>';
+  pop.innerHTML = '<div class="ap-result" hidden><div class="ap-head"><span class="ap-title"><span class="ap-what"></span></span><span class="ap-status"></span>'
     + '<span class="tx-seg ap-view" role="group" aria-label="Come mostrarla"><button type="button" data-diff="1" title="Parole tolte barrate in rosso, aggiunte in verde">Modifiche</button><button type="button" data-diff="0" title="Solo il testo nuovo">Testo</button></span></div>'
     + '<div class="ap-text asst-body" tabindex="0" aria-live="polite"></div>'
-    + '<div class="ap-actions"><button type="button" class="ap-reject" title="Lascia il testo com’è (Esc)">' + txIcon('close') + '<span>Rifiuta</span></button>'
-    + '<button type="button" class="ap-again" title="Scrivi un’altra proposta">' + txIcon('refresh') + '<span>Riprova</span></button>'
+    + '<div class="ap-actions"><button type="button" class="ap-reject" title="Lascia il testo com’è">' + txIcon('close') + '<span>Rifiuta</span>' + key('Esc') + '</button>'
+    + '<button type="button" class="icon-button ap-again" title="Un’altra proposta con la stessa richiesta" aria-label="Un’altra proposta">' + txIcon('refresh') + '</button>'
     + '<span class="ap-gap"></span>'
-    + '<button type="button" class="outline ap-below" title="Lascia il testo com’è e aggiunge la proposta subito sotto">' + txIcon('plus') + '<span>Inserisci sotto</span></button>'
-    + '<button type="button" class="primary ap-accept">' + txIcon('check') + '<span>Accetta</span></button>'
-    + '<button type="button" class="primary ap-copy" title="Questo testo non si può cambiare qui: copia la proposta">' + txIcon('copy') + '<span>Copia</span></button></div></div>'
+    + '<button type="button" class="outline ap-below" title="Lascia il testo com’è e aggiunge la proposta subito sotto">' + txIcon('plus') + '<span>Inserisci sotto</span>' + key('↵') + '</button>'
+    + '<button type="button" class="primary ap-accept">' + txIcon('check') + '<span>Accetta</span>' + key('↵') + '</button>'
+    + '<button type="button" class="primary ap-copy" title="Questo testo non si può cambiare qui: copia la proposta">' + txIcon('copy') + '<span>Copia</span>' + key('↵') + '</button></div></div>'
     + '<form class="ap-ask"><span class="ap-icon">' + txIcon('sparkles') + '</span>'
     + '<input type="text" class="ap-input" maxlength="300" autocomplete="off" spellcheck="true" aria-label="Richiesta all’assistente">'
     + '<button type="submit" class="icon-button ap-send" title="Invia (Invio)" aria-label="Invia">' + txIcon('arrow-up') + '</button>'
-    + '<button type="button" class="icon-button ap-stop" title="Ferma (Esc)" aria-label="Ferma" hidden>' + txIcon('stop') + '</button>'
-    + '<button type="button" class="icon-button ap-more" title="Altre scelte e indicazioni (' + menuKeyLabel('Alt Shift A') + ')" aria-label="Altre scelte">' + txIcon('sliders') + '</button></form>'
-    + '<div class="ap-chips" role="group" aria-label="Scelte veloci"></div>';
+    + '<button type="button" class="icon-button ap-stop" title="Ferma (Esc)" aria-label="Ferma" hidden>' + txIcon('stop') + '</button></form>'
+    + '<div class="ap-chips" role="group" aria-label="Scelte veloci"><button type="button" class="ap-chip ap-more" title="Tutte le scelte e le indicazioni, in una finestra (' + menuKeyLabel('Alt Shift A') + ')">' + txIcon('sliders') + '<span>Altro</span></button></div>';
   document.body.append(pop);
   const q = selector => pop.querySelector(selector);
-  q('.ap-chips').append(...qaQuickActions.map(id => {
+  q('.ap-more').before(...qaQuickActions.map(id => {
     const action = qaWriteAction(id);
-    const chip = Object.assign(document.createElement('button'), { type: 'button', className: 'ap-chip', textContent: action.label, title: action.task });
+    const chip = Object.assign(document.createElement('button'), { type: 'button', className: 'ap-chip', textContent: action.pop || action.label, title: action.task });
     chip.dataset.action = id;
     return chip;
   }));
@@ -37075,10 +37103,9 @@ function qaPopBuild() {
   q('.ap-accept').onclick = () => qaPopApply(false);
   q('.ap-below').onclick = () => qaPopApply(true);
   q('.ap-copy').onclick = () => { if (qaWriteState) qaWriteCopy(qaWriteState); qaPopClose(false); };
-  q('.ap-more').onclick = () => {
-    const state = qaWriteState;
-    qaPopClose(false);
-    if (state) qaWriteWindow(state);
+  q('.ap-more').onclick = event => {
+    event.stopPropagation();
+    qaPopToWindow();
   };
   q('.ap-view').onclick = event => {
     const button = event.target.closest('[data-diff]');
@@ -37105,6 +37132,16 @@ function qaPopBuild() {
   workspace.addEventListener('scroll', () => { if (!pop.hidden) requestAnimationFrame(qaPopPlace); }, { passive: true, capture: true });
   addEventListener('resize', () => { if (!pop.hidden) qaPopPlace(); });
 }
+// Dalla nuvoletta alla finestra, con quello che si stava scrivendo nelle indicazioni.
+function qaPopToWindow() {
+  const state = qaWriteState;
+  if (!qaPop || qaPop.hidden || state?.view !== 'pop') return false;
+  const typed = qaPop.querySelector('.ap-input').value.trim();
+  if (typed) state.instruction = typed;
+  qaPopClose(false);
+  qaWriteWindow(state);
+  return true;
+}
 function qaPopOpen(range) {
   if (!qaModuleReady) return;
   const captured = qaWriteCapture(range);
@@ -37115,23 +37152,43 @@ function qaPopOpen(range) {
   const state = qaWriteState = qaWriteNew(captured, 'pop');
   // Il testo scelto resta evidenziato mentre si scrive nella nuvoletta.
   try { if (state.range && window.Highlight) CSS.highlights.set('asst-target', new Highlight(state.range)); } catch {}
+  qaPop.querySelector('.ap-input').value = '';
   qaPop.hidden = false;
   qaPopPaint();
   qaPopPlace();
   qaPop.querySelector('.ap-input').focus({ preventScroll: true });
 }
+// Il fondo utile per la nuvoletta: sopra la barra di formattazione, se è visibile.
+function qaPopFloor() {
+  const bar = $('toolbar')?.getBoundingClientRect();
+  return (bar?.height && bar.top > innerHeight / 2 ? bar.top : innerHeight) - 8;
+}
+// Sotto o sopra la selezione: il lato si sceglie all'apertura e non cambia, così il campo della richiesta
+// resta fermo accanto al testo (sotto: richiesta in alto e proposta sotto; sopra: il contrario).
 function qaPopPlace() {
   const pop = qaPop, state = qaWriteState;
   if (!pop || pop.hidden) return;
   const rect = state?.range?.getBoundingClientRect?.();
-  const width = Math.min(460, innerWidth - 16);
+  const width = Math.min(480, innerWidth - 16);
   pop.style.width = width + 'px';
-  const height = pop.offsetHeight;
+  const floor = qaPopFloor();
   const view = workspace.getBoundingClientRect();
-  let left = rect?.width ? rect.left + rect.width / 2 - width / 2 : view.left + (view.width - width) / 2;
+  if (state && !state.side) state.side = !rect?.height || floor - rect.bottom >= 330 || floor - rect.bottom >= rect.top ? 'below' : 'above';
+  const below = state?.side !== 'above';
+  pop.classList.toggle('pop-below', below);
+  let left = rect?.width ? Math.max(rect.left - 12, rect.left + Math.min(rect.width, 320) / 2 - width / 2) : view.left + (view.width - width) / 2;
   left = Math.max(8, Math.min(innerWidth - width - 8, left));
-  let top = rect?.height ? rect.bottom + 8 : innerHeight / 3;
-  if (rect?.height && top + height > innerHeight - 8) top = rect.top - height - 8 >= 8 ? rect.top - height - 8 : Math.max(8, innerHeight - height - 8);
+  // Lo spazio da quel lato; se la proposta è lunga scorre dentro la nuvoletta.
+  const room = rect?.height ? below ? floor - rect.bottom - 10 : rect.top - 18 : floor - innerHeight / 3;
+  const text = pop.querySelector('.ap-text');
+  text.style.maxHeight = '';
+  let height = pop.offsetHeight;
+  if (height > room && text.offsetParent) {
+    text.style.maxHeight = Math.max(72, text.clientHeight - (height - room)) + 'px';
+    height = pop.offsetHeight;
+  }
+  let top = !rect?.height ? innerHeight / 3 : below ? rect.bottom + 10 : rect.top - 10 - height;
+  top = Math.max(8, Math.min(floor - height, top));
   pop.style.left = left + 'px';
   pop.style.top = top + 'px';
 }
@@ -37141,16 +37198,18 @@ function qaPopPaint() {
   const q = selector => pop.querySelector(selector);
   const busy = ['loading', 'writing'].includes(state.phase);
   const shown = busy || state.phase === 'done' || state.phase === 'error';
+  pop.classList.toggle('has-result', shown);
   q('.ap-result').hidden = !shown;
   if (shown) qaWriteRender(state, q('.ap-text'));
+  q('.ap-what').textContent = qaWriteAsked(state);
   const seconds = state.started ? Math.max(1, Math.round((performance.now() - state.started) / 1000)) : 0;
   q('.ap-status').textContent = state.phase === 'loading' ? 'avvio del modello… ' + seconds + ' s' : state.phase === 'writing' ? 'scrivo…' : state.stopped ? 'interrotta' : '';
   const ready = state.phase === 'done' && Boolean(state.out.trim());
   const summary = qaWriteSummary(state);
   q('.ap-view').hidden = !ready || summary;
   for (const button of q('.ap-view').children) button.setAttribute('aria-pressed', String((button.dataset.diff === '1') === state.diff));
-  // Il pulsante principale: «Accetta» per una riscrittura, «Inserisci sotto» per un riassunto (o se il
-  // testo non si può sostituire), «Copia» se non si può cambiare nulla.
+  // Il pulsante principale (con ↵): «Accetta» per una riscrittura, «Inserisci sotto» per un riassunto (o se il
+  // testo non si può sostituire), «Copia» se non si può cambiare nulla. Sta per ultimo, a destra.
   const editable = qaWriteEditable(state), canAdd = qaWriteCanAdd(state);
   const accept = q('.ap-accept'), below = q('.ap-below'), copy = q('.ap-copy');
   const belowFirst = canAdd && (summary || !editable);
@@ -37162,19 +37221,17 @@ function qaPopPaint() {
   accept.classList.toggle('outline', belowFirst);
   below.classList.toggle('primary', belowFirst);
   below.classList.toggle('outline', !belowFirst);
-  copy.classList.add('primary');
-  // Il pulsante principale sta per ultimo, a destra.
   if (belowFirst) accept.after(below); else below.after(accept);
   q('.ap-accept span').textContent = summary ? 'Sostituisci' : 'Accetta';
-  accept.title = 'Mette la proposta al posto del testo selezionato' + (belowFirst ? '' : ' (Invio)') + '; poi ' + menuKeyLabel('Mod Z') + ' annulla';
+  accept.title = 'Mette la proposta al posto del testo selezionato; poi ' + menuKeyLabel('Mod Z') + ' annulla';
+  q('.ap-actions').hidden = busy && !state.out;
   q('.ap-again').hidden = !ready && state.phase !== 'error';
   q('.ap-stop').hidden = !busy;
   q('.ap-send').hidden = busy;
-  q('.ap-chips').hidden = Boolean(state.out) || busy;
+  q('.ap-chips').hidden = shown;
   const input = q('.ap-input');
   input.disabled = busy;
-  input.placeholder = ready ? 'Invio per «' + ([...q('.ap-actions').querySelectorAll('.primary')].find(button => !button.hidden)?.textContent.trim() || 'Accetta') + '», oppure chiedi di cambiare qualcosa…'
-    : 'Chiedi all’assistente, per esempio «più breve»';
+  input.placeholder = busy ? 'Scrivo la proposta…' : ready || state.phase === 'error' ? 'Chiedi di cambiare qualcosa…' : 'Chiedi all’assistente, per esempio «più breve»';
   if (!busy && document.activeElement === document.body) input.focus({ preventScroll: true });
   qaPopPlace();
 }
@@ -37245,6 +37302,7 @@ function qaWriteBuild() {
   dialog.id = 'asstWrite';
   dialog.className = 'aw-dialog';
   dialog.setAttribute('aria-labelledby', 'asstWriteTitle');
+  const key = text => '<kbd class="ap-key">' + text + '</kbd>';
   const chips = group => qaWriteActions.filter(action => action.group === group).map(action =>
     '<button type="button" class="aw-chip" data-action="' + action.id + '" title="' + escapeHtml(action.task) + '">' + escapeHtml(action.label) + '</button>').join('');
   dialog.innerHTML = '<header class="aw-head"><span class="tx-head-icon">' + txIcon('sparkles') + '</span><h2 id="asstWriteTitle">Assistente AI</h2>'
@@ -37256,17 +37314,20 @@ function qaWriteBuild() {
     + '<div class="aw-group"><span class="aw-group-name">Riassumi</span><div class="aw-chips" role="group" aria-label="Riassumi">' + chips('summary') + '</div></div>'
     + '<label class="aw-sec-head aw-advice-label" for="asstWriteAdvice"><b>Indicazioni</b><small>facoltative</small></label>'
     + '<textarea id="asstWriteAdvice" class="aw-advice" rows="2" maxlength="300" spellcheck="true" placeholder="Per esempio: «per un cliente», «tono amichevole», «tieni i numeri», «in inglese»…"></textarea></section>'
-    + '<section class="aw-section aw-result" hidden><div class="aw-sec-head"><b>Proposta</b><span class="aw-status"></span>'
+    + '<section class="aw-section aw-result" hidden><div class="aw-sec-head"><b title="Scritta sul tuo computer dall’assistente: rileggila prima di usarla">Proposta</b><span class="aw-status"></span>'
     + '<span class="tx-seg aw-view" role="group" aria-label="Come mostrarla"><button type="button" data-diff="1" title="Parole tolte barrate in rosso, aggiunte in verde">Modifiche</button><button type="button" data-diff="0" title="Solo il testo nuovo">Testo</button></span>'
-    + '<span class="tx-count aw-count-after"></span><button type="button" class="icon-button aw-copy" title="Copia la proposta" aria-label="Copia la proposta">' + txIcon('copy') + '</button></div>'
+    + '<span class="tx-count aw-count-after"></span>'
+    + '<button type="button" class="icon-button aw-again" title="Un’altra proposta con le stesse scelte" aria-label="Un’altra proposta">' + txIcon('refresh') + '</button>'
+    + '<button type="button" class="icon-button aw-copy" title="Copia la proposta" aria-label="Copia la proposta">' + txIcon('copy') + '</button></div>'
     + '<div class="aw-text asst-body" tabindex="0" aria-live="polite"></div></section></div>'
-    + '<footer class="aw-foot"><span class="aw-note"></span>'
-    + '<button type="button" class="aw-reject">' + txIcon('close') + '<span>Annulla</span></button>'
-    + '<button type="button" class="outline aw-stop" hidden>' + txIcon('stop') + '<span>Ferma</span></button>'
-    + '<button type="button" class="outline aw-again" title="Scrivi un’altra proposta con la scelta e le indicazioni di adesso">' + txIcon('refresh') + '<span>Rigenera</span></button>'
-    + '<button type="button" class="outline aw-below" title="Lascia il testo com’è e aggiunge la proposta subito sotto">' + txIcon('plus') + '<span>Inserisci sotto</span></button>'
-    + '<button type="button" class="primary aw-accept">' + txIcon('check') + '<span>Sostituisci</span></button>'
-    + '<button type="button" class="primary aw-go">' + txIcon('sparkles') + '<span>Genera</span></button></footer>';
+    + '<footer class="aw-foot">'
+    + '<button type="button" class="aw-reject" title="Chiudi senza cambiare il documento">' + txIcon('close') + '<span>Annulla</span>' + key('Esc') + '</button>'
+    + '<span class="aw-note"></span>'
+    + '<button type="button" class="outline aw-stop" hidden>' + txIcon('stop') + '<span>Ferma</span>' + key('Esc') + '</button>'
+    + '<button type="button" class="outline aw-below" title="Lascia il testo com’è e aggiunge la proposta subito sotto">' + txIcon('plus') + '<span>Inserisci sotto</span>' + key(menuKeyLabel('Mod Enter')) + '</button>'
+    + '<button type="button" class="primary aw-accept" title="Mette la proposta al posto del testo selezionato">' + txIcon('check') + '<span>Sostituisci</span>' + key(menuKeyLabel('Mod Enter')) + '</button>'
+    + '<button type="button" class="primary aw-copy-main" title="Copia la proposta e chiude">' + txIcon('copy') + '<span>Copia</span>' + key(menuKeyLabel('Mod Enter')) + '</button>'
+    + '<button type="button" class="primary aw-go">' + txIcon('sparkles') + '<span>Genera</span>' + key(menuKeyLabel('Mod Enter')) + '</button></footer>';
   document.body.append(dialog);
   closeOnBackdrop(dialog);
   const q = selector => dialog.querySelector(selector);
@@ -37287,9 +37348,17 @@ function qaWriteBuild() {
     if (!chip || !state()) return;
     const current = state();
     current.action = current.action === chip.dataset.action ? null : chip.dataset.action;
+    // Scelta cambiata dopo una proposta: il pulsante principale torna «Genera di nuovo».
+    if (current.out || current.phase === 'error') current.dirty = true;
     qaWritePaint();
   });
-  q('.aw-advice').addEventListener('input', () => { if (state()) { state().instruction = q('.aw-advice').value; qaWritePaint(); } });
+  q('.aw-advice').addEventListener('input', () => {
+    const current = state();
+    if (!current) return;
+    current.instruction = q('.aw-advice').value;
+    if (current.out || current.phase === 'error') current.dirty = true;
+    qaWritePaint();
+  });
   q('.aw-advice').addEventListener('keydown', event => {
     if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
@@ -37309,6 +37378,7 @@ function qaWriteBuild() {
   q('.aw-go').onclick = q('.aw-again').onclick = () => qaWriteRun(state());
   q('.aw-stop').onclick = () => qaWriteStop(state());
   q('.aw-copy').onclick = () => state() && qaWriteCopy(state());
+  q('.aw-copy-main').onclick = () => { if (state()) qaWriteCopy(state()); dialog.close(); };
   q('.aw-accept').onclick = () => qaWriteFinish(false);
   q('.aw-below').onclick = () => qaWriteFinish(true);
   dialog.addEventListener('keydown', event => {
@@ -37346,7 +37416,7 @@ function qaWritePaint() {
   result.hidden = state.phase === 'idle';
   if (!result.hidden) qaWriteRender(state, q('.aw-text'));
   const seconds = state.started ? Math.max(1, Math.round((performance.now() - state.started) / 1000)) : 0;
-  q('.aw-status').textContent = state.phase === 'loading' ? 'avvio del modello… ' + seconds + ' s' : state.phase === 'writing' ? 'scrivo…' : state.stopped && ready ? 'interrotta' : '';
+  q('.aw-status').textContent = state.phase === 'loading' ? 'avvio del modello… ' + seconds + ' s' : state.phase === 'writing' ? 'scrivo…' : ready && state.dirty ? 'scelte cambiate' : state.stopped && ready ? 'interrotta' : '';
   q('.aw-view').hidden = !ready || summary;
   for (const button of q('.aw-view').children) button.setAttribute('aria-pressed', String((button.dataset.diff === '1') === state.diff));
   q('.aw-count-after').textContent = ready ? qaWriteWords(state.out) : '';
@@ -37354,27 +37424,30 @@ function qaWritePaint() {
   const asked = Boolean(state.action || state.instruction.trim());
   const editable = qaWriteEditable(state), canAdd = qaWriteCanAdd(state);
   const go = q('.aw-go'), again = q('.aw-again'), accept = q('.aw-accept'), below = q('.aw-below');
-  go.hidden = ready || busy;
+  // fresh: la proposta corrisponde alle scelte di adesso; se cambiano, il principale torna «Genera di nuovo».
+  const fresh = ready && !state.dirty;
+  go.hidden = busy || fresh;
   go.disabled = !asked;
-  go.title = asked ? 'Scrivi la proposta (' + menuKeyLabel('Mod Enter') + ')' : 'Scegli cosa fare o scrivi le indicazioni';
+  q('.aw-go span').textContent = state.out || state.phase === 'error' ? 'Genera di nuovo' : 'Genera';
+  go.title = asked ? 'Scrivi la proposta' : 'Scegli cosa fare o scrivi le indicazioni';
   q('.aw-stop').hidden = !busy;
-  again.hidden = !ready && state.phase !== 'error';
+  again.hidden = !ready || state.dirty;
   again.disabled = !asked;
-  accept.hidden = !ready || !editable;
-  below.hidden = !ready || !canAdd;
-  // Per un riassunto il pulsante principale è «Inserisci sotto»; per una riscrittura «Sostituisci».
+  // Scelte cambiate: la proposta di prima resta visibile ma attenuata, e si può solo rigenerare o chiudere.
+  accept.hidden = !fresh || !editable;
+  below.hidden = !fresh || !canAdd;
+  result.classList.toggle('stale', ready && Boolean(state.dirty));
+  // Né sostituire né aggiungere (Lettura, testo protetto): il principale è «Copia».
+  q('.aw-copy-main').hidden = !fresh || editable || canAdd;
+  // Per un riassunto il pulsante principale è «Inserisci sotto»; per una riscrittura «Sostituisci». Sta per ultimo.
   const belowFirst = summary || !editable;
-  below.classList.toggle('primary', belowFirst);
-  below.classList.toggle('outline', !belowFirst);
-  accept.classList.toggle('primary', !belowFirst);
-  accept.classList.toggle('outline', belowFirst);
-  // Il pulsante principale sta per ultimo, a destra.
+  below.classList.toggle('primary', fresh && belowFirst);
+  below.classList.toggle('outline', !(fresh && belowFirst));
+  accept.classList.toggle('primary', fresh && !belowFirst);
+  accept.classList.toggle('outline', !(fresh && !belowFirst));
   if (belowFirst) accept.after(below); else below.after(accept);
-  accept.title = 'Mette la proposta al posto del testo selezionato' + (belowFirst ? '' : ' (' + menuKeyLabel('Mod Enter') + ')') + '; poi ' + menuKeyLabel('Mod Z') + ' annulla';
-  q('.aw-reject span').textContent = ready ? 'Rifiuta' : 'Annulla';
-  q('.aw-reject').title = ready ? 'Chiude senza cambiare il documento (Esc)' : 'Chiudi (Esc)';
-  q('.aw-note').textContent = ready ? 'Scritta sul tuo computer da ' + (qaState().label || 'Qwen') + ': rileggila prima di usarla.'
-    : !editable && !canAdd ? 'Questo testo non si può cambiare qui: potrai copiare la proposta.' : '';
+  q('.aw-reject span').textContent = state.out ? 'Rifiuta' : 'Annulla';
+  q('.aw-note').textContent = !editable && !canAdd ? 'Questo testo non si può cambiare qui: potrai copiare la proposta.' : '';
 }
 // Alt/⌥ + Maiusc + A: la finestra dell'assistente sul testo selezionato (non scrive finché non premi «Genera»).
 addEventListener('keydown', event => {
@@ -37384,7 +37457,7 @@ addEventListener('keydown', event => {
   event.stopPropagation();
   if (event.repeat) return;
   // Dalla nuvoletta aperta: la stessa richiesta passa nella finestra.
-  if (qaPop && !qaPop.hidden && qaWriteState?.view === 'pop') { const state = qaWriteState; qaPopClose(false); return qaWriteWindow(state); }
+  if (qaPopToWindow()) return;
   qaWriteOpen();
 }, true);
 function qaWriteCommands() {
