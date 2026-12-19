@@ -967,8 +967,8 @@ button.asst-tool:hover, button.asst-tool:focus-visible { background: var(--tint)
 .asst-body code { padding: 0 3px; border-radius: var(--r-xs); background: var(--tint); font: .92em var(--mono); }
 button.asst-cite { display: inline-grid; place-items: center; min-width: 17px; height: 17px; margin: 0 1px; padding: 0 4px; border-radius: var(--r-pill); background: var(--tint); color: var(--accent-text); font: 700 var(--fs-2xs)/1 var(--sans); vertical-align: 1px; }
 button.asst-cite:hover, button.asst-cite:focus-visible { background: var(--accent); color: var(--on-accent); }
-.asst-caret { display: inline-block; width: 7px; height: 1em; margin-left: 2px; border-radius: 1px; background: var(--accent); vertical-align: -2px; animation: asst-blink 1s steps(2) infinite; }
-@keyframes asst-blink { 50% { opacity: 0; } }
+.asst-caret { display: inline-block; width: 7px; height: 1em; margin-left: 2px; border-radius: 1px; background: var(--accent); vertical-align: -2px; animation: asst-blink 1.1s ease-in-out infinite; }
+@keyframes asst-blink { 0%, 40% { opacity: 1; } 60%, 90% { opacity: .2; } }
 .asst-wait { display: grid; gap: 7px; padding-top: 3px; }
 .asst-line { height: 9px; border-radius: var(--r-pill); background: linear-gradient(90deg, var(--line-soft) 20%, color-mix(in srgb, var(--accent) 22%, var(--line-soft)) 50%, var(--line-soft) 80%); background-size: 220% 100%; animation: asst-shimmer 1.5s linear infinite; }
 .asst-line:nth-child(2) { width: 86%; }
@@ -36747,7 +36747,7 @@ async function qaAsk(raw, scope) {
         raw += choice.text || '';
         reason = choice.finish_reason || reason;
         ask.text = raw.replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, '').trim();
-        qaPaint();
+        qaFlow(ask, () => ask.text, () => qaPaint(true));
       } });
     try { await running; } finally { if (state.running === running) state.running = null; }
     if (state.ask !== ask) return;
@@ -36809,6 +36809,43 @@ async function qaOpenSource(source) {
 }
 
 // ── La scheda nella ricerca (barra laterale e Ctrl/⌘ + K) ──
+// Il testo arriva a gruppi di parole: si mostra scorrendo a velocità regolare, un fotogramma alla volta,
+// e accelera quando resta indietro. item.flowAt: quanti caratteri si vedono.
+var qaCalm = matchMedia('(prefers-reduced-motion: reduce)');
+function qaFlow(item, full, paint) {
+  const now = performance.now();
+  // Ogni quanto arrivano le parole: il testo arrivato si distribuisce fino al prossimo arrivo, senza pause.
+  if (item.flowLast) item.flowGap = item.flowGap ? item.flowGap * .7 + Math.min(1500, now - item.flowLast) * .3 : Math.min(1500, now - item.flowLast);
+  item.flowLast = now;
+  if (qaCalm.matches) { item.flowAt = full().length; paint(); return; }
+  if (item.flowRaf) return;
+  let before = now;
+  const tick = time => {
+    item.flowRaf = 0;
+    const target = full().length, at = item.flowAt || 0;
+    if (at >= target) return;
+    const dt = Math.min(64, Math.max(1, time - before));
+    before = time;
+    const shownBefore = Math.floor(at);
+    item.flowAt = Math.min(target, at + Math.max(.35, (target - at) * dt / Math.max(110, Math.min(700, item.flowGap || 200))));
+    if (Math.floor(item.flowAt) !== shownBefore) paint();
+    if (item.flowAt < target) item.flowRaf = requestAnimationFrame(tick);
+  };
+  item.flowRaf = requestAnimationFrame(tick);
+}
+// La parte già scorsa, senza un pezzo di citazione o di grassetto lasciato a metà.
+function qaFlowText(item, text, busy) {
+  if (!busy) return text;
+  let shown = text.slice(0, Math.floor(item.flowAt || 0)).replace(/\[\d*$|\*+$/, '');
+  if ((shown.match(/\*\*/g) || []).length % 2) { const at = shown.lastIndexOf('**'); shown = shown.slice(0, at) + shown.slice(at + 2); }
+  return shown;
+}
+// Il cursore lampeggia con lo stesso ritmo anche se il testo si ridisegna.
+function qaCaret() {
+  const caret = Object.assign(document.createElement('span'), { className: 'asst-caret' });
+  caret.style.animationDelay = -(performance.now() % 1100).toFixed(0) + 'ms';
+  return caret;
+}
 function qaPaint(now = false) {
   const state = qaState();
   if (!now) {
@@ -36999,8 +37036,8 @@ function qaNode(raw, place, only = '') {
       body.append(open);
     }
   } else {
-    body.append(qaFormat(ask.text, ask.sources, cited));
-    if (ask.phase === 'writing') (body.lastElementChild?.lastElementChild || body.lastElementChild || body).append(Object.assign(document.createElement('span'), { className: 'asst-caret' }));
+    body.append(qaFormat(qaFlowText(ask, ask.text, ask.phase === 'writing'), ask.sources, cited));
+    if (ask.phase === 'writing') (body.lastElementChild?.lastElementChild || body.lastElementChild || body).append(qaCaret());
   }
   node.append(body);
   const noAnswer = ask.phase === 'done' && !cited.size && qaSaysNoAnswer(ask.text);
@@ -37244,7 +37281,7 @@ async function qaWriteRun(state) {
   const id = ++state.seq;
   const live = () => (qaWriteState === state || qaBg === state) && state.seq === id && !controller.signal.aborted;
   if (state.action) qaWriteLast = state.action;
-  Object.assign(state, { out: '', error: '', detail: '', phase: 'writing', started: performance.now(), dirty: false, stopped: false, firstAt: 0, part: null, condensed: false, partsOf: 0, told: false });
+  Object.assign(state, { out: '', error: '', detail: '', phase: 'writing', started: performance.now(), dirty: false, stopped: false, firstAt: 0, part: null, condensed: false, partsOf: 0, told: false, flowAt: 0, flowLast: 0, flowGap: 0 });
   let tick = 0;
   try {
     if (!shared.engine) {
@@ -37286,7 +37323,7 @@ async function qaWriteRun(state) {
         state.firstAt ||= performance.now();
         raw += choice.text || '';
         state.out = raw.replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, '').replace(/^\s*<testo>\s*|\s*<\/testo>\s*$/gi, '').trim();
-        qaWritePaintAny(state);
+        qaFlow(state, () => state.out, () => qaWritePaintAny(state));
       } });
     try { await running; } finally { if (shared.running === running) shared.running = null; }
     if (!live()) return;
@@ -37402,8 +37439,9 @@ $('asstChip')?.querySelector('.ac-stop').addEventListener('click', () => {
 // La proposta disegnata; per una riscrittura, con le parole tolte e aggiunte rispetto al testo di prima.
 function qaWriteRender(state, box) {
   const busy = ['loading', 'writing'].includes(state.phase);
-  box.classList.toggle('asst-wait', busy && !state.out);
-  if (busy && !state.out) {
+  const text = qaFlowText(state, state.out, busy);
+  box.classList.toggle('asst-wait', busy && !text);
+  if (busy && !text) {
     box.replaceChildren(...[0, 1, 2].map(() => Object.assign(document.createElement('span'), { className: 'asst-line' })));
     if (state.phase === 'loading') box.append(Object.assign(document.createElement('p'), { className: 'asst-hint', textContent: 'La prima volta il modello si carica sulla scheda grafica: può volerci un minuto.' }));
     else if (state.part) box.append(Object.assign(document.createElement('p'), { className: 'asst-hint', textContent: 'Il documento è lungo: lo leggo a pezzi (' + state.part.of + ' parti), con una pausa fra l’una e l’altra, poi scrivo il riassunto. Se mi fermi, le parti già lette restano.' }));
@@ -37413,7 +37451,7 @@ function qaWriteRender(state, box) {
     box.replaceChildren(Object.assign(document.createElement('p'), { className: 'asst-error', textContent: state.error, title: state.detail || '' }));
     return;
   }
-  const shown = qaFormat(state.out, [], new Set());
+  const shown = qaFormat(text, [], new Set());
   if (state.phase === 'done' && state.diff && !qaWriteSummary(state)) {
     try {
       const before = qaFormat(state.text, [], new Set()).textContent;
@@ -37422,7 +37460,7 @@ function qaWriteRender(state, box) {
     } catch {}
   }
   box.replaceChildren(shown);
-  if (state.phase === 'writing') (box.lastElementChild?.lastElementChild || box.lastElementChild || box).append(Object.assign(document.createElement('span'), { className: 'asst-caret' }));
+  if (state.phase === 'writing') (box.lastElementChild?.lastElementChild || box.lastElementChild || box).append(qaCaret());
 }
 // «Sostituisci» al posto della selezione; «Inserisci sotto» lascia il testo e aggiunge il risultato dopo.
 function qaWriteApply(state, below) {
