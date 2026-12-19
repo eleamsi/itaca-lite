@@ -920,6 +920,7 @@ button:disabled { opacity: .4; cursor: default; }
 .semantic-note { margin-left: auto; padding-left: 4px; color: var(--muted); font-weight: 500; letter-spacing: 0; text-transform: none; white-space: nowrap; }
 .semantic-note:empty { display: none; }
 .i-ask { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.9 20A9 9 0 1 0 4 16.1L2 22Z' /%3E %3Cpath d='M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3' /%3E %3Cpath d='M12 17h.01' /%3E%3C/svg%3E"); }
+.i-ocr { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7V5a2 2 0 0 1 2-2h2' /%3E %3Cpath d='M17 3h2a2 2 0 0 1 2 2v2' /%3E %3Cpath d='M21 17v2a2 2 0 0 1-2 2h-2' /%3E %3Cpath d='M7 21H5a2 2 0 0 1-2-2v-2' /%3E %3Cpath d='M7 8h8' /%3E %3Cpath d='M7 12h10' /%3E %3Cpath d='M7 16h6' /%3E%3C/svg%3E"); }
 .i-summary { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z' /%3E %3Cpath d='M14 2v4a2 2 0 0 0 2 2h4' /%3E %3Cpath d='M8 13h8' /%3E %3Cpath d='M8 17h5' /%3E%3C/svg%3E"); }
 .i-sparkles { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z' /%3E %3Cpath d='M20 3v4' /%3E %3Cpath d='M22 5h-4' /%3E %3Cpath d='M4 17v2' /%3E %3Cpath d='M5 18H3' /%3E%3C/svg%3E"); }
 .i-stop { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6' y='6' width='12' height='12' rx='2' /%3E%3C/svg%3E"); }
@@ -2951,6 +2952,15 @@ button.cal-item:hover { background: var(--tint); }
 .tag-add[hidden], .tag-input[hidden], .tag-note[hidden] { display: none; }
 .tag-input { flex: 1 1 8em; min-width: 8em; max-width: 16em; height: 24px; padding: 0 4px; border: 0; background: none; color: var(--ink); font: inherit; outline: none; }
 :root:not(.asst-on) .pdf-ai { display: none !important; }
+:root:not(.ocr-on) .ocr-only { display: none !important; }
+#dialog .ocr-text { width: 100%; max-height: 50vh; margin: 4px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--panel); color: var(--ink); font: 14px/1.55 var(--ui-font, inherit); resize: vertical; }
+#dialog .ocr-wait { display: flex; align-items: center; gap: 10px; margin: 18px 0; color: var(--muted); }
+#dialog .ocr-spin { width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: ocr-spin .8s linear infinite; }
+@keyframes ocr-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #dialog .ocr-spin { animation-duration: 2.4s; } }
+#dialog .ocr-note { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+#dialog .ocr-ask { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; }
+#dialog .ocr-ask .icon { width: 15px; height: 15px; }
 .asst-keep { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 0 !important; font-size: 13px; color: var(--muted); }
 .asst-keep input { margin: 3px 0 0 !important; flex: none; }
 .asst-badge { margin-left: 4px; padding: 1px 7px; border-radius: var(--r-pill); background: var(--tint); color: var(--accent-text); font: 650 var(--fs-2xs)/1.5 var(--sans); font-style: normal; white-space: nowrap; }
@@ -7041,6 +7051,7 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
     <button type="button" data-file-action="favorite"><i class="icon i-star" aria-hidden="true"></i><span id="favoriteActionLabel">Aggiungi ai preferiti</span></button>
     <button type="button" data-file-action="versions" title="Le copie che Itaca ha messo da parte di questo documento"><i class="icon i-history" aria-hidden="true"></i>Versioni precedenti…</button>
     <button type="button" data-file-action="markdown" title="Crea un documento Markdown con il testo, i titoli, gli elenchi, le tabelle e le immagini del file"><i class="icon i-ft-word" aria-hidden="true"></i>Converti in Markdown</button>
+    <button type="button" data-file-action="ocr-file" title="Legge il testo dell’immagine, da copiare"><i class="icon i-ocr" aria-hidden="true"></i>Testo dell’immagine…</button>
     <button type="button" data-file-action="ask-file" title="L’assistente risponde leggendo solo questo file, con le parti citate"><i class="icon i-ask" aria-hidden="true"></i>Chiedi a questo file…</button>
     <button type="button" data-file-action="summary-file" title="L’assistente legge tutto il file e scrive un riassunto"><i class="icon i-summary" aria-hidden="true"></i>Riassumi il file…</button>
     <button type="button" data-file-action="compare" title="Confronta questo file con un altro file di testo, riga per riga (se ne hai selezionati due, li confronta)"><i class="icon i-diff" aria-hidden="true"></i>Confronta con…</button>
@@ -7452,6 +7463,14 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
             <span class="set-label"><b>Modello dell’assistente</b><small id="assistantModelInfo"></small><span class="set-progress" id="assistantBar" hidden><span></span></span></span>
             <span class="set-buttons"><button type="button" class="outline" id="assistantDownload" title="Scarica una sola volta il modello Qwen e il motore: nel browser o in una cartella">Scarica…</button><button type="button" class="outline" id="assistantPick" title="Scegli il file .gguf del modello che hai già (e, se lo hai, il motore wllama.wasm)">Ho già il file…</button><button type="button" class="outline" id="assistantCopy" title="Copia il modello nei dati del browser (occupa altro spazio sul disco; il file originale poi puoi cancellarlo): Chrome non chiederà più il permesso di leggerlo" hidden>Copia nel browser</button><button type="button" class="outline" id="assistantCancel" title="Ferma lo scaricamento o la copia" hidden>Annulla</button><button type="button" class="outline" id="assistantUnload" title="Toglie il modello dalla memoria: si ricarica alla prossima domanda" hidden>Libera memoria</button><button type="button" class="outline" id="assistantSwitch" title="Scegli un altro profilo: Qualità, Bilanciato o Leggero. Quelli già scaricati si usano subito" hidden>Cambia modello…</button><button type="button" class="outline" id="assistantForget" title="Scegli quali modelli tenuti da parte togliere dal browser (non quello in uso), per liberare spazio sul disco" hidden>Libera spazio…</button><button type="button" class="outline" id="assistantRemove" title="Toglie da questo browser il motore e il collegamento al modello (i file nella cartella restano)" hidden>Togli</button></span>
           </div>
+          <div class="set-row" id="assistantFilesRow" data-keywords="assistente allegati word pdf powerpoint docx pptx file domande cerca dentro scansioni" hidden>
+            <label class="set-label" for="setAssistantFiles"><b>Domande anche sui file</b><small>Le domande su tutti i documenti leggono anche i file Word, PDF e PowerPoint della cartella. Itaca ne legge il testo una volta e poi solo i file cambiati; resta su questo computer.</small></label>
+            <input type="checkbox" class="switch" id="setAssistantFiles" name="assistantFiles">
+          </div>
+          <div class="set-row" id="assistantFilesState" data-keywords="assistente allegati file letti aggiorna scansioni dimentica" hidden>
+            <span class="set-label"><b>File letti</b><small id="assistantFilesInfo"></small><span class="set-progress" id="assistantFilesBar" hidden><span></span></span></span>
+            <span class="set-buttons"><button type="button" class="outline" id="assistantFilesStop" title="Ferma la lettura dei file: riprende alla prossima domanda" hidden>Ferma</button><button type="button" class="outline" id="assistantFilesScans" title="Riconosce il testo dei PDF scansionati (circa 2 secondi a pagina)" hidden>Leggi le scansioni</button><button type="button" class="outline" id="assistantFilesSync" title="Rilegge subito i file nuovi o cambiati" hidden>Aggiorna</button><button type="button" class="outline" id="assistantFilesForget" title="Toglie dal browser il testo letto dai file di questa cartella" hidden>Dimentica</button></span>
+          </div>
           <div class="set-row" id="assistantTextRow" data-keywords="assistente animazione testo scrive scorrimento dissolvenza sfumatura parole chatgpt" hidden>
             <span class="set-label" id="assistantTextLabel"><b>Mentre scrive</b><small>Come compare il testo dell’assistente: scorre lettera per lettera, oppure parola per parola in dissolvenza</small></span>
             <div class="segmented" role="radiogroup" aria-labelledby="assistantTextLabel"><label title="Il testo scorre a velocità regolare, con il cursore"><input type="radio" name="assistantText" value="scroll"><span>Scorre</span></label><label title="Ogni parola compare sfumando"><input type="radio" name="assistantText" value="fade"><span>In dissolvenza</span></label></div>
@@ -7459,6 +7478,17 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
           <div class="set-row" id="assistantStyleRow" data-keywords="assistente istruzioni stile risposte brevi come risponde" hidden>
             <span class="set-label"><b>Come risponde</b><small id="assistantStyleInfo"></small></span>
             <span class="set-buttons"><button type="button" class="outline" id="assistantStyleEdit" title="Cambia le istruzioni per le risposte dell’assistente">Modifica…</button></span>
+          </div>
+        </div>
+        <h4>Testo dalle immagini</h4>
+        <div class="set-card" id="ocrCard">
+          <div class="set-row" data-keywords="ocr testo immagini scansioni pdf scansionati riconoscimento caratteri tesseract copia testo screenshot schermata foto">
+            <label class="set-label" for="setOcr"><b>Leggi il testo nelle immagini</b><small>Riconosce il testo di immagini e PDF scansionati: nell’anteprima di un’immagine e nel menu ⋯ del file c’è «Testo dell’immagine», da copiare, e l’assistente può rispondere anche sulle scansioni. Lavora sul tuo computer, anche senza internet, in italiano e inglese.</small></label>
+            <input type="checkbox" class="switch" id="setOcr" name="ocr">
+          </div>
+          <div class="set-row" id="ocrRow" data-keywords="ocr tesseract scarica scaricare file riconoscimento" hidden>
+            <span class="set-label"><b>File per il riconoscimento</b><small id="ocrInfo"></small><span class="set-progress" id="ocrBar" hidden><span></span></span></span>
+            <span class="set-buttons"><button type="button" class="outline" id="ocrDownload" title="Scarica una sola volta Tesseract con l’italiano e l’inglese (circa 9 MB)" hidden>Scarica…</button><button type="button" class="outline" id="ocrCancel" title="Ferma lo scaricamento" hidden>Annulla</button><button type="button" class="outline" id="ocrRemove" title="Toglie dal browser i file del riconoscimento del testo" hidden>Togli</button></span>
           </div>
         </div>
         <h4>Copie di sicurezza</h4>
@@ -7789,6 +7819,7 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
     </figure>
     <div class="preview-controls">
       <button type="button" class="outline" id="editPreviewImage" hidden>Modifica immagine</button>
+      <button type="button" class="icon-button ocr-only" id="ocrPreviewImage" aria-label="Testo dell’immagine" title="Leggi il testo dell’immagine, da copiare"><i class="icon i-ocr" aria-hidden="true"></i></button>
       <button type="button" class="icon-button" id="copyPreviewImage" aria-label="Copia immagine" title="Copia l’immagine negli appunti (Ctrl+C)"><i class="icon i-copy" aria-hidden="true"></i></button>
       <div class="preview-zoom" role="group" aria-label="Zoom immagine">
         <button type="button" class="icon-button" id="zoomOut" aria-label="Riduci" title="Riduci (Ctrl+−)"><i class="icon pi-zoom-out" aria-hidden="true"></i></button>
@@ -23130,7 +23161,7 @@ async function pdfOutlineLevels(pdf) {
 }
 
 // file: Blob del PDF. from: percorso del documento Markdown (per i collegamenti relativi alle immagini).
-async function pdfToMarkdown(file, { from, imageDir, shift = 0, name = 'PDF', signal, progress = () => {} }) {
+async function pdfToMarkdown(file, { from, imageDir, shift = 0, name = 'PDF', signal, progress = () => {}, noImages = false }) {
   progress('Preparazione del lettore di PDF…');
   const pdfjs = await loadPdfJs();
   if (signal.aborted) throw pdfCancelled();
@@ -23226,7 +23257,8 @@ async function pdfToMarkdown(file, { from, imageDir, shift = 0, name = 'PDF', si
     // Immagini: ritagliate dalla pagina disegnata, solo quelle che finiscono nel documento.
     const images = [];
     const used = new Set(blocks.filter(block => block.type === 'image').map(block => block.figure));
-    for (const data of ctx.pages) {
+    // noImages (testo per l'assistente): niente ritagli, le immagini restano fuori dal testo.
+    for (const data of noImages ? [] : ctx.pages) {
       const figures = data.figures.filter(figure => used.has(figure));
       if (!figures.length) continue;
       if (signal.aborted) throw pdfCancelled();
@@ -23260,10 +23292,12 @@ async function pdfToMarkdown(file, { from, imageDir, shift = 0, name = 'PDF', si
     const strange = markdown.match(/[\ue000-\uf8ff]/gu)?.length || 0;
     if (strange > 20 || strange > markdown.length * 0.02) ctx.warnings.add('Alcuni caratteri non si leggono (caratteri del PDF senza corrispondenza con le lettere): controlla il testo.');
     if (!structured && blocks.some(block => block.type === 'table')) ctx.warnings.add('Le tabelle sono state riconosciute dalle colonne allineate: controlla che le celle siano al posto giusto.');
-    if (!markdown.trim()) throw new Error('nel PDF non c’è testo né immagini da portare nel documento');
-    return { markdown, images, warnings: [...ctx.warnings], pages: total, structured };
+    if (!markdown.trim() && !noImages) throw new Error('nel PDF non c’è testo né immagini da portare nel documento');
+    return { markdown, images, warnings: [...ctx.warnings], pages: total, structured, scanned };
   } finally {
-    pdf.loadingTask.destroy();
+    // Aspettare la chiusura: un PDF aperto subito dopo (domande sui file, più conversioni di fila)
+    // altrimenti trova il lettore «in chiusura» e fallisce.
+    await pdf.loadingTask.destroy().catch(() => {});
   }
 }
 
@@ -30222,6 +30256,8 @@ const settingChoices = {
   rememberIndex: [true, false],
   semanticSearch: [false, true],
   assistant: [false, true],
+  assistantFiles: [false, true],
+  ocr: [false, true],
   assistantText: ['scroll', 'fade'],
   seenChanges: [true, false],
   qualityAge: [12, 6, 24, 0],
@@ -30281,7 +30317,7 @@ const paperWidths = { narrow: '700px', medium: '860px', wide: '1100px', full: '1
 // documento, sta nel loro stesso angolo. panelOrder = ordine tra quelli nello stesso posto.
 const panelKeys = ['outline', 'backlinks', 'graph'];
 const panelPlaceNames = ['sidebar', 'top-right', 'bottom-right', 'top-left', 'bottom-left'];
-const defaultSettings = { docFont: 'serif', paperWidth: 'medium', openMode: 'read', autosave: 0, deleteConfirm: 'double', attachmentTrash: true, deleteToTrash: true, versionCopies: true, rememberIndex: true, semanticSearch: false, assistant: false, assistantText: 'scroll', seenChanges: true, qualityAge: 12, showDeadlines: true, showEvents: true, showTimer: true, updateLinks: true, quickInsert: false, treeLabels: 'name', treeOrder: 'title', quickFormat: true, toolbarLayout: 'essential', slashMenu: true, writingFocus: false, liveMarkdown: true, tableTools: true, autoPair: false, bracketMatch: true, codeIndent: '4', codeAssist: true, pastedImageTrueSize: true, spellcheck: false, hideSecrets: true, openDocs: 'single', updateCheck: 'startup', pdfAsk: true, showOutline: true, outlinePreview: true, showBacklinks: false, showImpact: true, proposals: true, sidebarSide: 'left', showGraph: true, graphScope: 'local', graphTags: false, showSimilar: true, critters: 'off', crittersSize: 'normal', audioPlayer: 'docked', radio: true, diagramTheme: 'simple',
+const defaultSettings = { docFont: 'serif', paperWidth: 'medium', openMode: 'read', autosave: 0, deleteConfirm: 'double', attachmentTrash: true, deleteToTrash: true, versionCopies: true, rememberIndex: true, semanticSearch: false, assistant: false, assistantFiles: false, ocr: false, assistantText: 'scroll', seenChanges: true, qualityAge: 12, showDeadlines: true, showEvents: true, showTimer: true, updateLinks: true, quickInsert: false, treeLabels: 'name', treeOrder: 'title', quickFormat: true, toolbarLayout: 'essential', slashMenu: true, writingFocus: false, liveMarkdown: true, tableTools: true, autoPair: false, bracketMatch: true, codeIndent: '4', codeAssist: true, pastedImageTrueSize: true, spellcheck: false, hideSecrets: true, openDocs: 'single', updateCheck: 'startup', pdfAsk: true, showOutline: true, outlinePreview: true, showBacklinks: false, showImpact: true, proposals: true, sidebarSide: 'left', showGraph: true, graphScope: 'local', graphTags: false, showSimilar: true, critters: 'off', crittersSize: 'normal', audioPlayer: 'docked', radio: true, diagramTheme: 'simple',
   brandSize: 'normal', brandTarget: 'both', versionPlacement: 'below', logoMotion: true, welcomePage: true, dashboard: true, startView: 'document',
   navPlacement: 'sidebar', navCorner: 'top-right', graphPlacement: 'document', graphCorner: 'top-right', panelOrder: [...panelKeys] };
 const settings = structuredClone(defaultSettings);
@@ -30465,6 +30501,9 @@ function syncSettings() {
   settingsForm.semanticSearch.checked = settings.semanticSearch;
   e5Changed(true);
   settingsForm.assistant.checked = settings.assistant;
+  settingsForm.assistantFiles.checked = settings.assistantFiles;
+  settingsForm.ocr.checked = settings.ocr;
+  ocrChanged('quiet');
   settingsForm.assistantText.value = settings.assistantText;
   qaChanged(true);
   settingsForm.seenChanges.checked = settings.seenChanges;
@@ -31536,6 +31575,8 @@ settingsForm.addEventListener('change', event => {
     if (name === 'rememberIndex' && !settings.rememberIndex) forgetSearchIndexes();
     if (name === 'semanticSearch') e5SettingChanged();
     if (name === 'assistant') qaSettingChanged();
+    if (name === 'assistantFiles') { if (settings.assistantFiles) qaAttachSync(); else qaAttachStop(); qaChanged(true); }
+    if (name === 'ocr') ocrSettingChanged();
     if (name === 'seenChanges') {
       if (!settings.seenChanges) seenForgetAll();
       else setTimeout(() => seenCheck(true));
@@ -32538,7 +32579,8 @@ const glossaryMarkdown = [
     ['Chiedere a un solo documento', 'Con l’assistente AI acceso e un documento aperto: Alt/⌥ + Maiusc + K, oppure ⋯ del documento › Chiedi a questo documento…. Si apre Ctrl/⌘ + K con «Chiedi a «nome»» nella casella: scrivi la domanda e premi Invio, oppure scegli una domanda pronta. Sotto compaiono le sezioni del documento con le stesse parole (frecce e Invio per andarci). Un documento breve si legge tutto; uno lungo per i passaggi più vicini. Backspace a casella vuota, o un clic sull’etichetta, torna a cercare in tutti i documenti. Nella barra laterale fa lo stesso «Solo in questo documento» sotto «Chiedi all’assistente».'],
     ['Riassumere un documento intero', 'Con l’assistente AI acceso: ⋯ del documento › Riassumi il documento…, oppure Ctrl/⌘ + K. Scegli In poche righe, In punti, In una frase o Per non esperti e premi Genera. Un documento lungo si legge a pezzi: prima gli appunti di ogni parte, con una breve pausa fra l’una e l’altra, poi il riassunto; prima di partire vedi quanto ci vorrà. Mentre lavora, «In sottofondo» chiude la finestra: in basso a destra il pulsante «Riassunto 3/8» mostra a che punto è (passandoci sopra, quanto manca); un clic lo riapre, il quadratino lo ferma. Intanto puoi scrivere e fare domande all’assistente, che rispondono fra una parte e l’altra. Quando ha finito arriva un avviso e il pulsante diventa «Riassunto pronto». Se lo fermi o chiudi la finestra, le parti già lette restano finché Itaca è aperta. Il riassunto si copia, va in una bozza al volo o, in Modifica, in cima al documento (un Annulla lo toglie).'],
     ['Nome suggerito dall’assistente', 'Con l’assistente AI acceso, nella finestra Rinomina di un documento c’è «Suggerisci un nome»: l’assistente legge titoli e inizio del testo e propone tre nomi, scritti come gli altri file della cartella (per esempio minuscole e trattini). Un clic ne sceglie uno (anche come titolo, se nell’elenco vedi i titoli); «Altre proposte» ne chiede di diverse. Anche da Ctrl/⌘ + K › Suggerisci un nome per il documento.'],
-    ['Chiedere a Word, PDF e PowerPoint', 'Con l’assistente AI acceso, i file .docx, .pdf e .pptx della cartella hanno nel menu ⋯ «Chiedi a questo file…» e «Riassumi il file…»; gli stessi pulsanti compaiono sul riquadro quando il file è incorporato in un documento. Itaca legge il testo in memoria, con la stessa conversione di «Converti in Markdown», senza creare file; delle presentazioni legge titoli, testi, tabelle e note. Le fonti citate aprono il file. I PDF scansionati (pagine fotografate) non hanno testo da leggere.'],
+    ['Chiedere a Word, PDF e PowerPoint', 'Con l’assistente AI acceso, i file .docx, .pdf e .pptx della cartella hanno nel menu ⋯ «Chiedi a questo file…» e «Riassumi il file…»; gli stessi pulsanti compaiono sul riquadro quando il file è incorporato in un documento. Itaca legge il testo con la stessa conversione di «Converti in Markdown», senza creare file, e lo ricorda finché il file non cambia; delle presentazioni legge titoli, testi, tabelle e note. Con «Domande anche sui file» (Impostazioni › File › Assistente AI) anche le domande su tutti i documenti cercano dentro questi file. Le fonti citate aprono il file. I PDF scansionati si leggono con «Leggi il testo nelle immagini».'],
+    ['Testo dalle immagini (OCR)', 'Con «Leggi il testo nelle immagini» acceso (Impostazioni › File, circa 8 MB da scaricare una volta) Itaca riconosce il testo di immagini e PDF scansionati, in italiano e inglese, sul tuo computer. Nell’anteprima di un’immagine e nel menu ⋯ del file c’è «Testo dell’immagine»: il testo si può correggere e copiare. Con l’assistente acceso si può anche chiedere all’immagine o alla scansione. Una pagina scansionata richiede qualche secondo; il testo letto resta finché il file non cambia.'],
     ['Tradurre con l’assistente', 'Seleziona il testo: nella nuvoletta dell’assistente «Traduci» porta l’italiano in inglese e le altre lingue in italiano. Nella finestra completa (Alt/⌥ + Maiusc + A, oppure «Altro») ci sono inglese, italiano, francese, tedesco e spagnolo; per altre lingue scrivi la richiesta, per esempio «in portoghese». Accetta sostituisce il testo, Inserisci sotto lo lascia e aggiunge la traduzione.'],
     ['Tag suggeriti dall’assistente', 'Con l’assistente AI acceso e il documento in Modifica, accanto ai tag c’è «Suggerisci» (anche da Ctrl/⌘ + K). L’assistente legge i titoli e alcuni pezzi del testo (anche di un documento lungo) e propone fino a 4 tag, scelti prima fra quelli già usati nella cartella; al massimo uno è nuovo e lo dice. Un clic su una proposta la aggiunge, la × le lascia stare. Le proposte restano anche cambiando scheda.'],
     ['Profili dell’assistente', 'Impostazioni › File › Assistente AI › Modello: Qualità (Qwen 3.5 9B, 5,3 GB: le risposte migliori, serve una buona scheda grafica), Bilanciato (4B, 2,6 GB: più veloce, va bene con schede integrate) e Leggero (2B, 1,2 GB: per riscrivere, correggere, tradurre, nomi e tag; sulle procedure le risposte possono essere incomplete). Itaca segna quello consigliato per il computer. «Cambia modello…» passa a un altro profilo: quello di prima resta nel browser (se lasci la spunta «Tieni anche…») o nella sua cartella, e tornarci non lo scarica di nuovo. «Libera spazio…» fa scegliere quali modelli tenuti da parte togliere dal browser.'],
@@ -35779,7 +35821,21 @@ function qaChanged(now = false) {
   const row = $('assistantModelRow'), info = $('assistantModelInfo');
   if (!row) return;
   const state = qaState(), on = qaOn();
-  row.hidden = $('assistantStyleRow').hidden = $('assistantTextRow').hidden = !on;
+  row.hidden = $('assistantStyleRow').hidden = $('assistantTextRow').hidden = $('assistantFilesRow').hidden = !on;
+  const filesOn = qaAttachOn(), reading = Boolean(qaAttach.run);
+  $('assistantFilesState').hidden = !filesOn;
+  if (filesOn) {
+    if (!qaAttach.loaded && !qaAttach.loading && qaTextRoot()) qaAttachLoad().then(() => qaChanged());
+    $('assistantFilesStop').hidden = !reading;
+    $('assistantFilesSync').hidden = reading || !qaTextRoot();
+    $('assistantFilesScans').hidden = reading || !qaAttach.scans || !ocrOn() || !ocrReady();
+    $('assistantFilesForget').hidden = reading || !qaAttach.contents.size && !qaAttach.scans;
+    const filesBar = $('assistantFilesBar');
+    filesBar.hidden = !reading || !qaAttach.total;
+    if (reading && qaAttach.total) filesBar.firstElementChild.style.width = Math.round(qaAttach.done / qaAttach.total * 100) + '%';
+    const filesText = qaTextRoot() ? qaAttachText() : 'Apri una cartella: i file si leggono alla prima domanda.';
+    if ($('assistantFilesInfo').textContent !== filesText) $('assistantFilesInfo').textContent = filesText;
+  }
   if (on && state.info === null && !state.refreshing) qaRefresh();
   const model = state.info?.model, engine = state.info?.engine;
   const ready = Boolean(model && engine);
@@ -35832,6 +35888,7 @@ function qaSettingChanged() {
     if (qaBg) { qaWriteStop(qaBg); qaBg = null; qaBgPaint(); }
     for (const run of qaTagRuns.values()) run.controller.abort();
     qaTagRuns.clear();
+    qaAttachStop();
     qaUnload();
   }
   document.documentElement.classList.toggle('asst-on', qaOn());
@@ -36447,6 +36504,7 @@ function qaLexical(terms, only = '') {
     const content = shownSearchContent(getSearchContent(path));
     if (content?.folded) contents.push([path, content]);
   }
+  if (!only && qaAttachOn() && qaAttach.root === qaTextRoot()) for (const [path, entry] of qaAttach.contents) if (files.has(path)) contents.push([path, entry.content]);
   if (!contents.length || !terms.length) return [];
   const idf = new Map(terms.map(term => {
     const df = contents.reduce((count, [, content]) => count + (qaFind(content.folded, term) !== -1 ? 1 : 0), 0);
@@ -36759,7 +36817,7 @@ async function qaSources(question, live, only = '') {
   // Un documento breve si legge tutto, sezione per sezione: più sicuro dei passaggi scelti per parole.
   let whole = null;
   if (only && !isMD(only)) {
-    const text = await qaFileTextShared(only);
+    const text = await qaFileText(only);
     if (text.length <= 3600) return { sources: qaDocSources(only, text, 3600), dropped: 0 };
     const found = qaFileSources(only, text, terms);
     return { sources: found.length ? found : qaDocSources(only, text, 2400), dropped: 0 };
@@ -36768,6 +36826,12 @@ async function qaSources(question, live, only = '') {
     const markdown = await qaReadNow(only).catch(() => null);
     whole = markdown ? qaCleanMarkdown(frontSplit(markdown)[1]) : '';
     if (whole && whole.length <= 3600) return { sources: qaDocSources(only, whole, 3600), dropped: 0 };
+  }
+  // Domande anche sui file: si usa il testo già letto; la lettura dei file nuovi o cambiati riparte da sola
+  // (al più ogni 5 minuti) e serve alle domande dopo.
+  if (!only && qaAttachOn()) {
+    await qaAttachLoad();
+    if (Date.now() - qaAttach.synced > 5 * 60 * 1000 && !qaAttach.run) qaAttachSync();
   }
   const [lexical, semantic] = await Promise.all([qaLexical(terms, only), qaSemantic(question, only), qaManualLoad()]);
   const help = only ? [] : qaHelpLexical(terms.filter(term => !/^itac/.test(term)));
@@ -36797,6 +36861,17 @@ async function qaSources(question, live, only = '') {
       continue;
     }
     tried++;
+    // Un passaggio da Word, PDF o PowerPoint: il testo letto, se il file non è cambiato da allora.
+    if (!isMD(item.path)) {
+      if (!await qaAttachFresh(item.path)) { dropped++; continue; }
+      const [start, end] = qaSectionRange(item.content, item.s);
+      const raw = item.content.text.slice(start, end).trim();
+      if (raw.replace(/\s+/g, ' ').length < 25) continue;
+      const heading = item.s >= 0 ? item.content.headings[item.s] : null;
+      sources.push({ n: sources.length + 1, path: item.path, doc: docLabel(item.path), section: heading?.[1] || '', text: qaWindow(raw, null, terms), key: '', nth: 0, file: true });
+      perDoc.set(item.path, (perDoc.get(item.path) || 0) + 1);
+      continue;
+    }
     if (!reads.has(item.path)) reads.set(item.path, qaReadNow(item.path).then(markdown => ({ markdown, fresh: indexMarkdown(markdown) }), () => null));
     const read = await reads.get(item.path);
     const indexed = getSearchContent(item.path);
@@ -36844,37 +36919,612 @@ function qaDocSources(path, text, budget) {
   return sources;
 }
 // ── Word, PDF e PowerPoint: il testo per domande e riassunti, convertito in memoria (nessun file nuovo) ──
-// Si usano le stesse conversioni di «Converti in Markdown»; il testo resta in memoria finché il file non cambia.
-const qaFileTest = /\.(docx|pdf|pptx)$/i;
+// Si usano le stesse conversioni di «Converti in Markdown» (senza ritagliare le immagini). Il testo si tiene
+// nel browser (IndexedDB «itaca-testi», store «texts») finché il file non cambia: le domande successive, e
+// quelle su tutti i documenti con «Domande anche sui file», non rileggono nulla. Le immagini e le pagine
+// scansionate si leggono con il riconoscimento del testo (OCR), se acceso.
+const qaFileTest = /\.(docx|pdf|pptx)$/i, qaImageTest = /\.(png|jpe?g|webp|bmp|gif)$/i;
+function qaReadable(path) {
+  return qaFileTest.test(path || '') || ocrOn() && qaImageTest.test(path || '');
+}
 function qaFileOk(path) {
-  return Boolean(path) && qaFileTest.test(path) && files.has(path);
+  return Boolean(path) && qaReadable(path) && files.has(path);
+}
+// La cartella aperta, per non mescolare i testi di due cartelle (anche con file dallo stesso nome).
+function qaTextRoot() {
+  return root?.name || importedFolderName || '';
+}
+function qaTextKey(path) {
+  return qaTextRoot() + '\u0001' + path;
+}
+async function qaTextRecord(path) {
+  return ocrStore('texts', qaTextKey(path)).catch(() => null);
+}
+async function qaTextSave(path, record) {
+  await ocrStore('texts', qaTextKey(path), { ...record, path, at: Date.now() }).catch(() => {});
+  if (qaAttach.root !== qaTextRoot()) return;
+  if (record.text) qaAttach.contents.set(path, { key: record.key, content: qaAttachContent(record.text), size: record.text.length });
+  else qaAttach.contents.delete(path);
+}
+function qaFileClean(markdown) {
+  return qaCleanMarkdown(markdown).replace(/<br\s*\/?>/gi, '\n').replace(/^\s*\[immagine[^\]\n]*\]\s*$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
+}
+function qaScanProblem(name, pages) {
+  const problem = qaProblem('setup', '«' + name + '» è una scansione' + (pages > 1 ? ' (' + pages + ' pagine fotografate)' : '') + ': '
+    + (ocrOn() ? 'scarica i file del riconoscimento del testo in Impostazioni › File › Testo dalle immagini.' : 'per leggerla accendi «Leggi il testo nelle immagini» in Impostazioni › File.'));
+  problem.scan = true;
+  return problem;
 }
 var qaFileTexts = new Map();
 // Una lettura già in corso (partita aprendo la domanda) si aspetta invece di rifarla.
-async function qaFileText(path, signal = null, progress = () => {}) {
+// ocr: false = una scansione non si legge con il riconoscimento del testo (lettura in sottofondo).
+async function qaFileText(path, { signal = null, progress = () => {}, ocr: useOcr = true } = {}) {
   const file = await withTimeout(files.get(path).getFile(), fileReadTimeoutMs);
   const key = file.size + ':' + file.lastModified;
   const kept = qaFileTexts.get(path);
-  if (kept?.key === key) return kept.job;
+  if (kept?.key === key) {
+    if (!useOcr || kept.ocr) return kept.job;
+    try { return await kept.job; } catch (error) { if (!error?.scan) throw error; }
+  }
   const job = (async () => {
-    const options = { from: path, imageDir: '_assistente', name: path.split('/').pop(), signal: signal || new AbortController().signal, progress };
-    const markdown = /\.docx$/i.test(path) ? (await docxToMarkdown(file, options)).markdown
-      : /\.pdf$/i.test(path) ? (await pdfToMarkdown(file, options)).markdown
-      : await qaPptxText(file);
-    const text = qaCleanMarkdown(markdown).replace(/<br\s*\/?>/gi, '\n').replace(/^\s*\[immagine[^\]\n]*\]\s*$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
-    if ((text.match(/\p{L}{2,}/gu) || []).length < 20) throw qaProblem('setup', /\.pdf$/i.test(path)
-      ? '«' + path.split('/').pop() + '» non ha testo da leggere: forse è una scansione (pagine fotografate).'
-      : '«' + path.split('/').pop() + '» non ha abbastanza testo da leggere.');
-    return text;
+    const saved = await qaTextRecord(path);
+    if (saved?.key === key && saved.text) return saved.text;
+    if (saved?.key === key && saved.scan && !(useOcr && ocrReady())) throw qaScanProblem(path.split('/').pop(), saved.pages);
+    return qaFileConvert(path, file, { signal, progress, ocr: useOcr, key });
   })();
   if (qaFileTexts.size >= 8) qaFileTexts.delete(qaFileTexts.keys().next().value);
-  const entry = { key, job };
+  const entry = { key, job, ocr: useOcr };
   qaFileTexts.set(path, entry);
   // Una lettura fallita o annullata non resta: la prossima volta si riprova.
   job.catch(() => { if (qaFileTexts.get(path) === entry) qaFileTexts.delete(path); });
   return job;
 }
-const qaFileTextShared = qaFileText;
+async function qaFileConvert(path, file, { signal = null, progress = () => {}, ocr: useOcr = true, key = file.size + ':' + file.lastModified } = {}) {
+  const name = path.split('/').pop();
+  signal ||= new AbortController().signal;
+  const words = text => (text.match(/\p{L}{2,}/gu) || []).length;
+  const canOcr = useOcr && ocrOn() && (ocrReady() || (await ocrReadInfo()).ready);
+  let text = '', scanned = [];
+  if (qaImageTest.test(path)) {
+    if (!canOcr) throw qaScanProblem(name, 1);
+    progress('Riconoscimento del testo di «' + name + '»…');
+    text = (await ocrImage(file, signal)).text;
+    if (words(text) < 5) throw qaProblem('setup', 'Nell’immagine «' + name + '» non trovo testo da leggere.');
+  } else {
+    const options = { from: path, imageDir: '_assistente', name, signal, progress, noImages: true };
+    if (/\.docx$/i.test(path)) text = (await docxToMarkdown(file, options)).markdown;
+    else if (/\.pdf$/i.test(path)) {
+      const result = await pdfToMarkdown(file, options);
+      text = result.markdown;
+      scanned = result.scanned || [];
+    } else text = await qaPptxText(file);
+    text = qaFileClean(text);
+    // Pagine scansionate: il testo riconosciuto va in fondo, pagina per pagina.
+    if (scanned.length && canOcr) {
+      const pages = await ocrPdfPages(file, scanned, { signal, progress, name });
+      const extra = pages.filter(page => page.text.trim()).map(page => '## Pagina ' + page.page + '\n\n' + page.text).join('\n\n');
+      text = (text ? text + '\n\n' : '') + extra;
+    }
+    if (words(text) < 20) {
+      if (scanned.length && !canOcr) {
+        await qaTextSave(path, { key, scan: true, pages: scanned.length });
+        throw qaScanProblem(name, scanned.length);
+      }
+      throw qaProblem('setup', '«' + name + '» non ha abbastanza testo da leggere.');
+    }
+  }
+  await qaTextSave(path, { key, text, ocr: Boolean(scanned.length || qaImageTest.test(path)) });
+  return text;
+}
+
+// ── Domande anche sui file: il testo di Word, PDF e PowerPoint della cartella, letto una volta ──
+// Niente lavoro continuo: la lettura parte accendendo l'impostazione, con «Aggiorna» e alla prima domanda
+// su tutti i documenti (poi al più ogni 5 minuti, solo per i file cambiati: basta la data e la dimensione).
+// Le scansioni non si leggono da sole (l'OCR è lento): «Leggi le scansioni» le legge su richiesta.
+var qaAttach = { root: '', loaded: false, loading: null, contents: new Map(), run: null, done: 0, total: 0, scans: 0, skipped: 0, synced: 0 };
+function qaAttachOn() {
+  return qaOn() && Boolean(settings.assistantFiles);
+}
+function qaAttachList() {
+  return [...files.keys()].filter(path => qaFileTest.test(path) && !path.split('/').some(part => part.startsWith('.')));
+}
+// Come il contenuto dell'indice di ricerca: testo, testo piegato e «titoli» (quelli veri e, nei tratti
+// lunghi senza titoli, un punto ogni ~1.500 caratteri) per trovare le parti con le parole della domanda.
+function qaAttachContent(raw) {
+  let text = String(raw).normalize('NFC');
+  const folded = foldSearch(text);
+  if (folded.length !== text.length) text = folded;
+  const headings = [];
+  let title = '', since = 0, at = 0;
+  for (const line of text.split('\n')) {
+    const heading = /^\s{0,3}#{1,6}\s+(.*?)\s*#*\s*$/.exec(line);
+    if (heading) {
+      title = heading[1].replace(/[*_`]/g, '').trim();
+      headings.push([at, title]);
+      since = at;
+    } else if (!line.trim() && at - since > 1500) {
+      headings.push([at, title]);
+      since = at;
+    }
+    at += line.length + 1;
+  }
+  return { text, folded, headings };
+}
+async function qaAttachLoad() {
+  const rootKey = qaTextRoot();
+  if (!rootKey) return;
+  if (qaAttach.root === rootKey && qaAttach.loaded) return;
+  if (qaAttach.loading?.root === rootKey) return qaAttach.loading.job;
+  const job = (async () => {
+    const contents = new Map();
+    let scans = 0;
+    await ocrStoreEach('texts', IDBKeyRange.bound(rootKey + '\u0001', rootKey + '\u0001\uffff'), record => {
+      if (!files.has(record.path)) return;
+      if (record.text) contents.set(record.path, { key: record.key, content: qaAttachContent(record.text), size: record.text.length });
+      else if (record.scan) scans++;
+    }).catch(() => {});
+    if (qaTextRoot() === rootKey) Object.assign(qaAttach, { root: rootKey, loaded: true, contents, scans });
+  })();
+  qaAttach.loading = { root: rootKey, job };
+  try { await job; } finally { if (qaAttach.loading?.job === job) qaAttach.loading = null; }
+}
+// scans: legge anche le scansioni, con il riconoscimento del testo.
+async function qaAttachSync(scans = false) {
+  if (!qaAttachOn()) return;
+  if (qaAttach.run) {
+    if (!scans || qaAttach.run.scans) return qaAttach.run.job;
+    qaAttach.run.controller.abort();
+    await qaAttach.run?.job.catch(() => {});
+  }
+  const controller = new AbortController();
+  const job = (async () => {
+    await qaAttachLoad();
+    const rootKey = qaTextRoot();
+    const list = qaAttachList();
+    Object.assign(qaAttach, { done: 0, total: list.length, skipped: 0 });
+    qaChanged();
+    for (const path of list) {
+      if (controller.signal.aborted || qaTextRoot() !== rootKey || !qaAttachOn()) break;
+      // L'assistente che scrive ha la precedenza: la lettura aspetta.
+      while (qaState().running && !controller.signal.aborted) await new Promise(resolve => setTimeout(resolve, 1000));
+      try {
+        const file = await withTimeout(files.get(path).getFile(), fileReadTimeoutMs);
+        const key = file.size + ':' + file.lastModified;
+        if (qaAttach.contents.get(path)?.key !== key) {
+          const saved = await qaTextRecord(path);
+          if (saved?.key === key && saved.text) qaAttach.contents.set(path, { key, content: qaAttachContent(saved.text), size: saved.text.length });
+          else if (saved?.key === key && saved.scan && !scans) { /* scansione già vista */ }
+          else if (file.size > 80 * 1024 * 1024) qaAttach.skipped++;
+          else {
+            await qaFileConvert(path, file, { signal: controller.signal, ocr: scans, key });
+            await new Promise(resolve => setTimeout(resolve, 120));
+          }
+        }
+      } catch (error) {
+        if (controller.signal.aborted) break;
+      }
+      qaAttach.done++;
+      qaChanged();
+    }
+    if (!controller.signal.aborted && qaTextRoot() === rootKey) {
+      await qaAttachPrune(rootKey);
+      qaAttach.synced = Date.now();
+    }
+  })();
+  qaAttach.run = { controller, job, scans };
+  try { await job; } finally {
+    if (qaAttach.run?.job === job) qaAttach.run = null;
+    qaChanged();
+  }
+}
+// Toglie i testi dei file che non ci sono più e conta le scansioni ancora da leggere.
+async function qaAttachPrune(rootKey) {
+  const present = new Set(qaAttachList());
+  let scans = 0;
+  const gone = [];
+  await ocrStoreEach('texts', IDBKeyRange.bound(rootKey + '\u0001', rootKey + '\u0001\uffff'), (record, key) => {
+    if (!files.has(record.path)) gone.push(key);
+    else if (record.scan && present.has(record.path)) scans++;
+  }).catch(() => {});
+  for (const key of gone) await ocrStore('texts', key, null).catch(() => {});
+  for (const path of qaAttach.contents.keys()) if (!files.has(path)) qaAttach.contents.delete(path);
+  qaAttach.scans = scans;
+}
+function qaAttachStop() {
+  qaAttach.run?.controller.abort();
+}
+async function qaAttachForget() {
+  qaAttachStop();
+  const rootKey = qaTextRoot();
+  Object.assign(qaAttach, { root: '', loaded: false, contents: new Map(), scans: 0, synced: 0, done: 0, total: 0 });
+  qaFileTexts.clear();
+  if (rootKey) await ocrStoreDelete('texts', IDBKeyRange.bound(rootKey + '\u0001', rootKey + '\u0001\uffff')).catch(() => {});
+  qaChanged(true);
+}
+// Prima della domanda: il file è ancora quello letto? Se no il passaggio non si usa e si rilegge.
+async function qaAttachFresh(path) {
+  try {
+    const file = await withTimeout(files.get(path).getFile(), fileReadTimeoutMs);
+    if (qaAttach.contents.get(path)?.key === file.size + ':' + file.lastModified) return true;
+  } catch {}
+  qaAttach.synced = 0;
+  return false;
+}
+function qaAttachText() {
+  const count = qaAttach.contents.size;
+  const size = [...qaAttach.contents.values()].reduce((sum, entry) => sum + entry.size, 0);
+  if (qaAttach.run) return (qaAttach.run.scans ? 'Leggo le scansioni: ' : 'Leggo i file: ') + Math.min(qaAttach.done + 1, qaAttach.total) + ' di ' + qaAttach.total + '…';
+  let text = !qaAttach.loaded ? 'I file si leggono alla prima domanda.'
+    : count ? 'Letti ' + count + (count === 1 ? ' file' : ' file') + ' (' + formatBytes(size * 2) + ' di testo, su questo computer).'
+    : qaAttachList().length ? 'Nessun file letto finora: si leggono alla prima domanda o con «Aggiorna».' : 'Nella cartella non ci sono file Word, PDF o PowerPoint.';
+  if (qaAttach.scans) text += ' ' + (qaAttach.scans === 1 ? 'Un PDF è una scansione' : qaAttach.scans + ' PDF sono scansioni') + (ocrOn() && ocrReady() ? ': «Leggi le scansioni» ne riconosce il testo (può richiedere qualche minuto).' : ': per leggerle accendi «Leggi il testo nelle immagini» qui sotto.');
+  if (qaAttach.skipped) text += ' ' + qaAttach.skipped + (qaAttach.skipped === 1 ? ' file troppo grande è stato saltato' : ' file troppo grandi sono stati saltati') + ' (oltre 80 MB).';
+  return text;
+}
+
+// ── Testo dalle immagini e dalle scansioni (OCR) ──
+// Tesseract.js 7 (licenza Apache 2.0) con l'italiano e l'inglese: si scarica una volta da jsDelivr (impronte
+// fissate) e resta nel browser, in un archivio separato da quello dell'assistente («Togli» dell'assistente
+// non lo tocca). Da file:// un worker non può caricare altri script da blob: (importScripts fallisce), per
+// questo il motore (con il wasm dentro) e il worker diventano un solo file. Le lingue passano dalla memoria;
+// la libreria, per le lingue date così, passa a Init i dati al posto del nome: si corregge quella sola riga.
+const ocrBase = 'https://cdn.jsdelivr.net/npm/';
+const ocrFiles = [
+  { name: 'tesseract.min.js', size: 62961, hash: '000c27d9cd0def655f77b36c72a389c0ab13793aa31cb4d7aab56d09c0afbc7e', path: 'tesseract.js@7.0.0/dist/tesseract.min.js' },
+  { name: 'worker.min.js', size: 111307, hash: '576b7df7e3393e137e51849357c9adb53fe7ac1bb69bfa06cf3d61520f182c6d', path: 'tesseract.js@7.0.0/dist/worker.min.js' },
+  { name: 'tesseract-core-simd-lstm.wasm.js', size: 3899472, hash: 'c58b46a4c796c0b8afccf77591d5b875b6896b45d402bbce8caa6f5362447b38', path: 'tesseract.js-core@7.0.0/tesseract-core-simd-lstm.wasm.js' },
+  { name: 'ita.traineddata.gz', size: 1660998, hash: 'f702fcfad297ce028ede3626d1467b67939f23ff23595f9badd54681cf25a4d3', path: '@tesseract.js-data/ita@1.0.0/4.0.0_best_int/ita.traineddata.gz' },
+  { name: 'eng.traineddata.gz', size: 2952873, hash: '45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91', path: '@tesseract.js-data/eng@1.0.0/4.0.0_best_int/eng.traineddata.gz' },
+];
+const ocrFix = ['return"string"==typeof t?t:t.data}', 'return"string"==typeof t?t:t.code}'];
+function ocrBytes() {
+  return ocrFiles.reduce((sum, file) => sum + file.size, 0);
+}
+var ocr = null, ocrModuleReady = false;
+function ocrState() {
+  return ocr ||= { info: null, download: null, progress: 0, worker: null, queue: Promise.resolve(), idle: 0, message: '' };
+}
+function ocrOn() {
+  return Boolean(settings.ocr);
+}
+function ocrReady() {
+  return Boolean(ocrState().info?.ready);
+}
+var ocrDbOpen = null;
+function ocrDb() {
+  return ocrDbOpen ||= new Promise((resolve, reject) => {
+    const request = indexedDB.open('itaca-testi', 1);
+    request.onupgradeneeded = () => {
+      request.result.createObjectStore('ocr');
+      request.result.createObjectStore('texts');
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => { ocrDbOpen = null; reject(request.error); };
+  });
+}
+async function ocrStore(store, key, value) {
+  const db = await ocrDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, value === undefined ? 'readonly' : 'readwrite');
+    const objects = tx.objectStore(store);
+    const request = value === undefined ? objects.get(key) : value === null ? objects.delete(key) : objects.put(value, key);
+    tx.oncomplete = () => resolve(request.result);
+    tx.onerror = tx.onabort = () => reject(tx.error || request.error);
+  });
+}
+async function ocrStoreEach(store, range, each) {
+  const db = await ocrDb();
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readonly');
+    const request = tx.objectStore(store).openCursor(range);
+    request.onsuccess = () => {
+      const cursor = request.result;
+      if (!cursor) return;
+      each(cursor.value, cursor.key);
+      cursor.continue();
+    };
+    tx.oncomplete = resolve;
+    tx.onerror = tx.onabort = () => reject(tx.error);
+  });
+}
+async function ocrStoreDelete(store, range) {
+  const db = await ocrDb();
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readwrite');
+    range ? tx.objectStore(store).delete(range) : tx.objectStore(store).clear();
+    tx.oncomplete = resolve;
+    tx.onerror = tx.onabort = () => reject(tx.error);
+  });
+}
+async function ocrReadInfo() {
+  const state = ocrState();
+  try {
+    const sizes = await Promise.all(ocrFiles.map(file => ocrStore('ocr', file.name).then(blob => blob?.size ?? -1)));
+    state.info = { ready: sizes.every((size, index) => size === ocrFiles[index].size) };
+  } catch {
+    state.info = { ready: false };
+  }
+  return state.info;
+}
+async function ocrDownload() {
+  const state = ocrState();
+  if (state.download) return;
+  const ok = await modal('Scaricare il riconoscimento del testo?',
+    '<p>Itaca scarica una sola volta Tesseract, il programma che legge il testo nelle immagini, con l’italiano e l’inglese (' + formatBytes(ocrBytes()) + ', da jsDelivr). Poi funziona anche senza internet e non invia nulla dei tuoi file.</p>', 'Scarica');
+  if (!ok) return;
+  const controller = state.download = new AbortController();
+  state.progress = 0;
+  state.message = '';
+  ocrChanged();
+  let done = 0;
+  try {
+    for (const file of ocrFiles) {
+      const have = await ocrStore('ocr', file.name).catch(() => null);
+      if (have?.size !== file.size) {
+        const response = await fetch(ocrBase + file.path, { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+        if (!response.ok) throw new Error('risposta ' + response.status);
+        const blob = await response.blob();
+        if (blob.size !== file.size || await e5Hash(blob) !== file.hash) throw Object.assign(new Error('impronta diversa'), { wrong: true });
+        await ocrStore('ocr', file.name, blob);
+      }
+      done += file.size;
+      state.progress = done / ocrBytes();
+      ocrChanged();
+    }
+    await ocrReadInfo();
+    if (ocrReady()) toast('Riconoscimento del testo pronto', 'success');
+  } catch (error) {
+    state.message = controller.signal.aborted ? 'Scaricamento annullato.'
+      : error?.wrong ? 'Un file scaricato non è quello atteso: riprova più tardi.'
+      : 'Scaricamento non riuscito: controlla la connessione e riprova.';
+  } finally {
+    state.download = null;
+    ocrChanged();
+  }
+}
+async function ocrRemove() {
+  const ok = await modal('Togliere il riconoscimento del testo?', '<p>Si tolgono dal browser i file di Tesseract (' + formatBytes(ocrBytes()) + '). Il testo già letto da immagini e scansioni resta.</p>', 'Togli', true);
+  if (!ok) return;
+  ocrDrop();
+  await ocrStoreDelete('ocr').catch(() => {});
+  await ocrReadInfo();
+  ocrChanged(true);
+}
+function ocrAbort() {
+  return new DOMException('Annullato', 'AbortError');
+}
+function ocrDrop() {
+  const state = ocrState();
+  clearTimeout(state.idle);
+  const job = state.worker;
+  state.worker = null;
+  job?.then(worker => worker.terminate()).catch(() => {});
+}
+// Il motore resta in memoria 90 secondi dopo l'ultima lettura, poi si chiude.
+function ocrIdle() {
+  const state = ocrState();
+  clearTimeout(state.idle);
+  state.idle = setTimeout(ocrDrop, 90000);
+}
+function ocrEngine() {
+  const state = ocrState();
+  clearTimeout(state.idle);
+  if (state.worker) return state.worker;
+  const job = state.worker = (async () => {
+    if (!ocrReady()) await ocrReadInfo();
+    if (!ocrReady()) throw new Error('mancano i file del riconoscimento del testo (Impostazioni › File › Testo dalle immagini)');
+    const blob = name => ocrStore('ocr', name);
+    const library = { exports: {} };
+    new Function('module', 'exports', await (await blob('tesseract.min.js')).text())(library, library.exports);
+    const code = await (await blob('worker.min.js')).text();
+    if (!code.includes(ocrFix[0]) || typeof library.exports.createWorker !== 'function') throw new Error('file del riconoscimento del testo inattesi');
+    const url = URL.createObjectURL(new Blob([await blob('tesseract-core-simd-lstm.wasm.js'), ';\n', code.replace(ocrFix[0], ocrFix[1])], { type: 'text/javascript' }));
+    try {
+      const langs = await Promise.all(['ita', 'eng'].map(async code => ({ code, data: new Uint8Array(await (await blob(code + '.traineddata.gz')).arrayBuffer()) })));
+      return await library.exports.createWorker(langs, 1, { workerPath: url, workerBlobURL: false, corePath: 'itaca-ocr.js', cacheMethod: 'none' });
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  })();
+  job.catch(() => { if (state.worker === job) state.worker = null; });
+  return job;
+}
+// Una lettura alla volta; «Annulla» chiude il motore (Tesseract non si ferma a metà pagina).
+function ocrRead(image, signal = null) {
+  const state = ocrState();
+  const run = state.queue.then(async () => {
+    if (signal?.aborted) throw ocrAbort();
+    const worker = await ocrEngine();
+    let stop;
+    const stopped = new Promise((resolve, reject) => {
+      stop = () => { ocrDrop(); reject(ocrAbort()); };
+      signal?.addEventListener('abort', stop, { once: true });
+    });
+    try {
+      const result = await Promise.race([worker.recognize(image), stopped]);
+      return result.data;
+    } finally {
+      signal?.removeEventListener('abort', stop);
+      if (state.worker) ocrIdle();
+    }
+  });
+  state.queue = run.catch(() => {});
+  return run;
+}
+// Il testo letto: a capo dove va a capo l'originale, parole spezzate dal trattino riunite.
+function ocrClean(text) {
+  return String(text || '').replace(/(\p{L})-\n(\p{Ll})/gu, '$1$2').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+// Un'immagine (File, Blob o <img>) su fondo bianco e ingrandita se piccola: il riconoscimento legge meglio.
+async function ocrImage(source, signal = null) {
+  let bitmap;
+  if (source instanceof Blob) bitmap = await createImageBitmap(source);
+  else {
+    await source.decode?.().catch(() => {});
+    bitmap = source;
+  }
+  const width = bitmap.naturalWidth || bitmap.width, height = bitmap.naturalHeight || bitmap.height;
+  if (!width || !height) throw new Error('immagine vuota');
+  const scale = Math.max(1, Math.min(3, 1800 / Math.max(width, height)));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#fff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  const data = await ocrRead(canvas, signal);
+  canvas.width = canvas.height = 0;
+  return { text: ocrClean(data.text), confidence: data.confidence || 0 };
+}
+// Le pagine scelte di un PDF, disegnate con pdf.js a circa 2.400 pixel e lette una per una.
+async function ocrPdfPages(file, numbers, { signal = null, progress = () => {}, name = 'PDF' } = {}) {
+  const pdfjs = await loadPdfJs();
+  const pdf = await openPdfDocument(pdfjs, file, name, signal || new AbortController().signal);
+  const pages = [];
+  try {
+    const started = performance.now();
+    for (const [index, number] of numbers.entries()) {
+      if (signal?.aborted) throw ocrAbort();
+      const left = index >= 2 ? Math.round((performance.now() - started) / index * (numbers.length - index) / 60000) : 0;
+      progress('Riconoscimento del testo: pagina ' + (index + 1) + ' di ' + numbers.length + (left >= 1 ? ' · ancora circa ' + left + ' min' : '') + '…');
+      const page = await pdf.getPage(number);
+      const base = page.getViewport({ scale: 1 });
+      const viewport = page.getViewport({ scale: Math.min(3, 2400 / Math.max(base.width, base.height)) });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(viewport.width);
+      canvas.height = Math.round(viewport.height);
+      const context = canvas.getContext('2d');
+      await page.render({ canvasContext: context, viewport, background: '#ffffff' }).promise;
+      page.cleanup();
+      const data = await ocrRead(canvas, signal);
+      canvas.width = canvas.height = 0;
+      pages.push({ page: number, text: ocrClean(data.text) });
+    }
+  } finally {
+    await pdf.loadingTask?.destroy?.().catch(() => {});
+  }
+  return pages;
+}
+// «Testo dell'immagine»: legge e mostra il testo da copiare (e, con l'assistente, da chiedere).
+async function ocrImageWindow(image, path = '') {
+  if (!ocrOn()) { toast('Accendi prima «Leggi il testo nelle immagini»: Impostazioni › File', 'info'); return; }
+  if (!ocrReady() && !(await ocrReadInfo()).ready) { toast('Prima scarica i file del riconoscimento del testo: Impostazioni › File › Testo dalle immagini', 'info'); return; }
+  const inFolder = Boolean(path && files.has(path));
+  const askable = inFolder && typeof qaOn === 'function' && qaOn();
+  const asked = modal('Testo dell’immagine',
+    '<p class="ocr-wait" role="status"><span class="ocr-spin" aria-hidden="true"></span>Leggo il testo…</p>'
+    + '<textarea class="ocr-text" name="text" rows="11" spellcheck="false" hidden aria-label="Testo letto nell’immagine"></textarea>'
+    + '<p class="ocr-note" hidden></p>'
+    + (askable ? '<button type="button" class="outline ocr-ask" hidden title="L’assistente risponde leggendo il testo di questa immagine">' + txIcon('ask') + 'Chiedi all’assistente…</button>' : ''), 'Copia');
+  const dialog = $('dialog');
+  dialog.dataset.backdrop = 'close';
+  const body = $('dialogBody'), ok = $('dialogOK');
+  ok.disabled = true;
+  const controller = new AbortController();
+  let text = '';
+  asked.then(() => controller.abort());
+  try {
+    let source = image;
+    let key = '';
+    if (inFolder) {
+      const file = await withTimeout(files.get(path).getFile(), fileReadTimeoutMs);
+      key = file.size + ':' + file.lastModified;
+      const saved = await qaTextRecord(path);
+      source = saved?.key === key && saved.text ? null : file;
+      if (!source) text = saved.text;
+    }
+    let confidence = 100;
+    if (source) ({ text, confidence } = await ocrImage(source, controller.signal));
+    if (inFolder && source && text) await qaTextSave(path, { key, text, ocr: true });
+    if (controller.signal.aborted || !body.isConnected) return;
+    body.querySelector('.ocr-wait').hidden = true;
+    const area = body.querySelector('.ocr-text'), note = body.querySelector('.ocr-note');
+    if (!text) {
+      note.textContent = 'Nell’immagine non trovo testo da leggere.';
+      note.hidden = false;
+    } else {
+      area.value = text;
+      area.rows = Math.min(14, Math.max(4, text.split('\n').length + 1));
+      area.hidden = false;
+      ok.disabled = false;
+      note.textContent = confidence < 60 ? 'Il testo è poco leggibile: controllalo prima di usarlo.' : 'Letto sul tuo computer. Puoi correggerlo qui prima di copiarlo.';
+      note.hidden = false;
+      area.readOnly = false;
+      area.focus();
+      area.setSelectionRange(0, 0);
+      const ask = body.querySelector('.ocr-ask');
+      if (ask) {
+        ask.hidden = false;
+        ask.onclick = () => {
+          dialog.close();
+          if (imagePreview.open) imagePreview.close();
+          setTimeout(() => cmdkAskOpen(path));
+        };
+      }
+    }
+  } catch (error) {
+    if (error?.name === 'AbortError' || !body.isConnected) return;
+    body.querySelector('.ocr-wait').hidden = true;
+    const note = body.querySelector('.ocr-note');
+    note.textContent = 'Non riesco a leggere il testo: ' + (error?.message || error) + '.';
+    note.hidden = false;
+  }
+  const answer = await asked;
+  if (answer && answer.text?.trim()) {
+    try {
+      await navigator.clipboard.writeText(answer.text.trim());
+      toast('Testo copiato', 'success');
+    } catch { toast('Il browser non ha permesso di copiare il testo', 'warning'); }
+  }
+}
+function ocrChanged(now = false) {
+  if (!ocrModuleReady) return;
+  const row = $('ocrRow');
+  if (!row) return;
+  const state = ocrState(), on = ocrOn();
+  row.hidden = !on;
+  document.documentElement.classList.toggle('ocr-on', on);
+  if (on && state.info === null) ocrReadInfo().then(() => ocrChanged(true));
+  const ready = ocrReady(), busy = Boolean(state.download);
+  $('ocrDownload').hidden = busy || ready || state.info === null;
+  $('ocrCancel').hidden = !busy;
+  $('ocrRemove').hidden = busy || !ready;
+  const bar = $('ocrBar');
+  bar.hidden = !busy;
+  if (busy) bar.firstElementChild.style.width = Math.round(state.progress * 100) + '%';
+  let text = state.info === null ? 'Controllo…'
+    : busy ? 'Scaricamento… ' + Math.round(state.progress * 100) + '%'
+    : ready ? 'Pronto: italiano e inglese, ' + formatBytes(ocrBytes()) + ' nel browser. Funziona anche senza internet.'
+    : 'Da scaricare una volta: ' + formatBytes(ocrBytes()) + ' (Tesseract, con l’italiano e l’inglese).';
+  if (state.message && !busy) text += ' ' + state.message;
+  const info = $('ocrInfo');
+  if (info.textContent !== text) info.textContent = text;
+  if (now !== 'quiet' && typeof qaChanged === 'function') qaChanged();
+}
+function ocrSettingChanged() {
+  if (ocrOn()) {
+    ocrReadInfo().then(() => {
+      ocrChanged(true);
+      // Accesa per la prima volta: propone subito di scaricare i file.
+      if (ocrOn() && settingsDialog.open && !ocrReady() && !ocrState().download) ocrDownload();
+    });
+  } else ocrDrop();
+  qaFileTexts.clear();
+  ocrChanged(true);
+}
+$('ocrDownload').onclick = () => ocrDownload();
+$('ocrCancel').onclick = () => ocrState().download?.abort();
+$('ocrRemove').onclick = () => ocrRemove();
+$('assistantFilesSync').onclick = () => { qaAttach.synced = 0; qaAttachSync(); };
+$('assistantFilesScans').onclick = () => qaAttachSync(true);
+$('assistantFilesStop').onclick = () => qaAttachStop();
+$('assistantFilesForget').onclick = async () => {
+  if (await modal('Dimenticare il testo dei file?', '<p>Itaca toglie dal browser il testo già letto dai file Word, PDF e PowerPoint di questa cartella (anche quello delle scansioni). I file non cambiano; per le prossime domande li rileggerà.</p>', 'Dimentica', true)) qaAttachForget();
+};
+ocrModuleReady = true;
+ocrChanged('quiet');
 // PowerPoint: per ogni diapositiva titolo, testi, tabelle e note del relatore.
 async function qaPptxText(file) {
   if (typeof JSZip?.loadAsync !== 'function') throw new Error('JSZip mancante');
@@ -38119,7 +38769,7 @@ async function qaDocOpen(action = null, path = '') {
   if (isFile) {
     startLoading('Lettura di «' + target.split('/').pop() + '»…', 0);
     const task = conversionProgress();
-    try { text = await qaFileTextShared(target, task.signal, task.progress); }
+    try { text = await qaFileText(target, { signal: task.signal, progress: task.progress }); }
     catch (error) { error?.name === 'AbortError' ? toast('Lettura annullata.') : toast(qaPlain(error), 'warning'); return; }
     finally { task.done(); stopLoading(); }
     if (document.querySelector('dialog[open]')) return;
@@ -45134,9 +45784,10 @@ function cmdkRender() {
   const chip = $('cmdkMode');
   chip.hidden = mode === 'search';
   chip.textContent = mode === 'level' ? cmdkStack.map(level => level.title).join(' › ') : mode === 'ask' ? 'Chiedi a «' + docLabel(cmdkAsk) + '»' : cmdkModeNames[mode] || '';
-  chip.title = mode === 'ask' ? 'L’assistente legge solo questo documento. Un clic qui, o Backspace a casella vuota, torna a cercare in tutti i documenti' : '';
+  const askNoun = cmdkAsk && !isMD(cmdkAsk) ? 'file' : 'documento';
+  chip.title = mode === 'ask' ? 'L’assistente legge solo questo ' + askNoun + '. Un clic qui, o Backspace a casella vuota, torna a cercare in tutti i documenti' : '';
   chip.classList.toggle('cmdk-mode-ask', mode === 'ask');
-  cmdkInput.placeholder = mode === 'level' ? 'Filtra…' : mode === 'ask' ? 'Fai una domanda su questo documento…' : 'Cerca nei documenti anche con #tag, stato: o scadenza:';
+  cmdkInput.placeholder = mode === 'level' ? 'Filtra…' : mode === 'ask' ? 'Fai una domanda su questo ' + askNoun + '…' : 'Cerca nei documenti anche con #tag, stato: o scadenza:';
   const query = cmdkFold((mode === 'search' || mode === 'level' || mode === 'ask' ? raw : raw.trimStart().slice(1)).trim());
   const items = [];
   let docs = null, waiting = false;
@@ -45288,9 +45939,19 @@ function cmdkAskIdeas() {
     run: () => { cmdkDialog.close(); qaDocOpen(null, path); } });
 }
 // Apre (o porta) Ctrl/⌘ + K in «Chiedi a questo documento»; con Ctrl/⌘ + K già aperta tiene il testo scritto.
-function cmdkAskOpen(path = qaScopePath()) {
+async function cmdkAskOpen(path = qaScopePath()) {
   if (!qaOn()) { toast('Accendi prima l’assistente: Impostazioni › File › Assistente AI', 'info'); return; }
   if (!path) { toast('Apri prima un documento', 'info'); return; }
+  // Un file (Word, PDF, PowerPoint, immagine) si legge prima di aprire la domanda, con l'indicatore e
+  // «Annulla»: una scansione può richiedere il riconoscimento del testo. Le volte dopo il testo è già pronto.
+  if (!isMD(path) && !cmdkDialog.open) {
+    if (document.querySelector('dialog[open]') || imagePaint.open) return;
+    startLoading('Lettura di «' + path.split('/').pop() + '»…');
+    const task = conversionProgress();
+    try { await qaFileText(path, { signal: task.signal, progress: task.progress }); }
+    catch (error) { error?.name === 'AbortError' ? toast('Lettura annullata.') : toast(qaPlain(error), 'warning'); return; }
+    finally { task.done(); stopLoading(); }
+  }
   if (!cmdkDialog.open) {
     if (document.querySelector('dialog[open]') || imagePaint.open) return;
     openCommandPalette('');
@@ -45301,7 +45962,7 @@ function cmdkAskOpen(path = qaScopePath()) {
   cmdkAsk = path;
   cmdkAskNav = false;
   // Un Word, PDF o PowerPoint si comincia a leggere subito, mentre si scrive la domanda.
-  if (!isMD(path)) qaFileTextShared(path).catch(() => {});
+  if (!isMD(path)) qaFileText(path, { ocr: false }).catch(() => {});
   cmdkItems = [];
   cmdkRender();
   cmdkInput.focus();
@@ -59343,6 +60004,7 @@ function copyPreviewImage() {
   (previewOfficePicture ? copyOfficePicture(previewImage) : copyEditorImage(previewImage, previewPath)).catch(() => false).then(copied => toast(copied ? 'Immagine copiata.' : 'Impossibile copiare l’immagine.'));
 }
 $('copyPreviewImage').onclick = copyPreviewImage;
+$('ocrPreviewImage').onclick = () => ocrImageWindow(previewImage, previewPath && files.has(previewPath) ? previewPath : '');
 $('copyPreviewImage').title = keyHint('Copia l’immagine negli appunti (Ctrl/⌘ + C)');
 $('closeImagePreview').onclick = () => imagePreview.close();
 imagePreview.onclick = event => { if (event.target === imagePreview) imagePreview.close(); };
@@ -63354,7 +64016,8 @@ function showFileMenu(item, trigger, pointer = false) {
     toMarkdown.querySelector('.icon').className = 'icon ' + (markdownSource.label === 'PDF' ? 'i-ft-pdf' : 'i-ft-word');
     toMarkdown.title = 'Crea un documento Markdown accanto al file ' + markdownSource.label + ', con testo, titoli, elenchi, tabelle e immagini' + (markdownSource.label === 'PDF' ? ' (le pagine scansionate restano immagini)' : '');
   }
-  for (const action of ['ask-file', 'summary-file']) fileMenu.querySelector('[data-file-action="' + action + '"]').hidden = item.isFolder || !qaFileTest.test(item.path) || !(typeof qaOn === 'function' && qaOn());
+  for (const action of ['ask-file', 'summary-file']) fileMenu.querySelector('[data-file-action="' + action + '"]').hidden = item.isFolder || !qaReadable(item.path) || !(typeof qaOn === 'function' && qaOn());
+  fileMenu.querySelector('[data-file-action="ocr-file"]').hidden = item.isFolder || !qaImageTest.test(item.path) || !ocrOn();
   fileMenu.querySelector('[data-file-action="compare"]').hidden = item.isFolder || !comparablePath(item.path);
   fileMenu.querySelector('[data-file-action="export"]').hidden = !item.isFolder && !isMD(item.path);
   fileMenu.querySelector('[data-file-action="unused"]').hidden = !item.isFolder || item.path.split('/').pop() !== attachmentFolderName || !root;
@@ -63927,6 +64590,7 @@ function runFileAction(item, action) {
   if (action === 'unused') return showTrash({ tab: 'unused' });
   if (action === 'compare') return compareFileFrom(item.path);
   if (action === 'ask-file') return cmdkAskOpen(item.path);
+  if (action === 'ocr-file') return ocrImageWindow(null, item.path);
   if (action === 'summary-file') return qaDocOpen(null, item.path);
   if (action === 'export') return exportSiteDialog(treeSelection.size > 1 && treeSelection.has(item.path) ? treeSelectionItems() : [item]);
   if (!canChangeFiles()) return;
