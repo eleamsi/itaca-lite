@@ -37316,15 +37316,24 @@ function qaWriteStop(state) {
   qaWritePaintAny(state);
 }
 // «In sottofondo»: la finestra si chiude e il riassunto continua; il pulsante in basso mostra a che punto è.
+// Anche chiudendo la finestra in altro modo (× o clic fuori) il riassunto continua: lo fermano solo Ferma, Annulla ed Esc.
 function qaWriteToBg() {
   const state = qaWriteState;
-  if (!state || state.view !== 'window' || !state.whole || !['loading', 'writing'].includes(state.phase)) return;
+  if (!state || state.view !== 'window' || !qaWriteBgOk(state)) return;
+  qaWriteBgQuiet = true;
+  qaWriteDialog.close();
+}
+var qaWriteBgQuiet = false, qaWriteCancelled = false;
+function qaWriteBgOk(state) {
+  return Boolean(state?.whole && ['loading', 'writing'].includes(state.phase));
+}
+function qaBgTake(state, quiet) {
   if (qaBg && qaBg !== state) { qaBg.controller?.abort(); qaBg = null; }
   state.view = 'bg';
   qaBg = state;
-  qaWriteState = null;
-  qaWriteDialog.close();
+  if (qaWriteState === state) qaWriteState = null;
   qaBgPaint();
+  if (!quiet) toast('Il riassunto continua in sottofondo: lo vedi in basso a destra', 'info');
   $('asstChip').classList.remove('arriving');
   void $('asstChip').offsetWidth;
   $('asstChip').classList.add('arriving');
@@ -37786,13 +37795,16 @@ function qaWriteBuild() {
   closeOnBackdrop(dialog);
   const q = selector => dialog.querySelector(selector);
   const state = () => qaWriteState?.view === 'window' ? qaWriteState : null;
-  q('.aw-close').onclick = q('.aw-reject').onclick = () => dialog.close();
+  q('.aw-close').onclick = () => dialog.close();
+  q('.aw-reject').onclick = () => { qaWriteCancelled = true; dialog.close(); };
   dialog.addEventListener('cancel', event => {
     // Esc mentre scrive: prima si ferma.
     if (['loading', 'writing'].includes(state()?.phase)) { event.preventDefault(); qaWriteStop(state()); }
   });
   dialog.addEventListener('close', () => {
-    const current = state();
+    const current = state(), cancel = qaWriteCancelled, quiet = qaWriteBgQuiet;
+    qaWriteCancelled = qaWriteBgQuiet = false;
+    if (current && !cancel && qaWriteBgOk(current)) return qaBgTake(current, quiet);
     current?.controller?.abort();
     if (current) qaWriteState = null;
     if (qaState().engine) qaRest();
@@ -37894,6 +37906,8 @@ function qaWritePaint() {
   go.title = asked ? 'Scrivi la proposta' : 'Scegli cosa fare o scrivi le indicazioni';
   q('.aw-stop').hidden = !busy;
   q('.aw-bg').hidden = !busy || !state.whole;
+  q('.aw-close').title = qaWriteBgOk(state) ? 'Chiudi: il riassunto continua in sottofondo' : 'Chiudi senza cambiare nulla (Esc)';
+  q('.aw-reject').title = qaWriteBgOk(state) ? 'Ferma il riassunto e chiudi (le parti già lette restano)' : 'Chiudi senza cambiare il documento';
   again.hidden = !ready || state.dirty;
   again.disabled = !asked;
   // Scelte cambiate: la proposta di prima resta visibile ma attenuata, e si può solo rigenerare o chiudere.
