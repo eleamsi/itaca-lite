@@ -919,6 +919,8 @@ button:disabled { opacity: .4; cursor: default; }
 .i-waves { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1' /%3E %3Cpath d='M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1' /%3E %3Cpath d='M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1' /%3E%3C/svg%3E"); }
 .semantic-note { margin-left: auto; padding-left: 4px; color: var(--muted); font-weight: 500; letter-spacing: 0; text-transform: none; white-space: nowrap; }
 .semantic-note:empty { display: none; }
+.i-ask { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.9 20A9 9 0 1 0 4 16.1L2 22Z' /%3E %3Cpath d='M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3' /%3E %3Cpath d='M12 17h.01' /%3E%3C/svg%3E"); }
+.i-summary { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z' /%3E %3Cpath d='M14 2v4a2 2 0 0 0 2 2h4' /%3E %3Cpath d='M8 13h8' /%3E %3Cpath d='M8 17h5' /%3E%3C/svg%3E"); }
 .i-sparkles { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z' /%3E %3Cpath d='M20 3v4' /%3E %3Cpath d='M22 5h-4' /%3E %3Cpath d='M4 17v2' /%3E %3Cpath d='M5 18H3' /%3E%3C/svg%3E"); }
 .i-stop { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6' y='6' width='12' height='12' rx='2' /%3E%3C/svg%3E"); }
 /* Assistente (Qwen): il pulsante «Chiedi all'assistente» e la scheda della risposta, nella barra laterale e in Ctrl/⌘ + K. */
@@ -3917,7 +3919,27 @@ code[data-ext-secret]::before { content: ''; display: inline-block; width: .95em
 @container statusbar (max-width: 420px) { .breadcrumb :is(#crumbParent, #crumbSlash) { display: none; } }
 .statusbar { container: statusbar / inline-size; min-height: 38px; flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-top: 1px solid var(--line-soft); background: var(--paper); color: var(--muted); font-size: var(--fs-sm); }
 .statusbar .icon-button { flex: none; width: 28px; height: 28px; }
-.statusbar > :is(.events-chip, .rec-chip, .status-drawer) { flex-shrink: 0; }
+.statusbar > :is(.events-chip, .rec-chip, .status-drawer, .asst-chip) { flex-shrink: 0; }
+.asst-chip { --p: 0; position: relative; display: inline-flex; align-items: center; height: 28px; border-radius: var(--r-pill); overflow: hidden; color: var(--ink);
+  background: var(--hover); box-shadow: inset 0 0 0 1px var(--line); font: 650 var(--fs-sm)/1 var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.asst-chip[hidden] { display: none; }
+.asst-chip::after { content: ''; position: absolute; left: 0; bottom: 0; height: 2px; width: calc(var(--p) * 100%); background: var(--accent); transition: width .6s var(--ease-out, ease); pointer-events: none; }
+.asst-chip > button { display: inline-flex; align-items: center; gap: 6px; height: 100%; margin: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.asst-chip .ac-open { padding: 0 6px 0 10px; }
+.asst-chip .ac-stop { width: 26px; justify-content: center; padding: 0 4px 0 0; color: var(--muted); }
+.asst-chip > button:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.asst-chip .ac-stop:hover { color: var(--ink); }
+.asst-chip .icon { width: 14px; height: 14px; }
+.asst-chip .ac-open .icon { color: var(--accent-text); }
+.asst-chip .ac-stop .icon { width: 12px; height: 12px; }
+.asst-chip[data-state='run'] .ac-open .icon { animation: ac-breathe 2.4s ease-in-out infinite; }
+.asst-chip[data-state='done'] { background: var(--tint); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent); color: var(--accent-text); }
+.asst-chip[data-state='done']::after, .asst-chip[data-state='error']::after { display: none; }
+.asst-chip[data-state='error'] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 45%, transparent); }
+.asst-chip.arriving { animation: tc-arrive .45s var(--ease-spring); }
+@keyframes ac-breathe { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .asst-chip.arriving, .asst-chip[data-state='run'] .ac-open .icon { animation: none; } .asst-chip::after { transition: none; } }
+@media (max-width: 640px) { .asst-chip .ac-text { display: none; } .asst-chip .ac-open { padding: 0 4px 0 9px; } }
 .metrics { font-variant-numeric: tabular-nums; }
 .save-status, .metrics { display: flex; align-items: center; gap: 8px; }
 .save-status { min-width: 0; flex: 0 1 auto; white-space: nowrap; }
@@ -6874,6 +6896,7 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
         <div class="metrics"><span id="words"></span></div>
         <span class="status-version" id="statusVersion" hidden></span>
         <button type="button" class="rec-chip" id="recChip" hidden aria-haspopup="dialog" aria-expanded="false"><span class="rc-dot" aria-hidden="true"></span><i class="icon i-mic" aria-hidden="true"></i><span class="rc-time"></span></button>
+        <div class="asst-chip" id="asstChip" hidden role="group" aria-label="Riassunto in sottofondo"><button type="button" class="ac-open"><i class="icon i-summary" aria-hidden="true"></i><span class="ac-text"></span></button><button type="button" class="ac-stop"><i class="icon i-stop" aria-hidden="true"></i></button></div>
         <div class="status-drawer" id="statusDrawer">
           <div class="sd-items" id="statusDrawerItems" role="group" aria-label="Altri comandi" inert>
             <button type="button" class="icon-button" id="recordButton" aria-label="Registra" title="Registra un memo vocale o lo schermo" aria-haspopup="menu" aria-expanded="false"><i class="icon i-record" aria-hidden="true"></i></button>
@@ -6939,8 +6962,8 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
     <button type="button" role="menuitem" id="exportWord" title="Un file .docx da mandare a chi usa Word"><i class="icon i-ft-word" aria-hidden="true"></i>Esporta in Word…</button>
     <button type="button" role="menuitem" id="compareTexts" title="La selezione, gli appunti, due blocchi di codice o due file: le differenze riga per riga, come elenchi o come tabelle per chiave"><i class="icon i-diff" aria-hidden="true"></i>Confronta testi…</button>
     <button type="button" role="menuitem" id="transformText" aria-haspopup="dialog" title="Ordina, togli i doppioni, crea un elenco IN per SQL, cambia maiuscole e nomi… sulle righe selezionate, con l’anteprima"><i class="icon i-wand" aria-hidden="true"></i>Trasforma il testo…<kbd class="menu-key" data-keys="Alt Shift T"></kbd></button>
-    <button type="button" role="menuitem" id="docAsk" aria-haspopup="dialog" hidden title="Fai una domanda: l’assistente risponde leggendo solo questo documento, con le sezioni citate"><i class="icon i-sparkles" aria-hidden="true"></i>Chiedi a questo documento…<kbd class="menu-key" data-keys="Alt Shift K"></kbd></button>
-    <button type="button" role="menuitem" id="docSummary" aria-haspopup="dialog" hidden title="L’assistente legge tutto il documento, anche lungo, e ne scrive il riassunto"><i class="icon i-sparkles" aria-hidden="true"></i>Riassumi il documento…</button>
+    <button type="button" role="menuitem" id="docAsk" aria-haspopup="dialog" hidden title="Fai una domanda: l’assistente risponde leggendo solo questo documento, con le sezioni citate"><i class="icon i-ask" aria-hidden="true"></i>Chiedi a questo documento…<kbd class="menu-key" data-keys="Alt Shift K"></kbd></button>
+    <button type="button" role="menuitem" id="docSummary" aria-haspopup="dialog" hidden title="L’assistente legge tutto il documento, anche lungo, e ne scrive il riassunto"><i class="icon i-summary" aria-hidden="true"></i>Riassumi il documento…</button>
     <button type="button" role="menuitemcheckbox" id="writingFocusButton" aria-checked="false" aria-keyshortcuts="Alt+Shift+F" title="Attenua le barre e i pannelli mentre scrivi" hidden><i class="icon i-writing-focus" aria-hidden="true"></i>Concentrazione<kbd class="menu-key" data-keys="Alt Shift F"></kbd></button>
     <button type="button" role="menuitem" id="presentDocument" title="Il documento a schermo intero, una sezione alla volta; avanti e indietro con le frecce"><i class="icon i-present" aria-hidden="true"></i>Presenta<kbd class="menu-key" data-keys="Mod Enter"></kbd></button>
     <hr role="separator">
@@ -32462,7 +32485,7 @@ const glossaryMarkdown = [
     ['Cercare per significato', 'Facoltativa: Impostazioni › File › Ricerca › Ricerca per significato. Trova anche i documenti che dicono la stessa cosa con parole diverse: «dove rinvio la copia automatica?» trova la guida sul backup. I risultati di sempre compaiono subito; sotto, in «Per significato», arrivano gli altri. Il clic apre il documento al punto giusto. Funziona nella barra laterale e in Ctrl/⌘ + K, con #tag, stato: e scadenza:; con le virgolette cerca solo la frase esatta. La prima volta «Scarica…» prende i file che servono (circa 143 MB, una volta sola) e ne salva una copia nella cartella che scegli, utile per altri computer; lì si usa «Ho già i file…». Poi Itaca legge i documenti mentre lavori e, quando cambi qualcosa, rilegge solo le parti cambiate. Nessun testo esce dal computer. «Togli» libera lo spazio; spenta o senza file, la ricerca funziona come prima.'],
     ['Chiedere all’assistente', 'Facoltativo: Impostazioni › File › Assistente AI › Risposte dall’assistente. Scrivi una domanda nella ricerca (barra laterale o Ctrl/⌘ + K) e premi «Chiedi all’assistente» o Ctrl/⌘ + Invio. Itaca sceglie al massimo tre passaggi dei documenti, controlla che nei file siano ancora uguali e li dà a un modello Qwen che gira sul tuo computer. La risposta cita le fonti con [1], [2], [3]: un clic apre il documento al punto giusto. Se non trova passaggi adatti, non chiede nulla. Per chiedere solo al documento aperto: Alt/⌥ + Maiusc + K, ⋯ del documento › Chiedi a questo documento…, oppure «Solo in questo documento» sotto il pulsante. La prima volta «Scarica…» prende il modello (4B da 2,6 GB o 9B da 5,3 GB) e il motore (10 MB) e li tiene nel browser o in una cartella, come scegli; «Ho già il file…» usa un modello che hai già. Serve Chrome o Edge con l’accelerazione grafica (WebGPU). Il modello si carica alla prima domanda e lascia la memoria dopo 10 minuti senza domande; sotto la risposta vedi quanto è veloce (parole al secondo) e quanta memoria occupa, e «Libera ora» la libera subito. «Come risponde» cambia le istruzioni per le risposte. Nessun testo esce dal computer; le risposte vanno controllate sulle fonti.'],
     ['Chiedere a un solo documento', 'Con l’assistente AI acceso e un documento aperto: Alt/⌥ + Maiusc + K, oppure ⋯ del documento › Chiedi a questo documento…. Si apre Ctrl/⌘ + K con «Chiedi a «nome»» nella casella: scrivi la domanda e premi Invio, oppure scegli una domanda pronta. Sotto compaiono le sezioni del documento con le stesse parole (frecce e Invio per andarci). Un documento breve si legge tutto; uno lungo per i passaggi più vicini. Backspace a casella vuota, o un clic sull’etichetta, torna a cercare in tutti i documenti. Nella barra laterale fa lo stesso «Solo in questo documento» sotto «Chiedi all’assistente».'],
-    ['Riassumere un documento intero', 'Con l’assistente AI acceso: ⋯ del documento › Riassumi il documento…, oppure Ctrl/⌘ + K. Scegli In poche righe, In punti, In una frase o Per non esperti e premi Genera. Un documento lungo si legge a pezzi: prima gli appunti di ogni parte, con una breve pausa fra l’una e l’altra, poi il riassunto; prima di partire vedi quanto ci vorrà. Se lo fermi o chiudi la finestra, le parti già lette restano finché Itaca è aperta. Il riassunto si copia, va in una bozza al volo o, in Modifica, in cima al documento (un Annulla lo toglie).'],
+    ['Riassumere un documento intero', 'Con l’assistente AI acceso: ⋯ del documento › Riassumi il documento…, oppure Ctrl/⌘ + K. Scegli In poche righe, In punti, In una frase o Per non esperti e premi Genera. Un documento lungo si legge a pezzi: prima gli appunti di ogni parte, con una breve pausa fra l’una e l’altra, poi il riassunto; prima di partire vedi quanto ci vorrà. Mentre lavora, «In sottofondo» chiude la finestra: in basso a destra il pulsante «Riassunto 3/8» mostra a che punto è (passandoci sopra, quanto manca); un clic lo riapre, il quadratino lo ferma. Intanto puoi scrivere e fare domande all’assistente, che rispondono fra una parte e l’altra. Quando ha finito arriva un avviso e il pulsante diventa «Riassunto pronto». Se lo fermi o chiudi la finestra, le parti già lette restano finché Itaca è aperta. Il riassunto si copia, va in una bozza al volo o, in Modifica, in cima al documento (un Annulla lo toglie).'],
     ['Nome suggerito dall’assistente', 'Con l’assistente AI acceso, nella finestra Rinomina di un documento c’è «Suggerisci un nome»: l’assistente legge titoli e inizio del testo e propone tre nomi, scritti come gli altri file della cartella (per esempio minuscole e trattini). Un clic ne sceglie uno (anche come titolo, se nell’elenco vedi i titoli); «Altre proposte» ne chiede di diverse. Anche da Ctrl/⌘ + K › Suggerisci un nome per il documento.'],
     ['Riassumere e riscrivere con l’assistente', 'Con l’assistente AI acceso, seleziona il testo in Modifica: nella barra sopra la selezione c’è il pulsante con le stelline. Si apre una nuvoletta: scrivi cosa vuoi («più breve», «tono amichevole», «in inglese»…) e premi Invio, oppure scegli Correggi, Più chiaro, Più breve o Riassumi. La proposta mostra le parole tolte (barrate) e aggiunte (in verde): Invio o «Accetta» la mette al posto del testo, «Rifiuta» (Esc) lascia tutto com’è, e una nuova richiesta la corregge. «Altro» (o Alt/⌥ + Maiusc + A, o Ctrl/⌘ + K «Assistente AI sul testo selezionato») apre la finestra con tutte le scelte e le indicazioni: lì non parte nulla finché non premi «Genera» (Ctrl/⌘ + Invio); se poi cambi scelta, «Genera di nuovo». «Inserisci sotto» aggiunge il risultato dopo il testo, Ctrl/⌘ + Z annulla. Tutto avviene sul tuo computer.'],
     ['Ricerca e comandi', 'Ctrl/⌘ + K (o «Cerca…» in alto nella panoramica): scrivendo si cerca nei documenti, e con #tag compaiono i tag da completare con Tab. Il primo carattere cambia cosa si cerca: > i comandi di Itaca e le Impostazioni («> tema scuro», «> esporta pdf»), @ le sezioni del documento aperto e, scrivendo, quelle degli altri documenti, ? le voci del Glossario e le scorciatoie. Bastano le iniziali o qualche lettera («> nd» per Nuovo documento). Tab apre le scelte della riga evidenziata (le opzioni di un’impostazione, le sezioni di un documento); Esc o Backspace tornano indietro. A finestra vuota compaiono i documenti e i comandi usati di recente e quelli utili in quel momento. I comandi che non si possono usare restano grigi e dicono perché. Dalla casella della barra laterale vuota, >, @ e ? aprono la palette.'],
@@ -36710,6 +36733,11 @@ async function qaAsk(raw, scope) {
     const prompt = qaPrompt(question, sources);
     const tokens = await engine.tokenize(prompt);
     if (tokens.length + qaAnswerTokens + 64 > qaContext) throw qaProblem('long', 'I passaggi scelti sono troppo lunghi per l’assistente: prova una domanda più precisa.');
+    // Con un riassunto in sottofondo la domanda passa appena finisce la parte in lettura.
+    if (state.running) { ask.waitBg = Boolean(qaBg); qaPaint(true); }
+    while (state.running) await state.running.catch(() => {});
+    if (!live()) return;
+    ask.waitBg = false;
     let raw = '', reason = '';
     const running = state.running = engine.createCompletion({ prompt, temperature: 0, max_tokens: qaAnswerTokens, stop: ['<|im_end|>', '<|endoftext|>'], stream: true, abortSignal: ask.controller.signal,
       onData: chunk => {
@@ -36865,7 +36893,7 @@ function qaNode(raw, place, only = '') {
   const question = qaQuestion(raw);
   if (!question) return null;
   const state = qaState();
-  const ask = state.ask?.key === foldSearch(question) && (!only || state.ask.only === only) ? state.ask : null;
+  const ask = state.ask?.key === foldSearch(question) && (place !== 'cmdk' || (state.ask.only || '') === only) ? state.ask : null;
   if (!ask && !only && !qaLooksAsked(question)) return null;
   const node = document.createElement('section');
   node.className = 'asst-node ' + (ask ? 'asst-card' : 'asst-bar') + ' asst-' + place;
@@ -36878,7 +36906,7 @@ function qaNode(raw, place, only = '') {
     button.className = 'asst-ask' + (cmdkActive < 0 ? ' active' : '');
     button.dataset.asstFocus = 'ask';
     button.title = 'Risponde leggendo solo «' + docLabel(only) + '», con le sezioni citate (Invio)';
-    button.append(icon('sparkles'), Object.assign(document.createElement('span'), { textContent: 'Chiedi a «' + docLabel(only) + '»' }),
+    button.append(icon('ask'), Object.assign(document.createElement('span'), { textContent: 'Chiedi a «' + docLabel(only) + '»' }),
       Object.assign(document.createElement('kbd'), { textContent: '↵' }));
     button.addEventListener('mousedown', event => event.preventDefault());
     button.onclick = () => qaAsk(raw, only);
@@ -36891,13 +36919,14 @@ function qaNode(raw, place, only = '') {
     button.className = 'asst-ask';
     button.dataset.asstFocus = 'ask';
     const here = qaScopePath();
-    const only = Boolean(state.only && here);
+    // «Solo in questo documento» della barra laterale vale solo lì: in Ctrl/⌘ + K la pillola apre «Chiedi a questo documento».
+    const only = Boolean(place !== 'cmdk' && state.only && here);
     button.title = keyHint(only ? 'Risponde con i passaggi di «' + docLabel(here) + '», citati e da aprire con un clic (Ctrl + Invio)'
       : 'Risponde con al massimo tre passaggi dei documenti, citati e da aprire con un clic (Ctrl + Invio)');
     button.append(icon('sparkles'), Object.assign(document.createElement('span'), { textContent: only ? 'Chiedi a «' + docLabel(here) + '»' : 'Chiedi all’assistente' }),
       Object.assign(document.createElement('kbd'), { textContent: menuKeyLabel('Mod Enter') }));
     if (place === 'cmdk') button.addEventListener('mousedown', event => event.preventDefault());
-    button.onclick = () => qaAsk(raw);
+    button.onclick = () => qaAsk(raw, place === 'cmdk' ? '' : undefined);
     node.append(button);
     if (here) {
       // Solo il documento aperto: la scelta resta finché non la togli.
@@ -36925,7 +36954,7 @@ function qaNode(raw, place, only = '') {
   const seconds = from => Math.max(1, Math.round((performance.now() - from) / 1000));
   status.textContent = ask.phase === 'sources' ? 'scelgo i passaggi…'
     : ask.phase === 'loading' ? 'avvio del modello… ' + seconds(ask.loadStart) + ' s'
-    : ask.phase === 'writing' ? 'scrivo…'
+    : ask.phase === 'writing' ? (ask.waitBg ? 'aspetto la fine di una parte del riassunto…' : 'scrivo…')
     : ask.phase === 'stopped' ? 'interrotta'
     : ask.phase === 'done' ? (ask.ms / 1000).toLocaleString('it', { maximumFractionDigits: 1 }) + ' s' : '';
   head.append(icon('sparkles'), Object.assign(document.createElement('b'), { textContent: 'Assistente AI' }), status);
@@ -37163,6 +37192,8 @@ function qaNotesPrompt(text) {
   return '<|im_start|>system\n' + system + '<|im_end|>\n<|im_start|>user\n' + user + '<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n';
 }
 // Documento lungo: appunti di ogni parte (tenuti per «Genera di nuovo»), poi il riassunto si scrive dagli appunti.
+// Il riassunto che continua in sottofondo (uno alla volta), con il suo pulsante nella barra in basso.
+var qaBg = null;
 async function qaWriteNotes(state, live, signal) {
   const shared = qaState(), engine = shared.engine;
   let text = state.text;
@@ -37176,6 +37207,7 @@ async function qaWriteNotes(state, live, signal) {
     for (const [index, part] of parts.entries()) {
       if (!live()) return null;
       state.part = { n: index + 1, of: parts.length, level, left: parts.slice(index).filter(item => !qaNotesCache.has(item.text)).length };
+      if (!level) state.partsOf = parts.length;
       qaWritePaintAny(state);
       let note = qaNotesCache.get(part.text);
       if (note === undefined) {
@@ -37201,7 +37233,7 @@ async function qaWriteNotes(state, live, signal) {
   return text;
 }
 function qaWritePaintAny(state) {
-  if (state.view === 'pop') qaPopPaint(); else qaWritePaint();
+  if (state.view === 'bg') qaBgPaint(); else if (state.view === 'pop') qaPopPaint(); else qaWritePaint();
 }
 // Scrive la proposta (motore e modello condivisi con le risposte; uno alla volta).
 async function qaWriteRun(state) {
@@ -37210,9 +37242,9 @@ async function qaWriteRun(state) {
   state.controller?.abort();
   const controller = state.controller = new AbortController();
   const id = ++state.seq;
-  const live = () => qaWriteState === state && state.seq === id && !controller.signal.aborted;
+  const live = () => (qaWriteState === state || qaBg === state) && state.seq === id && !controller.signal.aborted;
   if (state.action) qaWriteLast = state.action;
-  Object.assign(state, { out: '', error: '', detail: '', phase: 'writing', started: performance.now(), dirty: false, stopped: false, firstAt: 0, part: null, condensed: false });
+  Object.assign(state, { out: '', error: '', detail: '', phase: 'writing', started: performance.now(), dirty: false, stopped: false, firstAt: 0, part: null, condensed: false, partsOf: 0, told: false });
   let tick = 0;
   try {
     if (!shared.engine) {
@@ -37242,6 +37274,9 @@ async function qaWriteRun(state) {
     const room = qaContext - tokens.length - 32;
     if (room < 120) throw qaProblem('long', 'Testo troppo lungo per l’assistente: selezionane una parte più piccola.');
     const max = Math.min(room, qaWriteSummary(state) ? 400 : Math.ceil(tokens.length * 1.4) + 60);
+    // Un'altra richiesta (una domanda, il riassunto in sottofondo) può essere partita mentre si contavano i token.
+    while (shared.running) await shared.running.catch(() => {});
+    if (!live()) return;
     let raw = '';
     const running = shared.running = engine.createCompletion({ prompt, temperature: qaWriteAction(state.action)?.warm ? .15 : 0, max_tokens: max,
       stop: ['<|im_end|>', '<|endoftext|>'], stream: true, abortSignal: controller.signal,
@@ -37274,8 +37309,87 @@ function qaWriteStop(state) {
   state.controller?.abort();
   state.phase = state.out ? 'done' : 'idle';
   if (state.out) state.stopped = true;
+  if (state === qaBg && !state.out) {
+    qaBg = null;
+    toast('Riassunto fermato. Le parti già lette restano: se lo rifai, riparte da lì.', 'info');
+  }
   qaWritePaintAny(state);
 }
+// «In sottofondo»: la finestra si chiude e il riassunto continua; il pulsante in basso mostra a che punto è.
+function qaWriteToBg() {
+  const state = qaWriteState;
+  if (!state || state.view !== 'window' || !state.whole || !['loading', 'writing'].includes(state.phase)) return;
+  if (qaBg && qaBg !== state) { qaBg.controller?.abort(); qaBg = null; }
+  state.view = 'bg';
+  qaBg = state;
+  qaWriteState = null;
+  qaWriteDialog.close();
+  qaBgPaint();
+  $('asstChip').classList.remove('arriving');
+  void $('asstChip').offsetWidth;
+  $('asstChip').classList.add('arriving');
+}
+// Quanto manca, da 0 a 1: ogni parte vale uguale, e il riassunto finale quanto una parte.
+function qaBgProgress(state) {
+  const of = state.partsOf || 0, steps = of + 1;
+  if (state.phase === 'loading') return 0;
+  if (state.part) return state.part.level ? of / steps : (state.part.n - 1) / steps;
+  if (state.phase === 'done') return 1;
+  return (of + Math.min(.95, (String(state.out).match(/\S+/g) || []).length / 160)) / steps;
+}
+function qaBgPaint() {
+  const chip = $('asstChip'), state = qaBg;
+  if (!chip) return;
+  if (!state || state.phase === 'idle') {
+    if (state) qaBg = null;
+    chip.hidden = true;
+    chip.classList.remove('arriving');
+    return;
+  }
+  const name = '«' + docLabel(state.path || '') + '»';
+  const busy = ['loading', 'writing'].includes(state.phase);
+  const open = chip.querySelector('.ac-open'), stop = chip.querySelector('.ac-stop'), text = chip.querySelector('.ac-text');
+  chip.hidden = false;
+  chip.dataset.state = busy ? 'run' : state.phase === 'done' ? 'done' : 'error';
+  chip.style.setProperty('--p', busy ? qaBgProgress(state).toFixed(3) : '1');
+  const left = state.part?.left > 1 ? ' · ancora ' + qaMinutes(state.part.left * qaPartSeconds()).replace('circa ', '~') : '';
+  if (busy) {
+    text.textContent = state.phase === 'loading' ? 'Riassunto · avvio' : state.part ? (state.part.level ? 'Riassunto · riunisco' : 'Riassunto ' + state.part.n + '/' + state.part.of) : 'Riassunto · scrivo';
+    open.title = 'Riassunto di ' + name + ': ' + (state.phase === 'loading' ? 'avvio del modello' : state.part ? (state.part.level ? 'riunisco gli appunti' : 'leggo la parte ' + state.part.n + ' di ' + state.part.of) + left : 'scrivo il riassunto')
+      + '. Un clic per vederlo';
+    stop.title = 'Ferma il riassunto (le parti già lette restano)';
+    stop.setAttribute('aria-label', 'Ferma il riassunto');
+    stop.querySelector('.icon').className = 'icon i-stop';
+  } else {
+    text.textContent = state.phase === 'done' ? 'Riassunto pronto' : 'Riassunto non riuscito';
+    open.title = state.phase === 'done' ? 'Apri il riassunto di ' + name + ': copialo, mettilo in una bozza o in cima al documento' : state.error;
+    stop.title = state.phase === 'done' ? 'Scarta il riassunto' : 'Chiudi';
+    stop.setAttribute('aria-label', stop.title);
+    stop.querySelector('.icon').className = 'icon i-close';
+    if (!state.told) {
+      state.told = true;
+      toast(state.phase === 'done' ? 'Il riassunto di ' + name + ' è pronto: aprilo dal pulsante in basso' : 'Il riassunto di ' + name + ' non è riuscito: ' + state.error, state.phase === 'done' ? 'success' : 'warning');
+      chip.classList.remove('arriving');
+      void chip.offsetWidth;
+      chip.classList.add('arriving');
+    }
+  }
+  open.setAttribute('aria-label', text.textContent + '. ' + open.title);
+}
+function qaBgOpen() {
+  const state = qaBg;
+  if (!state) return;
+  if (document.querySelector('dialog[open]')) { toast('Chiudi prima la finestra aperta', 'info'); return; }
+  qaWriteWindow(state);
+}
+$('asstChip')?.querySelector('.ac-open').addEventListener('click', qaBgOpen);
+$('asstChip')?.querySelector('.ac-stop').addEventListener('click', () => {
+  const state = qaBg;
+  if (!state) return;
+  if (['loading', 'writing'].includes(state.phase)) return qaWriteStop(state);
+  qaBg = null;
+  qaBgPaint();
+});
 // La proposta disegnata; per una riscrittura, con le parole tolte e aggiunte rispetto al testo di prima.
 function qaWriteRender(state, box) {
   const busy = ['loading', 'writing'].includes(state.phase);
@@ -37591,6 +37705,12 @@ function qaDocOpen(action = null) {
   if (document.querySelector('dialog[open]')) return;
   if (!qaOn()) { toast('Accendi prima l’assistente: Impostazioni › File › Assistente AI', 'info'); return; }
   if (!qaScopePath()) { toast('Apri prima un documento', 'info'); return; }
+  // Un riassunto alla volta: quello in sottofondo si riapre, o si aspetta che finisca.
+  if (qaBg) {
+    if (qaBg.path === current || !['loading', 'writing'].includes(qaBg.phase)) return qaBgOpen();
+    toast('Sto già riassumendo «' + docLabel(qaBg.path) + '»: aspetta che finisca o fermalo dal pulsante in basso', 'info');
+    return;
+  }
   const text = qaCleanMarkdown(frontSplit(getMarkdown())[1]);
   if ((text.match(/\S+/g) || []).length < 40) { toast('Il documento è troppo breve da riassumere', 'info'); return; }
   const parts = text.length > qaPartChars ? qaDocParts(text, qaPartChars).length : 1;
@@ -37602,6 +37722,9 @@ function qaDocOpen(action = null) {
 function qaWriteWindow(state) {
   if (!qaWriteDialog) qaWriteBuild();
   qaPopClose(false);
+  // Riaperto dal pulsante in basso: torna nella finestra; «Inserisci in cima» solo se il documento è ancora aperto.
+  if (qaBg === state) { qaBg = null; qaBgPaint(); }
+  if (state.whole) state.canTop = state.path === current && !sourceMode && canEditVisual();
   state.view = 'window';
   // Nella finestra le scelte valgono per il testo selezionato, anche se nella nuvoletta c'era una correzione.
   state.work = state.text;
@@ -37652,6 +37775,7 @@ function qaWriteBuild() {
     + '<footer class="aw-foot">'
     + '<button type="button" class="aw-reject" title="Chiudi senza cambiare il documento">' + txIcon('close') + '<span>Annulla</span>' + key('Esc') + '</button>'
     + '<span class="aw-note"></span>'
+    + '<button type="button" class="outline aw-bg" hidden title="Chiude la finestra e continua: in basso vedi a che punto è, un clic la riapre">' + txIcon('arrow-down') + '<span>In sottofondo</span></button>'
     + '<button type="button" class="outline aw-stop" hidden>' + txIcon('stop') + '<span>Ferma</span>' + key('Esc') + '</button>'
     + '<button type="button" class="outline aw-draft" aria-label="In una bozza" title="Mette la proposta in una bozza al volo, collegata a questo documento">' + txIcon('file') + '<span>In una bozza</span></button>'
     + '<button type="button" class="outline aw-below" title="Lascia il testo com’è e aggiunge la proposta subito sotto">' + txIcon('plus') + '<span>Inserisci sotto</span>' + key(menuKeyLabel('Mod Enter')) + '</button>'
@@ -37707,6 +37831,7 @@ function qaWriteBuild() {
   };
   q('.aw-go').onclick = q('.aw-again').onclick = () => qaWriteRun(state());
   q('.aw-stop').onclick = () => qaWriteStop(state());
+  q('.aw-bg').onclick = () => qaWriteToBg();
   q('.aw-copy').onclick = () => state() && qaWriteCopy(state());
   q('.aw-copy-main').onclick = () => { if (state()) qaWriteCopy(state()); dialog.close(); };
   q('.aw-accept').onclick = () => qaWriteFinish(false);
@@ -37768,6 +37893,7 @@ function qaWritePaint() {
   q('.aw-go span').textContent = state.out || state.phase === 'error' ? 'Genera di nuovo' : 'Genera';
   go.title = asked ? 'Scrivi la proposta' : 'Scegli cosa fare o scrivi le indicazioni';
   q('.aw-stop').hidden = !busy;
+  q('.aw-bg').hidden = !busy || !state.whole;
   again.hidden = !ready || state.dirty;
   again.disabled = !asked;
   // Scelte cambiate: la proposta di prima resta visibile ma attenuata, e si può solo rigenerare o chiudere.
@@ -37790,7 +37916,8 @@ function qaWritePaint() {
   const note = q('.aw-note');
   // Documento lungo: prima di partire, quanto ci vorrà.
   const left = state.whole && !busy && !ready ? qaPartsLeft(state) : 0;
-  note.textContent = left > 1 ? qaMinutes(left * qaPartSeconds()).replace('circa', 'Circa') + ' con la scheda grafica al massimo; se lo fermi, le parti già lette restano.'
+  note.textContent = left > 1 ? qaMinutes(left * qaPartSeconds()).replace('circa', 'Circa') + ' con la scheda grafica al massimo; puoi lasciarlo «In sottofondo» e, se lo fermi, le parti già lette restano.'
+    : busy && state.whole && state.part ? 'Con «In sottofondo» continui a lavorare.'
     : !state.whole && !editable && !canAdd ? 'Questo testo non si può cambiare qui: potrai copiare la proposta.' : '';
   const meter = ready && !state.dirty ? qaMeter(() => qaWritePaint()) : null;
   q('.aw-meter').replaceChildren(...(meter ? [meter] : []));
@@ -37914,9 +38041,9 @@ function qaWriteCommands() {
   if (!qaModuleReady || !qaOn()) return [];
   const here = qaScopePath();
   const doc = here ? [
-    { id: 'asst-doc-ask', group: 'Assistente AI', title: 'Chiedi a questo documento…', sub: 'Assistente AI · risponde leggendo solo il documento aperto', icon: 'sparkles', keys: 'Alt Shift K',
+    { id: 'asst-doc-ask', group: 'Assistente AI', title: 'Chiedi a questo documento…', sub: 'Assistente AI · risponde leggendo solo il documento aperto', icon: 'ask', keys: 'Alt Shift K',
       words: cmdkFold('chiedi domanda documento aperto questo solo assistente ai risposta'), run: () => cmdkAskOpen(here) },
-    { id: 'asst-doc-summary', group: 'Assistente AI', title: 'Riassumi il documento…', sub: 'Assistente AI · tutto il documento, anche lungo', icon: 'sparkles',
+    { id: 'asst-doc-summary', group: 'Assistente AI', title: 'Riassumi il documento…', sub: 'Assistente AI · tutto il documento, anche lungo', icon: 'summary',
       words: cmdkFold('riassumi documento intero tutto riassunto sintesi assistente ai lungo'), run: () => qaDocOpen() },
     { id: 'asst-name', group: 'Assistente AI', title: 'Suggerisci un nome per il documento…', sub: 'Assistente AI · tre proposte nella finestra Rinomina', icon: 'sparkles',
       words: cmdkFold('suggerisci nome titolo rinomina documento assistente ai proposta'), run: () => qaNameFor(here) },
@@ -44568,7 +44695,7 @@ function cmdkAskSections(raw) {
 // Domande pronte per il documento (a casella vuota): un clic o Invio la fa.
 function cmdkAskIdeas() {
   return ['Di cosa parla questo documento?', 'Quali sono i passaggi principali?', 'Ci sono divieti, avvertenze o scadenze?'].map((text, index) => ({
-    kind: 'ask', group: 'Prova a chiedere', id: 'ask:' + index, title: text, icon: 'sparkles', words: '',
+    kind: 'ask', group: 'Prova a chiedere', id: 'ask:' + index, title: text, icon: 'ask', words: '',
     run: () => { cmdkInput.value = text; cmdkAskNav = false; cmdkLastQuery = ''; cmdkRender(); qaAsk(text, cmdkAsk); },
   }));
 }
@@ -44682,7 +44809,7 @@ cmdkInput.addEventListener('keydown', event => {
     }
     if ((event.ctrlKey || event.metaKey) && cmdkMode() === 'search' && qaOn() && qaQuestion(cmdkInput.value)) {
       cmdkLastQuery = cmdkInput.value;
-      return qaAsk(cmdkInput.value);
+      return qaAsk(cmdkInput.value, '');
     }
     if (event.shiftKey && cmdkMode() === 'search' && cmdkInput.value.trim()) return cmdkToSidebar();
     cmdkRun(cmdkItems[cmdkActive]);
