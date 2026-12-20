@@ -2953,14 +2953,50 @@ button.cal-item:hover { background: var(--tint); }
 .tag-input { flex: 1 1 8em; min-width: 8em; max-width: 16em; height: 24px; padding: 0 4px; border: 0; background: none; color: var(--ink); font: inherit; outline: none; }
 :root:not(.asst-on) .pdf-ai { display: none !important; }
 :root:not(.ocr-on) .ocr-only { display: none !important; }
-#dialog .ocr-text { width: 100%; max-height: 50vh; margin: 4px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--panel); color: var(--ink); font: 14px/1.55 var(--ui-font, inherit); resize: vertical; }
-#dialog .ocr-wait { display: flex; align-items: center; gap: 10px; margin: 18px 0; color: var(--muted); }
-#dialog .ocr-spin { width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: ocr-spin .8s linear infinite; }
+/* Testo dell'immagine: pannello a destra dell'anteprima (sotto, nelle finestre strette), così
+   l'immagine resta visibile mentre si rilegge e si corregge il testo. */
+.image-preview.has-text[open] { display: grid; grid-template-columns: minmax(0, 1fr) clamp(290px, 30vw, 420px); grid-template-rows: auto auto; column-gap: 12px; width: min(97vw, 1640px); max-width: 97vw; }
+.image-preview.has-text figure { grid-column: 1; grid-row: 1; min-width: 0; }
+.image-preview.has-text .preview-controls { grid-column: 1; grid-row: 2; }
+.ocr-panel { grid-column: 2; grid-row: 1 / 3; display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 10px 12px 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--panel); contain: size; }
+.ocr-panel[hidden] { display: none; }
+.ocr-head { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.ocr-head > .icon { width: 17px; height: 17px; color: var(--accent); }
+.ocr-head h2 { flex: 1; min-width: 0; margin: 0; font: 650 var(--fs-md, 14px)/1.3 var(--sans); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ocr-count { padding: 2px 9px; border-radius: 999px; background: var(--tint); color: var(--accent-text, var(--accent)); font: 650 11px/1.6 var(--sans); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ocr-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.ocr-tools button, .ocr-foot button { display: inline-flex; align-items: center; gap: 6px; }
+.ocr-tools .icon, .ocr-foot .icon { width: 15px; height: 15px; }
+.ocr-tools button[aria-pressed="true"] { border-color: var(--accent); background: var(--tint); color: var(--accent-text, var(--accent)); }
+.ocr-panel .ocr-text { flex: 1 1 auto; min-height: 0; width: 100%; box-sizing: border-box; margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--paper); color: var(--ink); font: 14px/1.6 var(--sans); resize: none; white-space: pre; overflow: auto; tab-size: 4; }
+.ocr-panel .ocr-text.wrap { white-space: pre-wrap; }
+.ocr-panel .ocr-text:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.ocr-wait { display: flex; align-items: center; gap: 10px; margin: 6px 2px; color: var(--muted); font-size: 13px; }
+.ocr-wait[hidden] { display: none; }
+.ocr-spin { flex: none; width: 15px; height: 15px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: ocr-spin .8s linear infinite; }
 @keyframes ocr-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { #dialog .ocr-spin { animation-duration: 2.4s; } }
-#dialog .ocr-note { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
-#dialog .ocr-ask { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; }
-#dialog .ocr-ask .icon { width: 15px; height: 15px; }
+@media (prefers-reduced-motion: reduce) { .ocr-spin { animation-duration: 2.4s; } }
+.ocr-note { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+.ocr-note b { color: var(--dirty-text); font-weight: 600; }
+.ocr-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.ocr-foot .ocr-wrap { display: inline-flex; align-items: center; gap: 6px; margin: 0 auto 0 2px; color: var(--muted); font-size: var(--fs-sm); cursor: pointer; }
+.ocr-foot .ocr-wrap input { margin: 0; accent-color: var(--accent); }
+/* Le righe lette, sopra l'immagine: invisibili finché non servono (passaggio del mouse, riga del cursore),
+   tratteggiate in ambra quelle poco sicure, da ricontrollare. */
+.image-preview .preview-surface { position: relative; }
+.ocr-boxes { position: absolute; inset: 0; pointer-events: none; }
+.ocr-boxes span { position: absolute; box-sizing: border-box; border: 1.5px solid transparent; border-radius: 3px; pointer-events: auto; cursor: pointer; transition: background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out); }
+.ocr-boxes span:hover { border-color: color-mix(in srgb, var(--accent) 70%, transparent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.ocr-boxes span.low { border: 1.5px dashed color-mix(in srgb, var(--dirty) 85%, transparent); }
+.ocr-boxes span.on { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+.ocr-boxes .ocr-zone { border: 2px dashed var(--accent); border-radius: 2px; background: color-mix(in srgb, var(--accent) 10%, transparent); pointer-events: none; cursor: default; }
+.preview-viewport.ocr-picking, .preview-viewport.ocr-picking .ocr-boxes span { cursor: crosshair; }
+.preview-viewport.ocr-picking .ocr-boxes span:not(.ocr-zone) { pointer-events: none; }
+@media (max-width: 760px) {
+  .image-preview.has-text[open] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; max-height: 98dvh; overflow: auto; }
+  .image-preview.has-text .preview-viewport { height: 42dvh; }
+  .ocr-panel { grid-column: 1; grid-row: 3; height: 44dvh; margin-top: 10px; }
+}
 .asst-keep { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 0 !important; font-size: 13px; color: var(--muted); }
 .asst-keep input { margin: 3px 0 0 !important; flex: none; }
 .asst-badge { margin-left: 4px; padding: 1px 7px; border-radius: var(--r-pill); background: var(--tint); color: var(--accent-text); font: 650 var(--fs-2xs)/1.5 var(--sans); font-style: normal; white-space: nowrap; }
@@ -7813,13 +7849,13 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
   <dialog id="imagePreview" class="image-preview" aria-label="Anteprima immagine">
     <figure>
       <div id="previewViewport" class="preview-viewport" tabindex="0" aria-label="Immagine ingrandibile">
-        <div id="previewSurface" class="preview-surface"><img id="previewImage" alt="" draggable="false"></div>
+        <div id="previewSurface" class="preview-surface"><img id="previewImage" alt="" draggable="false"><div id="ocrBoxes" class="ocr-boxes" hidden></div></div>
       </div>
       <figcaption id="previewCaption" hidden></figcaption>
     </figure>
     <div class="preview-controls">
       <button type="button" class="outline" id="editPreviewImage" hidden>Modifica immagine</button>
-      <button type="button" class="icon-button ocr-only" id="ocrPreviewImage" aria-label="Testo dell’immagine" title="Leggi il testo dell’immagine, da copiare"><i class="icon i-ocr" aria-hidden="true"></i></button>
+      <button type="button" class="icon-button ocr-only" id="ocrPreviewImage" aria-label="Testo dell’immagine" aria-pressed="false" aria-controls="ocrPanel" title="Testo dell’immagine: lo legge e lo mostra accanto, da correggere e copiare (T)"><i class="icon i-ocr" aria-hidden="true"></i></button>
       <button type="button" class="icon-button" id="copyPreviewImage" aria-label="Copia immagine" title="Copia l’immagine negli appunti (Ctrl+C)"><i class="icon i-copy" aria-hidden="true"></i></button>
       <div class="preview-zoom" role="group" aria-label="Zoom immagine">
         <button type="button" class="icon-button" id="zoomOut" aria-label="Riduci" title="Riduci (Ctrl+−)"><i class="icon pi-zoom-out" aria-hidden="true"></i></button>
@@ -7828,6 +7864,26 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
       </div>
       <button type="button" class="icon-button" id="closeImagePreview" aria-label="Chiudi anteprima" title="Chiudi anteprima" autofocus><i class="icon i-close" aria-hidden="true"></i></button>
     </div>
+    <aside id="ocrPanel" class="ocr-panel" aria-labelledby="ocrPanelTitle" hidden>
+      <header class="ocr-head">
+        <i class="icon i-ocr" aria-hidden="true"></i>
+        <h2 id="ocrPanelTitle">Testo dell’immagine</h2>
+        <span class="ocr-count" id="ocrCount" hidden></span>
+        <button type="button" class="icon-button" id="ocrPanelClose" aria-label="Chiudi il testo" title="Chiudi il testo (T)"><i class="icon i-close" aria-hidden="true"></i></button>
+      </header>
+      <div class="ocr-tools">
+        <button type="button" class="outline" id="ocrZone" aria-pressed="false" title="Trascina un rettangolo sull’immagine: legge solo quella parte, senza icone e disegni intorno (Z)"><i class="icon pi-crop" aria-hidden="true"></i>Solo una zona</button>
+        <button type="button" class="outline" id="ocrWhole" title="Torna al testo di tutta l’immagine" hidden><i class="icon i-image" aria-hidden="true"></i>Tutta l’immagine</button>
+      </div>
+      <p class="ocr-wait" id="ocrWait" role="status" hidden><span class="ocr-spin" aria-hidden="true"></span><span>Leggo il testo…</span></p>
+      <textarea id="ocrText" class="ocr-text wrap" spellcheck="true" lang="it" aria-label="Testo letto nell’immagine, modificabile" hidden></textarea>
+      <p class="ocr-note" id="ocrNote" hidden></p>
+      <footer class="ocr-foot">
+        <label class="ocr-wrap" title="Manda a capo le righe lunghe solo qui nel riquadro (il testo copiato non cambia). Senza, ogni riga resta intera come nell’immagine"><input type="checkbox" id="ocrWrap" checked> A capo</label>
+        <button type="button" class="outline" id="ocrAsk" title="L’assistente risponde leggendo il testo di questa immagine" hidden></button>
+        <button type="button" class="primary" id="ocrCopy" title="Copia il testo, con le tue correzioni (Ctrl/⌘ + Invio)" disabled><i class="icon i-copy" aria-hidden="true"></i>Copia</button>
+      </footer>
+    </aside>
   </dialog>
   <dialog id="diagramEditor" class="diagram-dialog" aria-labelledby="diagramTitle">
     <header class="paint-header diagram-header">
@@ -32428,6 +32484,9 @@ const shortcutGroups = [
     ['Adatta / 100% sul punto', 'doppioclic'],
     ['Sposta l’immagine ingrandita', 'trascina'],
     ['Copia l’immagine', 'Mod C'],
+    ['Testo dell’immagine (con «Leggi il testo nelle immagini»)', 'T'],
+    ['Leggi solo una zona dell’immagine', 'Z'],
+    ['Copia il testo letto', 'Mod Enter'],
   ]],
   ['Modifica immagine', [
     ['Penna, evidenziatore, gomma', 'P|H|E'],
@@ -32580,7 +32639,7 @@ const glossaryMarkdown = [
     ['Riassumere un documento intero', 'Con l’assistente AI acceso: ⋯ del documento › Riassumi il documento…, oppure Ctrl/⌘ + K. Scegli In poche righe, In punti, In una frase o Per non esperti e premi Genera. Un documento lungo si legge a pezzi: prima gli appunti di ogni parte, con una breve pausa fra l’una e l’altra, poi il riassunto; prima di partire vedi quanto ci vorrà. Mentre lavora, «In sottofondo» chiude la finestra: in basso a destra il pulsante «Riassunto 3/8» mostra a che punto è (passandoci sopra, quanto manca); un clic lo riapre, il quadratino lo ferma. Intanto puoi scrivere e fare domande all’assistente, che rispondono fra una parte e l’altra. Quando ha finito arriva un avviso e il pulsante diventa «Riassunto pronto». Se lo fermi o chiudi la finestra, le parti già lette restano finché Itaca è aperta. Il riassunto si copia, va in una bozza al volo o, in Modifica, in cima al documento (un Annulla lo toglie).'],
     ['Nome suggerito dall’assistente', 'Con l’assistente AI acceso, nella finestra Rinomina di un documento c’è «Suggerisci un nome»: l’assistente legge titoli e inizio del testo e propone tre nomi, scritti come gli altri file della cartella (per esempio minuscole e trattini). Un clic ne sceglie uno (anche come titolo, se nell’elenco vedi i titoli); «Altre proposte» ne chiede di diverse. Anche da Ctrl/⌘ + K › Suggerisci un nome per il documento.'],
     ['Chiedere a Word, PDF e PowerPoint', 'Con l’assistente AI acceso, i file .docx, .pdf e .pptx della cartella hanno nel menu ⋯ «Chiedi a questo file…» e «Riassumi il file…»; gli stessi pulsanti compaiono sul riquadro quando il file è incorporato in un documento. Itaca legge il testo con la stessa conversione di «Converti in Markdown», senza creare file, e lo ricorda finché il file non cambia; delle presentazioni legge titoli, testi, tabelle e note. Con «Domande anche sui file» (Impostazioni › File › Assistente AI) anche le domande su tutti i documenti cercano dentro questi file. Le fonti citate aprono il file. I PDF scansionati si leggono con «Leggi il testo nelle immagini».'],
-    ['Testo dalle immagini (OCR)', 'Con «Leggi il testo nelle immagini» acceso (Impostazioni › File, circa 8 MB da scaricare una volta) Itaca riconosce il testo di immagini e PDF scansionati, in italiano e inglese, sul tuo computer. Nell’anteprima di un’immagine e nel menu ⋯ del file c’è «Testo dell’immagine»: il testo si può correggere e copiare. Con l’assistente acceso si può anche chiedere all’immagine o alla scansione. Una pagina scansionata richiede qualche secondo; il testo letto resta finché il file non cambia.'],
+    ['Testo dalle immagini (OCR)', 'Con «Leggi il testo nelle immagini» acceso (Impostazioni › File, circa 8 MB da scaricare una volta) Itaca riconosce il testo di immagini e PDF scansionati, in italiano e inglese, sul tuo computer. Nell’anteprima di un’immagine (tasto T) e nel menu ⋯ del file c’è «Testo dell’immagine»: il testo compare accanto all’immagine, che resta visibile. Cliccando una riga dell’immagine si trova nel testo e il cursore nel testo illumina la sua riga sull’immagine; le righe poco sicure sono tratteggiate. «Solo una zona» legge un rettangolo trascinato sull’immagine, senza icone e disegni intorno. Il testo si può correggere e copiare. Con l’assistente acceso si può anche chiedere all’immagine o alla scansione. Una pagina scansionata richiede qualche secondo; il testo letto resta finché il file non cambia.'],
     ['Tradurre con l’assistente', 'Seleziona il testo: nella nuvoletta dell’assistente «Traduci» porta l’italiano in inglese e le altre lingue in italiano. Nella finestra completa (Alt/⌥ + Maiusc + A, oppure «Altro») ci sono inglese, italiano, francese, tedesco e spagnolo; per altre lingue scrivi la richiesta, per esempio «in portoghese». Accetta sostituisce il testo, Inserisci sotto lo lascia e aggiunge la traduzione.'],
     ['Tag suggeriti dall’assistente', 'Con l’assistente AI acceso e il documento in Modifica, accanto ai tag c’è «Suggerisci» (anche da Ctrl/⌘ + K). L’assistente legge i titoli e alcuni pezzi del testo (anche di un documento lungo) e propone fino a 4 tag, scelti prima fra quelli già usati nella cartella; al massimo uno è nuovo e lo dice. Un clic su una proposta la aggiunge, la × le lascia stare. Le proposte restano anche cambiando scheda.'],
     ['Profili dell’assistente', 'Impostazioni › File › Assistente AI › Modello: Qualità (Qwen 3.5 9B, 5,3 GB: le risposte migliori, serve una buona scheda grafica), Bilanciato (4B, 2,6 GB: più veloce, va bene con schede integrate) e Leggero (2B, 1,2 GB: per riscrivere, correggere, tradurre, nomi e tag; sulle procedure le risposte possono essere incomplete). Itaca segna quello consigliato per il computer. «Cambia modello…» passa a un altro profilo: quello di prima resta nel browser (se lasci la spunta «Tieni anche…») o nella sua cartella, e tornarci non lo scarica di nuovo. «Libera spazio…» fa scegliere quali modelli tenuti da parte togliere dal browser.'],
@@ -36988,7 +37047,7 @@ async function qaFileConvert(path, file, { signal = null, progress = () => {}, o
   if (qaImageTest.test(path)) {
     if (!canOcr) throw qaScanProblem(name, 1);
     progress('Riconoscimento del testo di «' + name + '»…');
-    text = (await ocrImage(file, signal)).text;
+    text = ocrClean((await ocrImage(file, signal)).text);
     if (words(text) < 5) throw qaProblem('setup', 'Nell’immagine «' + name + '» non trovo testo da leggere.');
   } else {
     const options = { from: path, imageDir: '_assistente', name, signal, progress, noImages: true };
@@ -37321,7 +37380,10 @@ function ocrEngine() {
     const url = URL.createObjectURL(new Blob([await blob('tesseract-core-simd-lstm.wasm.js'), ';\n', code.replace(ocrFix[0], ocrFix[1])], { type: 'text/javascript' }));
     try {
       const langs = await Promise.all(['ita', 'eng'].map(async code => ({ code, data: new Uint8Array(await (await blob(code + '.traineddata.gz')).arrayBuffer()) })));
-      return await library.exports.createWorker(langs, 1, { workerPath: url, workerBlobURL: false, corePath: 'itaca-ocr.js', cacheMethod: 'none' });
+      const worker = await library.exports.createWorker(langs, 1, { workerPath: url, workerBlobURL: false, corePath: 'itaca-ocr.js', cacheMethod: 'none' });
+      // Risoluzione dichiarata: le immagini arrivano già ingrandite, Tesseract non deve indovinarla.
+      await worker.setParameters({ user_defined_dpi: '300' });
+      return worker;
     } finally {
       URL.revokeObjectURL(url);
     }
@@ -37330,6 +37392,8 @@ function ocrEngine() {
   return job;
 }
 // Una lettura alla volta; «Annulla» chiude il motore (Tesseract non si ferma a metà pagina).
+// Oltre al testo chiede blocchi, righe e parole con posizione e sicurezza: servono a scartare
+// ciò che non è testo e a mostrare sull'immagine dove si trova ogni riga.
 function ocrRead(image, signal = null) {
   const state = ocrState();
   const run = state.queue.then(async () => {
@@ -37341,7 +37405,7 @@ function ocrRead(image, signal = null) {
       signal?.addEventListener('abort', stop, { once: true });
     });
     try {
-      const result = await Promise.race([worker.recognize(image), stopped]);
+      const result = await Promise.race([worker.recognize(image, {}, { text: true, blocks: true }), stopped]);
       return result.data;
     } finally {
       signal?.removeEventListener('abort', stop);
@@ -37355,8 +37419,102 @@ function ocrRead(image, signal = null) {
 function ocrClean(text) {
   return String(text || '').replace(/(\p{L})-\n(\p{Ll})/gu, '$1$2').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 }
-// Un'immagine (File, Blob o <img>) su fondo bianco e ingrandita se piccola: il riconoscimento legge meglio.
-async function ocrImage(source, signal = null) {
+// Prepara l'immagine per il riconoscimento: grigi, contrasto steso tra il più scuro e il più chiaro
+// (scarti dello 0,5%) e, se il fondo è scuro (schermate in tema scuro), colori rovesciati:
+// Tesseract legge molto meglio il testo scuro su fondo chiaro.
+function ocrPrepare(canvas) {
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  const picture = context.getImageData(0, 0, canvas.width, canvas.height);
+  const data = picture.data, histogram = new Uint32Array(256), groups = new Uint32Array(16);
+  for (let i = 0; i < data.length; i += 4) histogram[data[i] = (data[i] * 77 + data[i + 1] * 150 + data[i + 2] * 29) >> 8]++;
+  histogram.forEach((count, value) => { groups[value >> 4] += count; });
+  const dark = groups.indexOf(Math.max(...groups)) < 7;
+  const total = data.length / 4, cut = total * .005;
+  let low = 0, high = 255, seen = 0;
+  while (low < 254 && (seen += histogram[low]) < cut) low++;
+  seen = 0;
+  while (high > low + 1 && (seen += histogram[high]) < cut) high--;
+  const stretch = high - low > 24 ? 255 / (high - low) : 0;
+  const map = new Uint8ClampedArray(256);
+  for (let value = 0; value < 256; value++) {
+    const level = stretch ? (value - low) * stretch : value;
+    map[value] = dark ? 255 - level : level;
+  }
+  for (let i = 0; i < data.length; i += 4) data[i] = data[i + 1] = data[i + 2] = map[data[i]];
+  context.putImageData(picture, 0, 0);
+}
+// Le righe lette, senza ciò che non è testo. Tesseract scambia icone, caselle, bordi e puntini per
+// lettere («[J», «O», «=», «©», «OEBA=ZOBA»), a volte con buona sicurezza; si riconoscono perché
+// sono fatte di simboli insoliti, sono più alte o molto più basse delle parole della riga, o hanno
+// poca sicurezza senza essere parole. Le parole incerte ma fatte di lettere restano (un nome raro,
+// una parola sbiadita) e la riga si segna «da controllare». Due gruppi di parole lontani sulla stessa
+// riga (colonne, barre laterali) diventano due righe. box: posizione nell'immagine originale
+// [x0, y0, x1, y1]; para: la riga inizia un paragrafo.
+const ocrOdd = /[^\p{L}\p{N}\s.,:;!?'’"«»“”()\-–—*•·&%€$#/+@°]/u;
+const ocrWordShape = /^[(«"'“]?[\p{L}\p{N}]+(?:[.\-'’/,:][\p{L}\p{N}]+)*[.,:;!?»"”)]*$/u;
+function ocrSolid(text) {
+  const all = text.replace(/\s/g, '').length;
+  return all ? (text.match(/[\p{L}\p{N}]/gu)?.length || 0) / all : 0;
+}
+function ocrMedian(values) {
+  const sorted = values.filter(Boolean).sort((a, b) => a - b);
+  return sorted.length ? sorted[sorted.length >> 1] : 0;
+}
+function ocrKeepWord(word, median) {
+  const text = word.text.trim(), confidence = word.confidence;
+  if (!text) return false;
+  const height = word.bbox.y1 - word.bbox.y0, odd = ocrOdd.test(text), shaped = ocrWordShape.test(text);
+  if (median) {
+    // Puntini, trattini e punteggiatura sono bassi per natura: restano.
+    if (height < median * .45 && !/^[*•·\-–—.,:;]$/.test(text)) return false;
+    if (text.length <= 3 && height > median * 1.3 && confidence < 90) return false;
+    if (shaped && confidence < 30) return text.length >= 2 && height < median * 1.4;
+  }
+  if (odd && confidence < 85) return false;
+  if (confidence >= 60) return true;
+  if (confidence >= 30) return ocrSolid(text) >= .5;
+  return shaped && text.length >= 3;
+}
+function ocrLines(data, { scale = 1, x = 0, y = 0 } = {}) {
+  if (!data.blocks) return ocrClean(data.text).split('\n').filter(line => ocrSolid(line) >= .4).map(text => ({ text, confidence: data.confidence || 0, box: null, para: false, low: false }));
+  const lines = [];
+  for (const block of data.blocks) for (const paragraph of block.paragraphs || []) {
+    let para = true;
+    for (const line of paragraph.lines || []) {
+      const all = (line.words || []).filter(word => word.text?.trim());
+      const median = ocrMedian(all.filter(word => (word.text.match(/[\p{L}\p{N}]/gu)?.length || 0) >= 3).map(word => word.bbox.y1 - word.bbox.y0))
+        || ocrMedian(all.map(word => word.bbox.y1 - word.bbox.y0));
+      const kept = all.filter(word => ocrKeepWord(word, median));
+      // Gruppi separati da uno spazio vuoto largo più di tre volte l'altezza del testo.
+      const groups = [];
+      for (const word of kept) {
+        const last = groups.at(-1)?.at(-1);
+        if (last && word.bbox.x0 - last.bbox.x1 <= Math.max(median, 4) * 3) groups.at(-1).push(word);
+        else groups.push([word]);
+      }
+      for (const words of groups) {
+        const text = words.map(word => word.text.trim()).join(' ');
+        const letters = text.match(/[\p{L}\p{N}]/gu)?.length || 0;
+        const weight = words.reduce((sum, word) => sum + word.text.length, 0) || 1;
+        const confidence = words.reduce((sum, word) => sum + word.confidence * word.text.length, 0) / weight;
+        if (!letters || letters < 2 && confidence < 75 || ocrSolid(text) < .4 && confidence < 70) continue;
+        const box = words.reduce((all, { bbox }) => [Math.min(all[0], bbox.x0), Math.min(all[1], bbox.y0), Math.max(all[2], bbox.x1), Math.max(all[3], bbox.y1)], [Infinity, Infinity, -Infinity, -Infinity]);
+        // Da ricontrollare: sicurezza media bassa o almeno una parola davvero incerta.
+        const low = confidence < 70 || words.some(word => word.confidence < 45 && word.text.trim().length > 1);
+        lines.push({ text: text.replace(/^[*·] /, '• '), confidence, para, low, box: [box[0] / scale + x, box[1] / scale + y, box[2] / scale + x, box[3] / scale + y] });
+        para = false;
+      }
+    }
+  }
+  return lines;
+}
+// Il testo delle righe: una riga del testo per riga dell'immagine, una riga vuota tra i paragrafi.
+function ocrJoin(lines) {
+  return lines.map((line, index) => (index && line.para ? '\n' : '') + line.text).join('\n');
+}
+// Un'immagine (File, Blob o <img>), o una sua zona (region, in pixel dell'immagine), preparata e
+// ingrandita fino a circa 2.400 pixel (al massimo 4 volte): il testo piccolo delle schermate si legge meglio.
+async function ocrImage(source, signal = null, region = null) {
   let bitmap;
   if (source instanceof Blob) bitmap = await createImageBitmap(source);
   else {
@@ -37365,18 +37523,26 @@ async function ocrImage(source, signal = null) {
   }
   const width = bitmap.naturalWidth || bitmap.width, height = bitmap.naturalHeight || bitmap.height;
   if (!width || !height) throw new Error('immagine vuota');
-  const scale = Math.max(1, Math.min(3, 1800 / Math.max(width, height)));
+  const area = region ? {
+    x: Math.max(0, Math.floor(region.x)), y: Math.max(0, Math.floor(region.y)),
+    width: Math.min(width - Math.max(0, Math.floor(region.x)), Math.ceil(region.width)), height: Math.min(height - Math.max(0, Math.floor(region.y)), Math.ceil(region.height)),
+  } : { x: 0, y: 0, width, height };
+  const scale = Math.max(1, Math.min(4, 2400 / Math.max(area.width, area.height)));
   const canvas = document.createElement('canvas');
-  canvas.width = Math.round(width * scale);
-  canvas.height = Math.round(height * scale);
-  const context = canvas.getContext('2d');
+  // Un bordo bianco intorno: Tesseract sbaglia le lettere che toccano il margine (zone strette).
+  const margin = region ? 16 : 0;
+  canvas.width = Math.round(area.width * scale) + margin * 2;
+  canvas.height = Math.round(area.height * scale) + margin * 2;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
   context.fillStyle = '#fff';
   context.fillRect(0, 0, canvas.width, canvas.height);
-  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close?.();
+  context.drawImage(bitmap, area.x, area.y, area.width, area.height, margin, margin, canvas.width - margin * 2, canvas.height - margin * 2);
+  if (source instanceof Blob) bitmap.close?.();
+  ocrPrepare(canvas);
   const data = await ocrRead(canvas, signal);
   canvas.width = canvas.height = 0;
-  return { text: ocrClean(data.text), confidence: data.confidence || 0 };
+  const lines = ocrLines(data, { scale, x: area.x - margin / scale, y: area.y - margin / scale });
+  return { text: ocrJoin(lines), lines, confidence: data.confidence || 0 };
 }
 // Le pagine scelte di un PDF, disegnate con pdf.js a circa 2.400 pixel e lette una per una.
 async function ocrPdfPages(file, numbers, { signal = null, progress = () => {}, name = 'PDF' } = {}) {
@@ -37395,89 +37561,18 @@ async function ocrPdfPages(file, numbers, { signal = null, progress = () => {}, 
       const canvas = document.createElement('canvas');
       canvas.width = Math.round(viewport.width);
       canvas.height = Math.round(viewport.height);
-      const context = canvas.getContext('2d');
+      const context = canvas.getContext('2d', { willReadFrequently: true });
       await page.render({ canvasContext: context, viewport, background: '#ffffff' }).promise;
       page.cleanup();
+      ocrPrepare(canvas);
       const data = await ocrRead(canvas, signal);
       canvas.width = canvas.height = 0;
-      pages.push({ page: number, text: ocrClean(data.text) });
+      pages.push({ page: number, text: ocrClean(ocrJoin(ocrLines(data))) });
     }
   } finally {
     await pdf.loadingTask?.destroy?.().catch(() => {});
   }
   return pages;
-}
-// «Testo dell'immagine»: legge e mostra il testo da copiare (e, con l'assistente, da chiedere).
-async function ocrImageWindow(image, path = '') {
-  if (!ocrOn()) { toast('Accendi prima «Leggi il testo nelle immagini»: Impostazioni › File', 'info'); return; }
-  if (!ocrReady() && !(await ocrReadInfo()).ready) { toast('Prima scarica i file del riconoscimento del testo: Impostazioni › File › Testo dalle immagini', 'info'); return; }
-  const inFolder = Boolean(path && files.has(path));
-  const askable = inFolder && typeof qaOn === 'function' && qaOn();
-  const asked = modal('Testo dell’immagine',
-    '<p class="ocr-wait" role="status"><span class="ocr-spin" aria-hidden="true"></span>Leggo il testo…</p>'
-    + '<textarea class="ocr-text" name="text" rows="11" spellcheck="false" hidden aria-label="Testo letto nell’immagine"></textarea>'
-    + '<p class="ocr-note" hidden></p>'
-    + (askable ? '<button type="button" class="outline ocr-ask" hidden title="L’assistente risponde leggendo il testo di questa immagine">' + txIcon('ask') + 'Chiedi all’assistente…</button>' : ''), 'Copia');
-  const dialog = $('dialog');
-  dialog.dataset.backdrop = 'close';
-  const body = $('dialogBody'), ok = $('dialogOK');
-  ok.disabled = true;
-  const controller = new AbortController();
-  let text = '';
-  asked.then(() => controller.abort());
-  try {
-    let source = image;
-    let key = '';
-    if (inFolder) {
-      const file = await withTimeout(files.get(path).getFile(), fileReadTimeoutMs);
-      key = file.size + ':' + file.lastModified;
-      const saved = await qaTextRecord(path);
-      source = saved?.key === key && saved.text ? null : file;
-      if (!source) text = saved.text;
-    }
-    let confidence = 100;
-    if (source) ({ text, confidence } = await ocrImage(source, controller.signal));
-    if (inFolder && source && text) await qaTextSave(path, { key, text, ocr: true });
-    if (controller.signal.aborted || !body.isConnected) return;
-    body.querySelector('.ocr-wait').hidden = true;
-    const area = body.querySelector('.ocr-text'), note = body.querySelector('.ocr-note');
-    if (!text) {
-      note.textContent = 'Nell’immagine non trovo testo da leggere.';
-      note.hidden = false;
-    } else {
-      area.value = text;
-      area.rows = Math.min(14, Math.max(4, text.split('\n').length + 1));
-      area.hidden = false;
-      ok.disabled = false;
-      note.textContent = confidence < 60 ? 'Il testo è poco leggibile: controllalo prima di usarlo.' : 'Letto sul tuo computer. Puoi correggerlo qui prima di copiarlo.';
-      note.hidden = false;
-      area.readOnly = false;
-      area.focus();
-      area.setSelectionRange(0, 0);
-      const ask = body.querySelector('.ocr-ask');
-      if (ask) {
-        ask.hidden = false;
-        ask.onclick = () => {
-          dialog.close();
-          if (imagePreview.open) imagePreview.close();
-          setTimeout(() => cmdkAskOpen(path));
-        };
-      }
-    }
-  } catch (error) {
-    if (error?.name === 'AbortError' || !body.isConnected) return;
-    body.querySelector('.ocr-wait').hidden = true;
-    const note = body.querySelector('.ocr-note');
-    note.textContent = 'Non riesco a leggere il testo: ' + (error?.message || error) + '.';
-    note.hidden = false;
-  }
-  const answer = await asked;
-  if (answer && answer.text?.trim()) {
-    try {
-      await navigator.clipboard.writeText(answer.text.trim());
-      toast('Testo copiato', 'success');
-    } catch { toast('Il browser non ha permesso di copiare il testo', 'warning'); }
-  }
 }
 function ocrChanged(now = false) {
   if (!ocrModuleReady) return;
@@ -60004,11 +60099,12 @@ function copyPreviewImage() {
   (previewOfficePicture ? copyOfficePicture(previewImage) : copyEditorImage(previewImage, previewPath)).catch(() => false).then(copied => toast(copied ? 'Immagine copiata.' : 'Impossibile copiare l’immagine.'));
 }
 $('copyPreviewImage').onclick = copyPreviewImage;
-$('ocrPreviewImage').onclick = () => ocrImageWindow(previewImage, previewPath && files.has(previewPath) ? previewPath : '');
+$('ocrPreviewImage').onclick = () => ocrPanelShow(ocrPanel.hidden);
 $('copyPreviewImage').title = keyHint('Copia l’immagine negli appunti (Ctrl/⌘ + C)');
 $('closeImagePreview').onclick = () => imagePreview.close();
 imagePreview.onclick = event => { if (event.target === imagePreview) imagePreview.close(); };
 imagePreview.addEventListener('close', () => {
+  ocrPanelReset();
   previewSize = null;
   previewOfficePicture = false;
   previewDrag = null;
@@ -60038,8 +60134,15 @@ imagePreview.addEventListener('keydown', event => {
   if (event.altKey || !previewSize) return;
   const mod = event.ctrlKey || event.metaKey;
   const key = event.key;
+  // Nel pannello del testo i tasti scrivono: lì valgono solo Ctrl/⌘ + Invio (copia) ed Esc.
+  if (event.target.closest?.('.ocr-panel')) {
+    if (mod && key === 'Enter' && event.target === ocrArea) { event.preventDefault(); ocrCopy(); }
+    return;
+  }
   let action;
-  if (key === '0') action = () => resizePreview(null);
+  if (!mod && !event.shiftKey && key.toLowerCase() === 't' && ocrOn()) action = () => ocrPanelShow(ocrPanel.hidden);
+  else if (!mod && !event.shiftKey && key.toLowerCase() === 'z' && !ocrPanel.hidden) action = () => ocrPickMode(!previewViewport.classList.contains('ocr-picking'));
+  else if (key === '0') action = () => resizePreview(null);
   else if (key === '1' && mod) action = () => resizePreview(1);
   else if (key === '+' || key === '=') action = () => zoomPreviewBy(1.25);
   else if (key === '-' || key === '−') action = () => zoomPreviewBy(.8);
@@ -60055,7 +60158,7 @@ previewViewport.addEventListener('dblclick', event => {
 });
 
 previewViewport.addEventListener('pointerdown', event => {
-  if (event.pointerType !== 'mouse' || (event.button !== 0 && event.button !== 1) || !previewViewport.classList.contains('is-zoomed')) return;
+  if (event.pointerType !== 'mouse' || (event.button !== 0 && event.button !== 1) || !previewViewport.classList.contains('is-zoomed') || event.button === 0 && previewViewport.classList.contains('ocr-picking')) return;
   event.preventDefault();
   previewDrag = { x: event.clientX + previewViewport.scrollLeft, y: event.clientY + previewViewport.scrollTop };
   previewViewport.setPointerCapture(event.pointerId);
@@ -60072,6 +60175,298 @@ previewViewport.addEventListener('lostpointercapture', () => {
 });
 
 window.addEventListener('resize', () => resizePreview(previewZoom));
+
+// ── «Testo dell'immagine»: pannello accanto all'anteprima ──
+// Il testo letto resta accanto all'immagine, che si può ancora ingrandire e spostare: il cursore nel
+// testo illumina la sua riga sull'immagine, un clic su una riga dell'immagine porta al suo testo, le
+// righe poco sicure sono tratteggiate. «Solo una zona» legge un rettangolo trascinato sull'immagine
+// (niente icone e disegni intorno). Si corregge e si copia; con l'assistente si può anche chiedere.
+const ocrPanel = $('ocrPanel'), ocrArea = $('ocrText'), ocrBoxes = $('ocrBoxes');
+let ocrJob = null;     // lettura in corso: { controller }
+let ocrResult = null;  // { lines, text, region, src, rows: per ogni riga del testo l'indice della riga letta (-1 = vuota) }
+let ocrWhole = null;   // il risultato di tutta l'immagine, per tornarci dopo una zona
+let ocrPicking = null; // rettangolo che si sta trascinando
+let ocrMarked = -1;
+
+function ocrPanelPath() {
+  return previewPath && files.has(previewPath) && !previewEditedUrl ? previewPath : '';
+}
+function ocrPanelShow(show) {
+  if (show && !ocrOn()) { toast('Accendi prima «Leggi il testo nelle immagini»: Impostazioni › File', 'info'); return; }
+  if (!imagePreview.open) return;
+  if (ocrResult && ocrResult.src !== previewImage.src) ocrResult = ocrWhole = null;
+  imagePreview.classList.toggle('has-text', show);
+  ocrPanel.hidden = !show;
+  ocrBoxes.hidden = !show;
+  $('ocrPreviewImage').setAttribute('aria-pressed', String(show));
+  resizePreview(previewZoom);
+  if (!show) {
+    ocrPickMode(false);
+    if (ocrJob) { ocrJob.controller.abort(); ocrJob = null; ocrResult = null; }
+    previewViewport.focus();
+  } else if (!ocrResult && !ocrJob) ocrPanelRead(null);
+  else if (!ocrArea.hidden) ocrArea.focus();
+}
+function ocrPanelReset() {
+  ocrJob?.controller.abort();
+  ocrJob = ocrResult = ocrWhole = ocrPicking = null;
+  ocrMarked = -1;
+  imagePreview.classList.remove('has-text');
+  ocrPanel.hidden = ocrBoxes.hidden = true;
+  ocrBoxes.replaceChildren();
+  previewViewport.classList.remove('ocr-picking');
+  $('ocrPreviewImage').setAttribute('aria-pressed', 'false');
+  ocrArea.value = '';
+}
+function ocrPanelNote(html) {
+  const note = $('ocrNote');
+  note.innerHTML = html;
+  note.hidden = !html;
+}
+function ocrPanelBusy(label) {
+  $('ocrWait').hidden = !label;
+  if (label) {
+    $('ocrWait').lastElementChild.textContent = label;
+    ocrArea.hidden = true;
+    $('ocrCount').hidden = true;
+    $('ocrCopy').disabled = true;
+    ocrPanelNote('');
+  }
+}
+async function ocrPanelRead(region) {
+  ocrJob?.controller.abort();
+  const job = ocrJob = { controller: new AbortController() };
+  const src = previewImage.src;
+  ocrPanelBusy(region ? 'Leggo la zona scelta…' : 'Leggo il testo…');
+  try {
+    if (!ocrReady() && !(await ocrReadInfo()).ready) throw new Error('prima scarica i file del riconoscimento del testo in Impostazioni › File › Testo dalle immagini');
+    const result = await ocrImage(previewImage, job.controller.signal, region);
+    if (ocrJob !== job) return;
+    ocrResult = { ...result, region, src };
+    if (!region) ocrWhole = ocrResult;
+    ocrPanelFill(true);
+    // Tutta l'immagine di un file della cartella: il testo serve anche all'assistente («Chiedi»).
+    const path = ocrPanelPath();
+    if (!region && path && result.text) {
+      const file = await withTimeout(files.get(path).getFile(), fileReadTimeoutMs).catch(() => null);
+      if (file) await qaTextSave(path, { key: file.size + ':' + file.lastModified, text: ocrClean(result.text), ocr: true });
+    }
+  } catch (error) {
+    if (ocrJob !== job || error?.name === 'AbortError') return;
+    ocrPanelBusy('');
+    ocrPanelNote('');
+    Object.assign($('ocrNote'), { textContent: 'Non riesco a leggere il testo: ' + (error?.message || error) + '.', hidden: false });
+  } finally {
+    if (ocrJob === job) { ocrJob = null; ocrPanelBusy(''); }
+  }
+}
+function ocrPanelFill(focus = false) {
+  const { lines, region } = ocrResult;
+  const rows = [];
+  lines.forEach((line, index) => {
+    if (index && line.para) rows.push(-1);
+    rows.push(index);
+  });
+  ocrResult.rows = rows;
+  const text = rows.map(index => index < 0 ? '' : lines[index].text).join('\n');
+  ocrArea.value = text;
+  ocrArea.hidden = !text;
+  ocrArea.scrollTop = 0;
+  $('ocrCopy').disabled = !text;
+  $('ocrWhole').hidden = !region;
+  const count = $('ocrCount');
+  count.textContent = lines.length === 1 ? '1 riga' : lines.length + ' righe';
+  count.hidden = !text;
+  const low = lines.filter(line => line.low).length;
+  ocrPanelNote(!text ? (region ? 'In questa zona non trovo testo.' : 'Nell’immagine non trovo testo da leggere.') + ' Prova con «Solo una zona», stretta attorno al testo.'
+    : (low ? '<b>' + (low === 1 ? '1 riga da controllare' : low + ' righe da controllare') + '</b>, tratteggiate sull’immagine. ' : '')
+      + 'Un clic su una riga dell’immagine la trova nel testo. Letto sul tuo computer.');
+  const path = ocrPanelPath();
+  const ask = $('ocrAsk');
+  ask.hidden = !text || region || !path || !(typeof qaOn === 'function' && qaOn());
+  if (!ask.hidden && !ask.firstChild) ask.innerHTML = txIcon('ask') + 'Chiedi…';
+  ocrDrawBoxes();
+  ocrMarked = -1;
+  if (text && focus) {
+    ocrArea.setSelectionRange(0, 0);
+    ocrArea.focus({ preventScroll: true });
+    ocrArea.scrollTop = ocrArea.scrollLeft = 0;
+    ocrFollowCaret();
+  }
+}
+function ocrDrawBoxes() {
+  const { width, height } = previewSize || {};
+  if (!width || !ocrResult) return ocrBoxes.replaceChildren();
+  const pad = Math.max(1.5, Math.min(width, height) / 400);
+  ocrBoxes.replaceChildren(...ocrResult.lines.filter(line => line.box).map(line => {
+    const box = document.createElement('span');
+    const [x0, y0, x1, y1] = line.box;
+    const left = Math.max(0, x0 - pad), top = Math.max(0, y0 - pad);
+    box.style.left = left / width * 100 + '%';
+    box.style.top = top / height * 100 + '%';
+    box.style.width = (Math.min(width, x1 + pad) - left) / width * 100 + '%';
+    box.style.height = (Math.min(height, y1 + pad) - top) / height * 100 + '%';
+    box.dataset.line = ocrResult.lines.indexOf(line);
+    if (line.low) box.className = 'low';
+    box.title = line.low ? 'Riga poco sicura: ricontrollala. Clic per trovarla nel testo' : 'Clic per trovarla nel testo';
+    return box;
+  }));
+}
+// Righe del testo ↔ righe lette. Finché il numero di righe non cambia vale la posizione; se si
+// aggiungono o tolgono righe, si cerca quella con più parole in comune.
+function ocrWords(text) {
+  return new Set(String(text || '').toLowerCase().match(/[\p{L}\p{N}]+/gu) || []);
+}
+function ocrBestMatch(text, candidates) {
+  const words = ocrWords(text);
+  let best = -1, score = 0;
+  candidates.forEach((candidate, index) => {
+    let shared = 0;
+    for (const word of ocrWords(candidate)) if (words.has(word)) shared++;
+    if (shared > score) { score = shared; best = index; }
+  });
+  return best;
+}
+function ocrRowLine(row) {
+  const current = ocrArea.value.split('\n');
+  if (current.length === ocrResult.rows.length) return ocrResult.rows[row] ?? -1;
+  return ocrBestMatch(current[row], ocrResult.lines.map(line => line.text));
+}
+function ocrLineRow(line) {
+  const current = ocrArea.value.split('\n');
+  if (current.length === ocrResult.rows.length) return ocrResult.rows.indexOf(line);
+  return ocrBestMatch(ocrResult.lines[line].text, current);
+}
+function ocrMark(line, scroll = true) {
+  if (line === ocrMarked) return;
+  ocrMarked = line;
+  let marked = null;
+  for (const box of ocrBoxes.children) {
+    const on = Number(box.dataset.line) === line;
+    box.classList.toggle('on', on);
+    if (on) marked = box;
+  }
+  if (scroll && marked && previewViewport.classList.contains('is-zoomed')) {
+    const view = previewViewport.getBoundingClientRect(), rect = marked.getBoundingClientRect();
+    if (rect.top < view.top || rect.bottom > view.bottom || rect.left < view.left || rect.right > view.right) {
+      previewViewport.scrollBy({ left: rect.left + rect.width / 2 - (view.left + view.width / 2), top: rect.top + rect.height / 2 - (view.top + view.height / 2), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+  }
+}
+function ocrFollowCaret() {
+  if (!ocrResult || ocrArea.hidden) return;
+  const row = ocrArea.value.slice(0, ocrArea.selectionStart).split('\n').length - 1;
+  ocrMark(ocrRowLine(row));
+}
+for (const type of ['keyup', 'pointerup', 'input', 'focus', 'select']) ocrArea.addEventListener(type, ocrFollowCaret);
+ocrArea.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== ocrArea && !ocrBoxes.matches(':hover')) ocrMark(-1, false); }, 150));
+ocrBoxes.addEventListener('click', event => {
+  const box = event.target.closest('span[data-line]');
+  if (!box || !ocrResult || previewViewport.classList.contains('ocr-picking')) return;
+  event.stopPropagation();
+  const line = Number(box.dataset.line), row = ocrLineRow(line);
+  if (row < 0) return;
+  const rows = ocrArea.value.split('\n');
+  const start = rows.slice(0, row).reduce((sum, text) => sum + text.length + 1, 0);
+  ocrArea.focus({ preventScroll: true });
+  ocrArea.setSelectionRange(start, start + rows[row].length);
+  // La riga scelta a un terzo dell'altezza del riquadro (con «A capo» le righe lunghe ne occupano più d'una).
+  const lineHeight = parseFloat(getComputedStyle(ocrArea).lineHeight) || 22;
+  if (!ocrArea.classList.contains('wrap')) ocrArea.scrollTop = Math.max(0, row * lineHeight - ocrArea.clientHeight / 3);
+  else { ocrArea.blur(); ocrArea.focus(); }
+  ocrMark(line, false);
+});
+
+// «Solo una zona»: si trascina un rettangolo sull'immagine; al rilascio si legge solo quello.
+function ocrPickMode(on) {
+  if (on && ocrPanel.hidden) return;
+  previewViewport.classList.toggle('ocr-picking', on);
+  $('ocrZone').setAttribute('aria-pressed', String(on));
+  if (on) toast('Trascina un rettangolo attorno al testo da leggere (Esc per annullare)', 'info');
+  else if (ocrPicking) { ocrPicking.zone.remove(); ocrPicking = null; }
+}
+function ocrPickPoint(event) {
+  const rect = previewSurface.getBoundingClientRect();
+  return [Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)), Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height))];
+}
+function ocrPickDraw() {
+  const [[ax, ay], [bx, by]] = [ocrPicking.start, ocrPicking.end];
+  Object.assign(ocrPicking.zone.style, { left: Math.min(ax, bx) * 100 + '%', top: Math.min(ay, by) * 100 + '%', width: Math.abs(bx - ax) * 100 + '%', height: Math.abs(by - ay) * 100 + '%' });
+}
+previewSurface.addEventListener('pointerdown', event => {
+  if (!previewViewport.classList.contains('ocr-picking') || event.button !== 0) return;
+  event.preventDefault();
+  event.stopPropagation();
+  ocrPicking?.zone.remove();
+  const zone = document.createElement('span');
+  zone.className = 'ocr-zone';
+  ocrBoxes.append(zone);
+  ocrPicking = { zone, start: ocrPickPoint(event), end: ocrPickPoint(event) };
+  ocrPickDraw();
+  previewSurface.setPointerCapture(event.pointerId);
+});
+previewSurface.addEventListener('pointermove', event => {
+  if (!ocrPicking) return;
+  ocrPicking.end = ocrPickPoint(event);
+  ocrPickDraw();
+});
+previewSurface.addEventListener('pointerup', () => {
+  if (!ocrPicking || !previewSize) return;
+  const { start: [ax, ay], end: [bx, by] } = ocrPicking;
+  const region = { x: Math.min(ax, bx) * previewSize.width, y: Math.min(ay, by) * previewSize.height, width: Math.abs(bx - ax) * previewSize.width, height: Math.abs(by - ay) * previewSize.height };
+  const zone = ocrPicking.zone;
+  ocrPicking = null;
+  // Un clic senza trascinare (o un rettangolo minuscolo) non legge niente: si può riprovare.
+  if (region.width < 12 || region.height < 8) { zone.remove(); return; }
+  previewViewport.classList.remove('ocr-picking');
+  $('ocrZone').setAttribute('aria-pressed', 'false');
+  for (const box of ocrBoxes.querySelectorAll('span[data-line]')) box.remove();
+  ocrPanelRead(region);
+});
+previewSurface.addEventListener('lostpointercapture', () => {
+  if (ocrPicking && ocrPicking.start[0] === ocrPicking.end[0] && ocrPicking.start[1] === ocrPicking.end[1]) { ocrPicking.zone.remove(); ocrPicking = null; }
+});
+imagePreview.addEventListener('cancel', event => {
+  if (!previewViewport.classList.contains('ocr-picking')) return;
+  event.preventDefault();
+  ocrPickMode(false);
+});
+$('ocrZone').onclick = () => ocrPickMode(!previewViewport.classList.contains('ocr-picking'));
+$('ocrWhole').onclick = () => {
+  ocrPickMode(false);
+  if (ocrWhole && ocrWhole.src === previewImage.src) { ocrResult = ocrWhole; ocrPanelFill(true); }
+  else ocrPanelRead(null);
+};
+$('ocrPanelClose').onclick = () => ocrPanelShow(false);
+$('ocrWrap').onchange = event => ocrArea.classList.toggle('wrap', event.target.checked);
+async function ocrCopy() {
+  const text = ocrArea.value.trim();
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Testo copiato', 'success');
+  } catch { toast('Il browser non ha permesso di copiare il testo', 'warning'); }
+}
+$('ocrCopy').onclick = ocrCopy;
+$('ocrCopy').title = keyHint('Copia tutto il testo, con le tue correzioni (Ctrl/⌘ + Invio)');
+$('ocrAsk').onclick = () => {
+  const path = ocrPanelPath();
+  if (!path) return;
+  imagePreview.close();
+  setTimeout(() => cmdkAskOpen(path));
+};
+// L'immagine cambiata mentre il pannello è aperto (salvata dopo «Modifica immagine»): si rilegge.
+previewImage.addEventListener('load', () => {
+  if (ocrPanel.hidden || !ocrResult || ocrResult.src === previewImage.src) return;
+  ocrResult = ocrWhole = null;
+  ocrPanelRead(null);
+});
+// «Testo dell'immagine…» dal menu ⋯ del file: apre l'anteprima con il pannello.
+async function ocrFileOpen(path) {
+  if (!ocrOn()) { toast('Accendi prima «Leggi il testo nelle immagini»: Impostazioni › File', 'info'); return; }
+  if (!imagePreview.open || previewPath !== path) await openLinkedImage(path);
+  if (imagePreview.open && previewPath === path && ocrPanel.hidden) ocrPanelShow(true);
+}
 
 const imagePaint = $('imagePaint');
 const paintStage = $('paintStage');
@@ -64590,7 +64985,7 @@ function runFileAction(item, action) {
   if (action === 'unused') return showTrash({ tab: 'unused' });
   if (action === 'compare') return compareFileFrom(item.path);
   if (action === 'ask-file') return cmdkAskOpen(item.path);
-  if (action === 'ocr-file') return ocrImageWindow(null, item.path);
+  if (action === 'ocr-file') return ocrFileOpen(item.path);
   if (action === 'summary-file') return qaDocOpen(null, item.path);
   if (action === 'export') return exportSiteDialog(treeSelection.size > 1 && treeSelection.has(item.path) ? treeSelectionItems() : [item]);
   if (!canChangeFiles()) return;
