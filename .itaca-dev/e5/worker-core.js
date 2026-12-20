@@ -9,7 +9,8 @@
 var ItacaE5Lib = { env: G, InferenceSession: Lt, Tensor: ee, Tokenizer: Ms };
 (function (lib) {
   'use strict';
-  // Cambia se cambia il modo di preparare i passaggi: le impronte vecchie non valgono più.
+  // Identità del calcolo dei vettori. Titoli e tagli entrano già nell'impronta del testo:
+  // a parità di modello e testo riusiamo il vettore anche dopo un cambio dei confini.
   const RECIPE = 'itaca-e5|1|query-passage|max224|mean|l2|split600';
   const MAX_TOKENS = 224, BATCH = 8, PIECE = 600, MAX_PER_DOC = 400, MAX_CHUNKS = 40000;
   const IDLE_MS = 10 * 60 * 1000, CACHE_MAX = 40000, MEMORY_MAX = 60000;
@@ -226,27 +227,42 @@ var ItacaE5Lib = { env: G, InferenceSession: Lt, Tensor: ee, Tokenizer: Ms };
   }
 
   // ── Passaggi ──
-  // Il testo arriva dall'indice di ricerca di Itaca (già senza Markdown, spazi compressi, password
-  // oscurate). Ogni sezione (dal titolo al titolo dopo) si divide in pezzi di ~600 caratteri,
-  // tagliati a fine frase quando si può. Davanti: titolo del documento › titolo della sezione.
-  function pieces(text, from, to) {
+  // Preferire un nuovo paragrafo o l'inizio di una procedura. Se un blocco
+  // non entra, riprendere anche la coda del pezzo prima, vicino al confine.
+  function pieces(text, from, to, breaks) {
     const out = [];
-    let start = from;
+    let start = from, cursor = 0, high = breaks.length;
+    while (cursor < high) {
+      const mid = (cursor + high) >>> 1;
+      if (breaks[mid] <= from) cursor = mid + 1;
+      else high = mid;
+    }
     while (start < to && /\s/.test(text[start])) start++;
-    while (start < to) {
-      let end = Math.min(to, start + PIECE);
+    while (start < to && out.length < MAX_PER_DOC) {
+      let end = Math.min(to, start + PIECE), next = end;
       if (end < to) {
-        const window = text.slice(start, end);
-        let cut = -1;
-        for (const match of window.matchAll(/[.!?;:](?=\s)/g)) if (match.index > PIECE * .4) cut = match.index + 1;
-        if (cut < 0) {
-          const space = window.lastIndexOf(' ');
-          cut = space > PIECE * .3 ? space : window.length;
+        while (cursor < breaks.length && breaks[cursor] <= start) cursor++;
+        let boundary = 0;
+        for (let i = cursor; i < breaks.length && breaks[i] <= end; i++) {
+          const at = breaks[i];
+          if (at < start + PIECE * .35) continue;
+          if (/^(?:attenzione|nota|avvertenza|importante|eccezione|cautela|non\s|salvo\s)/i.test(text.slice(at, at + 24))) continue;
+          boundary = at;
         }
-        end = start + cut;
+        if (boundary) end = next = boundary;
+        else {
+          const block = text.slice(start, end);
+          const sentences = [...block.matchAll(/[.!?;](?=\s)/g)].map(m => m.index + 1);
+          const cut = sentences.at(-1) || 0;
+          const space = block.lastIndexOf(' ');
+          end = start + (cut > PIECE * .65 ? cut : space > PIECE * .65 ? space : PIECE);
+          const previous = sentences.find(at => at >= end - start - 140 && at < end - start - 40);
+          const resume = previous || block.lastIndexOf(' ', end - start - 96);
+          next = resume > PIECE * .35 ? start + resume : end;
+        }
       }
       if (text.slice(start, end).trim()) out.push([start, end]);
-      start = end;
+      start = next;
       while (start < to && /\s/.test(text[start])) start++;
     }
     return out;
@@ -254,22 +270,22 @@ var ItacaE5Lib = { env: G, InferenceSession: Lt, Tensor: ee, Tokenizer: Ms };
   function chunkDoc(doc) {
     const text = String(doc.text || ''), heads = Array.isArray(doc.heads) ? doc.heads : [], title = String(doc.title || '');
     const sections = [{ s: -1, title: '', from: 0, to: heads.length ? heads[0][0] : text.length }];
-    heads.forEach(([at, name], index) => {
+    heads.forEach(([at, name, trail], index) => {
       let from = Math.min(text.length, at + String(name || '').length);
       // Gli attributi del titolo («{ #copia }») restano nel testo dell'indice: non fanno parte del passaggio.
       const attrs = /^\s*\{\s*[#.:][^{}]{0,160}\}/.exec(text.slice(from, from + 200));
       if (attrs) from += attrs[0].length;
-      sections.push({ s: index, title: String(name || ''), from, to: index + 1 < heads.length ? heads[index + 1][0] : text.length });
+      sections.push({ s: index, title: trail || String(name || ''), from, to: index + 1 < heads.length ? heads[index + 1][0] : text.length });
     });
     const chunks = [];
     for (const section of sections) {
-      const parts = pieces(text, section.from, Math.max(section.from, section.to));
+      const parts = pieces(text, section.from, Math.max(section.from, section.to), doc.breaks || []);
       // Una sezione con il solo titolo conta lo stesso: il titolo spesso dice già tutto.
       if (!parts.length && section.title) parts.push([section.from, section.from]);
       const head = section.title && section.title !== title ? (title ? title + ' › ' : '') + section.title : title;
       for (const [start, end] of parts) {
         if (chunks.length >= MAX_PER_DOC) return chunks;
-        chunks.push({ s: section.s, at: start, p: 'passage: ' + (head ? head + '\n' : '') + text.slice(start, end).trim() });
+        chunks.push({ s: section.s, at: start, end, p: 'passage: ' + (head ? head + '\n' : '') + text.slice(start, end).trim() });
       }
     }
     return chunks;
@@ -436,25 +452,27 @@ var ItacaE5Lib = { env: G, InferenceSession: Lt, Tensor: ee, Tokenizer: Ms };
       kick();
       return true;
     },
-    async query({ text, limit = 80 }) {
+    async query({ text, limit = 80, only = '' }) {
       const [wanted] = await exclusive(() => embed(['query: ' + String(text || '').slice(0, 500)]));
       const hits = [];
       for (const [path, doc] of collection) {
+        if (only && path !== only) continue;
         for (const chunk of doc.chunks) {
           const vector = vectors.get(chunk.h);
           if (!vector || vector.length !== wanted.length) continue;
           let score = 0;
           for (let i = 0; i < vector.length; i++) score += vector[i] * wanted[i];
-          hits.push({ path, s: chunk.s, at: chunk.at, score });
+          hits.push({ path, s: chunk.s, at: chunk.at, end: chunk.end, score });
         }
       }
       hits.sort((a, b) => b.score - a.score);
-      // Al massimo tre passaggi per documento: abbastanza per scegliere la sezione migliore.
+      // Una sezione vota una volta sola nella fusione con le parole. Teniamo il suo passaggio migliore.
       const perDoc = new Map(), out = [];
       for (const hit of hits) {
-        const count = perDoc.get(hit.path) || 0;
-        if (count >= 3) continue;
-        perDoc.set(hit.path, count + 1);
+        const sections = perDoc.get(hit.path) || new Set();
+        if (sections.size >= (only ? 4 : 3) || sections.has(hit.s)) continue;
+        sections.add(hit.s);
+        perDoc.set(hit.path, sections);
         out.push(hit);
         if (out.length >= limit) break;
       }
