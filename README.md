@@ -118,6 +118,8 @@ Itaca funziona anche con le cartelle condivise (`\\server\condivisione`). Se la 
 
 - **Cartelle e file** si apre sempre, e puoi scegliere un’altra cartella anche mentre una è in apertura;
 - un file che non risponde entro 30 secondi mostra un avviso invece di bloccare Itaca;
+- se salvando la rete è caduta, le modifiche restano in una **Bozza di emergenza** e arrivano nella cartella quando torna (Itaca non scambia la cartella che non risponde per un file eliminato);
+- il **Cestino di Itaca**, se la cartella è troppo lenta per leggerlo, lo dice con **Riprova** invece di sembrare vuoto;
 - durante un cambio di rete Itaca sospende per qualche secondo le letture automatiche.
 
 ## Ricerca nei documenti
@@ -144,6 +146,44 @@ Una finestra in alto da cui raggiungere qualsiasi cosa senza cercare il pulsante
 - **`?` Glossario**: le voci del Glossario e le scorciatoie; **Invio** apre il Glossario su quella voce.
 - **Tab** apre le scelte della riga evidenziata: le opzioni di un’impostazione (per esempio **Tema** → Automatico, Chiaro, Scuro) o le sezioni di un documento. **Esc** o **Backspace** tornano indietro.
 - A finestra vuota compaiono i documenti e i comandi usati di recente e quelli utili in quel momento (in Lettura, in Modifica, nella panoramica). I comandi che non si possono usare restano grigi e dicono perché.
+
+## Ricerca per significato
+
+Facoltativa: si accende in **Impostazioni › File › Ricerca › Ricerca per significato**. Trova anche i documenti che dicono la stessa cosa con **parole diverse**: «dove rinvio la copia automatica?» trova la guida sul backup.
+
+- I risultati di sempre compaiono subito; sotto, nel gruppo **Per significato**, arrivano gli altri. Il clic apre il documento sul passaggio giusto.
+- Funziona nella barra laterale e in `Ctrl/⌘ + K`, anche con `#tag`, `stato:` e `scadenza:`. Tra virgolette cerchi solo la frase esatta.
+- La prima volta **Scarica…** prende i file che servono (circa 143 MB, una volta sola) e li tiene nel browser. Con **Salva anche una copia in cartella** puoi metterli in una cartella condivisa: sugli altri computer basta **Ho già i file…**, senza scaricarli di nuovo.
+- Poi Itaca legge i documenti mentre lavori e, quando cambi qualcosa, rilegge solo le parti cambiate. L’indice resta nel browser di ogni computer.
+- Nessun testo esce dal computer. **Togli** libera lo spazio; spenta, la ricerca funziona come prima.
+
+## Assistente AI
+
+Facoltativo: si accende in **Impostazioni › File › Assistente AI › Risposte dall’assistente**. L’assistente (un modello Qwen) lavora **sul tuo computer**: i documenti non vengono mandati a nessun servizio esterno. Serve Chrome o Edge con l’accelerazione grafica (WebGPU): se manca, Itaca lo dice.
+
+- **Profili**: **Leggero** (2B, 1,2 GB) per riscrivere, correggere, tradurre, nomi e tag; **Bilanciato** (4B, 2,6 GB) va bene anche con le schede grafiche integrate; **Qualità** (9B, 5,3 GB) dà le risposte migliori ma vuole una buona scheda grafica. Itaca consiglia quello adatto al computer. In **Gestisci modelli** cambi profilo senza riscaricare quelli tenuti da parte, o liberi spazio. Anche il modello si può salvare in una cartella e riusare con **Ho già il file…**.
+- **Scheda grafica**: sotto il modello Itaca mostra quale scheda usa. Su Windows, se è quella integrata (Intel) e il PC ne ha anche una NVIDIA o AMD, apri **Impostazioni di Windows › Sistema › Schermo › Grafica**, scegli **Prestazioni elevate** per il browser e riaprilo: le risposte arrivano molto più in fretta.
+
+### Fare domande
+
+- **Sulla cartella**: scrivi la domanda nella barra laterale o in `Ctrl/⌘ + K` e premi **Chiedi all’assistente** (`Ctrl/⌘ + Invio`). L’assistente risponde leggendo i passaggi trovati dalla ricerca. I **numeri** nella risposta aprono le fonti, così controlli da dove viene ogni frase; **Mostra passaggi** fa leggere anche quelli non citati, **Copia** copia la risposta con le fonti citate. Se nei documenti la risposta non c’è, lo dice.
+- **Su un documento**: `Alt/⌥ + Maiusc + K` o **⋯ › Chiedi a questo documento**. **Solo in questo documento**, nella barra laterale, limita le domande al documento aperto.
+- **Su Word, PDF, PowerPoint ed Excel**: con **Domande anche sui file** acceso, il menu **⋯** di questi file (e il loro riquadro quando sono incorporati) ha **Chiedi a questo file** e **Riassumi il file**. Nei PDF la fonte apre la pagina citata. Il testo letto resta sul computer e si rilegge solo se il file cambia.
+- **Sul codice**: le stelline su un blocco di codice fanno una domanda sul codice o sulla selezione; nel **Confronto affiancato** **Chiedi** spiega le differenze. Il codice non viene eseguito.
+
+### Scrivere e organizzare
+
+- **Riscrivere**: seleziona del testo in Modifica e premi le **stelline** sopra la selezione: **Correggi**, **Più chiaro**, **Più breve**, **Riassumi**, **Traduci**, oppure scrivi tu cosa vuoi («tono amichevole»). La proposta mostra le parole tolte e aggiunte: **Accetta** sostituisce il testo, **Inserisci sotto** lo lascia e aggiunge la proposta, **Rifiuta** (`Esc`) lascia tutto com’è. `Alt/⌥ + Maiusc + A` apre la finestra con tutte le scelte.
+- **Riassumere un documento**: **⋯ › Riassumi il documento…**, in poche righe, in punti, in una frase o per chi non conosce l’argomento. Un documento lungo si legge a pezzi; con **In sottofondo** continui a lavorare e un pulsante in basso dice a che punto è.
+- **Nome e tag**: nella finestra **Rinomina** c’è **Suggerisci un nome** (anche per allegati e immagini con delle scritte); accanto ai tag, in Modifica, **Suggerisci** propone tag scelti prima fra quelli già usati nella cartella.
+
+## Testo nelle immagini
+
+Facoltativo: si accende in **Impostazioni › File › Leggi il testo nelle immagini** (circa 21 MB da scaricare una volta). Itaca legge sul computer il testo di immagini, schermate e PDF scansionati, in italiano, inglese e molte altre lingue.
+
+- Nell’anteprima di un’immagine premi **T** (o **⋯ › Testo dell’immagine**): il testo compare accanto all’immagine. Cliccando una riga dell’immagine la trovi nel testo, e viceversa.
+- Le parole poco sicure sono tratteggiate: **Righe da controllare** le scorre una per una. **Solo una zona** legge solo il rettangolo che trascini.
+- Correggi il testo e copialo, oppure chiedi all’assistente o riassumilo. Con l’assistente acceso, le scansioni nei PDF si possono anche interrogare.
 
 ## Scrivere in Markdown
 
@@ -730,7 +770,7 @@ Apri **Impostazioni** dall’icona in basso a destra, accanto al pulsante del te
 - **Aspetto**: tema (Laguna, Salvia, Terracotta, Indaco, Oceano, Ambra, Prugna, Rosa antico, Ardesia ognuno chiaro e scuro, e lo speciale **Natale**, sempre scuro: verde abete, rosso e la neve che cade nella barra laterale e si accumula in fondo, fino a un certo punto; il cumulo riparte da zero a ogni avvio o quando si torna al tema), modalità automatica/chiara/scura, dimensione del testo (80–140%: le parole dell’esempio scivolano al nuovo posto mentre sposti il cursore, e sotto vedi quante schermate occupa il documento aperto), carattere del documento (con grazie, senza grazie, monospaziato), larghezza della colonna (stretta, media, larga, piena), **animazione** in fondo al documento (Loki, barchetta, slitta di Babbo Natale o nessuna, normale o doppia), **barra laterale** a sinistra o a destra (`Ctrl+Maiusc+B`, `Cmd+Maiusc+B` su Mac, la mostra o la nasconde) e **Marchio**: dimensione del logo (normale, grande, più grande; solo il logo oppure logo e titolo) e posizione della versione (accanto al nome, sotto il nome, in basso nella barra di stato, oppure nascosta).
 - **Pannelli**: **Indice del documento**, **Citato da** e **Grafo dei collegamenti** si accendono e spengono uno per uno; indice e citazioni si mettono insieme nella barra laterale o in un angolo del documento, il grafo nella barra laterale o nel documento (nello stesso angolo di indice e citazioni se anche loro sono nel documento). **Ordine** decide chi sta sopra. Si possono anche trascinare, vedi **Spostare i pannelli**. L’indice evidenzia la sezione che stai leggendo. **Documenti simili** (acceso all’inizio) mostra in fondo al documento quelli con tag in comune (vedi **Tag**).
 - **Documenti**: come si apre un documento (lettura, modifica o sorgente Markdown), **Più documenti aperti** (uno, schede o affiancati: vedi **Più documenti aperti**), **Markdown mentre scrivi** (acceso all’inizio) e **Chiudi automaticamente** (spento all'inizio), vedi **Scrivere in Markdown**, e salvataggio automatico dopo una pausa di 2 s, 5 s, 15 s o 1 minuto. Il salvataggio automatico vale per i documenti già presenti sul disco. I documenti nuovi, quelli con immagini incollate non ancora salvate e quelli con sintassi avanzata si salvano ancora con **Salva**.
-- **File**: conferma dell’eliminazione (conferma e nome digitato, oppure solo conferma), preselezione di «Aggiorna i collegamenti» quando rinomini o sposti (vale anche per gli spostamenti trascinando), **Documento iniziale** (vedi **Avvio**), **Documenti mostrati con** il nome del file o il titolo (vedi sopra), **Inserimento rapido** (il varco con il **+** tra due voci dell’elenco, spento all’inizio), **Bozze personali** (vedi **Cartelle salvate › Bozze personali**), il tuo nome, mostrato agli altri quando stai modificando un documento (se non l’hai mai scritto, Itaca lo ricava dall’utente del computer quando lo trova nel percorso della cartella; altrimenti resta vuoto), e **Icona di Itaca** (vedi sotto).
+- **File**: **Ricerca per significato**, **Assistente AI** e **Leggi il testo nelle immagini** (vedi le loro sezioni), conferma dell’eliminazione (conferma e nome digitato, oppure solo conferma), preselezione di «Aggiorna i collegamenti» quando rinomini o sposti (vale anche per gli spostamenti trascinando), **Documento iniziale** (vedi **Avvio**), **Documenti mostrati con** il nome del file o il titolo (vedi sopra), **Inserimento rapido** (il varco con il **+** tra due voci dell’elenco, spento all’inizio), **Bozze personali** (vedi **Cartelle salvate › Bozze personali**), il tuo nome, mostrato agli altri quando stai modificando un documento (se non l’hai mai scritto, Itaca lo ricava dall’utente del computer quando lo trova nel percorso della cartella; altrimenti resta vuoto), e **Icona di Itaca** (vedi sotto).
 - **PDF**: intestazione, piè di pagina, **Tag sotto il titolo** (vale anche per Word, spento all’inizio) e se mostrare le opzioni a ogni esportazione. Il PDF usa sempre i colori chiari della tavolozza scelta, anche quando lavori con il tema scuro.
 - **Diagrammi**: tema dell’editor draw.io e configurazione JSON (vedi **Diagrammi (draw.io)**).
 - **Aggiornamenti**: la versione che usi, **Controlla ora**, le novità dell’ultima versione e se cercare gli aggiornamenti **all’avvio** (all’inizio) o **solo a mano** (vedi **Aggiornamenti**).
