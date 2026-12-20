@@ -23355,37 +23355,44 @@ async function pdfToMarkdown(file, { from, imageDir, shift = 0, name = 'PDF', si
     // come una scansione, ma il riconoscimento legge solo la zona dell'immagine (box) e lascia fuori le righe
     // già nel testo digitale (known). Nella conversione l'immagine resta e il testo letto va sotto: può
     // essere anche uno schema o una foto con qualche scritta.
-    const scanBoxes = new Map();
+    const scanBoxes = new Map(), maybeScans = [];
+    // Nella conversione si cambia qualcosa solo se il riconoscimento può leggere: con l'OCR spento le
+    // immagini restano esattamente come prima e c'è solo l'avviso (maybeScans).
+    const canOcr = noImages || ocrOn() && (ocrReady() || (await ocrReadInfo()).ready);
     for (const data of ctx.pages) {
       if (scanned.includes(data.number) || data.turned) continue;
-      const raster = data.images.filter(image => !image.mask);
-      if (!raster.length) continue;
-      const box = { x0: Math.max(0, Math.min(...raster.map(image => image.x0))), y0: Math.max(0, Math.min(...raster.map(image => image.y0))),
-        x1: Math.min(data.width, Math.max(...raster.map(image => image.x1))), y1: Math.min(data.height, Math.max(...raster.map(image => image.y1))) };
       const chars = data.items.filter(item => !item.skip).reduce((sum, item) => sum + item.str.trim().length, 0);
-      if ((box.x1 - box.x0) * (box.y1 - box.y0) < data.width * data.height * 0.25 || chars > 300) continue;
+      if (chars > 300) continue;
+      // Un'immagine sola (non l'insieme di quelle della pagina: due figure ai lati di una nota restano due).
+      const area = image => (Math.min(data.width, image.x1) - Math.max(0, image.x0)) * (Math.min(data.height, image.y1) - Math.max(0, image.y0));
+      const image = data.images.filter(item => !item.mask).sort((a, b) => area(b) - area(a))[0];
+      if (!image || area(image) < data.width * data.height * 0.25) continue;
+      if (!canOcr) { maybeScans.push(data.number); continue; }
+      const clip = { x0: Math.max(0, image.x0), y0: Math.max(0, image.y0), x1: Math.min(data.width, image.x1), y1: Math.min(data.height, image.y1) };
+      // La figura che già la contiene (con i suoi pezzi uniti) si segna e basta; un'immagine presa per uno
+      // sfondo (quasi tutta la pagina, con testo sopra) diventa una figura nuova.
+      let figure = data.figures.find(item => item.x0 <= clip.x0 + 2 && item.x1 >= clip.x1 - 2 && item.y0 <= clip.y0 + 2 && item.y1 >= clip.y1 - 2);
+      if (!figure) {
+        figure = { ...clip, nativeWidth: image.nativeWidth, objId: image.objId, page: data.number };
+        data.figures.push(figure);
+        let at = -1;
+        blocks.forEach((block, index) => { if (block.page < data.number || block.page === data.number && block.y <= clip.y0) at = index; });
+        blocks.splice(at + 1, 0, { type: 'image', figure, alt: '', page: data.number, y: clip.y0, endPage: data.number, endY: clip.y1 });
+      }
+      Object.assign(figure, { scan: true, partial: true, page: data.number });
       scanned.push(data.number);
-      const figure = { scan: true, partial: true, page: data.number, ...box, nativeWidth: Math.max(...raster.map(image => image.nativeWidth)) * (box.x1 - box.x0) / Math.max(1, ...raster.map(image => image.x1 - image.x0)) };
-      const inside = other => other.x0 >= box.x0 - 2 && other.x1 <= box.x1 + 2 && other.y0 >= box.y0 - 2 && other.y1 <= box.y1 + 2;
-      data.figures = data.figures.filter(other => !inside(other)).concat(figure);
-      blocks = blocks.filter(block => !(block.type === 'image' && block.page === data.number && inside(block.figure)));
-      let at = -1;
-      blocks.forEach((block, index) => { if (block.page < data.number || block.page === data.number && block.y <= box.y0) at = index; });
-      blocks.splice(at + 1, 0, { type: 'image', figure, alt: '', page: data.number, y: box.y0, endPage: data.number, endY: box.y1 });
-      scanBoxes.set(data.number, { ...box, known: qaPdfFold(data.items.filter(item => !item.skip).map(item => item.str).join(' ')) });
+      scanBoxes.set(data.number, { x0: figure.x0, y0: figure.y0, x1: figure.x1, y1: figure.y1, known: qaPdfFold(data.items.filter(item => !item.skip).map(item => item.str).join(' ')) });
     }
     scanned.sort((a, b) => a - b);
     // Con «Leggi il testo nelle immagini» pronto, le pagine scansionate diventano testo invece che immagini.
     // Una pagina senza testo riconosciuto resta un'immagine. Il testo per l'assistente (noImages) le legge
     // a parte (qaFileConvert), per ricordare quelle non ancora lette.
     const recognized = [];
-    if (scanned.length && !noImages && ocrOn() && (ocrReady() || (await ocrReadInfo()).ready)) {
+    if (scanned.length && !noImages && canOcr) {
       try {
         for (const { page, text } of await ocrPdfPages(file, scanned, { signal, progress, name, boxes: scanBoxes })) {
           if (!/[\p{L}\p{N}]{2,}/u.test(text)) continue;
           const figure = ctx.pages[page - 1].figures.find(item => item.scan);
-          // Una foto con una o due scritte non vale un testo sotto l'immagine.
-          if (figure.partial && (text.match(/[\p{L}\p{N}]{2,}/gu) || []).length < 4) continue;
           figure.ocrText = text;
           recognized.push(page);
         }
@@ -23430,8 +23437,8 @@ async function pdfToMarkdown(file, { from, imageDir, shift = 0, name = 'PDF', si
     const rotated = ctx.pages.reduce((sum, data) => sum + data.rotated, 0);
     const pageList = list => list.length === 1 ? 'la pagina ' + list[0] : 'le pagine ' + list.join(', ');
     const left = scanned.filter(page => !recognized.includes(page));
-    const partial = left.filter(page => scanBoxes.has(page));
-    if (partial.length && !ocrOn()) ctx.warnings.add((partial.length === 1 ? 'La pagina ' + partial[0] + ' contiene' : 'Le pagine ' + partial.join(', ') + ' contengono') + ' una grande immagine, forse una scansione: il suo testo non è stato letto. Per leggerlo accendi «Leggi il testo nelle immagini» in Impostazioni › File e converti di nuovo.');
+    const partial = maybeScans;
+    if (partial.length) ctx.warnings.add((partial.length === 1 ? 'La pagina ' + partial[0] + ' contiene' : 'Le pagine ' + partial.join(', ') + ' contengono') + ' una grande immagine, forse una scansione: il suo testo non è stato letto. Per leggerlo ' + (ocrOn() ? 'scarica i file del riconoscimento del testo' : 'accendi «Leggi il testo nelle immagini»') + ' in Impostazioni › File e converti di nuovo.');
     const whole = left.filter(page => !scanBoxes.has(page));
     const hint = ocrOn() ? '' : ' Per trasformarl' + (scanned.length === 1 ? 'a' : 'e') + ' in testo accendi «Leggi il testo nelle immagini» in Impostazioni › File e converti di nuovo.';
     const read = recognized.filter(page => !scanBoxes.has(page)), readPart = recognized.filter(page => scanBoxes.has(page));
@@ -38347,7 +38354,8 @@ function qaPdfFind(pages, source) {
     whole += qaPdfFold(text) + ' ';
   }
   const pageAt = at => starts.filter(([start]) => start <= at).at(-1)?.[1] || 0;
-  const words = qaPdfFold(source.text).split(' ').filter(Boolean).slice(0, 120);
+  // Tutto l'estratto: la parte che risponde può stare in fondo (su un'altra pagina).
+  const words = qaPdfFold(source.text).split(' ').filter(Boolean);
   // Un passaggio che va su più pagine (un documento breve si cita tutto): la pagina con più parole della domanda.
   const best = (at, length) => {
     const spanned = starts.map(([start, page], index) => ({ page, from: start, to: starts[index + 1]?.[0] ?? whole.length }))
