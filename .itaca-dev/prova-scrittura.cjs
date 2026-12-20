@@ -1,0 +1,187 @@
+// Chrome offline, profilo temporaneo. Documenti sintetici nella memoria privata del browser.
+const { chromium } = require('playwright');
+const { pathToFileURL } = require('node:url');
+const path = require('node:path');
+
+async function verifica() {
+  const check = (ok, name) => { if (!ok) throw Error(name); };
+  const wait = async fn => {
+    for (let i = 0; i < 250; i++) {
+      if (fn()) return;
+      await new Promise(resolve => setTimeout(resolve, 40));
+    }
+    throw Error('Attesa scaduta ' + fn);
+  };
+  const click = selector => {
+    const node = document.querySelector(selector);
+    check(node?.offsetWidth && !node.disabled, selector);
+    node.click();
+  };
+  const select = (selector, start = 0, end) => {
+    const node = ed.querySelector(selector).firstChild, range = new Range();
+    range.setStart(node, start);
+    range.setEnd(node, end ?? node.length);
+    return range;
+  };
+
+  const first = 'Procedura.md', other = 'Altro.md';
+  const para = 'Prima di iniziare, non superare 8 bar e usare check.exe per verificare la pressione.';
+  const md = '# Controllo pressione\n\n' + para + '\n\n- Accendere il pannello di controllo\n- Controllare i dati sul display\n\n|Parte|Istruzioni|\n|---|---|\n|A|Non aprire la valvola di sicurezza|\n|B|Controllare il pannello di comando|\n\n' +
+    Array.from({length:10}, (_,i) => '## Verifica ' + i + '\n\n' + (para + ' ').repeat(9)).join('\n\n');
+  const docs = new Map([[first, md], [other, '# Altro\n\n' + para.repeat(5)]]);
+  const folder = {
+    kind:'directory', name:'Prove',
+    async queryPermission() { return 'granted'; },
+    async isSameEntry(entry) { return entry === this; },
+    async *entries() { for (const name of docs.keys()) yield [name, await this.getFileHandle(name)]; },
+    async getDirectoryHandle() { throw new DOMException('', 'NotFoundError'); },
+    async getFileHandle(name) {
+      if (!docs.has(name)) throw new DOMException('', 'NotFoundError');
+      return { kind:'file', name, async getFile() { return new File([docs.get(name)], name); },
+        async queryPermission() { return 'granted'; }, async isSameEntry(other) { return other?.name === name; } };
+    }
+  };
+  document.querySelectorAll('dialog[open]').forEach(x => x.close());
+  settings.openDocs = 'tabs';
+  await showFolder(folder, () => true, first);
+  await setDocumentMode('edit');
+  check(canEditVisual() && !qaState().engine, 'Apertura senza modello');
+  settings.assistant = true;
+  document.documentElement.classList.add('asst-on');
+  const reply = 'Non superare 8 bar. Verifica la pressione con check.exe.';
+  let answer = reply, copied, calls = 0, prompt;
+  Object.defineProperty(navigator, 'clipboard', {value:{async writeText(text){copied = text;}}});
+  qaState().engine = {
+    async tokenize() { return [1]; },
+    async createCompletion(request) {
+      calls++;
+      prompt = request.prompt;
+      await new Promise(resolve => setTimeout(resolve, 80));
+      if (!request.abortSignal.aborted) request.onData({choices:[{text:answer}]});
+    }
+  };
+  const before = getMarkdown();
+  const partial = select('li', 6);
+  partial.setEnd(ed.querySelector('li + li').firstChild, 17);
+  const clipped = qaWriteCapture(partial);
+  check(!qaWriteEditable(clipped) && !clipped.text.includes('Accendere') && !clipped.text.includes('display'), 'Elenco parziale');
+  await setDocumentMode('source');
+  src.focus();
+  const start = src.value.indexOf('non superare');
+  const end = src.value.indexOf('Accendere') + 9;
+  src.setSelectionRange(start, end);
+  check(qaWriteCapture().text === src.value.slice(start, end), 'Selezione Markdown');
+  await setDocumentMode('edit');
+  const undo = label => check(liveUndoSnapshot() && getMarkdown() === before, 'Annulla ' + label);
+  for (const range of [() => select('p', 19, 57), () => select('li'), () => select('td:nth-child(2)')]) {
+    qaPopOpen(range());
+    const state = qaWriteState;
+    state.action = 'clear';
+    await qaWriteRun(state);
+    check(state.phase === 'done' && getMarkdown() === before, 'Anteprima');
+    if (state.source.kind === 'read') check(state.text === 'Non aprire la valvola di sicurezza' && qaPop.querySelector('.ap-accept').hidden, 'Tabella');
+    click('.ap-clip');
+    check(copied === reply, 'Copia');
+    click('.ap-below');
+    check(getMarkdown().includes(reply) && getMarkdown().includes(para) && ed.querySelectorAll('li').length === 2, 'Inserisci sotto');
+    undo(state.source.kind);
+  }
+  qaPopOpen(select('li'));
+  click('.ap-chip[data-action="clear"]');
+  qaPopToWindow();
+  await wait(() => qaWriteState.phase === 'done');
+  check(prompt.includes('Accendere') && !!qaWriteDialog.querySelector('del'), 'Passaggio mentre scrive');
+  click('.aw-accept');
+  await wait(() => !qaWriteState);
+  check(ed.querySelector('li').textContent === reply, 'Sostituzione in elenco');
+  undo('elenco');
+  qaWriteOpen('clear', select('p'));
+  click('.aw-modes [data-mode="translate"]');
+  check(qaWriteState.action === 'to-en' && !qaLooksItalian('You can open the box with the key'), 'Lingue');
+  click('.aw-modes [data-mode="rewrite"]');
+  await qaWriteRun(qaWriteState);
+  check(prompt.includes(para), 'Numeri, negazione e comando');
+  click('.aw-chip[data-action="short"]');
+  check(qaWriteDialog.querySelector('.aw-accept').hidden, 'Proposta precedente');
+  click('.aw-reject');
+  await wait(() => !qaWriteState);
+  check(getMarkdown() === before, 'Rifiuto');
+  answer = 'Prova valvole\nProva valvole.md\nAltro\nVerifica pressione';
+  const names = await qaNameIdeas(first, new AbortController().signal, ['Verifica pressione'], () => {});
+  check(names.length === 1 && names[0] === 'Prova valvole', 'Nomi distinti');
+  answer = 'pressione\nvalvole\nmanutenzione';
+  await qaTagSuggest();
+  check(qaTagRuns.get(first)?.ideas.length === 1 && !tagsFromFront(front).length, 'Un solo tag nuovo, da confermare');
+  answer = reply;
+  await qaDocOpen();
+  const parts = qaWriteState.parts;
+  check(parts >= 2, 'Documento lungo');
+  answer = '';
+  await qaWriteRun(qaWriteState);
+  check(qaWriteState.phase === 'error' && !qaNotesCache.size, 'Appunti vuoti');
+  answer = reply;
+  calls = 0;
+  click('.aw-go');
+  await wait(() => qaNotesCache.size);
+  click('.aw-stop');
+  check(qaWriteState.phase === 'idle' && !qaWriteState.part, 'Stop');
+  click('.aw-go');
+  click('.aw-bg');
+  await wait(() => qaBg);
+  await openPath(other, false, '', null, 'new');
+  check(current === other && docTabs.length >= 2, 'Nuova scheda');
+  await wait(() => qaBg?.phase === 'done');
+  check(calls === parts + 1 && prompt.includes(reply), 'Riuso delle parti');
+  click('#asstChip .ac-open');
+  check(!qaWriteState.canTop && qaWriteState.path === first, 'Scheda diversa');
+  click('.aw-copy');
+  check(copied === reply, 'Copia riassunto');
+  click('.aw-reject');
+  await wait(() => !qaWriteState);
+  await openPath(first);
+  await setDocumentMode('edit');
+  await qaDocOpen();
+  await qaWriteRun(qaWriteState);
+  click('.aw-below');
+  await wait(() => !qaWriteState);
+  check(ed.querySelector('h1').nextElementSibling.textContent === reply, 'In cima');
+  undo('riassunto');
+  await qaDocOpen();
+  click('.aw-go');
+  click('.aw-bg');
+  await wait(() => qaBg);
+  ed.querySelector('p').append(' Aggiornamento');
+  ed.dispatchEvent(new Event('input',{bubbles:true}));
+  await wait(() => qaBg.phase === 'done');
+  click('#asstChip .ac-open');
+  check(qaWriteState.changed && !qaWriteState.canTop, 'Testo cambiato');
+  click('.aw-reject');
+  await wait(() => !qaWriteState);
+  click('.tag-ai-chip');
+  check(tagsFromFront(front).includes('pressione'), 'Tag scelto');
+  await qaDocOpen();
+  click('.aw-go');
+  click('.aw-bg');
+  await wait(() => qaBg);
+  await openPath(other);
+  await wait(() => qaBg?.phase === 'done');
+  click('#asstChip .ac-open');
+  // Simula soltanto la cartella di destinazione, senza scrivere sul disco.
+  draftsFolder = draftsRoot = root;
+  click('.aw-draft');
+  await wait(() => quickDraftHere());
+  check(front.includes('Procedura') && !front.includes('Altro') && getMarkdown().includes(reply), 'Origine bozza');
+  return parts;
+}
+(async () => {
+  const browser = await chromium.launch({channel:'chrome'});
+  try {
+    const page = await browser.newPage({offline:true, reducedMotion:'reduce'});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error));
+    await page.goto(pathToFileURL(path.resolve(__dirname, '../Itaca Lite.html')).href);
+    const parts = await page.evaluate(verifica);
+    if (errors.length) throw errors[0];
+    console.log('OK selezioni, elenco, tabella, annulla, nomi, tag e riassunto in ' + parts + ' parti');
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

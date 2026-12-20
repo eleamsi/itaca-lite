@@ -8,3 +8,6 @@ critters/sprites.json
 critters/out.css
 critters/out.html
 critters/preview.html
+
+# Ricerca per significato: generato da e5/build.py estrai
+e5/worker-completo.js
