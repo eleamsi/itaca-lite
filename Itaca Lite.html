@@ -7518,13 +7518,13 @@ input.tm-time-edit { width: 5em; padding: 2px 4px; border: 1px solid var(--tm-to
         </div>
         <h4>Testo dalle immagini</h4>
         <div class="set-card" id="ocrCard">
-          <div class="set-row" data-keywords="ocr testo immagini scansioni pdf scansionati riconoscimento caratteri tesseract copia testo screenshot schermata foto">
-            <label class="set-label" for="setOcr"><b>Leggi il testo nelle immagini</b><small>Riconosce il testo di immagini e PDF scansionati: nell’anteprima di un’immagine e nel menu ⋯ del file c’è «Testo dell’immagine», da copiare, e l’assistente può rispondere anche sulle scansioni. Lavora sul tuo computer, anche senza internet, in italiano e inglese.</small></label>
+          <div class="set-row" data-keywords="ocr testo immagini scansioni pdf scansionati riconoscimento caratteri paddleocr copia testo codici screenshot schermata foto">
+            <label class="set-label" for="setOcr"><b>Leggi il testo nelle immagini</b><small>Riconosce il testo di immagini e PDF scansionati: nell’anteprima di un’immagine e nel menu ⋯ del file c’è «Testo dell’immagine», da copiare, e l’assistente può rispondere anche sulle scansioni. Lavora sul tuo computer, anche senza internet, in italiano, inglese e molte altre lingue.</small></label>
             <input type="checkbox" class="switch" id="setOcr" name="ocr">
           </div>
-          <div class="set-row" id="ocrRow" data-keywords="ocr tesseract scarica scaricare file riconoscimento" hidden>
+          <div class="set-row" id="ocrRow" data-keywords="ocr paddleocr scarica scaricare file riconoscimento" hidden>
             <span class="set-label"><b>File per il riconoscimento</b><small id="ocrInfo"></small><span class="set-progress" id="ocrBar" hidden><span></span></span></span>
-            <span class="set-buttons"><button type="button" class="outline" id="ocrDownload" title="Scarica una sola volta Tesseract con l’italiano e l’inglese (circa 9 MB)" hidden>Scarica…</button><button type="button" class="outline" id="ocrCancel" title="Ferma lo scaricamento" hidden>Annulla</button><button type="button" class="outline" id="ocrRemove" title="Toglie dal browser i file del riconoscimento del testo" hidden>Togli</button></span>
+            <span class="set-buttons"><button type="button" class="outline" id="ocrDownload" title="Scarica una sola volta PaddleOCR (circa 21 MB, meno se la ricerca per significato è già installata)" hidden>Scarica…</button><button type="button" class="outline" id="ocrCancel" title="Ferma lo scaricamento" hidden>Annulla</button><button type="button" class="outline" id="ocrRemove" title="Toglie dal browser i file del riconoscimento del testo" hidden>Togli</button></span>
           </div>
         </div>
         <h4>Copie di sicurezza</h4>
@@ -32644,7 +32644,7 @@ const glossaryMarkdown = [
     ['Riassumere un documento intero', 'Con l’assistente AI acceso: ⋯ del documento › Riassumi il documento…, oppure Ctrl/⌘ + K. Scegli In poche righe, In punti, In una frase o Per non esperti e premi Genera. Un documento lungo si legge a pezzi: prima gli appunti di ogni parte, con una breve pausa fra l’una e l’altra, poi il riassunto; prima di partire vedi quanto ci vorrà. Mentre lavora, «In sottofondo» chiude la finestra: in basso a destra il pulsante «Riassunto 3/8» mostra a che punto è (passandoci sopra, quanto manca); un clic lo riapre, il quadratino lo ferma. Intanto puoi scrivere e fare domande all’assistente, che rispondono fra una parte e l’altra. Quando ha finito arriva un avviso e il pulsante diventa «Riassunto pronto». Se lo fermi o chiudi la finestra, le parti già lette restano finché Itaca è aperta. Il riassunto si copia, va in una bozza al volo o, in Modifica, in cima al documento (un Annulla lo toglie).'],
     ['Nome suggerito dall’assistente', 'Con l’assistente AI acceso, nella finestra Rinomina di un documento c’è «Suggerisci un nome»: l’assistente legge titoli e inizio del testo e propone tre nomi, scritti come gli altri file della cartella (per esempio minuscole e trattini). Un clic ne sceglie uno (anche come titolo, se nell’elenco vedi i titoli); «Altre proposte» ne chiede di diverse. Anche da Ctrl/⌘ + K › Suggerisci un nome per il documento.'],
     ['Chiedere a Word, PDF e PowerPoint', 'Con l’assistente AI acceso, i file .docx, .pdf e .pptx della cartella hanno nel menu ⋯ «Chiedi a questo file…» e «Riassumi il file…»; gli stessi pulsanti compaiono sul riquadro quando il file è incorporato in un documento. Itaca legge il testo con la stessa conversione di «Converti in Markdown», senza creare file, e lo ricorda finché il file non cambia; delle presentazioni legge titoli, testi, tabelle e note. Con «Domande anche sui file» (Impostazioni › File › Assistente AI) anche le domande su tutti i documenti cercano dentro questi file. Le fonti citate aprono il file. I PDF scansionati si leggono con «Leggi il testo nelle immagini».'],
-    ['Testo dalle immagini (OCR)', 'Con «Leggi il testo nelle immagini» acceso (Impostazioni › File, circa 8 MB da scaricare una volta) Itaca riconosce il testo di immagini e PDF scansionati, in italiano e inglese, sul tuo computer. Nell’anteprima di un’immagine (tasto T) e nel menu ⋯ del file c’è «Testo dell’immagine»: il testo compare accanto all’immagine, che resta visibile. Cliccando una riga dell’immagine si trova nel testo e il cursore nel testo illumina la sua riga sull’immagine; le righe poco sicure sono tratteggiate. «Solo una zona» legge un rettangolo trascinato sull’immagine, senza icone e disegni intorno. Il testo si può correggere e copiare. Con l’assistente acceso si può anche chiedere all’immagine o alla scansione. Una pagina scansionata richiede qualche secondo; il testo letto resta finché il file non cambia.'],
+    ['Testo dalle immagini (OCR)', 'Con «Leggi il testo nelle immagini» acceso (Impostazioni › File, circa 21 MB da scaricare una volta, meno se la ricerca per significato è già installata) Itaca riconosce con PaddleOCR il testo di immagini, schermate e PDF scansionati, in italiano, inglese e molte altre lingue, sul tuo computer. Nell’anteprima di un’immagine (tasto T) e nel menu ⋯ del file c’è «Testo dell’immagine»: il testo compare accanto all’immagine, che resta visibile. Cliccando una riga dell’immagine si trova nel testo e il cursore nel testo illumina la sua riga sull’immagine; le righe poco sicure sono tratteggiate. «Solo una zona» legge un rettangolo trascinato sull’immagine, senza icone e disegni intorno. Il testo si può correggere e copiare. Con l’assistente acceso si può anche chiedere all’immagine o alla scansione. Una pagina scansionata richiede qualche secondo; il testo letto resta finché il file non cambia.'],
     ['Tradurre con l’assistente', 'Seleziona il testo: nella nuvoletta dell’assistente «Traduci» porta l’italiano in inglese e le altre lingue in italiano. Nella finestra completa (Alt/⌥ + Maiusc + A, oppure «Altro») ci sono inglese, italiano, francese, tedesco e spagnolo; per altre lingue scrivi la richiesta, per esempio «in portoghese». Accetta sostituisce il testo, Inserisci sotto lo lascia e aggiunge la traduzione.'],
     ['Tag suggeriti dall’assistente', 'Con l’assistente AI acceso e il documento in Modifica, accanto ai tag c’è «Suggerisci» (anche da Ctrl/⌘ + K). L’assistente legge i titoli e alcuni pezzi del testo (anche di un documento lungo) e propone fino a 4 tag, scelti prima fra quelli già usati nella cartella; al massimo uno è nuovo e lo dice. Un clic su una proposta la aggiunge, la × le lascia stare. Le proposte restano anche cambiando scheda.'],
     ['Profili dell’assistente', 'Impostazioni › File › Assistente AI › Modello: Qualità (Qwen 3.5 9B, 5,3 GB: le risposte migliori, serve una buona scheda grafica), Bilanciato (4B, 2,6 GB: più veloce, va bene con schede integrate) e Leggero (2B, 1,2 GB: per riscrivere, correggere, tradurre, nomi e tag; sulle procedure le risposte possono essere incomplete). Itaca segna quello consigliato per il computer. «Cambia modello…» passa a un altro profilo: quello di prima resta nel browser (se lasci la spunta «Tieni anche…») o nella sua cartella, e tornarci non lo scarica di nuovo. «Libera spazio…» fa scegliere quali modelli tenuti da parte togliere dal browser.'],
@@ -37257,20 +37257,22 @@ function qaAttachText() {
 }
 
 // ── Testo dalle immagini e dalle scansioni (OCR) ──
-// Tesseract.js 7 (licenza Apache 2.0) con l'italiano e l'inglese: si scarica una volta da jsDelivr (impronte
-// fissate) e resta nel browser, in un archivio separato da quello dell'assistente («Togli» dell'assistente
-// non lo tocca). Da file:// un worker non può caricare altri script da blob: (importScripts fallisce), per
-// questo il motore (con il wasm dentro) e il worker diventano un solo file. Le lingue passano dalla memoria;
-// la libreria, per le lingue date così, passa a Init i dati al posto del nome: si corregge quella sola riga.
-const ocrBase = 'https://cdn.jsdelivr.net/npm/';
+// PaddleOCR, modelli PP-OCRv6 tiny (Apache 2.0): uno trova le righe di testo, l'altro le legge (50 lingue,
+// italiano e inglese compresi). Girano con ONNX Runtime Web 1.31.1, la stessa libreria della ricerca per
+// significato, che è già dentro Itaca (#itacaE5Worker): il worker del riconoscimento è quella libreria
+// + ocrWorkerMain, in un solo Blob (da file:// un worker non può caricare altri script da blob:). Da
+// scaricare una volta: il motore wasm di ONNX Runtime (da jsDelivr; si riusa la copia della ricerca per
+// significato, se c'è) e i due modelli con il dizionario (da Hugging Face, revisioni fissate). Impronte
+// controllate; tutto resta nel browser, in un archivio separato da quello dell'assistente.
+const ocrOrt = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
+const ocrHf = 'https://huggingface.co/PaddlePaddle/';
 const ocrFiles = [
-  { name: 'tesseract.min.js', size: 62961, hash: '000c27d9cd0def655f77b36c72a389c0ab13793aa31cb4d7aab56d09c0afbc7e', path: 'tesseract.js@7.0.0/dist/tesseract.min.js' },
-  { name: 'worker.min.js', size: 111307, hash: '576b7df7e3393e137e51849357c9adb53fe7ac1bb69bfa06cf3d61520f182c6d', path: 'tesseract.js@7.0.0/dist/worker.min.js' },
-  { name: 'tesseract-core-simd-lstm.wasm.js', size: 3899472, hash: 'c58b46a4c796c0b8afccf77591d5b875b6896b45d402bbce8caa6f5362447b38', path: 'tesseract.js-core@7.0.0/tesseract-core-simd-lstm.wasm.js' },
-  { name: 'ita.traineddata.gz', size: 1660998, hash: 'f702fcfad297ce028ede3626d1467b67939f23ff23595f9badd54681cf25a4d3', path: '@tesseract.js-data/ita@1.0.0/4.0.0_best_int/ita.traineddata.gz' },
-  { name: 'eng.traineddata.gz', size: 2952873, hash: '45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91', path: '@tesseract.js-data/eng@1.0.0/4.0.0_best_int/eng.traineddata.gz' },
+  { name: 'ort-wasm-simd-threaded.mjs', role: 'mjs', size: 24738, hash: '30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3', url: ocrOrt + 'ort-wasm-simd-threaded.mjs' },
+  { name: 'ort-wasm-simd-threaded.wasm', role: 'wasm', size: 14848852, hash: '4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d', url: ocrOrt + 'ort-wasm-simd-threaded.wasm' },
+  { name: 'PP-OCRv6_tiny_det.onnx', role: 'det', size: 1780590, hash: '193bab7a04fca699a6c82e6abb5b81bdb28177f0abd4062552b04908dafb19f8', url: ocrHf + 'PP-OCRv6_tiny_det_onnx/resolve/2ba1506c0380b8f0b03dd142459aac66d4421f6c/inference.onnx' },
+  { name: 'PP-OCRv6_tiny_rec.onnx', role: 'rec', size: 4462639, hash: '9ef676d6ed3c88256a2d92c640c44f25b0c40947e111b14b8be8f594091563e6', url: ocrHf + 'PP-OCRv6_tiny_rec_onnx/resolve/2612ab37152ae0a677521bae4e1e3d4fb4cf7c30/inference.onnx' },
+  { name: 'PP-OCRv6_tiny_rec.yml', role: 'dict', size: 55571, hash: '66170210bad538e83fff3c4a3867e547d6bf20b50d64b20347c4b913f3034ea1', url: ocrHf + 'PP-OCRv6_tiny_rec_onnx/resolve/2612ab37152ae0a677521bae4e1e3d4fb4cf7c30/inference.yml' },
 ];
-const ocrFix = ['return"string"==typeof t?t:t.data}', 'return"string"==typeof t?t:t.code}'];
 function ocrBytes() {
   return ocrFiles.reduce((sum, file) => sum + file.size, 0);
 }
@@ -37333,6 +37335,10 @@ async function ocrStoreDelete(store, range) {
 async function ocrReadInfo() {
   const state = ocrState();
   try {
+    // File di un motore precedente (Tesseract, fino alla 2.13): non servono più.
+    const old = [];
+    await ocrStoreEach('ocr', null, (value, key) => { if (!ocrFiles.some(file => file.name === key)) old.push(key); });
+    for (const key of old) await ocrStore('ocr', key, null);
     const sizes = await Promise.all(ocrFiles.map(file => ocrStore('ocr', file.name).then(blob => blob?.size ?? -1)));
     state.info = { ready: sizes.every((size, index) => size === ocrFiles[index].size) };
   } catch {
@@ -37344,7 +37350,7 @@ async function ocrDownload() {
   const state = ocrState();
   if (state.download) return;
   const ok = await modal('Scaricare il riconoscimento del testo?',
-    '<p>Itaca scarica una sola volta Tesseract, il programma che legge il testo nelle immagini, con l’italiano e l’inglese (' + formatBytes(ocrBytes()) + ', da jsDelivr). Poi funziona anche senza internet e non invia nulla dei tuoi file.</p>', 'Scarica');
+    '<p>Itaca scarica una sola volta PaddleOCR, il programma che legge il testo nelle immagini (italiano, inglese e molte altre lingue): circa ' + formatBytes(ocrBytes()) + ' da jsDelivr e Hugging Face, meno se la ricerca per significato è già installata. Poi funziona anche senza internet e non invia nulla dei tuoi file.</p>', 'Scarica');
   if (!ok) return;
   const controller = state.download = new AbortController();
   state.progress = 0;
@@ -37355,10 +37361,13 @@ async function ocrDownload() {
     for (const file of ocrFiles) {
       const have = await ocrStore('ocr', file.name).catch(() => null);
       if (have?.size !== file.size) {
-        const response = await fetch(ocrBase + file.path, { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
-        if (!response.ok) throw new Error('risposta ' + response.status);
-        const blob = await response.blob();
-        if (blob.size !== file.size || await e5Hash(blob) !== file.hash) throw Object.assign(new Error('impronta diversa'), { wrong: true });
+        let blob = await ocrFromE5(file);
+        if (!blob) {
+          const response = await fetch(file.url, { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+          if (!response.ok) throw new Error('risposta ' + response.status);
+          blob = await response.blob();
+          if (blob.size !== file.size || await e5Hash(blob) !== file.hash) throw Object.assign(new Error('impronta diversa'), { wrong: true });
+        }
         await ocrStore('ocr', file.name, blob);
       }
       done += file.size;
@@ -37376,8 +37385,31 @@ async function ocrDownload() {
     ocrChanged();
   }
 }
+// Il motore wasm di ONNX Runtime già scaricato per la ricerca per significato (IndexedDB «itaca-e5»):
+// se è proprio lo stesso file (dimensione e impronta), non si riscarica.
+async function ocrFromE5(file) {
+  if (file.role !== 'mjs' && file.role !== 'wasm') return null;
+  try {
+    if (!(await indexedDB.databases?.())?.some(base => base.name === 'itaca-e5')) return null;
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('itaca-e5');
+      request.onupgradeneeded = () => request.transaction.abort();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      const record = await new Promise((resolve, reject) => {
+        const request = db.transaction('model', 'readonly').objectStore('model').get('e5');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      const blob = record?.files?.[file.role];
+      return blob instanceof Blob && blob.size === file.size && await e5Hash(blob) === file.hash ? blob : null;
+    } finally { db.close(); }
+  } catch { return null; }
+}
 async function ocrRemove() {
-  const ok = await modal('Togliere il riconoscimento del testo?', '<p>Si tolgono dal browser i file di Tesseract (' + formatBytes(ocrBytes()) + '). Il testo già letto da immagini e scansioni resta.</p>', 'Togli', true);
+  const ok = await modal('Togliere il riconoscimento del testo?', '<p>Si tolgono dal browser i file di PaddleOCR (' + formatBytes(ocrBytes()) + '). Il testo già letto da immagini e scansioni resta.</p>', 'Togli', true);
   if (!ok) return;
   ocrDrop();
   await ocrStoreDelete('ocr').catch(() => {});
@@ -37400,6 +37432,14 @@ function ocrIdle() {
   clearTimeout(state.idle);
   state.idle = setTimeout(ocrDrop, 90000);
 }
+// Il worker: la libreria ONNX Runtime già incorporata (la parte prima di /*ITACA-E5-CORE*/, dove
+// G = env, Lt = InferenceSession, ee = Tensor) + ocrWorkerMain.
+async function ocrWorkerCode() {
+  const code = await e5WorkerCode();
+  const at = code.indexOf('/*ITACA-E5-CORE*/');
+  if (at < 0) throw new Error('il motore ONNX manca in questa copia di Itaca');
+  return code.slice(0, at) + '\nvar ItacaOcrLib = { env: G, InferenceSession: Lt, Tensor: ee };\n(' + ocrWorkerMain.toString() + ')(ItacaOcrLib);\n})();\n';
+}
 function ocrEngine() {
   const state = ocrState();
   clearTimeout(state.idle);
@@ -37407,28 +37447,48 @@ function ocrEngine() {
   const job = state.worker = (async () => {
     if (!ocrReady()) await ocrReadInfo();
     if (!ocrReady()) throw new Error('mancano i file del riconoscimento del testo (Impostazioni › File › Testo dalle immagini)');
-    const blob = name => ocrStore('ocr', name);
-    const library = { exports: {} };
-    new Function('module', 'exports', await (await blob('tesseract.min.js')).text())(library, library.exports);
-    const code = await (await blob('worker.min.js')).text();
-    if (!code.includes(ocrFix[0]) || typeof library.exports.createWorker !== 'function') throw new Error('file del riconoscimento del testo inattesi');
-    const url = URL.createObjectURL(new Blob([await blob('tesseract-core-simd-lstm.wasm.js'), ';\n', code.replace(ocrFix[0], ocrFix[1])], { type: 'text/javascript' }));
+    const url = URL.createObjectURL(new Blob([await ocrWorkerCode()], { type: 'text/javascript' }));
+    const worker = new Worker(url, { name: 'Itaca OCR' });
+    URL.revokeObjectURL(url);
+    const calls = new Map();
+    let seq = 0;
+    const fail = error => { for (const call of calls.values()) call.reject(error); calls.clear(); };
+    worker.onmessage = ({ data }) => {
+      const call = calls.get(data?.id);
+      if (!call) return;
+      calls.delete(data.id);
+      if (data.error !== undefined) call.reject(new Error(data.error));
+      else call.resolve(data.res);
+    };
+    worker.onerror = event => {
+      event.preventDefault?.();
+      fail(new Error(event.message || 'il riconoscimento del testo si è fermato'));
+      worker.terminate();
+      if (state.worker === job) state.worker = null;
+    };
+    const engine = {
+      call: (op, args = {}, transfer = []) => new Promise((resolve, reject) => {
+        const id = ++seq;
+        calls.set(id, { resolve, reject });
+        worker.postMessage({ id, op, ...args }, transfer);
+      }),
+      terminate: () => { worker.terminate(); fail(ocrAbort()); },
+    };
     try {
-      const langs = await Promise.all(['ita', 'eng'].map(async code => ({ code, data: new Uint8Array(await (await blob(code + '.traineddata.gz')).arrayBuffer()) })));
-      const worker = await library.exports.createWorker(langs, 1, { workerPath: url, workerBlobURL: false, corePath: 'itaca-ocr.js', cacheMethod: 'none' });
-      // Risoluzione dichiarata: le immagini arrivano già ingrandite, Tesseract non deve indovinarla.
-      await worker.setParameters({ user_defined_dpi: '300' });
-      return worker;
-    } finally {
-      URL.revokeObjectURL(url);
+      const files = {};
+      for (const file of ocrFiles) files[file.role] = await ocrStore('ocr', file.name);
+      await engine.call('init', { files });
+    } catch (error) {
+      engine.terminate();
+      throw error;
     }
+    return engine;
   })();
   job.catch(() => { if (state.worker === job) state.worker = null; });
   return job;
 }
-// Una lettura alla volta; «Annulla» chiude il motore (Tesseract non si ferma a metà pagina).
-// Oltre al testo chiede blocchi, righe e parole con posizione e sicurezza: servono a scartare
-// ciò che non è testo e a mostrare sull'immagine dove si trova ogni riga.
+// Una lettura alla volta; «Annulla» chiude il worker (il modello non si ferma a metà).
+// Risponde con le righe trovate: testo, sicurezza (0–1) e posizione nell'immagine data.
 function ocrRead(image, signal = null) {
   const state = ocrState();
   const run = state.queue.then(async () => {
@@ -37440,8 +37500,8 @@ function ocrRead(image, signal = null) {
       signal?.addEventListener('abort', stop, { once: true });
     });
     try {
-      const result = await Promise.race([worker.recognize(image, {}, { text: true, blocks: true }), stopped]);
-      return result.data;
+      const bitmap = await createImageBitmap(image);
+      return await Promise.race([worker.call('read', { bitmap }, [bitmap]), stopped]);
     } finally {
       signal?.removeEventListener('abort', stop);
       if (state.worker) ocrIdle();
@@ -37450,96 +37510,307 @@ function ocrRead(image, signal = null) {
   state.queue = run.catch(() => {});
   return run;
 }
+// ── Il worker del riconoscimento (gira da solo: niente variabili di Itaca qui dentro) ──
+// Come PaddleOCR: il modello «det» dà per ogni pixel la probabilità che sia testo; le zone sopra 0,2
+// (con media sopra 0,4) diventano rettangoli, anche inclinati, allargati di 1,4 volte area/perimetro.
+// Ogni rettangolo si ritaglia raddrizzato alto 48 pixel e il modello «rec» lo legge (CTC: per ogni
+// colonna il carattere più probabile, senza ripetizioni e «vuoti»). Colori in ordine BGR, come in addestramento.
+function ocrWorkerMain(lib) {
+  'use strict';
+  let engine = null;
+  function dictionary(yaml) {
+    const at = yaml.indexOf('character_dict:');
+    if (at < 0) throw new Error('dizionario dei caratteri mancante');
+    const chars = [];
+    for (const line of yaml.slice(at).split('\n').slice(1)) {
+      const match = /^\s*- (.*)$/.exec(line);
+      if (!match) { if (line.trim()) break; continue; }
+      let value = match[1];
+      if (value.length >= 2 && value[0] === "'" && value.at(-1) === "'") value = value.slice(1, -1).replace(/''/g, "'");
+      else if (value.length >= 2 && value[0] === '"' && value.at(-1) === '"') value = JSON.parse(value);
+      chars.push(value);
+    }
+    return chars;
+  }
+  async function init(files) {
+    const urls = [
+      URL.createObjectURL(files.mjs.slice(0, files.mjs.size, 'text/javascript')),
+      URL.createObjectURL(files.wasm.slice(0, files.wasm.size, 'application/wasm')),
+    ];
+    lib.env.wasm.numThreads = 1;
+    lib.env.wasm.proxy = false;
+    lib.env.wasm.wasmPaths = { mjs: urls[0], wasm: urls[1] };
+    try {
+      const options = { executionProviders: ['wasm'], graphOptimizationLevel: 'all' };
+      const det = await lib.InferenceSession.create(new Uint8Array(await files.det.arrayBuffer()), options);
+      const rec = await lib.InferenceSession.create(new Uint8Array(await files.rec.arrayBuffer()), options);
+      return { det, rec, dict: dictionary(await files.dict.text()) };
+    } finally {
+      urls.forEach(url => URL.revokeObjectURL(url));
+    }
+  }
+  // Inviluppo convesso (catena monotona) e rettangolo di area minima sui suoi lati.
+  function hull(points) {
+    points.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lower = [], upper = [];
+    for (const point of points) {
+      while (lower.length >= 2 && cross(lower.at(-2), lower.at(-1), point) <= 0) lower.pop();
+      lower.push(point);
+    }
+    for (let i = points.length - 1; i >= 0; i--) {
+      while (upper.length >= 2 && cross(upper.at(-2), upper.at(-1), points[i]) <= 0) upper.pop();
+      upper.push(points[i]);
+    }
+    return lower.slice(0, -1).concat(upper.slice(0, -1));
+  }
+  function minRect(points) {
+    const shape = hull(points);
+    let best = null;
+    for (let i = 0; i < shape.length; i++) {
+      const [ax, ay] = shape[i], [bx, by] = shape[(i + 1) % shape.length];
+      const angle = Math.atan2(by - ay, bx - ax), cos = Math.cos(angle), sin = Math.sin(angle);
+      let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+      for (const [x, y] of shape) {
+        const u = x * cos + y * sin, v = -x * sin + y * cos;
+        if (u < u0) u0 = u; if (u > u1) u1 = u; if (v < v0) v0 = v; if (v > v1) v1 = v;
+      }
+      const area = (u1 - u0) * (v1 - v0);
+      if (!best || area < best.area) {
+        const u = (u0 + u1) / 2, v = (v0 + v1) / 2;
+        best = { area, angle, w: u1 - u0, h: v1 - v0, cx: u * cos - v * sin, cy: u * sin + v * cos };
+      }
+    }
+    if (!best) {
+      const [x, y] = points[0];
+      return { angle: 0, w: 0, h: 0, cx: x, cy: y };
+    }
+    // Il lato «largo» in orizzontale, verso destra.
+    let { angle, w, h } = best;
+    if (Math.abs(Math.cos(angle)) < Math.abs(Math.sin(angle))) { angle += Math.PI / 2; [w, h] = [h, w]; }
+    if (Math.cos(angle) < 0) angle += Math.PI;
+    angle = Math.atan2(Math.sin(angle), Math.cos(angle));
+    return { angle, w: w + 1, h: h + 1, cx: best.cx + .5, cy: best.cy + .5 };
+  }
+  function boxes(prob, width, height) {
+    const size = width * height, seen = new Uint8Array(size), stack = new Int32Array(size), found = [];
+    for (let start = 0; start < size; start++) {
+      if (seen[start] || prob[start] <= .2) continue;
+      let top = 0, sum = 0, count = 0;
+      const edge = [];
+      stack[top++] = start;
+      seen[start] = 1;
+      while (top) {
+        const at = stack[--top], x = at % width, y = (at - x) / width;
+        sum += prob[at];
+        count++;
+        let border = false;
+        for (const next of [x > 0 ? at - 1 : -1, x < width - 1 ? at + 1 : -1, y > 0 ? at - width : -1, y < height - 1 ? at + width : -1]) {
+          if (next < 0 || prob[next] <= .2) { border = true; continue; }
+          if (!seen[next]) { seen[next] = 1; stack[top++] = next; }
+        }
+        if (border) edge.push([x, y]);
+      }
+      if (count < 6 || sum / count < .4) continue;
+      const rect = minRect(edge);
+      if (Math.min(rect.w, rect.h) < 3) continue;
+      const grow = rect.w * rect.h * 1.4 / (2 * (rect.w + rect.h));
+      rect.w += grow * 2;
+      rect.h += grow * 2;
+      if (Math.min(rect.w, rect.h) < 5) continue;
+      rect.score = sum / count;
+      found.push(rect);
+    }
+    return found;
+  }
+  function decode(data, steps, classes, offset, dict, probabilities) {
+    let text = '', last = 0, sum = 0, count = 0;
+    for (let step = 0; step < steps; step++) {
+      const base = offset + step * classes;
+      let best = 0, value = -Infinity;
+      for (let c = 0; c < classes; c++) if (data[base + c] > value) { value = data[base + c]; best = c; }
+      if (best !== 0 && best !== last) {
+        text += dict[best - 1] ?? ' ';
+        if (!probabilities) {
+          let total = 0;
+          for (let c = 0; c < classes; c++) total += Math.exp(data[base + c] - value);
+          value = 1 / total;
+        }
+        sum += value;
+        count++;
+      }
+      last = best;
+    }
+    return { text: text.trim(), score: count ? sum / count : 0 };
+  }
+  async function read(bitmap) {
+    const width = bitmap.width, height = bitmap.height;
+    // Rilevamento: lato lungo tra 960 e 2.560 pixel, lati multipli di 32.
+    const scale = Math.min(2560, Math.max(960, Math.max(width, height))) / Math.max(width, height);
+    const dw = Math.max(32, Math.round(width * scale / 32) * 32), dh = Math.max(32, Math.round(height * scale / 32) * 32);
+    const canvas = new OffscreenCanvas(dw, dh);
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, dw, dh);
+    context.drawImage(bitmap, 0, 0, dw, dh);
+    const pixels = context.getImageData(0, 0, dw, dh).data, count = dw * dh, input = new Float32Array(3 * count);
+    for (let i = 0; i < count; i++) {
+      input[i] = (pixels[i * 4 + 2] / 255 - .485) / .229;
+      input[count + i] = (pixels[i * 4 + 1] / 255 - .456) / .224;
+      input[2 * count + i] = (pixels[i * 4] / 255 - .406) / .225;
+    }
+    const detected = await engine.det.run({ [engine.det.inputNames[0]]: new lib.Tensor('float32', input, [1, 3, dh, dw]) });
+    const sx = width / dw, sy = height / dh;
+    const rects = boxes(detected[engine.det.outputNames[0]].data, dw, dh).map(rect => {
+      const stretch = Math.hypot(Math.cos(rect.angle) * sx, Math.sin(rect.angle) * sy), across = Math.hypot(Math.sin(rect.angle) * sx, Math.cos(rect.angle) * sy);
+      return { ...rect, cx: rect.cx * sx, cy: rect.cy * sy, w: rect.w * stretch, h: rect.h * across };
+    });
+    // Lettura: ritagli raddrizzati alti 48 pixel, a gruppi di 8 di larghezza simile.
+    const crops = rects.map(rect => ({ rect, cw: Math.max(8, Math.min(3200, Math.ceil(48 * rect.w / Math.max(1, rect.h)))) })).sort((a, b) => a.cw - b.cw);
+    const lines = [];
+    for (let first = 0; first < crops.length; first += 8) {
+      const batch = crops.slice(first, first + 8);
+      const wide = Math.max(320, ...batch.map(crop => crop.cw)), plane = 48 * wide;
+      const tensor = new Float32Array(batch.length * 3 * plane);
+      batch.forEach((crop, index) => {
+        const { rect, cw } = crop, cos = Math.cos(rect.angle), sin = Math.sin(rect.angle);
+        const piece = new OffscreenCanvas(cw, 48), draw = piece.getContext('2d', { willReadFrequently: true });
+        draw.fillStyle = '#fff';
+        draw.fillRect(0, 0, cw, 48);
+        draw.imageSmoothingQuality = 'high';
+        const kx = cw / rect.w, ky = 48 / rect.h;
+        draw.setTransform(kx * cos, -ky * sin, kx * sin, ky * cos, cw / 2 - kx * (rect.cx * cos + rect.cy * sin), 24 - ky * (-rect.cx * sin + rect.cy * cos));
+        draw.drawImage(bitmap, 0, 0);
+        const data = draw.getImageData(0, 0, cw, 48).data, base = index * 3 * plane;
+        for (let y = 0; y < 48; y++) for (let x = 0; x < cw; x++) {
+          const at = (y * cw + x) * 4, to = base + y * wide + x;
+          tensor[to] = data[at + 2] / 127.5 - 1;
+          tensor[to + plane] = data[at + 1] / 127.5 - 1;
+          tensor[to + 2 * plane] = data[at] / 127.5 - 1;
+        }
+      });
+      const result = await engine.rec.run({ [engine.rec.inputNames[0]]: new lib.Tensor('float32', tensor, [batch.length, 3, 48, wide]) });
+      const output = result[engine.rec.outputNames[0]], [, steps, classes] = output.dims, data = output.data;
+      let total = 0;
+      for (let c = 0; c < classes; c++) total += data[c];
+      const probabilities = Math.abs(total - 1) < .01;
+      batch.forEach((crop, index) => {
+        const { text, score } = decode(data, steps, classes, index * steps * classes, engine.dict, probabilities);
+        if (!text) return;
+        const { rect } = crop, cos = Math.cos(rect.angle), sin = Math.sin(rect.angle);
+        const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [rect.cx + a * rect.w / 2 * cos - b * rect.h / 2 * sin, rect.cy + a * rect.w / 2 * sin + b * rect.h / 2 * cos]);
+        const xs = corners.map(point => point[0]), ys = corners.map(point => point[1]);
+        lines.push({ text, score, box: [Math.max(0, Math.min(...xs)), Math.max(0, Math.min(...ys)), Math.min(width, Math.max(...xs)), Math.min(height, Math.max(...ys))], rect: { cx: rect.cx, cy: rect.cy, w: rect.w, h: rect.h, angle: rect.angle } });
+      });
+    }
+    return { lines };
+  }
+  self.onmessage = async ({ data }) => {
+    const { id, op } = data || {};
+    try {
+      if (op === 'init') {
+        engine ||= await init(data.files);
+        self.postMessage({ id, res: true });
+      } else if (op === 'read') {
+        if (!engine) throw new Error('motore non avviato');
+        try { self.postMessage({ id, res: await read(data.bitmap) }); } finally { data.bitmap.close?.(); }
+      }
+    } catch (error) {
+      self.postMessage({ id, error: error?.message || String(error) });
+    }
+  };
+}
 // Il testo letto: a capo dove va a capo l'originale, parole spezzate dal trattino riunite.
 function ocrClean(text) {
   return String(text || '').replace(/(\p{L})-\n(\p{Ll})/gu, '$1$2').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 }
-// Prepara l'immagine per il riconoscimento: grigi, contrasto steso tra il più scuro e il più chiaro
-// (scarti dello 0,5%) e, se il fondo è scuro (schermate in tema scuro), colori rovesciati:
-// Tesseract legge molto meglio il testo scuro su fondo chiaro.
-function ocrPrepare(canvas) {
-  const context = canvas.getContext('2d', { willReadFrequently: true });
-  const picture = context.getImageData(0, 0, canvas.width, canvas.height);
-  const data = picture.data, histogram = new Uint32Array(256), groups = new Uint32Array(16);
-  for (let i = 0; i < data.length; i += 4) histogram[data[i] = (data[i] * 77 + data[i + 1] * 150 + data[i + 2] * 29) >> 8]++;
-  histogram.forEach((count, value) => { groups[value >> 4] += count; });
-  const dark = groups.indexOf(Math.max(...groups)) < 7;
-  const total = data.length / 4, cut = total * .005;
-  let low = 0, high = 255, seen = 0;
-  while (low < 254 && (seen += histogram[low]) < cut) low++;
-  seen = 0;
-  while (high > low + 1 && (seen += histogram[high]) < cut) high--;
-  const stretch = high - low > 24 ? 255 / (high - low) : 0;
-  const map = new Uint8ClampedArray(256);
-  for (let value = 0; value < 256; value++) {
-    const level = stretch ? (value - low) * stretch : value;
-    map[value] = dark ? 255 - level : level;
-  }
-  for (let i = 0; i < data.length; i += 4) data[i] = data[i + 1] = data[i + 2] = map[data[i]];
-  context.putImageData(picture, 0, 0);
-}
-// Le righe lette, senza ciò che non è testo. Tesseract scambia icone, caselle, bordi e puntini per
-// lettere («[J», «O», «=», «©», «OEBA=ZOBA»), a volte con buona sicurezza; si riconoscono perché
-// sono fatte di simboli insoliti, sono più alte o molto più basse delle parole della riga, o hanno
-// poca sicurezza senza essere parole. Le parole incerte ma fatte di lettere restano (un nome raro,
-// una parola sbiadita) e la riga si segna «da controllare». Due gruppi di parole lontani sulla stessa
-// riga (colonne, barre laterali) diventano due righe. box: posizione nell'immagine originale
-// [x0, y0, x1, y1]; para: la riga inizia un paragrafo.
-const ocrOdd = /[^\p{L}\p{N}\s.,:;!?'’"«»“”()\-–—*•·&%€$#/+@°]/u;
-const ocrWordShape = /^[(«"'“]?[\p{L}\p{N}]+(?:[.\-'’/,:][\p{L}\p{N}]+)*[.,:;!?»"”)]*$/u;
-function ocrSolid(text) {
-  const all = text.replace(/\s/g, '').length;
-  return all ? (text.match(/[\p{L}\p{N}]/gu)?.length || 0) / all : 0;
-}
+// Le righe lette, in ordine di lettura. Le righe con poca sicurezza o che non sono testo (icone, bordi:
+// ocrReadable) si scartano; quelle sotto 0,85 si segnano «da controllare». Ordine: si divide l'area a colonne
+// dove c'è uno spazio verticale vuoto largo (barre laterali, testo affiancato a un grafico), ma non se
+// le due parti hanno le righe alla stessa altezza (una tabella: etichetta e valore restano sulla stessa
+// riga), poi a paragrafi dove c'è uno spazio orizzontale vuoto. I pezzi alla stessa altezza diventano
+// una riga. box: posizione nell'immagine originale [x0, y0, x1, y1]; para: la riga inizia un paragrafo.
 function ocrMedian(values) {
   const sorted = values.filter(Boolean).sort((a, b) => a - b);
   return sorted.length ? sorted[sorted.length >> 1] : 0;
 }
-function ocrKeepWord(word, median) {
-  const text = word.text.trim(), confidence = word.confidence;
-  if (!text) return false;
-  const height = word.bbox.y1 - word.bbox.y0, odd = ocrOdd.test(text), shaped = ocrWordShape.test(text);
-  if (median) {
-    // Puntini, trattini e punteggiatura sono bassi per natura: restano.
-    if (height < median * .45 && !/^[*•·\-–—.,:;]$/.test(text)) return false;
-    if (text.length <= 3 && height > median * 1.3 && confidence < 90) return false;
-    if (shaped && confidence < 30) return text.length >= 2 && height < median * 1.4;
+function ocrGap(items, low, high, least) {
+  const spans = items.map(item => [item.lay[low], item.lay[high]]).sort((a, b) => a[0] - b[0]);
+  let end = spans[0][1], best = null;
+  for (const [start, stop] of spans.slice(1)) {
+    if (start - end >= least && (!best || start - end > best.size)) best = { at: (start + end) / 2, size: start - end };
+    end = Math.max(end, stop);
   }
-  if (odd && confidence < 85) return false;
-  if (confidence >= 60) return true;
-  if (confidence >= 30) return ocrSolid(text) >= .5;
-  return shaped && text.length >= 3;
+  return best;
+}
+// Un pezzo fatto (quasi) solo di lettere latine, greche o cirilliche e cifre: il modello conosce anche
+// il cinese e scambia icone e disegni per ideogrammi («≡〇日», «气»).
+function ocrReadable(text) {
+  const all = text.replace(/[\s.,:;!?'’"«»“”()\-–—•·*/+%€$&@°]/gu, '').length;
+  const good = text.match(/[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{N}]/gu)?.length || 0;
+  return good > 0 && good >= all * .7;
+}
+// Simboli e caratteri «a larghezza piena» del dizionario cinese come quelli normali («℃» → «°C», «：» → «:»).
+function ocrNormal(text) {
+  return text.normalize('NFKC').replace(/°+\s*°?C\b/g, '°C').replace(/°+\s*°?F\b/g, '°F').trim();
 }
 function ocrLines(data, { scale = 1, x = 0, y = 0 } = {}) {
-  if (!data.blocks) return ocrClean(data.text).split('\n').filter(line => ocrSolid(line) >= .4).map(text => ({ text, confidence: data.confidence || 0, box: null, para: false, low: false }));
-  const lines = [];
-  for (const block of data.blocks) for (const paragraph of block.paragraphs || []) {
-    let para = true;
-    for (const line of paragraph.lines || []) {
-      const all = (line.words || []).filter(word => word.text?.trim());
-      const median = ocrMedian(all.filter(word => (word.text.match(/[\p{L}\p{N}]/gu)?.length || 0) >= 3).map(word => word.bbox.y1 - word.bbox.y0))
-        || ocrMedian(all.map(word => word.bbox.y1 - word.bbox.y0));
-      const kept = all.filter(word => ocrKeepWord(word, median));
-      // Gruppi separati da uno spazio vuoto largo più di tre volte l'altezza del testo.
-      const groups = [];
-      for (const word of kept) {
-        const last = groups.at(-1)?.at(-1);
-        if (last && word.bbox.x0 - last.bbox.x1 <= Math.max(median, 4) * 3) groups.at(-1).push(word);
-        else groups.push([word]);
-      }
-      for (const words of groups) {
-        const text = words.map(word => word.text.trim()).join(' ');
-        const letters = text.match(/[\p{L}\p{N}]/gu)?.length || 0;
-        const weight = words.reduce((sum, word) => sum + word.text.length, 0) || 1;
-        const confidence = words.reduce((sum, word) => sum + word.confidence * word.text.length, 0) / weight;
-        if (!letters || letters < 2 && confidence < 75 || ocrSolid(text) < .4 && confidence < 70) continue;
-        const box = words.reduce((all, { bbox }) => [Math.min(all[0], bbox.x0), Math.min(all[1], bbox.y0), Math.max(all[2], bbox.x1), Math.max(all[3], bbox.y1)], [Infinity, Infinity, -Infinity, -Infinity]);
-        // Da ricontrollare: sicurezza media bassa o almeno una parola davvero incerta.
-        const low = confidence < 70 || words.some(word => word.confidence < 45 && word.text.trim().length > 1);
-        lines.push({ text: text.replace(/^[*·] /, '• '), confidence, para, low, box: [box[0] / scale + x, box[1] / scale + y, box[2] / scale + x, box[3] / scale + y] });
-        para = false;
-      }
+  const raw = (data.lines || []).map(line => ({ ...line, text: ocrNormal(line.text) })).filter(line => line.score >= .5 && ocrReadable(line.text));
+  if (!raw.length) return [];
+  // Immagine inclinata (foto, scansione storta): l'ordine si calcola sulle righe raddrizzate (lay),
+  // con l'inclinazione media dei pezzi più larghi che alti; box resta quella vera, per l'anteprima.
+  const skew = ocrMedian(raw.filter(line => line.rect && line.rect.w > line.rect.h * 2).map(line => line.rect.angle + 10)) - 10 || 0;
+  const cos = Math.cos(-skew), sin = Math.sin(-skew);
+  const items = raw.map(line => {
+    const box = line.box.map((value, index) => value / scale + (index % 2 ? y : x));
+    let lay = box;
+    if (line.rect && Math.abs(skew) > .01) {
+      const cx = line.rect.cx * cos - line.rect.cy * sin, cy = line.rect.cx * sin + line.rect.cy * cos;
+      lay = [cx - line.rect.w / 2, cy - line.rect.h / 2, cx + line.rect.w / 2, cy + line.rect.h / 2].map(value => value / scale);
     }
+    return { text: line.text, score: line.score, box, lay };
+  });
+  const tall = ocrMedian(items.map(item => item.lay[3] - item.lay[1])) || 10;
+  const middle = item => (item.lay[1] + item.lay[3]) / 2;
+  const tableLike = (a, b) => {
+    const [small, large] = a.length <= b.length ? [a, b] : [b, a];
+    if (small.length / large.length < .6) return false;
+    const paired = small.filter(item => large.some(other => Math.abs(middle(other) - middle(item)) < tall * .35)).length;
+    return paired / small.length >= .6;
+  };
+  const groups = [];
+  const split = list => {
+    if (list.length > 1) {
+      const column = ocrGap(list, 0, 2, tall * 2);
+      if (column) {
+        const left = list.filter(item => item.lay[2] <= column.at), right = list.filter(item => item.lay[0] >= column.at);
+        if (!tableLike(left, right)) return split(left), split(right);
+      }
+      const band = ocrGap(list, 1, 3, tall * 1.1);
+      if (band) return split(list.filter(item => item.lay[3] <= band.at)), split(list.filter(item => item.lay[1] >= band.at));
+    }
+    groups.push(list);
+  };
+  split(items);
+  const lines = [];
+  for (const group of groups) {
+    const rows = [];
+    const union = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
+    for (const item of [...group].sort((a, b) => middle(a) - middle(b))) {
+      const row = rows.at(-1);
+      const overlap = row ? Math.min(row.lay[3], item.lay[3]) - Math.max(row.lay[1], item.lay[1]) : 0;
+      if (row && overlap >= Math.min(row.lay[3] - row.lay[1], item.lay[3] - item.lay[1]) * .5) {
+        row.items.push(item);
+        row.lay = union(row.lay, item.lay);
+        row.box = union(row.box, item.box);
+      } else rows.push({ items: [item], box: [...item.box], lay: [...item.lay] });
+    }
+    rows.forEach((row, index) => {
+      const parts = row.items.sort((a, b) => a.lay[0] - b.lay[0]);
+      const weight = parts.reduce((sum, item) => sum + item.text.length, 0) || 1;
+      const confidence = parts.reduce((sum, item) => sum + item.score * item.text.length, 0) / weight * 100;
+      lines.push({ text: parts.map(item => item.text).join(' '), confidence, para: index === 0, low: parts.some(item => item.score < .85), box: row.box });
+    });
   }
   return lines;
 }
@@ -37547,8 +37818,8 @@ function ocrLines(data, { scale = 1, x = 0, y = 0 } = {}) {
 function ocrJoin(lines) {
   return lines.map((line, index) => (index && line.para ? '\n' : '') + line.text).join('\n');
 }
-// Un'immagine (File, Blob o <img>), o una sua zona (region, in pixel dell'immagine), preparata e
-// ingrandita fino a circa 2.400 pixel (al massimo 4 volte): il testo piccolo delle schermate si legge meglio.
+// Un'immagine (File, Blob o <img>), o una sua zona (region, in pixel dell'immagine). Il worker la porta
+// alla misura giusta; qui solo le immagini enormi si riducono (lato lungo 4.000 pixel).
 async function ocrImage(source, signal = null, region = null) {
   let bitmap;
   if (source instanceof Blob) bitmap = await createImageBitmap(source);
@@ -37562,22 +37833,29 @@ async function ocrImage(source, signal = null, region = null) {
     x: Math.max(0, Math.floor(region.x)), y: Math.max(0, Math.floor(region.y)),
     width: Math.min(width - Math.max(0, Math.floor(region.x)), Math.ceil(region.width)), height: Math.min(height - Math.max(0, Math.floor(region.y)), Math.ceil(region.height)),
   } : { x: 0, y: 0, width, height };
-  const scale = Math.max(1, Math.min(4, 2400 / Math.max(area.width, area.height)));
+  const scale = Math.min(1, 4000 / Math.max(area.width, area.height));
+  // Un bordo bianco intorno a una zona: le lettere che toccano il margine si trovano e leggono meglio.
+  const margin = region ? 12 : 0;
   const canvas = document.createElement('canvas');
-  // Un bordo bianco intorno: Tesseract sbaglia le lettere che toccano il margine (zone strette).
-  const margin = region ? 16 : 0;
   canvas.width = Math.round(area.width * scale) + margin * 2;
   canvas.height = Math.round(area.height * scale) + margin * 2;
-  const context = canvas.getContext('2d', { willReadFrequently: true });
+  const context = canvas.getContext('2d');
   context.fillStyle = '#fff';
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.drawImage(bitmap, area.x, area.y, area.width, area.height, margin, margin, canvas.width - margin * 2, canvas.height - margin * 2);
   if (source instanceof Blob) bitmap.close?.();
-  ocrPrepare(canvas);
   const data = await ocrRead(canvas, signal);
+  // Zona: le righe tagliate dal bordo (toccano il margine e sono più basse delle altre) si scartano,
+  // altrimenti mezze lettere diventano parole inventate.
+  if (region && data.lines?.length) {
+    const tall = ocrMedian(data.lines.map(line => line.box[3] - line.box[1]));
+    const cut = line => line.box[3] - line.box[1] < tall * .8 && (line.box[1] <= margin + 2 || line.box[3] >= canvas.height - margin - 2 || line.box[0] <= margin + 2 || line.box[2] >= canvas.width - margin - 2);
+    data.lines = data.lines.filter(line => !cut(line));
+  }
   canvas.width = canvas.height = 0;
   const lines = ocrLines(data, { scale, x: area.x - margin / scale, y: area.y - margin / scale });
-  return { text: ocrJoin(lines), lines, confidence: data.confidence || 0 };
+  const confidence = lines.length ? lines.reduce((sum, line) => sum + line.confidence, 0) / lines.length : 0;
+  return { text: ocrJoin(lines), lines, confidence };
 }
 // Le pagine scelte di un PDF, disegnate con pdf.js a circa 2.400 pixel e lette una per una.
 async function ocrPdfPages(file, numbers, { signal = null, progress = () => {}, name = 'PDF' } = {}) {
@@ -37596,10 +37874,9 @@ async function ocrPdfPages(file, numbers, { signal = null, progress = () => {}, 
       const canvas = document.createElement('canvas');
       canvas.width = Math.round(viewport.width);
       canvas.height = Math.round(viewport.height);
-      const context = canvas.getContext('2d', { willReadFrequently: true });
+      const context = canvas.getContext('2d');
       await page.render({ canvasContext: context, viewport, background: '#ffffff' }).promise;
       page.cleanup();
-      ocrPrepare(canvas);
       const data = await ocrRead(canvas, signal);
       canvas.width = canvas.height = 0;
       pages.push({ page: number, text: ocrClean(ocrJoin(ocrLines(data))) });
@@ -37626,8 +37903,8 @@ function ocrChanged(now = false) {
   if (busy) bar.firstElementChild.style.width = Math.round(state.progress * 100) + '%';
   let text = state.info === null ? 'Controllo…'
     : busy ? 'Scaricamento… ' + Math.round(state.progress * 100) + '%'
-    : ready ? 'Pronto: italiano e inglese, ' + formatBytes(ocrBytes()) + ' nel browser. Funziona anche senza internet.'
-    : 'Da scaricare una volta: ' + formatBytes(ocrBytes()) + ' (Tesseract, con l’italiano e l’inglese).';
+    : ready ? 'Pronto: PaddleOCR, ' + formatBytes(ocrBytes()) + ' nel browser. Funziona anche senza internet.'
+    : 'Da scaricare una volta: circa ' + formatBytes(ocrBytes()) + ' (PaddleOCR; meno se la ricerca per significato è già installata).';
   if (state.message && !busy) text += ' ' + state.message;
   const info = $('ocrInfo');
   if (info.textContent !== text) info.textContent = text;
