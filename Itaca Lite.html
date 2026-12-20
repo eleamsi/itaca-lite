@@ -23165,6 +23165,8 @@ function pdfBlocksMarkdown(blocks, ctx) {
       parts.push({ text: [line(rows[0]), '| ' + rows[0].map((_, column) => numericColumn(plain, column) ? '---:' : '---').join(' | ') + ' |', ...rows.slice(1).map(line)].join('\n') });
     } else if (block.type === 'image') {
       const image = block.figure.file;
+      // Testo per l'assistente: al posto della pagina scansionata un segnaposto, che diventa il suo testo letto.
+      if (!image && block.figure.scan && ctx.scanMarks) parts.push({ text: pdfScanMark(block.figure.page) });
       if (!image) continue;
       const width = Math.round((block.figure.x1 - block.figure.x0) * 96 / 72);
       const full = block.figure.x1 - block.figure.x0 > ctx.pageWidth * 0.75;
@@ -23217,6 +23219,9 @@ async function pdfOutlineLevels(pdf) {
 }
 
 // file: Blob del PDF. from: percorso del documento Markdown (per i collegamenti relativi alle immagini).
+function pdfScanMark(page) {
+  return '⟦pagina scansionata ' + page + '⟧';
+}
 async function pdfToMarkdown(file, { from, imageDir, shift = 0, name = 'PDF', signal, progress = () => {}, noImages = false }) {
   progress('Preparazione del lettore di PDF…');
   const pdfjs = await loadPdfJs();
@@ -23224,7 +23229,7 @@ async function pdfToMarkdown(file, { from, imageDir, shift = 0, name = 'PDF', si
   const pdf = await openPdfDocument(pdfjs, file, name, signal);
   try {
     // Struttura (tag) letta sempre: alcuni programmi (Chrome) non dichiarano /Marked.
-    const ctx = { tagged: true, fonts: new Map(), toc: 0, tables: 0, sections: 0, lists: 0, shift, from, pages: [], warnings: new Set() };
+    const ctx = { tagged: true, fonts: new Map(), toc: 0, tables: 0, sections: 0, lists: 0, shift, from, pages: [], warnings: new Set(), scanMarks: noImages };
     ctx.outline = await pdfOutlineLevels(pdf);
     const total = pdf.numPages;
     for (let number = 1; number <= total; number++) {
@@ -23302,7 +23307,7 @@ async function pdfToMarkdown(file, { from, imageDir, shift = 0, name = 'PDF', si
       if (data.items.some(item => !item.skip && item.str.trim())) continue;
       if (!data.images.length) continue;
       scanned.push(data.number);
-      const figure = { page: data.number, x0: 0, y0: 0, x1: data.width, y1: data.height, nativeWidth: Math.max(...data.images.map(image => image.nativeWidth)) * data.width / Math.max(1, ...data.images.map(image => image.x1 - image.x0)) };
+      const figure = { scan: true, page: data.number, x0: 0, y0: 0, x1: data.width, y1: data.height, nativeWidth: Math.max(...data.images.map(image => image.nativeWidth)) * data.width / Math.max(1, ...data.images.map(image => image.x1 - image.x0)) };
       data.figures = [figure];
       blocks = blocks.filter(block => !(block.type === 'image' && block.page === data.number));
       const at = blocks.findIndex(block => block.page > data.number);
@@ -37002,8 +37007,23 @@ async function qaTextRecord(path) {
 async function qaTextSave(path, record) {
   await ocrStore('texts', qaTextKey(path), { ...record, path, at: Date.now() }).catch(() => {});
   if (qaAttach.root !== qaTextRoot()) return;
-  if (record.text) qaAttach.contents.set(path, { key: record.key, content: qaAttachContent(record.text), size: record.text.length });
+  if (record.text) qaAttach.contents.set(path, { key: record.key, content: qaAttachContent(record.text), size: record.text.length, missing: qaTextPartial({ ...record, path }) ? 1 : 0 });
   else qaAttach.contents.delete(path);
+  if (record.scan && !record.text) (qaAttach.scanOnly ||= new Set()).add(path);
+  else qaAttach.scanOnly?.delete(path);
+  qaAttachCountScans();
+}
+// Un testo a metà: pagine scansionate non lette, o un PDF letto prima che Itaca le ricordasse (senza «v»):
+// con il riconoscimento del testo pronto si rilegge una volta.
+function qaTextPartial(record) {
+  return Boolean(record?.missing?.length || /\.pdf$/i.test(record?.path || '') && !record.v);
+}
+// Le scansioni ancora da leggere: PDF tutti fotografati e PDF con qualche pagina fotografata non letta.
+function qaAttachCountScans() {
+  if (!qaAttach.loaded) return;
+  let scans = qaAttach.scanOnly?.size || 0;
+  for (const entry of qaAttach.contents.values()) if (entry.missing) scans++;
+  qaAttach.scans = scans;
 }
 function qaFileClean(markdown) {
   return qaCleanMarkdown(markdown).replace(/<br\s*\/?>/gi, '\n').replace(/^\s*\[immagine[^\]\n]*\]\s*$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
@@ -37027,28 +37047,40 @@ async function qaFileText(path, { signal = null, progress = () => {}, ocr: useOc
   }
   const job = (async () => {
     const saved = await qaTextRecord(path);
-    if (saved?.key === key && saved.text) return saved.text;
+    if (saved?.key === key && saved.text && !(qaTextPartial(saved) && useOcr && ocrOn() && ocrReady())) return saved.text;
     if (saved?.key === key && saved.scan && !(useOcr && ocrReady())) throw qaScanProblem(path.split('/').pop(), saved.pages);
     return qaFileConvert(path, file, { signal, progress, ocr: useOcr, key });
   })();
   if (qaFileTexts.size >= 8) qaFileTexts.delete(qaFileTexts.keys().next().value);
-  const entry = { key, job, ocr: useOcr };
+  const entry = { key, job, ocr: useOcr && ocrOn() && ocrReady() };
   qaFileTexts.set(path, entry);
   // Una lettura fallita o annullata non resta: la prossima volta si riprova.
   job.catch(() => { if (qaFileTexts.get(path) === entry) qaFileTexts.delete(path); });
   return job;
+}
+// Il testo di un PDF con pagine scansionate: ogni segnaposto (pdfScanMark) diventa il testo letto con
+// il riconoscimento del testo, al posto della pagina. Una pagina non letta (riconoscimento spento o in
+// sottofondo) resta scritta come tale: chi chiede sa che manca, e il record la ricorda in «missing»,
+// così la lettura successiva con il riconoscimento la legge invece di riusare il testo a metà.
+function qaScanFill(text, pages = new Map()) {
+  return text.replace(/⟦pagina scansionata (\d+)⟧/g, (all, page) => {
+    const read = pages.get(Number(page));
+    if (read === undefined) return '## Pagina ' + page + '\n\n(Pagina scansionata: il testo non è ancora stato letto.)';
+    return read.trim() ? '## Pagina ' + page + '\n\n' + read.trim() : '';
+  }).replace(/\n{3,}/g, '\n\n').trim();
 }
 async function qaFileConvert(path, file, { signal = null, progress = () => {}, ocr: useOcr = true, key = file.size + ':' + file.lastModified } = {}) {
   const name = path.split('/').pop();
   signal ||= new AbortController().signal;
   const words = text => (text.match(/\p{L}{2,}/gu) || []).length;
   const canOcr = useOcr && ocrOn() && (ocrReady() || (await ocrReadInfo()).ready);
-  let text = '', scanned = [];
+  let text = '', scanned = [], missing = [];
   if (qaImageTest.test(path)) {
     if (!canOcr) throw qaScanProblem(name, 1);
     progress('Riconoscimento del testo di «' + name + '»…');
     text = ocrClean((await ocrImage(file, signal)).text);
-    if (words(text) < 5) throw qaProblem('setup', 'Nell’immagine «' + name + '» non trovo testo da leggere.');
+    // Basta un codice o un valore («ALM-103», «12,5 bar»): un'immagine ha spesso poche parole.
+    if (!/[\p{L}\p{N}]{2,}/u.test(text)) throw qaProblem('setup', 'Nell’immagine «' + name + '» non trovo testo da leggere.');
   } else {
     const options = { from: path, imageDir: '_assistente', name, signal, progress, noImages: true };
     if (/\.docx$/i.test(path)) text = (await docxToMarkdown(file, options)).markdown;
@@ -37058,21 +37090,20 @@ async function qaFileConvert(path, file, { signal = null, progress = () => {}, o
       scanned = result.scanned || [];
     } else text = await qaPptxText(file);
     text = qaFileClean(text);
-    // Pagine scansionate: il testo riconosciuto va in fondo, pagina per pagina.
-    if (scanned.length && canOcr) {
-      const pages = await ocrPdfPages(file, scanned, { signal, progress, name });
-      const extra = pages.filter(page => page.text.trim()).map(page => '## Pagina ' + page.page + '\n\n' + page.text).join('\n\n');
-      text = (text ? text + '\n\n' : '') + extra;
-    }
-    if (words(text) < 20) {
-      if (scanned.length && !canOcr) {
+    const pages = new Map();
+    if (scanned.length && canOcr) for (const page of await ocrPdfPages(file, scanned, { signal, progress, name })) pages.set(page.page, page.text);
+    missing = scanned.filter(page => !pages.has(page));
+    const digital = qaScanFill(text, new Map(scanned.map(page => [page, ''])));
+    text = qaScanFill(text, pages);
+    if (words(missing.length ? digital : text) < 20) {
+      if (missing.length) {
         await qaTextSave(path, { key, scan: true, pages: scanned.length });
         throw qaScanProblem(name, scanned.length);
       }
       throw qaProblem('setup', '«' + name + '» non ha abbastanza testo da leggere.');
     }
   }
-  await qaTextSave(path, { key, text, ocr: Boolean(scanned.length || qaImageTest.test(path)) });
+  await qaTextSave(path, { key, text, v: 2, ocr: Boolean(scanned.length || qaImageTest.test(path)), ...(missing.length ? { missing } : {}) });
   return text;
 }
 
@@ -37115,14 +37146,16 @@ async function qaAttachLoad() {
   if (qaAttach.root === rootKey && qaAttach.loaded) return;
   if (qaAttach.loading?.root === rootKey) return qaAttach.loading.job;
   const job = (async () => {
-    const contents = new Map();
-    let scans = 0;
+    const contents = new Map(), scanOnly = new Set();
     await ocrStoreEach('texts', IDBKeyRange.bound(rootKey + '\u0001', rootKey + '\u0001\uffff'), record => {
       if (!files.has(record.path)) return;
-      if (record.text) contents.set(record.path, { key: record.key, content: qaAttachContent(record.text), size: record.text.length });
-      else if (record.scan) scans++;
+      if (record.text) contents.set(record.path, { key: record.key, content: qaAttachContent(record.text), size: record.text.length, missing: record.missing?.length ? 1 : 0, old: qaTextPartial(record) && !record.missing?.length });
+      else if (record.scan) scanOnly.add(record.path);
     }).catch(() => {});
-    if (qaTextRoot() === rootKey) Object.assign(qaAttach, { root: rootKey, loaded: true, contents, scans });
+    if (qaTextRoot() === rootKey) {
+      Object.assign(qaAttach, { root: rootKey, loaded: true, contents, scanOnly });
+      qaAttachCountScans();
+    }
   })();
   qaAttach.loading = { root: rootKey, job };
   try { await job; } finally { if (qaAttach.loading?.job === job) qaAttach.loading = null; }
@@ -37149,9 +37182,10 @@ async function qaAttachSync(scans = false) {
       try {
         const file = await withTimeout(files.get(path).getFile(), fileReadTimeoutMs);
         const key = file.size + ':' + file.lastModified;
-        if (qaAttach.contents.get(path)?.key !== key) {
+        const have = qaAttach.contents.get(path);
+        if (have?.key !== key || scans && (have.missing || have.old)) {
           const saved = await qaTextRecord(path);
-          if (saved?.key === key && saved.text) qaAttach.contents.set(path, { key, content: qaAttachContent(saved.text), size: saved.text.length });
+          if (saved?.key === key && saved.text && !(scans && qaTextPartial(saved))) qaAttach.contents.set(path, { key, content: qaAttachContent(saved.text), size: saved.text.length, missing: saved.missing?.length ? 1 : 0 });
           else if (saved?.key === key && saved.scan && !scans) { /* scansione già vista */ }
           else if (file.size > 80 * 1024 * 1024) qaAttach.skipped++;
           else {
@@ -37179,15 +37213,16 @@ async function qaAttachSync(scans = false) {
 // Toglie i testi dei file che non ci sono più e conta le scansioni ancora da leggere.
 async function qaAttachPrune(rootKey) {
   const present = new Set(qaAttachList());
-  let scans = 0;
+  const scanOnly = new Set();
   const gone = [];
   await ocrStoreEach('texts', IDBKeyRange.bound(rootKey + '\u0001', rootKey + '\u0001\uffff'), (record, key) => {
     if (!files.has(record.path)) gone.push(key);
-    else if (record.scan && present.has(record.path)) scans++;
+    else if (record.scan && !record.text && present.has(record.path)) scanOnly.add(record.path);
   }).catch(() => {});
   for (const key of gone) await ocrStore('texts', key, null).catch(() => {});
   for (const path of qaAttach.contents.keys()) if (!files.has(path)) qaAttach.contents.delete(path);
-  qaAttach.scans = scans;
+  qaAttach.scanOnly = scanOnly;
+  qaAttachCountScans();
 }
 function qaAttachStop() {
   qaAttach.run?.controller.abort();
@@ -37195,7 +37230,7 @@ function qaAttachStop() {
 async function qaAttachForget() {
   qaAttachStop();
   const rootKey = qaTextRoot();
-  Object.assign(qaAttach, { root: '', loaded: false, contents: new Map(), scans: 0, synced: 0, done: 0, total: 0 });
+  Object.assign(qaAttach, { root: '', loaded: false, contents: new Map(), scanOnly: new Set(), scans: 0, synced: 0, done: 0, total: 0 });
   qaFileTexts.clear();
   if (rootKey) await ocrStoreDelete('texts', IDBKeyRange.bound(rootKey + '\u0001', rootKey + '\u0001\uffff')).catch(() => {});
   qaChanged(true);
@@ -37216,7 +37251,7 @@ function qaAttachText() {
   let text = !qaAttach.loaded ? 'I file si leggono alla prima domanda.'
     : count ? 'Letti ' + count + (count === 1 ? ' file' : ' file') + ' (' + formatBytes(size * 2) + ' di testo, su questo computer).'
     : qaAttachList().length ? 'Nessun file letto finora: si leggono alla prima domanda o con «Aggiorna».' : 'Nella cartella non ci sono file Word, PDF o PowerPoint.';
-  if (qaAttach.scans) text += ' ' + (qaAttach.scans === 1 ? 'Un PDF è una scansione' : qaAttach.scans + ' PDF sono scansioni') + (ocrOn() && ocrReady() ? ': «Leggi le scansioni» ne riconosce il testo (può richiedere qualche minuto).' : ': per leggerle accendi «Leggi il testo nelle immagini» qui sotto.');
+  if (qaAttach.scans) text += ' ' + (qaAttach.scans === 1 ? 'Un PDF ha pagine scansionate' : qaAttach.scans + ' PDF hanno pagine scansionate') + (ocrOn() && ocrReady() ? ': «Leggi le scansioni» ne riconosce il testo (può richiedere qualche minuto).' : ': per leggerle accendi «Leggi il testo nelle immagini» qui sotto.');
   if (qaAttach.skipped) text += ' ' + qaAttach.skipped + (qaAttach.skipped === 1 ? ' file troppo grande è stato saltato' : ' file troppo grandi sono stati saltati') + ' (oltre 80 MB).';
   return text;
 }
@@ -60268,7 +60303,9 @@ function ocrPanelFill(focus = false) {
     rows.push(index);
   });
   ocrResult.rows = rows;
-  const text = rows.map(index => index < 0 ? '' : lines[index].text).join('\n');
+  // Le correzioni fatte a mano restano legate al loro testo: tornando a tutta l'immagine dopo una zona
+  // si ritrova il testo corretto, non quello letto.
+  const text = ocrResult.edited ?? rows.map(index => index < 0 ? '' : lines[index].text).join('\n');
   ocrArea.value = text;
   ocrArea.hidden = !text;
   ocrArea.scrollTop = 0;
@@ -60359,6 +60396,14 @@ function ocrFollowCaret() {
   ocrMark(ocrRowLine(row));
 }
 for (const type of ['keyup', 'pointerup', 'input', 'focus', 'select']) ocrArea.addEventListener(type, ocrFollowCaret);
+ocrArea.addEventListener('input', () => { if (ocrResult) ocrResult.edited = ocrArea.value; });
+// Prima di sostituire il testo di una zona corretto a mano (che non si ritrova più): conferma.
+async function ocrLeaveZone() {
+  if (!ocrResult || ocrResult === ocrWhole || ocrResult.edited === undefined) return true;
+  return Boolean(await modal('Lasciare le correzioni della zona?',
+    '<p>Hai corretto il testo di questa zona. Leggendo un’altra parte dell’immagine le correzioni si perdono: se ti servono, copiale prima.</p>'
+    + '<p>Le correzioni al testo di tutta l’immagine restano comunque.</p>', 'Lascia le correzioni'));
+}
 ocrArea.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== ocrArea && !ocrBoxes.matches(':hover')) ocrMark(-1, false); }, 150));
 ocrBoxes.addEventListener('click', event => {
   const box = event.target.closest('span[data-line]');
@@ -60420,8 +60465,11 @@ previewSurface.addEventListener('pointerup', () => {
   if (region.width < 12 || region.height < 8) { zone.remove(); return; }
   previewViewport.classList.remove('ocr-picking');
   $('ocrZone').setAttribute('aria-pressed', 'false');
-  for (const box of ocrBoxes.querySelectorAll('span[data-line]')) box.remove();
-  ocrPanelRead(region);
+  ocrLeaveZone().then(ok => {
+    if (!ok) { zone.remove(); return; }
+    for (const box of ocrBoxes.querySelectorAll('span[data-line]')) box.remove();
+    ocrPanelRead(region);
+  });
 });
 previewSurface.addEventListener('lostpointercapture', () => {
   if (ocrPicking && ocrPicking.start[0] === ocrPicking.end[0] && ocrPicking.start[1] === ocrPicking.end[1]) { ocrPicking.zone.remove(); ocrPicking = null; }
@@ -60432,8 +60480,9 @@ imagePreview.addEventListener('cancel', event => {
   ocrPickMode(false);
 });
 $('ocrZone').onclick = () => ocrPickMode(!previewViewport.classList.contains('ocr-picking'));
-$('ocrWhole').onclick = () => {
+$('ocrWhole').onclick = async () => {
   ocrPickMode(false);
+  if (!(await ocrLeaveZone())) return;
   if (ocrWhole && ocrWhole.src === previewImage.src) { ocrResult = ocrWhole; ocrPanelFill(true); }
   else ocrPanelRead(null);
 };
