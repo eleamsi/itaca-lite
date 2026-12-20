@@ -36975,8 +36975,17 @@ function qaHelpLexical(terms) {
 // Domande sull'uso di Itaca: la guida passa davanti ai documenti.
 const qaAboutItaca = /\b(itaca|impostazion|scorciatoi|glossario|tast[oi]\b|pulsant|menu\b|pannell|barra laterale|tem[ai]\b)/i;
 // only: il percorso del documento a cui limitare la domanda («Solo questo»).
+// I codici della domanda («KAPPA-714», «ALM-103», «V7»: lettere e cifre insieme): una fonte deve contenerli
+// così come sono (separatori - _ . / e spazio indifferenti), non solo la parte con le lettere.
+function qaCodes(text) {
+  return [...new Set((String(text).match(/[\p{L}\p{N}]+(?:[-_./][\p{L}\p{N}]+)*/gu) || [])
+    .filter(token => token.length >= 2 && /\p{L}/u.test(token) && /\p{N}/u.test(token)).map(token => token.toLowerCase()))];
+}
+function qaHasCode(text, codes) {
+  return codes.some(code => new RegExp('(?<![\\p{L}\\p{N}])' + code.split(/[-_./]/).map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[-_./\\s]?') + '(?![\\p{L}\\p{N}])', 'iu').test(text));
+}
 async function qaSources(question, live, only = '') {
-  const terms = qaTerms(question);
+  const terms = qaTerms(question), codes = qaCodes(question);
   // Un documento breve si legge tutto, sezione per sezione: più sicuro dei passaggi scelti per parole.
   let whole = null;
   if (only && !isMD(only)) {
@@ -37021,6 +37030,8 @@ async function qaSources(question, live, only = '') {
     if (sources.length >= (only ? 4 : 3) || tried >= 8 || !live()) break;
     if ((perDoc.get(item.path) || 0) >= (item.help || only ? 4 : 2)) continue;
     if (item.help) {
+      // Una domanda su un codice non si risponde con la guida di Itaca, se il codice lì non c'è.
+      if (codes.length && !qaHasCode(item.help.text, codes)) continue;
       sources.push({ n: sources.length + 1, help: true, doc: 'Guida di Itaca', section: item.help.section.replace(/^.*? › (?=[^›]+ › [^›]+$)/, ''),
         place: item.help.section, text: qaWindow(item.help.text, null, terms), open: item.help.open });
       perDoc.set(item.path, (perDoc.get(item.path) || 0) + 1);
@@ -37032,8 +37043,10 @@ async function qaSources(question, live, only = '') {
       if (!await qaAttachFresh(item.path)) { dropped++; continue; }
       const [start, end] = qaSectionRange(item.content, item.s);
       const raw = item.content.text.slice(start, end).trim();
-      // Un file breve può contenere solo un codice («KAPPA-713»): un pezzo corto vale se ha parole della domanda.
-      if (raw.replace(/\s+/g, ' ').length < 25 && !(/[\p{L}\p{N}]{2,}/u.test(raw) && terms.some(term => qaFind(foldSearch(raw), term) !== -1))) continue;
+      // Un codice della domanda deve esserci esatto (KAPPA-714 non è KAPPA-713). Un file breve può contenere
+      // solo un codice: un pezzo corto vale se ha i codici o, senza codici, parole della domanda.
+      if (codes.length && !qaHasCode(raw, codes)) continue;
+      if (raw.replace(/\s+/g, ' ').length < 25 && !(codes.length || /[\p{L}\p{N}]{2,}/u.test(raw) && terms.some(term => qaFind(foldSearch(raw), term) !== -1))) continue;
       const heading = item.s >= 0 ? item.content.headings[item.s] : null;
       sources.push({ n: sources.length + 1, path: item.path, doc: docLabel(item.path), section: heading?.[1] || '', text: qaWindow(raw, null, terms), key: '', nth: 0, file: true, terms });
       perDoc.set(item.path, (perDoc.get(item.path) || 0) + 1);
@@ -37052,6 +37065,7 @@ async function qaSources(question, live, only = '') {
     const plain = item.content.text.slice(start, end).trim();
     const raw = section ?? plain;
     if (raw.replace(/\s+/g, ' ').length < 25) continue;
+    if (codes.length && !qaHasCode(raw, codes)) continue;
     const focus = item.semantic && end > start ? (item.at - start) / (end - start) : null;
     const heading = item.s >= 0 ? indexed.headings[item.s] : null;
     const key = heading ? heading[3] ?? searchTitleKey(heading[1]) : '';
@@ -37107,7 +37121,7 @@ function qaTextKey(path) {
 // Versione del lettore dei fogli Excel: i testi salvati da un lettore precedente (che poteva attaccare un
 // valore alla riga sbagliata) non valgono e si rileggono, anche senza cambiare il file. Va aumentata a ogni
 // cambio di qaSheetText che cambia il testo.
-const qaSheetReader = 2;
+const qaSheetReader = 3;
 function qaTextOutdated(record) {
   return Boolean(record && /\.xls[xm]?$/i.test(record.path || '') && record.text && record.sheet !== qaSheetReader);
 }
@@ -38148,9 +38162,14 @@ async function qaSheetText(file) {
       // è una riga di dati. Un nome di colonna ha almeno due lettere vere.
       && filled.every(cell => cell.length <= 60 && (cell.match(/\p{L}/gu) || []).length >= 2 && !value(cell)
         && !/^(?:n\.?\s?[/.]?\s?[da]\.?|nan|null|none|nessuno|ok|ko|s[iì]|no|vero|falso|true|false|x+|[-–—?]+)$/iu.test(cell))
-      && head.some((cell, column) => {
+      // Ogni colonna deve «cambiare forma» fra la prima riga e le altre: sopra un nome senza cifre, sotto
+      // (almeno per il 60%) numeri, date, misure o codici con cifre («Valvola» → «V-7», «Pressione» → «8,25 bar»).
+      // Una colonna di testi sotto un testo («Pompa acqua» sopra «Valvola vapore») non dice nulla: nel dubbio
+      // niente etichette. Così anche «Pompa acqua | Non rilevata» resta una riga di dati.
+      && head.every((cell, column) => {
         const below = rows.slice(1).map(row => row[column]).filter(Boolean);
-        return cell && below.length && below.filter(value).length >= below.length * .6;
+        if (!cell) return true;
+        return !/\d/.test(cell) && below.length > 0 && below.filter(item => value(item) || /\d/.test(item)).length >= below.length * .6;
       });
     const lines = (named ? rows.slice(1) : rows).map(row => row.map((cell, column) => cell && (named && head[column] ? head[column] + ': ' : '') + cell).filter(Boolean).join(' · '));
     out.push('## Foglio «' + sheetName + '»');
