@@ -24406,6 +24406,8 @@ async function autoRefreshFolder() {
     if (current && !dashboardEl.hidden) queueDashboard();
     if (added.some(isImage)) loadImages();
     if (added.some(isMD) || removed.some(isMD)) seenCheck(true);
+    // Un file sparito può essere finito nel cestino di Itaca (eliminato da un collega): l'icona in basso lo dice.
+    if (removed.length) checkTrashFull(directory).catch(() => {});
     await rememberFolderIndex().catch(() => {});
   } catch {
     // Cartella non leggibile in questo momento (permesso, disco scollegato): si riprova al giro successivo.
@@ -55884,7 +55886,16 @@ async function trashFolder(directory, create = false) {
 async function trashEntries(directory = root, maxAge = 0) {
   if (!directory) return [];
   if (maxAge && trashListCache?.directory === directory && Date.now() - trashListCache.time < maxAge) return trashListCache.entries;
-  const trash = await trashFolder(directory);
+  // Qui un errore non vuol dire «cestino vuoto»: su una cartella di rete lenta (il browser fa una
+  // operazione alla volta) la lettura poteva scadere e il cestino sembrava vuoto per minuti.
+  // Solo una cartella che risponde e non ha .itaca-trash è davvero vuota; il resto è un errore.
+  let trash = null;
+  try {
+    trash = await withTimeout(directory.getDirectoryHandle(trashFolderName), 30000);
+  } catch (error) {
+    if (error.name !== 'NotFoundError') throw error;
+    if (!await folderAnswers(directory)) throw folderUnreachable();
+  }
   const entries = [];
   if (trash) {
     const info = await trash.getDirectoryHandle(trashInfoName).catch(() => null);
@@ -56347,11 +56358,14 @@ async function showTrash({ tab = trashView.tab, from = trashView.from } = {}) {
   if (fresh || !trashView.data) {
     body.replaceChildren(Object.assign(document.createElement('p'), { className: 'trash-loading', textContent: 'Lettura dei documenti e del cestino…' }));
     const all = [...files.keys()].filter(path => isAttachmentPath(path) || isRecordingPath(path));
-    const [{ used, failed }, trash] = await Promise.all([usedAttachments(all), trashEntries(directory).catch(() => [])]);
+    // Prima il cestino (poche voci), poi i documenti: il browser li serve nell'ordine in cui arrivano.
+    let trashError = null;
+    const trashRead = trashEntries(directory).catch(error => { trashError = error; return []; });
+    const [trash, { used, failed }] = await Promise.all([trashRead, usedAttachments(all)]);
     const unused = all.filter(path => !used.has(path));
     const sizes = new Map();
     await forEachLimited(unused, 8, async path => sizes.set(path, await files.get(path)?.getFile().catch(() => null)));
-    trashView.data = { all, unused, failed, sizes, trash, chosen: new Set(unused.filter(path => !isRecordingPath(path))), filter: '' };
+    trashView.data = { all, unused, failed, sizes, trash, trashError, chosen: new Set(unused.filter(path => !isRecordingPath(path))), filter: '' };
   }
   if (!panel.open || root !== directory) return;
   renderTrashView();
@@ -56489,6 +56503,14 @@ function renderTrashView() {
       }
       view.append(bar, list);
     }
+  } else if (data.trashError) {
+    // Non letto: meglio dirlo che mostrare un cestino vuoto.
+    const note = make('p', 'trash-empty warning', 'Non si riesce a leggere il cestino adesso: la cartella è lenta o non risponde. ');
+    const again = make('button', 'link-button', 'Riprova');
+    again.type = 'button';
+    again.onclick = () => { trashView.data = null; showTrash(); };
+    note.append(again);
+    view.append(note);
   } else if (!data.trash.length) {
     view.append(make('p', 'trash-empty' + (data.cleared ? ' trash-cleared' : ''), 'Il cestino è vuoto.'));
     data.cleared = false;
