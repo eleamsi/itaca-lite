@@ -36974,12 +36974,14 @@ const qaAboutItaca = /\b(itaca|impostazion|scorciatoi|glossario|tast[oi]\b|pulsa
 // salta i pezzi corti come «V» e «7»), si centra l'estratto sul codice e alla fine si scarta ogni fonte il cui
 // testo, quello che arriva davvero al modello, non lo contiene. Esatto vuol dire: maiuscole e separatori
 // indifferenti («KAPPA 714» = «kappa-714» = «KAPPA_714»; «V7» = «V-7»), ma niente pezzi in più prima o dopo
-// («ALM-103» non è «ALM-103-A» né «X-ALM-103»; «KAPPA-714» non è «KAPPA-7140»).
+// («ALM-103» non è «ALM-103-A», «ALM-103/A» né «X-ALM-103»; «KAPPA-714» non è «KAPPA-7140»).
 // Scritto con lo spazio («kappa 714», «ALM 103») è un codice se la sigla è in maiuscolo oppure se nei testi
 // la stessa parola compare attaccata a un numero («KAPPA-713»): così «pressione 8 bar» non diventa un codice.
 function qaCodes(text, corpus = []) {
-  const prefix = word => /^\p{Lu}{2,}$/u.test(word) || corpus.some(item => new RegExp('(?<![\\p{L}\\p{N}])' + word + '[-_./]?\\d', 'iu').test(item));
-  const spaced = String(text).replace(/(?<![\p{L}\p{N}][-_./]?)(\p{L}{2,})\s+(\d[\p{L}\p{N}]*(?:[-_./][\p{L}\p{N}]+)*)(?![\p{L}\p{N}])/gu,
+  // Una lettera sola («V 7») vale solo in maiuscolo e se nei testi c'è attaccata a un numero («V-7», «V7»).
+  const glued = word => corpus.some(item => new RegExp('(?<![\\p{L}\\p{N}])' + word + '[-_./]?\\d', 'iu').test(item));
+  const prefix = word => word.length === 1 ? /^\p{Lu}$/u.test(word) && glued(word) : /^\p{Lu}{2,}$/u.test(word) || glued(word);
+  const spaced = String(text).replace(/(?<![\p{L}\p{N}][-_./]?)(\p{L}+)\s+(\d[\p{L}\p{N}]*(?:[-_./][\p{L}\p{N}]+)*)(?![\p{L}\p{N}])/gu,
     (all, word, number) => prefix(word) ? word + '-' + number : all);
   return [...new Set((spaced.match(/[\p{L}\p{N}]+(?:[-_./][\p{L}\p{N}]+)*/gu) || [])
     .filter(token => token.length >= 2 && /\p{L}/u.test(token) && /\p{N}/u.test(token) && !/^\d+[aoeª°]$/iu.test(token))
@@ -36989,7 +36991,9 @@ const qaCodeRegexps = new Map();
 function qaCodeRegex(code) {
   if (!qaCodeRegexps.has(code)) {
     const parts = code.split(/[-_./]|(?<=\p{L})(?=\p{N})|(?<=\p{N})(?=\p{L})/u).filter(Boolean).map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-    qaCodeRegexps.set(code, new RegExp('(?<![\\p{L}\\p{N}])(?<![\\p{L}\\p{N}][-_.])' + parts.join('[-_./ ]?') + '(?![\\p{L}\\p{N}])(?![-_.][\\p{L}\\p{N}])', 'giu'));
+    // Confini: niente lettera o cifra attaccata, né un separatore seguito da altro («ALM-103-A», «ALM-103/A»,
+    // «ALM-103.2», «X-ALM-103»): sono codici diversi.
+    qaCodeRegexps.set(code, new RegExp('(?<![\\p{L}\\p{N}])(?<![\\p{L}\\p{N}][-_./])' + parts.join('[-_./ ]?') + '(?![\\p{L}\\p{N}])(?![-_./][\\p{L}\\p{N}])', 'giu'));
   }
   const regex = qaCodeRegexps.get(code);
   regex.lastIndex = 0;
@@ -37098,7 +37102,9 @@ async function qaSourcesFind(question, live, only = '') {
     const inSection = item => { const [start, end] = qaSectionRange(item.content, item.s); return qaHasCode(item.content.text.slice(start, end), codes); };
     lexical = [...qaCodeLexical(codes, qaContents(only)), ...lexical.filter(inSection)];
     semantic = semantic.filter(item => item.content && inSection(item));
-    help = help.filter(item => qaHasCode(item.help.text, codes));
+    // La guida di Itaca è una fonte per le domande su Itaca, non un ripiego per i codici di reparto (lì un codice
+    // come «ALM-103» è solo un esempio): con un codice conta solo se la domanda parla di Itaca.
+    help = qaAboutItaca.test(foldSearch(question)) ? help.filter(item => qaHasCode(item.help.text, codes)) : [];
   }
   const helpFirst = qaAboutItaca.test(foldSearch(question));
   const scored = new Map();
