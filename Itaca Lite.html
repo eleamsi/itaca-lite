@@ -37007,16 +37007,17 @@ async function qaTextRecord(path) {
 async function qaTextSave(path, record) {
   await ocrStore('texts', qaTextKey(path), { ...record, path, at: Date.now() }).catch(() => {});
   if (qaAttach.root !== qaTextRoot()) return;
-  if (record.text) qaAttach.contents.set(path, { key: record.key, content: qaAttachContent(record.text), size: record.text.length, missing: qaTextPartial({ ...record, path }) ? 1 : 0 });
+  if (record.text) qaAttach.contents.set(path, { key: record.key, content: qaAttachContent(record.text), size: record.text.length, missing: qaTextStale({ ...record, path }) ? 1 : 0 });
   else qaAttach.contents.delete(path);
   if (record.scan && !record.text) (qaAttach.scanOnly ||= new Set()).add(path);
   else qaAttach.scanOnly?.delete(path);
   qaAttachCountScans();
 }
-// Un testo a metà: pagine scansionate non lette, o un PDF letto prima che Itaca le ricordasse (senza «v»):
-// con il riconoscimento del testo pronto si rilegge una volta.
-function qaTextPartial(record) {
-  return Boolean(record?.missing?.length || /\.pdf$/i.test(record?.path || '') && !record.v);
+// Un testo da rileggere appena il riconoscimento del testo è pronto: pagine scansionate non lette, un PDF
+// letto prima che Itaca le ricordasse (senza «v»), o un testo riconosciuto da un motore precedente
+// (Tesseract, fino alla 2.13: «engine» diverso da ocrEngineId). Il testo digitale non si rilegge.
+function qaTextStale(record) {
+  return Boolean(record?.missing?.length || /\.pdf$/i.test(record?.path || '') && !record.v || record?.ocr && record.engine !== ocrEngineId);
 }
 // Le scansioni ancora da leggere: PDF tutti fotografati e PDF con qualche pagina fotografata non letta.
 function qaAttachCountScans() {
@@ -37041,18 +37042,29 @@ async function qaFileText(path, { signal = null, progress = () => {}, ocr: useOc
   const file = await withTimeout(files.get(path).getFile(), fileReadTimeoutMs);
   const key = file.size + ':' + file.lastModified;
   const kept = qaFileTexts.get(path);
+  const canOcr = () => useOcr && ocrOn() && ocrReady();
+  // Una lettura senza riconoscimento (partita aprendo la domanda) vale per una domanda con il
+  // riconoscimento solo se il testo è completo: altrimenti si rilegge, con le scansioni.
   if (kept?.key === key) {
     if (!useOcr || kept.ocr) return kept.job;
-    try { return await kept.job; } catch (error) { if (!error?.scan) throw error; }
+    try {
+      const text = await kept.job;
+      if (!kept.stale || !canOcr()) return text;
+    } catch (error) { if (!error?.scan) throw error; }
   }
-  const job = (async () => {
+  const entry = { key, ocr: canOcr(), stale: false };
+  const job = entry.job = (async () => {
     const saved = await qaTextRecord(path);
-    if (saved?.key === key && saved.text && !(qaTextPartial(saved) && useOcr && ocrOn() && ocrReady())) return saved.text;
+    if (saved?.key === key && saved.text && !(qaTextStale(saved) && canOcr())) {
+      entry.stale = qaTextStale(saved);
+      return saved.text;
+    }
     if (saved?.key === key && saved.scan && !(useOcr && ocrReady())) throw qaScanProblem(path.split('/').pop(), saved.pages);
-    return qaFileConvert(path, file, { signal, progress, ocr: useOcr, key });
+    const text = await qaFileConvert(path, file, { signal, progress, ocr: useOcr, key });
+    entry.stale = qaTextStale(await qaTextRecord(path));
+    return text;
   })();
   if (qaFileTexts.size >= 8) qaFileTexts.delete(qaFileTexts.keys().next().value);
-  const entry = { key, job, ocr: useOcr && ocrOn() && ocrReady() };
   qaFileTexts.set(path, entry);
   // Una lettura fallita o annullata non resta: la prossima volta si riprova.
   job.catch(() => { if (qaFileTexts.get(path) === entry) qaFileTexts.delete(path); });
@@ -37100,10 +37112,18 @@ async function qaFileConvert(path, file, { signal = null, progress = () => {}, o
         await qaTextSave(path, { key, scan: true, pages: scanned.length });
         throw qaScanProblem(name, scanned.length);
       }
-      throw qaProblem('setup', '«' + name + '» non ha abbastanza testo da leggere.');
+      // Una scansione letta tutta può contenere solo un codice o un valore («ALM-103»), come un'immagine.
+      if (!scanned.length || !/[\p{L}\p{N}]{2,}/u.test([...pages.values()].join(' ')))
+        throw qaProblem('setup', '«' + name + '» non ha abbastanza testo da leggere.');
     }
   }
-  await qaTextSave(path, { key, text, v: 2, ocr: Boolean(scanned.length || qaImageTest.test(path)), ...(missing.length ? { missing } : {}) });
+  const recognized = scanned.length > missing.length || qaImageTest.test(path);
+  // Una lettura senza riconoscimento finita dopo una completa (partite insieme) non la sostituisce.
+  if (missing.length) {
+    const saved = await qaTextRecord(path);
+    if (saved?.key === key && saved.text && !qaTextStale(saved)) return saved.text;
+  }
+  await qaTextSave(path, { key, text, v: 2, ocr: recognized, ...(recognized ? { engine: ocrEngineId } : {}), ...(missing.length ? { missing } : {}) });
   return text;
 }
 
@@ -37149,7 +37169,7 @@ async function qaAttachLoad() {
     const contents = new Map(), scanOnly = new Set();
     await ocrStoreEach('texts', IDBKeyRange.bound(rootKey + '\u0001', rootKey + '\u0001\uffff'), record => {
       if (!files.has(record.path)) return;
-      if (record.text) contents.set(record.path, { key: record.key, content: qaAttachContent(record.text), size: record.text.length, missing: record.missing?.length ? 1 : 0, old: qaTextPartial(record) && !record.missing?.length });
+      if (record.text) contents.set(record.path, { key: record.key, content: qaAttachContent(record.text), size: record.text.length, missing: record.missing?.length ? 1 : 0, old: qaTextStale(record) && !record.missing?.length });
       else if (record.scan) scanOnly.add(record.path);
     }).catch(() => {});
     if (qaTextRoot() === rootKey) {
@@ -37185,7 +37205,7 @@ async function qaAttachSync(scans = false) {
         const have = qaAttach.contents.get(path);
         if (have?.key !== key || scans && (have.missing || have.old)) {
           const saved = await qaTextRecord(path);
-          if (saved?.key === key && saved.text && !(scans && qaTextPartial(saved))) qaAttach.contents.set(path, { key, content: qaAttachContent(saved.text), size: saved.text.length, missing: saved.missing?.length ? 1 : 0 });
+          if (saved?.key === key && saved.text && !(scans && qaTextStale(saved))) qaAttach.contents.set(path, { key, content: qaAttachContent(saved.text), size: saved.text.length, missing: saved.missing?.length ? 1 : 0 });
           else if (saved?.key === key && saved.scan && !scans) { /* scansione già vista */ }
           else if (file.size > 80 * 1024 * 1024) qaAttach.skipped++;
           else {
@@ -37265,6 +37285,8 @@ function qaAttachText() {
 // significato, se c'è) e i due modelli con il dizionario (da Hugging Face, revisioni fissate). Impronte
 // controllate; tutto resta nel browser, in un archivio separato da quello dell'assistente.
 const ocrOrt = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
+// Il motore e il modo di mettere in fila le righe: cambia quando cambiano, e i testi letti prima si rileggono.
+const ocrEngineId = 'pp-ocrv6-tiny-1';
 const ocrHf = 'https://huggingface.co/PaddlePaddle/';
 const ocrFiles = [
   { name: 'ort-wasm-simd-threaded.mjs', role: 'mjs', size: 24738, hash: '30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3', url: ocrOrt + 'ort-wasm-simd-threaded.mjs' },
@@ -37743,19 +37765,23 @@ function ocrGap(items, low, high, least) {
   }
   return best;
 }
-// Un pezzo fatto (quasi) solo di lettere latine, greche o cirilliche e cifre: il modello conosce anche
-// il cinese e scambia icone e disegni per ideogrammi («≡〇日», «气»).
-function ocrReadable(text) {
-  const all = text.replace(/[\s.,:;!?'’"«»“”()\-–—•·*/+%€$&@°]/gu, '').length;
-  const good = text.match(/[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{N}]/gu)?.length || 0;
-  return good > 0 && good >= all * .7;
+// Un pezzo che è testo. Il modello conosce anche il cinese e scambia icone e disegni per ideogrammi
+// («≡〇日», «气»): si tiene un pezzo fatto (quasi) solo di lettere latine, greche o cirilliche e cifre,
+// oppure, negli altri alfabeti (cinese, giapponese, arabo… le schermate delle traduzioni), una parola di
+// almeno due lettere senza simboli in mezzo, letta con sicurezza.
+function ocrReadable(text, score = 1) {
+  const marks = text.replace(/[\s.,:;!?'’"«»“”()\-–—•·*/+%€$&@°。、，：；！？「」『』《》（）【】]/gu, '');
+  const good = marks.match(/[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{N}]/gu)?.length || 0;
+  if (good > 0 && good >= marks.length * .7) return true;
+  const letters = marks.match(/\p{L}/gu)?.length || 0;
+  return letters >= 2 && letters + good === marks.length && !/\u3007/u.test(marks) && score >= .85;
 }
 // Simboli e caratteri «a larghezza piena» del dizionario cinese come quelli normali («℃» → «°C», «：» → «:»).
 function ocrNormal(text) {
   return text.normalize('NFKC').replace(/°+\s*°?C\b/g, '°C').replace(/°+\s*°?F\b/g, '°F').trim();
 }
 function ocrLines(data, { scale = 1, x = 0, y = 0 } = {}) {
-  const raw = (data.lines || []).map(line => ({ ...line, text: ocrNormal(line.text) })).filter(line => line.score >= .5 && ocrReadable(line.text));
+  const raw = (data.lines || []).map(line => ({ ...line, text: ocrNormal(line.text) })).filter(line => line.score >= .5 && ocrReadable(line.text, line.score));
   if (!raw.length) return [];
   // Immagine inclinata (foto, scansione storta): l'ordine si calcola sulle righe raddrizzate (lay),
   // con l'inclinazione media dei pezzi più larghi che alti; box resta quella vera, per l'anteprima.
@@ -60561,7 +60587,7 @@ async function ocrPanelRead(region) {
     const path = ocrPanelPath();
     if (!region && path && result.text) {
       const file = await withTimeout(files.get(path).getFile(), fileReadTimeoutMs).catch(() => null);
-      if (file) await qaTextSave(path, { key: file.size + ':' + file.lastModified, text: ocrClean(result.text), ocr: true });
+      if (file) await qaTextSave(path, { key: file.size + ':' + file.lastModified, text: ocrClean(result.text), ocr: true, engine: ocrEngineId });
     }
   } catch (error) {
     if (ocrJob !== job || error?.name === 'AbortError') return;
