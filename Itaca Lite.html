@@ -36630,7 +36630,9 @@ function qaQuestion(raw) {
   const parts = searchQueryParts(raw || '');
   if (parts.tags?.length || parts.status || parts.deadline !== null && parts.deadline !== undefined || /"/.test(parts.text)) return '';
   const text = parts.text.trim();
-  return text.length <= 400 && (qaTerms(text).length >= 1 || qaCodes(text).length >= 1) ? text : '';
+  // Anche un codice da solo è una domanda: «V-7», «V7» e pure «V 7» (sigla maiuscola, spazio, numero: se nei
+  // testi è davvero un codice lo decide qaSources, che conosce i documenti).
+  return text.length <= 400 && (qaTerms(text).length >= 1 || qaCodes(text).length >= 1 || /(?<![\p{L}\p{N}])\p{Lu}+\s+\d/u.test(text)) ? text : '';
 }
 // Il pulsante «Chiedi all'assistente» compare da solo per tutto ciò che somiglia a una frase: punto di
 // domanda, una richiesta («come…», «spiega…», «elenca…», «mi serve…»), tre parole importanti, oppure tre
@@ -37103,8 +37105,9 @@ async function qaSourcesFind(question, live, only = '') {
     lexical = [...qaCodeLexical(codes, qaContents(only)), ...lexical.filter(inSection)];
     semantic = semantic.filter(item => item.content && inSection(item));
     // La guida di Itaca è una fonte per le domande su Itaca, non un ripiego per i codici di reparto (lì un codice
-    // come «ALM-103» è solo un esempio): con un codice conta solo se la domanda parla di Itaca.
-    help = qaAboutItaca.test(foldSearch(question)) ? help.filter(item => qaHasCode(item.help.text, codes)) : [];
+    // come «ALM-103» è solo un esempio): con un codice conta solo se la domanda nomina Itaca o il suo Glossario.
+    // Parole generiche come «pannello», «menu» o «impostazioni» non bastano: esistono anche nei reparti.
+    help = /\b(itaca|glossario)\b/i.test(foldSearch(question)) ? help.filter(item => qaHasCode(item.help.text, codes)) : [];
   }
   const helpFirst = qaAboutItaca.test(foldSearch(question));
   const scored = new Map();
