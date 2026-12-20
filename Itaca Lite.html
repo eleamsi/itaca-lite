@@ -24230,6 +24230,18 @@ function withTimeout(promise, ms, what = 'La cartella') {
   ]).finally(() => clearTimeout(timer));
 }
 const fileReadTimeoutMs = 30000, handleCheckTimeoutMs = 4000;
+// Cartella di rete staccata: Chrome risponde «file non trovato» (NotFoundError) anche quando a mancare
+// è la rete, non il file. Prima di credere a un file tolto si guarda se la cartella aperta risponde
+// ancora (basta la prima voce dell'elenco); se no è la rete, e il file non va né ricreato né dato per perso.
+async function folderAnswers(folder = root) {
+  if (!folder) return true;
+  try { await withTimeout(folder.values().next(), 8000); return true; } catch { return false; }
+}
+function folderUnreachable() {
+  const error = new Error('La cartella non risponde: se è una cartella di rete controlla la connessione e riprova.');
+  error.name = 'TimeoutError';
+  return error;
+}
 
 async function scanFolder(directory) {
   const found = new Map();
@@ -24780,6 +24792,8 @@ async function saveDocumentNow() {
       if (error.name === 'NotFoundError') return false;
       throw error;
     })) {
+      // Non trovato perché manca la rete: la bozza resta su questo PC e Itaca riprova da sola.
+      if (root && !await folderAnswers()) throw folderUnreachable();
       // The file was deleted, renamed or moved by another program: recreate it instead of failing.
       if (!confirm('Il file «' + filename + '» non esiste più sul disco (eliminato o spostato da un altro programma). Ricrearlo con il contenuto attuale?')) return false;
       handle = standalone = null;
@@ -25054,6 +25068,7 @@ async function emergencyHandle(path, create = false) {
     for (const part of parts) directory = await withTimeout(directory.getDirectoryHandle(part, { create }), 8000);
     return await withTimeout(directory.getFileHandle(name, { create }), 8000);
   } catch (error) {
+    if (error.name === 'NotFoundError' && !await folderAnswers()) throw folderUnreachable();
     if (error.name === 'NotFoundError' || error.name === 'TypeMismatchError') return null;
     throw error;
   }
@@ -25062,6 +25077,8 @@ async function emergencyDiskText(handle) {
   try {
     return await withTimeout((await withTimeout(handle.getFile(), 8000)).text(), 8000);
   } catch (error) {
+    // Rete staccata, non file tolto: se no la bozza passava a «File tolto» e Itaca smetteva di riprovare.
+    if (error.name === 'NotFoundError' && !await folderAnswers()) throw folderUnreachable();
     if (error.name === 'NotFoundError') return null;
     throw error;
   }
