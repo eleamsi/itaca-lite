@@ -601,15 +601,61 @@ Prima di rinominare una sezione o spostare un file, Itaca mostra i passaggi esat
 
 ## Confronto affiancato
 
-Due testi uno accanto all’altro, come in WinMerge: righe uguali, cambiate (in giallo, con le parole diverse evidenziate), solo a sinistra (rosso) o solo a destra (verde). Si apre dal pulsante **±** di un blocco di codice, dal menu ⋯ di un file di testo (**Confronta con…**), selezionando due file nell’elenco o dal menu ⋯ del documento (**Confronta testi…**: con del testo selezionato, la selezione va a sinistra). Da ogni lato si mette il **testo selezionato**, gli **appunti**, un blocco di codice, un file o un testo incollato, scegliendo da un elenco che si può cercare; si possono ignorare spazi e maiuscole, vedere solo le differenze, mandare a capo le righe lunghe; `Alt + ↓/↑` passa da una differenza all’altra.
+Due testi uno accanto all’altro, come in WinMerge: righe uguali, cambiate (in giallo, con le parole diverse evidenziate), solo a sinistra (rosso) o solo a destra (verde). Si apre dal pulsante **±** di un blocco di codice, dal menu ⋯ di un file di testo (**Confronta con…**), selezionando due file nell’elenco o dal menu ⋯ del documento (**Confronta testi…**: con del testo selezionato, la selezione va a sinistra). Da ogni lato si mette il **testo selezionato**, gli **appunti**, un blocco di codice, un file o un testo incollato, scegliendo da un elenco che si può cercare. **Solo differenze** nasconde le righe uguali lontane dalle modifiche. Con `Alt + ↓/↑` passi da una differenza all’altra.
 
-**Confronta per** sceglie come confrontare:
+Per partire **da zero**, premi **±** in **Altri comandi** nella barra in basso, anche con un documento aperto. Puoi trascinare l’icona fuori dal cassetto. Scrivi o incolla nei due riquadri e premi **Confronta** oppure `Ctrl/⌘ + Invio`.
 
-- **Righe**: nell’ordine, come sopra. Per script, query e testi.
-- **Elenchi**: cosa c’è solo a sinistra, solo a destra e in entrambi, senza badare all’ordine. Per due esportazioni di tag o di allarmi.
+In **Righe** fai clic sul testo e scrivi direttamente nel confronto, su uno o entrambi i lati. I colori e i numeri rimangono visibili. Le righe modificate sono sottolineate fino al ricalcolo. Premi **Aggiorna** o `Ctrl/⌘ + Invio` per vedere le nuove differenze.
+
+Se preferisci, attiva **Opzioni › Aggiornamento automatico**. Itaca attende una breve pausa dopo l’ultimo tasto. Anche partendo da zero il confronto si avvia appena entrambi i lati contengono testo e smetti di scrivere. La scelta viene ricordata. Inizialmente è disattivata.
+
+In alto scegli come confrontare i testi. In **Opzioni** puoi ignorare spazi in più o maiuscole e regolare il ritorno a capo e lo scorrimento tra differenze.
+
+- **Righe** confronta i testi nell’ordine. Premi un conteggio colorato per vedere solo le righe cambiate, solo quelle a sinistra o solo quelle a destra. Premilo di nuovo per togliere il filtro. Copia e bozza includono sempre tutte le differenze.
+  Con dati separati da tabulazioni, Itaca cerca una chiave univoca nelle prime otto colonne. Se tutte le chiavi del testo più corto compaiono anche nell’altro e nello stesso ordine, abbina le righe automaticamente. **Chiave · colonna** indica la colonna usata. Premi il pulsante per tornare al confronto per posizione. Se la corrispondenza è parziale, Itaca può proporti **Allinea per colonna**.
+- **Elenchi**: cosa c’è solo a sinistra, solo a destra e in entrambi, senza badare all’ordine. Cerca nei tre gruppi o premi **Solo ripetuti** per isolare i valori che compaiono più volte. Nel gruppo **In entrambi**, ad esempio, `2 / 1` indica due presenze a sinistra e una a destra. Il pulsante di copia di ogni gruppo prende tutti i valori filtrati, anche quelli ancora da mostrare.
 - **Tabelle**: le righe si abbinano con la colonna **Chiave** (un codice, un nome di tag) e si vedono le righe aggiunte, tolte e le celle cambiate, anche se l’ordine è diverso. Vale per tabelle Markdown, righe copiate da Excel e risultati di SSMS.
 
-**Copia le differenze** le mette negli appunti; **In una bozza** apre una bozza al volo con il risultato.
+In **Righe**, attiva **Opzioni › Evidenzia singoli caratteri** per vedere quale cifra o lettera è cambiata. Il simbolo ↕ collega le due posizioni di un blocco spostato di almeno due righe, quando Itaca riesce a riconoscerlo. Premi il numero di una riga diversa per copiarla sul lato opposto. Per trasferire **un blocco intero**, fai clic sul testo cambiato e usa le frecce orizzontali o `Alt + ←/→`. La freccia rossa elimina dal lato di destinazione un blocco assente sull’altro lato.
+
+Per **sostituire un passaggio** in Righe trascina sul testo, anche tra righe diverse dello stesso lato. Puoi copiarlo, tagliarlo con `Ctrl/⌘ + X`, scrivere o incollare al suo posto. Se hai attivato un filtro le righe nascoste restano intatte.
+
+Per **trasferire più blocchi insieme**, tieni premuto Ctrl/⌘ e fai clic sul testo di ciascun blocco diverso, sempre dallo stesso lato. Fai clic sui numeri per scegliere invece singole righe distanti. Ripeti il gesto per togliere una selezione. Premi la freccia accanto al conteggio per copiare le righe scelte sull’altro lato. Annulla ripristina tutto il gruppo in un solo passo.
+
+Per **copiare più righe negli appunti**, trascina sui numeri in Righe o sulle etichette colorate in Tabelle. Puoi estendere la selezione con Maiusc + clic. Premi il pulsante di copia del lato desiderato oppure `Ctrl/⌘ + C`. In Tabelle la scorciatoia usa il lato sinistro se presente sulla prima riga selezionata, altrimenti quello destro. Ottieni le colonne visibili separate da tabulazioni, pronte da incollare in un foglio di calcolo. Esc toglie la selezione.
+
+**Cerca e sostituisci** con `Ctrl/⌘ + F` o da **Azioni** in Righe e Tabelle. Scegli un lato o entrambi. La ricerca considera tutte le righe della vista filtrata, anche fuori schermo, e le colonne incluse. Puoi limitarti alle differenze, distinguere le maiuscole, cercare parole intere o usare espressioni regolari. Invio e Maiusc + Invio scorrono i risultati. **Sostituisci** cambia la singola occorrenza, **Tutti** le cambia insieme. In Elenchi la scorciatoia porta alla ricerca nei tre gruppi.
+
+**Come sono divisi i blocchi?** Nel testo, le righe consecutive dello stesso tipo formano un blocco. Una riga uguale, un cambio di tipo o un allineamento manuale lo interrompono. Le righe nascoste dai filtri separano i gruppi visibili. Con una chiave attiva ogni riga è indipendente.
+
+**Verifica le differenze** con il clic destro. Scegli **Verifica riga** per la sola riga indicata. Se il blocco comprende più righe puoi anche scegliere **Verifica blocco** dopo aver controllato numero e intervallo. Per una selezione personalizzata usa **Azioni › Verifica o riapri**. Il conteggio indica le righe verificate nella sessione. Premilo per mostrare solo quelle da verificare. Premilo di nuovo per rivederle tutte. Puoi riaprire una verifica con il clic destro.
+
+**Opzioni › Scorri separatamente** apre in Righe due viste di lettura indipendenti. Premi **Riallinea i testi** o Esc per tornare alla modifica dalla posizione di sinistra.
+
+In **Tabelle**, trascina il bordo destro di un’intestazione per allargare la colonna. Un doppio clic sul bordo adatta la larghezza ai valori. Premi una cella per leggere i valori, modificarli o copiarli da un lato all’altro. Fai clic fuori dal riquadro per chiuderlo senza applicare le modifiche.
+
+- Premi **Colonne** accanto a **Chiave**. Cerca per nome, valore di esempio o numero (ad esempio `#3`). Puoi includere o escludere insieme tutte le colonne trovate. Per sceglierne poche, parti da **Solo chiave** e spunta quelle che ti servono. La chiave resta inclusa.
+- Premi il conteggio delle righe **cambiate**, **tolte** o **aggiunte** per vedere solo quelle. Ripremilo per togliere il filtro. Il riepilogo copiato o aperto in una bozza comprende tutte le differenze delle colonne incluse.
+
+**Se un codice da solo non basta**, scegli la prima colonna in **Chiave**, poi apri **Colonne** e premi l’icona dei cursori accanto alla seconda colonna. Con **Usa come chiave** puoi distinguere, ad esempio, lo stesso codice in due reparti. Cambiare la chiave principale riparte da una sola colonna.
+
+Nello stesso riquadro, **Abbina a destra** permette di confrontare colonne con nomi diversi, ad esempio “Nome” e “Descrizione”. Se la colonna è già abbinata, le due destinazioni si scambiano. **Testo** e **Tolleranza** valgono solo per la colonna scelta. Lascia vuota la tolleranza per seguire quella generale o inserisci `0` per richiedere un valore esatto. Le colonne chiave non usano la tolleranza.
+
+**Opzioni › Sostituzioni ignorate** tratta due testi come equivalenti anche dentro un codice. Per esempio, se inserisci `IMP01` e `IMP02`, Itaca ignora quel cambio di prefisso e continua a segnalare le altre differenze. La regola vale anche in Elenchi e nelle chiavi delle tabelle.
+
+In **Righe › Opzioni › Allinea righe** inserisci i due numeri e controlla le anteprime. Puoi fissare più coppie nello stesso ordine. Le righe intermedie si allineano automaticamente. Per tornare al confronto normale elimina le coppie e premi **Applica**. Queste regole restano solo nel confronto aperto.
+
+**Tolleranza numerica** è disattivata a ogni apertura. Per ignorare piccoli scarti, in **Opzioni** scrivi il massimo consentito, ad esempio `0,01`. Vale per celle e righe che contengono solo un numero. Le chiavi e i codici con zeri iniziali restano esatti. Svuota il campo per disattivarla.
+
+**Opzioni › Profili di confronto** salva sul dispositivo le regole attuali, incluse sostituzioni, tolleranze e scelte delle colonne. Per riusarle scegli il profilo e premi **Applica**. Le colonne sono ricordate per posizione, quindi controlla l’ordine quando cambi esportazione. Puoi aggiornare o eliminare un profilo dalla stessa finestra.
+
+**Azioni › Esporta HTML** crea un report interattivo da aprire in un browser con JavaScript attivo, anche offline. Scegli se includere i dati uguali in Righe ed Elenchi. In Tabelle sono incluse le righe diverse per le colonne scelte. Prima di condividerlo ricorda che il file comprende anche le differenze verificate o nascoste dai filtri di Itaca.
+
+- Premi un conteggio per filtrare. Puoi cercare in tutte le pagine e, in Righe e Tabelle, scegliere il lato e filtrare per verifica se hai già messo delle spunte.
+- In Righe scegli la vista affiancata, sovrapposta o breve. In Tabelle puoi passare dalla sintesi alla griglia completa o esaminare una colonna.
+- Premi lo stato di una riga per leggere il dettaglio. Con dati abbinati per chiave trovi in cima i campi diversi. **Stampa** comprende tutte le pagine filtrate.
+
+**Le modifiche restano nel confronto.** Un pallino accanto al lato indica le modifiche da conservare. La cronologia conserva fino a 40 passaggi e si riduce per i testi molto grandi. Puoi annullare con `Ctrl/⌘ + Z` e ripristinarle con `Ctrl/⌘ + Maiusc + Z` o `Ctrl + Y`. Mentre scrivi annulli la digitazione. Dopo ogni aggiornamento annulli insieme le ultime modifiche dei due lati. Per conservare il risultato copia il lato modificato oppure scegli **Azioni › Scarica copia sinistra** o **Scarica copia destra**. Il file scaricato è in UTF-8. Se modifichi una tabella a colonne separate da spazi, la copia usa tabulazioni. In **Azioni** (⋯ nelle finestre strette) puoi anche copiare le sole differenze o aprirle in una bozza.
 
 ## Trasforma il testo
 
