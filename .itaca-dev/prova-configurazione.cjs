@@ -102,8 +102,9 @@ async function verifica() {
   qaWriteDialog.close();
   await wait(()=>!qaWriteState);
   check(compareDialog.open && before === getMarkdown(), 'Confronto intatto');
-  compareState.left.text = 'comune\n'.repeat(500)+'vecchio';
-  compareState.right.text = 'comune\n'.repeat(500)+'nuovo';
+  compareState.left = {...compareState.left, text:'comune\n'.repeat(500)+'vecchio'};
+  compareState.right = {...compareState.right, text:'comune\n'.repeat(500)+'nuovo'};
+  renderCompare();   // come fa Itaca dopo ogni modifica ai testi
   qaCompareBlocks();
   check(qaWriteState.text === '- vecchio\n+ nuovo', 'Confronto lungo');
   qaWriteDialog.close();
