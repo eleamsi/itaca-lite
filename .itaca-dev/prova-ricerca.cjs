@@ -51,6 +51,10 @@ async function verifica() {
     'Controlli.md': '# Verifiche\n## Manutenzione\n' + 'Verificare il registro delle operazioni. '.repeat(13) +
       '\n\n1. Fermare il motore.\n2. Sbloccare il selettore di emergenza.\n3. Premere il tasto giallo.\n\n> Attenzione: non agire durante lo scarico.\n\n' +
       'Aggiornare il registro del turno. '.repeat(40),
+    // Un riferimento lungo con le stesse parole sparse non deve battere la guida giusta.
+    'Riferimento.md': '# Riferimento\n## Tabella\n' + Array.from({length: 60}, (_, i) =>
+      ['Il registro del nastro è libero.', 'La velocità è in metri al minuto.', 'Il trasportatore è spento.', 'Il limite dipende dal modello.'][i % 4] + ' Voce descrittiva senza altro contenuto utile, ripetuta per occupare spazio nella pagina. '.repeat(4)).join('\n\n'),
+    'nastro-trasportatore.md': '# Regolare il nastro trasportatore\n## Limiti\nVelocità limite: 12 metri al minuto.',
     'Archivio.md': '# Archivio\n## Diagnosi\n' + Array.from({length: 50}, (_, i) =>
       (i + 1) + '. ' + (i === 45 ? 'Per ricostruire il catalogo eseguire rebuild.exe, salvo durante la replica.' : 'Verificare lo stato di avanzamento della fase corrente.')).join('\n')
   };
@@ -66,6 +70,11 @@ async function verifica() {
   }
   await until(() => searchIndex.entries.get('Pompa.md')?.content);
   await until(() => Object.keys(docs).every(name => searchIndex.entries.get(name)?.content));
+  settings.assistant = true;
+  const [speed] = await ask('Qual è il limite di velocità del nastro trasportatore?');
+  check(speed?.path === 'nastro-trasportatore.md' && speed.text.includes('12 metri'), 'Guida breve prima del riferimento lungo');
+  check((await ask('Il valore 3 della velocità del nastro trasportatore?')).length, 'Una parola con una cifra non è una sigla');
+  settings.assistant = false;
   const items = [];
   cmdkFindDocuments('"8 bar"', items);
   check(items.some(item => item.path === 'Pompa.md'), 'Frase esatta senza modelli');
