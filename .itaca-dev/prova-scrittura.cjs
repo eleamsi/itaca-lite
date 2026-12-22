@@ -161,7 +161,18 @@ async function verifica() {
   await openPath(other);
   // Simula soltanto la cartella di destinazione, senza scrivere sul disco.
   draftsFolder = draftsRoot = root;
-  act('Bozza');
+  // Il menu ⋯ della risposta: le azioni meno usate, con Esc che chiude solo il menu.
+  click('#asstLog .ac-turn:last-child [data-asst-focus="menu"]');
+  check($('asstMenu').matches(':popover-open') && $('asstMenu').contains(document.activeElement), 'Menu della risposta');
+  document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key:'Escape', bubbles:true, cancelable:true }));
+  check(!$('asstMenu').matches(':popover-open') && !$('asstPanel').hidden, 'Esc chiude solo il menu');
+  // Il passaggio di una fonte: senza segni di Markdown e con la parte citata in evidenza.
+  const passage = document.createElement('div');
+  passage.append(qaPassage({ n:1, doc:'Pompa', section:'Avvio', text:'## Avvio\n\nPrima si controlla il **livello** dell’olio.\n\n| Valvola | Pressione |\n|---|---|\n| V-7 | 8 bar |\n\n- Aprire la valvola V-7\n  - lentamente' }, 'Aprire la valvola V-7 [1].'));
+  check(!/[#|*]/.test(passage.textContent) && !passage.textContent.includes('Avvio') && passage.textContent.includes('V-7 · 8 bar'), 'Passaggio leggibile');
+  check(passage.querySelector('li li')?.textContent === 'lentamente' && passage.querySelectorAll('.asst-hit').length === 1, 'Punto citato in evidenza');
+  click('#asstLog .ac-turn:last-child [data-asst-focus="menu"]');
+  [...$('asstMenu').children].find(b => b.textContent === 'Salva come bozza').click();
   await wait(() => quickDraftHere());
   check(front.includes('Procedura') && !front.includes('Altro') && getMarkdown().includes(reply), 'Origine bozza');
   return parts;

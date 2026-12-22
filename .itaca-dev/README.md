@@ -55,6 +55,7 @@ Il PNG 1024 px si ottiene dall'SVG con Chrome headless (`--default-background-co
 - `node .itaca-dev/prova-office.cjs` controlla le anteprime in un profilo temporaneo di Chrome. Per la sola prova servono Node, Playwright e Chrome. Crea i documenti in memoria usando le librerie già presenti in Itaca e il DOCX di prova.
 - `node .itaca-dev/prova-contenuti-office.cjs` usa lo stesso ambiente e controlla regole condizionali, zoom e copia di immagini e grafici con appunti simulati, numerazione, forme, campi pagina e conversione Word in Markdown.
 - `node .itaca-dev/prova-navigazione-office.cjs` controlla filtri e ordinamento su più colonne, copia, miniature, pagine affiancate e ricerca nelle due anteprime, anche in un riquadro stretto.
+- `node .itaca-dev/prova-fonti.cjs` controlla, con un modello finto, le domande su tutto il documento, la seconda ricerca con altre parole, «Cerca in tutta la cartella» e gli avvisi.
 - `node .itaca-dev/prova-csv.cjs` verifica CSV e TSV locali, codifiche, separatori, intestazioni, copia, filtri e anteprime parziali nello stesso ambiente.
 - `prova.docx`, `rotto.docx`: documenti Word incorporati (valido e rovinato)
 - `testo/`: file di testo incorporati (txt, csv, json, html, svg, codice, un log da 5000 righe, un file vuoto)
