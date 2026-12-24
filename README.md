@@ -298,7 +298,7 @@ Nel Markdown un PDF incorporato è un’immagine che punta a un PDF, **da sola s
 ![[manuale.pdf]]
 ```
 
-`#page=3` apre il PDF alla pagina indicata. Nel PDF esportato compare solo il titolo; nel sito HTML esportato il PDF resta incorporato, con il link Apri.
+`#page=3` apre il PDF alla pagina indicata, anche in un collegamento: in Modifica scrivi il numero nella casella **Pagina** del collegamento, o premi **Pagina** nel riquadro del PDF. Nel PDF esportato compare solo il titolo; nel sito HTML esportato il PDF resta incorporato, con il link Apri.
 
 **Da PDF a Markdown.** Un PDF si può trasformare in testo modificabile in due modi: in **Modifica**, il pulsante **Nel documento** del riquadro mette il contenuto del PDF al posto del riquadro (`Ctrl/⌘ + Z` lo riporta); dal menu ⋯ di un `.pdf` nell’elenco, **Converti in Markdown** crea un documento nuovo accanto al file (se il PDF sta in `_allegati`, nella cartella sopra) e lo apre. Il PDF resta dov’è.
 
@@ -616,6 +616,10 @@ In **Righe** fai clic sul testo e scrivi direttamente nel confronto, su uno o en
 
 Se preferisci, attiva **Opzioni › Aggiornamento automatico**. Itaca attende una breve pausa dopo l’ultimo tasto. Anche partendo da zero il confronto si avvia appena entrambi i lati contengono testo e smetti di scrivere. La scelta viene ricordata. Inizialmente è disattivata.
 
+Un clic sul **nome** di un testo (o `F2`) lo cambia nel confronto, anche prima di incollare qualcosa. Il nome compare anche nei report e nelle copie, il file non viene rinominato.
+
+Con **−** e **+** in alto cambi la **dimensione dei dati**, dal 50 al 200%, in tutte le viste. Vanno bene anche `Ctrl/⌘ + rotellina` e `Ctrl/⌘ + +/−`. Un clic sulla percentuale, o `Ctrl/⌘ + 0`, torna al 100%. La scelta viene ricordata.
+
 In alto scegli come confrontare i testi. In **Opzioni** puoi ignorare spazi in più o maiuscole e regolare il ritorno a capo e lo scorrimento tra differenze.
 
 - **Righe** confronta i testi nell’ordine. Premi un conteggio colorato per vedere solo le righe cambiate, solo quelle a sinistra o solo quelle a destra. Premilo di nuovo per togliere il filtro. Copia e bozza includono sempre tutte le differenze.
@@ -635,7 +639,7 @@ Per **copiare più righe negli appunti**, trascina sui numeri in Righe o sulle e
 
 **Come sono divisi i blocchi?** Nel testo, le righe consecutive dello stesso tipo formano un blocco. Una riga uguale, un cambio di tipo o un allineamento manuale lo interrompono. Le righe nascoste dai filtri separano i gruppi visibili. Con una chiave attiva ogni riga è indipendente.
 
-**Verifica le differenze** con il clic destro. Scegli **Verifica riga** per la sola riga indicata. Se il blocco comprende più righe puoi anche scegliere **Verifica blocco** dopo aver controllato numero e intervallo. Per una selezione personalizzata usa **Azioni › Verifica o riapri**. Il conteggio indica le righe verificate nella sessione. Premilo per mostrare solo quelle da verificare. Premilo di nuovo per rivederle tutte. Puoi riaprire una verifica con il clic destro.
+**Verifica le differenze** con il clic destro. Scegli **Verifica riga** per la sola riga indicata. Se il blocco comprende più righe puoi anche scegliere **Verifica blocco** dopo aver controllato numero e intervallo. Per una selezione personalizzata usa **Azioni › Verifica o riapri**. Dopo la prima verifica compare la scelta **Tutte · Da verificare · Verificate**, con i conteggi: vedi ogni riga, nascondi quelle già controllate o mostra solo quelle. Puoi riaprire una verifica con il clic destro.
 
 **Opzioni › Scorri separatamente** apre in Righe due viste di lettura indipendenti. Premi **Riallinea i testi** o Esc per tornare alla modifica dalla posizione di sinistra.
 
