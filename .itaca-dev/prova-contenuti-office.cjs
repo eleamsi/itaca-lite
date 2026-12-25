@@ -182,6 +182,8 @@ async function verify(p) {
   assert.deepEqual(await p.evaluate(()=>copies[2]),[excel[8],true,false]);
   await p.click('#closeImagePreview');
   await e.waitForFunction(()=>document.activeElement.matches('#objects img'));
+  // L'avviso «Immagine copiata.» può coprire i comandi del riquadro ristretto qui sotto.
+  await p.addStyleTag({content:'#toast{pointer-events:none!important}'});
   await p.evaluate(()=>{for(const f of document.querySelectorAll('#testSheet,#testWord')){
     f.parentElement.className=''; // visualizzatore autonomo
     f.style.width='338px';
