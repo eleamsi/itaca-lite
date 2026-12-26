@@ -57,6 +57,7 @@ async function tab(browser, port) {
   const open = async (type, copies, size) => {
     await page.goto(`http://127.0.0.1:${port}/`);
     await page.evaluate(mock);
+    await page.waitForFunction(() => typeof showFolder === "function" && typeof imagePaintState !== "undefined", null, {timeout: 20000});
     await page.waitForTimeout(600);
     await page.evaluate(a => start(...a), [type, copies, size]);
     await page.waitForFunction(() => imagePaintState?.usage?.ready && !imagePaintState.busy);
@@ -81,6 +82,175 @@ async function tab(browser, port) {
 }
 
 const parts = {
+  fotoChat: async ({page, open, shoot, theme, key}) => {
+    await open(); await page.click('#paintClose');
+    await page.emulateMedia({ reducedMotion:'reduce' });
+    await page.evaluate(() => {
+      settings.assistant = true;
+      document.documentElement.classList.add('asst-on');
+      qaChatPlace();
+      const model = qaModels.find(m => m.id === '4b');
+      qaState().info = {engine:true, model:{size:model.size, name:model.file}, sees:[]};
+    });
+    await page.click('#editor img >> nth=0');
+    await page.click('#zoomReset');
+    await page.locator('#imagePreview .picture-menu button').filter({ hasText:'150%' }).click();
+    check('zoom in anteprima', await page.evaluate(() => previewZoom === 1.5));
+    await page.setViewportSize({width:360,height:720});
+    await shoot('anteprima-con-chat');
+    await page.click('#askPreviewImage');
+    await page.waitForSelector('#asstPictureHelp button');
+    await shoot('foto-chat');
+    check('file aggiuntivo spiegato', (await page.innerText('#asstPictureHelp')).includes('computer'));
+    await page.click('#asstPictureHelp button'); await page.waitForSelector('#dialog[open]');
+    check('conferma prima di scaricare', (await page.innerText('#dialog')).includes('Scarica'));
+    await key('Escape');
+    await page.evaluate(() => { qaState().info.sees = [{model:'4b'}]; qaChatSync(); });
+    check('modalità immagini disponibile', await page.isHidden('#asstPictureHelp') && await page.isEnabled('#asstInput') && (await page.innerText('#asstLog')).includes('schema'));
+    await page.click('#asstBases [data-scope=free]');
+    check('chat libera ancora disponibile', await page.isEnabled('#asstInput'));
+  },
+  copiaOscurata: async ({page, open, tool, drag, key}) => {
+    await open(); await tool('redact'); await drag([550,200],[810,315]);
+    await page.click('#paintMore'); await page.locator('.picture-menu button').filter({hasText:'Salva una copia'}).click();
+    await page.waitForSelector('#dialog[open]');
+    check('avviso sulla copia oscurata', (await page.innerText('#dialog')).includes('rimarranno leggibili'));
+    await key('Escape'); await page.waitForFunction(() => !imagePaintState.busy);
+    check('annullare non crea il file', await page.evaluate(() => !files.has('_allegati/ordini (2).png')));
+    await page.click('#paintMore'); await page.locator('.picture-menu button').filter({hasText:'Salva una copia'}).click();
+    await page.click('#dialogOK'); await page.waitForFunction(() => !imagePaint.open);
+    check('pixel oscurati solo nella copia', await page.evaluate(async () => {
+      const sample = async file => {
+        const bitmap = await createImageBitmap(file), canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+        ctx.drawImage(bitmap,-600,-230); bitmap.close(); return ctx.getImageData(0,0,1,1).data[0];
+      };
+      return await sample(await files.get('_allegati/ordini (2).png').getFile()) === 0 && await sample(shot.blob) > 0;
+    }));
+  },
+  organizza: async ({ page, open, drag, click, tool, key, box, live, shoot }) => {
+    await open();
+    const picked = () => page.evaluate(() => imagePaintState.picked.length);
+    const menu = async (label, id = 'paintArrange') => {
+      await page.click('#' + id);
+      await page.locator('.picture-menu:popover-open button').filter({ hasText: label }).first().click();
+    };
+    await tool('rectangle');
+    await drag([200,150],[300,250]); await drag([460,200],[560,300]); await drag([1000,250],[1100,350]);
+    await key('v'); await drag([1300,520],[130,120]);
+    check('riquadro da destra', await picked() === 3);
+    await page.click('#paintArrange'); await shoot('organizza'); await key('Escape');
+    await menu('In alto');
+    check('allinea in alto', (await box(0)).y === (await box(2)).y);
+    await menu('Distribuisci in orizzontale');
+    check('distribuisce in orizzontale', Math.abs((await box(1)).x - 600) < 3);
+    await key('Control+z'); check('annulla distribuzione', (await box(1)).x < 480);
+    await key('Control+y');
+    await click(1200,700); await drag([150,90],[750,300]);
+    check('riquadro parziale', await picked() === 2);
+    await menu('Raggruppa'); await click(1200,700); await click(200,190);
+    check('gruppo con un clic', await picked() === 2);
+    await key('Control+d');
+    check('gruppi indipendenti', new Set((await live()).map(o => o.group).filter(Boolean)).size === 2);
+    await key('Delete'); await click(200,190); await key('Control+Shift+g');
+    check('separa gruppo', !(await live()).some(o => o.group));
+    await click(200,190);
+    await menu('Porta avanti');
+    check('porta avanti', (await live())[1].id === 1);
+    await menu('Porta indietro');
+    check('porta indietro', (await live())[0].id === 1);
+    await key('Control+z'); check('annulla ordine', (await live())[1].id === 1);
+    await page.setViewportSize({width:360,height:720});
+    await page.waitForFunction(() => paintNarrow.matches);
+    await page.click('#paintMore'); await shoot('tutti-strumenti');
+    await page.locator('.picture-menu:popover-open button').filter({ hasText:'Ellisse' }).click();
+    check('strumento fuori vista scelto dal menu', await page.evaluate(() => imagePaintState.tool === 'ellipse'));
+    await menu('Dimensioni reali', 'paintZoomValue');
+    check('zoom al 100%', await page.evaluate(() => imagePaintState.zoom === 1));
+  },
+  stiliCopia: async ({page, open, drag, tool, shoot}) => {
+    await open();
+    await tool('rectangle');
+    const more = async text => {
+      await page.click('#paintMore');
+      await page.locator('.picture-menu:popover-open button').filter({hasText:text}).first().click();
+    };
+    await page.click('[data-paint-color="#1f6fd1"]');
+    await page.click('[data-paint-preset="2"]');
+    await more('Aggiungi stile');
+    await page.click('[data-paint-color="#2a9d50"]');
+    await page.click('[data-paint-preset="0"]');
+    await more('18 px');
+    check('stile preferito e colore recente', await page.evaluate(() => imagePaintState.color === '#1f6fd1' && imagePaintState.sizes.stroke === 18 && paintStyles().colors[0] === '#1f6fd1'));
+    await drag([250,150],[390,300]);
+    await page.click('#paintMore'); await shoot('stili');
+    await page.getByText('Salva una copia', {exact:true}).filter({visible:true}).first().click();
+    await page.waitForFunction(() => !imagePaint.open);
+    check('copia senza modificare il file o i riferimenti', await page.evaluate(async () => {
+      const file = files.get('_allegati/ordini (2).png');
+      return file && (await file.getFile()).size !== shot.blob.size && files.get('_allegati/ordini.png') === shot && !(await (await files.get('doc.md').getFile()).text()).includes('(2)');
+    }));
+  },
+  letturaChat: async ({page, open, shoot, theme, key}) => {
+    await open(); await page.click('#paintClose');
+    await page.evaluate(() => {
+      settings.assistant = true;
+      document.documentElement.classList.add('asst-on');
+      qaChatPlace(); qaChatOpen();
+    });
+    await shoot('inizio-chat');
+    await page.evaluate(() => {
+      qaChat.turns.push({ id:1, scope:'doc', path:current, root, question:'Come si controllano gli ordini?', phase:'done', sources:[],
+        text:'**Verifica degli ordini**\n\n' + Array.from({length:18}, (_, i) => (i+1) + '. Controlla la riga ' + (i+1) + ' e confronta il totale con la fattura.').join('\n') + '\n\n```js\nconst totale = 35;\n```' });
+      qaChatRender();
+    });
+    await page.click('[data-asst-focus=expand]'); await shoot('lettura');
+    check('vista estesa larga su desktop', await page.evaluate(() => $('answerReader').offsetWidth >= 800));
+    check('vista estesa con codice e avviso', await page.evaluate(() => $('answerReader').open && $('readerText').querySelector('pre') && $('readerText').innerText.includes('Nessuna fonte')));
+    await page.click('#readerTitle');
+    check('clic interno conserva la lettura', await page.isVisible('#answerReader'));
+    await page.mouse.click(6, 6);
+    await page.waitForSelector('#answerReader', { state:'hidden' });
+    check('clic esterno torna alla risposta', await page.evaluate(() => qaChat.turns.length === 1 && qaChatShown()));
+    await page.click('[data-asst-focus=expand]');
+    await theme('dark'); await page.setViewportSize({width:390,height:700}); await shoot('lettura-stretta');
+    check('lettura senza debordare', await page.evaluate(() => $('readerText').scrollWidth <= $('readerText').clientWidth));
+    await key('Escape');
+    check('Esc conserva la conversazione', await page.evaluate(() => !$('answerReader').open && qaChat.turns.length === 1));
+    await page.setViewportSize({width:1366,height:820});
+    await page.evaluate(() => {
+      qaChat.turns.push({ id:2, scope:'doc', path:current, root, question:'Quali ordini?', phase:'done',
+        sources:[{n:1, doc:'Ordini', path:current, text:'Il cliente ha inviato la conferma.'}],
+        text:'| Ordine | Stato |\n| --- | --- |\n| Dicembre | Confermato [1] |' });
+      qaChatRender();
+    });
+    check('azioni presenti nelle due risposte', await page.locator('#asstLog [data-asst-focus=expand]').count() === 2);
+    await shoot('azioni-chat');
+    check('i comandi non coprono gli avvisi', await page.evaluate(() => {
+      const first = $('asstLog').querySelector('article');
+      return first.querySelector('.ac-actions').getBoundingClientRect().bottom <= first.querySelector('.ac-check').getBoundingClientRect().top;
+    }));
+    await page.locator('#asstLog [data-asst-focus=expand]').last().click();
+    check('tabella e riferimento in vista estesa', await page.isVisible('#readerText table .asst-cite'));
+    await page.click('#readerText .asst-more');
+    check('fonti espanse solo nel lettore', await page.isVisible('#readerText .asst-excerpt') && !await page.isVisible('#asstLog .asst-excerpt'));
+    await shoot('tabella-chat'); await page.click('#readerClose');
+    check('la X conserva entrambe le risposte', await page.evaluate(() => !$('answerReader').open && qaChat.turns.length === 2));
+    await page.click('#sideFiles'); await page.click('#sideChat');
+    check('ritorno in chat', await page.locator('#asstLog article').count() === 2);
+    for (const place of ['float','right','sidebar']) {
+      await page.evaluate(place => qaChatSetPlace(place), place);
+      check('posizione ' + place, await page.isVisible('#asstPanel') && await page.locator('#asstLog article').count() === 2);
+    }
+    await page.evaluate(() => { qaChatOpen(false); resetDoc('# Ordini\n\nVerifiche', 'doc.md', null, true); });
+    await page.waitForTimeout(500);
+    await page.click('#insertMenuButton'); await shoot('inserisci');
+    await page.click('#insertMenu [data-make]');
+    check('scrivi da Inserisci', await page.isVisible('.ap-chips'));
+    await key('Escape');
+    await page.evaluate(() => { settings.assistant=false; });
+    await page.click('#insertMenuButton');
+    check('voce nascosta ad assistente spento', !await page.locator('#insertMenu [data-make]').count());
+  },
   oggetti: async t => {
     const { page, open, at, drag, click, tool, live, pixel, key, near, box, shoot, theme } = t;
     await open();
@@ -110,6 +280,7 @@ const parts = {
     await drag([after.x + after.width, after.y + after.height], [after.x + after.width + 50, after.y + after.height + 30]);
     let bigger = await box(0);
     check('ridimensionato dall’angolo', near(bigger.width - after.width, 50) && near(bigger.height - after.height, 30) && bigger.x === after.x);
+    await page.click('#paintStyleToggle');
     await page.click('#paintSwatches [data-paint-color="#1f6fd1"]');
     check('colore cambiato', (await live())[0].color === '#1f6fd1');
     check('il colore dei prossimi resta', await page.evaluate(() => imagePaintState.color === '#d62839'));
@@ -404,6 +575,7 @@ const parts = {
     const b = await all();
     check('si spostano insieme', b.every((o, i) => near(o.x - a[i].x, 37, 2) && near(o.y - a[i].y, 41, 2) && o.x - a[i].x === b[0].x - a[0].x), JSON.stringify([a, b]));
     check('in un passo solo', await page.evaluate(() => imagePaintState.historyIndex) === steps + 1);
+    await page.click('#paintStyleToggle');
     await page.click('#paintSwatches [data-paint-color="#1f6fd1"]');
     check('colore a tutti, tranne Oscura', (await live()).map(o => o.color === '#1f6fd1').join() === 'true,true,false');
     await key('ArrowRight');
@@ -506,8 +678,9 @@ const parts = {
     check('nel riquadro si vede tutto', fits); await shoot('stile-stretto');
     await page.click('#paintSwatches [data-paint-color="#1f6fd1"]'); await page.click('[data-paint-preset="2"]');
     check('resta aperto per scegliere anche lo spessore', await page.isVisible('#paintSwatches'));
-    await key('Escape'); check('Esc chiude solo il riquadro', !await page.isVisible('#paintSwatches') && await page.evaluate(() => imagePaint.open));
+    await key('Escape'); await page.waitForSelector('#paintStyle', {state:'hidden'}); check('Esc chiude solo il riquadro', !await page.isVisible('#paintSwatches') && await page.evaluate(() => imagePaint.open));
     await page.click('#paintStyleToggle'); await drag([400, 500], [900, 700]);
+    await page.waitForSelector('#paintStyle', {state:'hidden'});
     const [o] = await live(); check('disegnando si chiude e usa lo stile scelto', !await page.isVisible('#paintSwatches') && o?.color === '#1f6fd1' && o.width === 18, JSON.stringify(o));
     await theme('dark'); await page.click('#paintStyleToggle'); await shoot('stile-stretto-scuro'); await theme('light');
     await page.setViewportSize({ width: 1100, height: 760 }); await page.waitForTimeout(100);
