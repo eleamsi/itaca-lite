@@ -205,7 +205,7 @@ Facoltativo: si accende in **Impostazioni › Assistente › Leggi il testo nell
 
 In **Modifica** puoi usare la barra di formattazione oppure scrivere direttamente in Markdown e Material per MkDocs: la sintassi diventa formattazione appena è completa e vedi subito il risultato. Se una conversione non ti serve, `Ctrl/⌘ + Z` la riporta al testo scritto.
 
-- **Inizio riga** (dopo lo spazio): `#` … `######` titoli, `-` `*` `+` elenco puntato, `1.` elenco numerato (anche da un altro numero), `>` citazione, `[ ]` / `[x]` casella da spuntare.
+- **Inizio riga** (dopo lo spazio): `#` … `######` titoli, `-` `*` `+` elenco puntato, `1.` elenco numerato (anche da un altro numero), `>` citazione, `[]`, `[ ]` / `[x]` casella da spuntare. La riga cambia forma con un breve movimento (**Impostazioni › Documenti › Movimenti morbidi**).
 - **Nel testo** (alla chiusura, o al più tardi con lo spazio o la punteggiatura che seguono): `**grassetto**`, `*corsivo*`, `_corsivo_`, `` `codice` ``, `~~barrato~~`, `==evidenziato==`, `^^inserito^^`, `++ctrl+s++` tasti, `H~2~O` pedice, `x^2^` apice, `[testo](indirizzo)`, `![immagine](percorso)`, `[[documento]]`.
 - **Blocchi** (con **Invio**): ` ``` ` o ` ```python ` blocco di codice, `---` linea di separazione, `!!! note "Titolo"` / `??? tip` ammonimenti, `=== "Scheda"` schede, `> [!NOTE]` riquadro, `| Nome | Valore |` tabella con intestazione.
 - **Invio su una riga vuota** in fondo a citazione, riquadro, ammonimento o sezione espandibile esce dal blocco.
