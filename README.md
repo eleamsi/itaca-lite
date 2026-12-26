@@ -188,6 +188,7 @@ Con la chat **fluttuante**, il pulsante **–** la riduce al solo globo. L’ass
 ### Scrivere e organizzare
 
 - **Scrivere da zero**. In Modifica scegli **Inserisci › Scrivi con l’assistente** oppure scrivi `/` e scegli lo stesso comando. Su una riga vuota puoi usare anche `Alt/⌥ + Maiusc + A`. Scegli Testo, Procedura, Tabella o Script e descrivi cosa ti serve. Controlla la proposta prima di inserirla.
+- **Dove va il testo**. Resta dove hai il cursore, anche dentro una nota, una scheda, una citazione o un elenco. Una risposta a elenco diventa altre voci. In un blocco di codice entra solo il codice, in una cella di tabella solo testo semplice.
 
 - **Riscrivere**: seleziona del testo in Modifica e premi le **stelline** sopra la selezione: **Correggi**, **Più chiaro**, **Più breve**, **Riassumi**, **Traduci**, oppure scrivi tu cosa vuoi («tono amichevole»). La proposta mostra le parole tolte e aggiunte: **Accetta** sostituisce il testo, **Inserisci sotto** lo lascia e aggiunge la proposta, **Rifiuta** (`Esc`) lascia tutto com’è. `Alt/⌥ + Maiusc + A` apre la finestra con tutte le scelte.
 - **Riassumere un documento**: **⋯ › Riassumi il documento…**. Il riassunto compare nel pannello **Assistente**; poi puoi averlo in punti, in una frase o per chi non conosce l’argomento, e metterlo in cima al documento. Un documento lungo si legge a pezzi: intanto puoi lavorare, fare domande o chiudere il pannello, e un pulsante in basso dice a che punto è.
