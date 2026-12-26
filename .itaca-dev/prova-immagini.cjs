@@ -801,6 +801,24 @@ const parts = {
     await key('ArrowRight'); check('rovinata in fondo: resta e la freccia si spegne', await to('2 di 2 3.png') && await page.isDisabled('#previewAfter'), await count());
     await key('ArrowLeft'); check('rovinata: indietro la salta', await to('1 di 2 1.png'), await count());
     await key('Escape'); await page.evaluate(() => openLinkedImage('_allegati/1.png')); check('riaprendo si riprova', await to('1 di 4 1.png'), await count()); await key('Escape');
+    // Letture lente: chiudere annulla il passaggio in sospeso, un ritardo si può ritentare
+    await page.evaluate(() => {
+      const f = files.get('_allegati/3.png'); files.delete('_allegati/4.png'); files.delete('_allegati/2.png');
+      window.slow = []; const read = f.getFile; f.getFile = () => window.lag ? new Promise((ok, no) => slow.push(late => late ? no(Object.assign(new Error('lenta'), { name: 'TimeoutError' })) : ok(read()))) : read();
+      window.lag = true; return openLinkedImage('_allegati/1.png');
+    });
+    await to('1 di 2 1.png'); await key('ArrowRight'); await page.waitForFunction(() => slow.length === 1); await key('Escape');
+    await page.evaluate(() => openLinkedImage('_allegati/1.png')); await to('1 di 2 1.png');
+    await page.evaluate(() => slow.shift()()); await page.waitForTimeout(200);
+    check('lenta: chiudendo il passaggio si annulla', await count() === '1 di 2 1.png', await count());
+    await key('ArrowRight'); await page.waitForFunction(() => slow.length === 1); await key('Escape');
+    await page.evaluate(() => openLinkedImage('_allegati/1.png')); await to('1 di 2 1.png');
+    await key('ArrowRight'); check('lenta: riaperta, le frecce non aspettano il passaggio di prima', await page.waitForFunction(() => slow.length === 2).then(() => true, () => false));
+    await page.evaluate(() => slow.shift()()); await page.waitForTimeout(150); check('lenta: vale solo il passaggio nuovo', await count() === '1 di 2 1.png', await count());
+    await page.evaluate(() => slow.shift()(true)); await page.waitForTimeout(150);
+    check('ritardo: resta nel conteggio e la freccia è attiva', await count() === '1 di 2 1.png' && await page.isEnabled('#previewAfter'), await count());
+    check('ritardo: avviso', await page.evaluate(() => document.body.innerText.includes('La cartella non risponde: «3.png»')));
+    await page.evaluate(() => { lag = false; }); await key('ArrowRight'); check('ritardo: la freccia ritenta e la apre', await to('2 di 2 3.png'), await count()); await key('Escape');
     // Nel documento, con un file rovinato fra due buoni
     await doc('![a](_allegati/1.png)\n\n![b](_allegati/2.png)\n\n![c](_allegati/3.png)\n'); await show(0); await to('1 di 3 1.png');
     await key('ArrowRight'); check('rovinata nel documento: saltata', await to('2 di 2 3.png'), await count()); await key('Escape');
@@ -815,11 +833,11 @@ const parts = {
       await page.evaluate(zoom => setPaintZoom(zoom), zoom); await tool('text');
       const [x, y] = await page.evaluate(() => { const b = paintStage.getBoundingClientRect(); return [b.left + 200, b.top + 200]; });
       await page.mouse.click(x, y); await page.keyboard.type(text);
-      const field = await page.evaluate(() => [paintTextInput.offsetWidth, paintTextInput.scrollLeft, paintTextInput.scrollWidth - paintTextInput.clientWidth]);
+      const field = await page.evaluate(() => [paintTextInput.offsetWidth, paintTextInput.scrollLeft, paintTextInput.scrollWidth - paintTextInput.clientWidth, parseFloat(getComputedStyle(paintTextInput).height), paintTextInput.scrollTop]);
       if (process.env.CURSORE) await page.screenshot({ path: process.env.CURSORE + '-' + zoom + '.png', clip: { x: x - 40, y: y - 80, width: 700, height: 260 }, caret: 'initial' });
-      const wide = await page.evaluate(() => paintTextBox({ text: paintTextInput.value, size: imagePaintState.textEdit.size, points: [{ x: 0, y: 0 }] }).width);
+      const wide = await page.evaluate(() => paintTextBox({ text: paintTextInput.value, size: imagePaintState.textEdit.size, points: [{ x: 0, y: 0 }] }));
       await key('Escape');
-      check('testo ' + (zoom || 'adatto') + ': riquadro della stessa misura', Math.abs(field[0] - wide) <= 1 && !field[1] && field[2] <= 0, field.join() + ' ' + wide);
+      check('testo ' + (zoom || 'adatto') + ': riquadro della stessa misura', Math.abs(field[0] - wide.width) <= 1 && !field[1] && field[2] <= 0 && Math.abs(field[3] - wide.height) < .05 && !field[4], field.join() + ' ' + JSON.stringify(wide));
       await key('Control+z');
     }
   },

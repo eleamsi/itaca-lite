@@ -65925,7 +65925,7 @@ let previewZoom = null; // null = adattata alla finestra, altrimenti scala reale
 let previewDrag = null;
 let previewPath = null, previewSourceImage = null;
 let previewSourceIndex = -1;          // posto dell'immagine nel documento, per ritrovarla se viene ridisegnato
-const previewUnreadable = new Set();  // file che non si aprono: le frecce li saltano finché l'anteprima è aperta
+const previewUnreadable = new Set();  // file letti ma rovinati: le frecce li saltano finché l'anteprima è aperta
 let previewEditedUrl = null;
 
 // The caption names the file. The alternative text follows only when it describes the image
@@ -65978,6 +65978,7 @@ function markPreviewClear() {
 let previewOfficePicture = false;
 function showImagePreview(image, path, office = false) {
   if (!image.naturalWidth || imagePreview.open) return;
+  previewStepping = null;
   imagePreview.showModal();
   setPreviewPicture(image, path, office);
 }
@@ -66052,26 +66053,27 @@ function syncPreviewSteps() {
   $('previewCount').textContent = many ? (at + 1) + ' di ' + list.length : '';
 }
 
-let previewFileUrl = null, previewStepping = false;
+let previewFileUrl = null, previewStepping = null; // il passaggio in corso; chiudere l'anteprima lo annulla
 async function stepPreview(by) {
   const { list, at } = previewSiblings();
   if (at < 0 || !list[at + by] || previewStepping) return;
-  previewStepping = true;
-  const from = previewPath, reading = !ocrPanel.hidden, skipped = [];
-  const here = () => imagePreview.open && previewPath === from;
+  const step = previewStepping = {}, from = previewPath, reading = !ocrPanel.hidden, skipped = [];
+  const here = () => previewStepping === step && imagePreview.open && !imagePaint.open && previewPath === from;
+  let late = false;
   let url = null;
   try {
     ocrPickMode(false);
-    if (reading && !(await ocrLeaveZone())) return;
+    if (reading && !(await ocrLeaveZone()) || !here()) return;
     for (let index = at + by; list[index]; index += by) {
       const next = list[index], stored = typeof next === 'string', path = stored ? next : findImagePath(next);
-      let image = next, own = null;
+      let image = next, own = null, read = false;
       try {
         if (stored || !next.naturalWidth) {
           const file = await withTimeout(stored ? files.get(path).getFile() : documentImage(next), fileReadTimeoutMs);
           if (!here()) return;
           if (!stored && diagramPath(path)) own = await diagramOwnLook(file);
           url = URL.createObjectURL(file);
+          read = true;
           image = new Image();
           image.alt = stored ? path.split('/').pop() : next.alt;
           image.classList.toggle('diagram-own', Boolean(own));
@@ -66083,10 +66085,11 @@ async function stepPreview(by) {
         if (url) URL.revokeObjectURL(url);
         url = null;
         if (!here()) return;
-        previewUnreadable.add(path || next);
         skipped.push(path ? '«' + path.split('/').pop() + '»' : 'un’immagine');
-        // Se è la cartella a non rispondere si aspetta un altro tentativo, senza provarle tutte in fila.
-        if (error?.name === 'TimeoutError') break;
+        // Se è la cartella a non rispondere ci si ferma qui: la prossima freccia ritenta la stessa immagine.
+        if (late = error?.name === 'TimeoutError') break;
+        // Solo un file letto e rovinato esce dal conteggio: una lettura non riuscita può andare bene dopo.
+        if (read) previewUnreadable.add(path || next);
         continue;
       }
       if (!here()) return;
@@ -66101,12 +66104,13 @@ async function stepPreview(by) {
     }
     if (skipped.length) {
       syncPreviewSteps();
-      toast(skipped.length === 1 ? 'Impossibile aprire ' + skipped[0] + '.' : skipped.length + ' immagini non si possono aprire: ' + skipped.slice(0, 3).join(', ') + (skipped.length > 3 ? '…' : '.'), 'warning');
+      toast(late ? 'La cartella non risponde: ' + skipped.at(-1) + ' non è stata aperta. Premi di nuovo la freccia per riprovare.'
+        : skipped.length === 1 ? 'Impossibile aprire ' + skipped[0] + '.' : skipped.length + ' immagini non si possono aprire: ' + skipped.slice(0, 3).join(', ') + (skipped.length > 3 ? '…' : '.'), 'warning');
     }
     // In fondo o all'inizio il pulsante premuto sparisce: il fuoco resta sull'immagine.
     if (document.activeElement?.disabled || document.activeElement === document.body) previewViewport.focus({ preventScroll: true });
   } finally {
-    previewStepping = false;
+    if (previewStepping === step) previewStepping = null;
     if (url) URL.revokeObjectURL(url);
   }
 }
@@ -66217,6 +66221,7 @@ imagePreview.addEventListener('close', () => {
   previewDrag = null;
   previewPath = null;
   setPreviewSource(null);
+  previewStepping = null;
   previewUnreadable.clear();
   if (previewEditedUrl) URL.revokeObjectURL(previewEditedUrl);
   if (previewFileUrl) URL.revokeObjectURL(previewFileUrl);
@@ -68768,7 +68773,8 @@ function placePaintText() {
   paintTextInput.style.color = paintTextInput.style.caretColor = edit.color;
   paintTextInput.style.width = paintTextInput.style.height = '0';
   paintTextInput.style.width = Math.max(4, paintTextInput.scrollWidth) + 'px';
-  paintTextInput.style.height = paintTextInput.scrollHeight + 'px';
+  // Altezza esatta delle righe, come il riquadro dopo la conferma (scrollHeight è arrotondata).
+  paintTextInput.style.height = paintTextInput.value.split('\n').length * edit.size * 1.25 + 'px';
 }
 
 function startPaintText(state, point, operation = null) {
