@@ -1514,7 +1514,8 @@ button.ac-general:is(:hover, :focus-visible) { border-color: var(--accent); back
 .side-switch [data-dot]:not([data-dot=''])::after, #asstOpen[data-dot]:not([data-dot=''])::after { content: ''; position: absolute; top: 5px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--panel); }
 [data-dot='run']::after { animation: side-dot 1.2s ease-in-out infinite alternate; }
 @keyframes side-dot { from { opacity: .3; } }
-[data-dot='done']::after { animation: side-dot-in var(--dur-3) var(--ease-spring); }
+[data-dot='done']::after, [data-dot='error']::after { animation: side-dot-in var(--dur-3) var(--ease-spring); }
+.side-switch [data-dot='error']::after, #asstOpen[data-dot='error']::after, .asst-mini[data-dot='error']::after { background: var(--danger) !important; }
 @keyframes side-dot-in { from { opacity: 0; transform: scale(.3); } }
 @media (prefers-reduced-motion: reduce) { [data-dot]::after { animation: none !important; } .side-switch.glide::before { transition: none; } }
 .sidebar.show-asst { overflow: hidden; }
@@ -42935,12 +42936,18 @@ function qaChatMenu(button, items) {
   menu.style.top = Math.max(8, box.bottom + 6 + high > innerHeight - 8 ? box.top - high - 6 : box.bottom + 6) + 'px';
   menu.querySelector('button')?.focus({ preventScroll: true });
 }
+function qaChatMenuClose() {
+  const menu = $('asstMenu'), button = menu.qaButton;
+  menu.hidePopover();
+  (button?.isConnected && !button.hidden ? button : $('asstInput')).focus();
+}
 $('asstMenu').addEventListener('keydown', event => {
-  if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); $('asstMenu').hidePopover(); $('asstMenu').qaButton?.focus(); return; }
+  if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); qaChatMenuClose(); return; }
   if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-  const items = [...$('asstMenu').children], index = items.indexOf(document.activeElement);
+  // Solo le voci: il titolo «Dove tenere la chat» non prende il fuoco.
+  const items = [...$('asstMenu').querySelectorAll('button')], index = items.indexOf(document.activeElement), down = event.key === 'ArrowDown';
   event.preventDefault();
-  items[(index + (event.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus();
+  items[index < 0 ? down ? 0 : items.length - 1 : (index + (down ? 1 : items.length - 1)) % items.length]?.focus();
 });
 // Passando (o arrivando col tasto Tab) su una fonte si legge il passaggio; il clic apre il documento in quel punto.
 var qaPeekTimer = 0;
@@ -43975,7 +43982,7 @@ function qaChatSync() {
   input.disabled = missing && !canReadText;
   input.placeholder = qaChat.rework ? 'Oppure scrivi come cambiarla…' : scope === 'text' ? 'Chiedi qualcosa su questo ' + (quote.code ? 'codice…' : 'testo…') : imageText && scope === 'doc' ? 'Chiedi a questo testo…' : scope === 'free' ? 'Chiedi quello che vuoi…' : scope === 'doc' ? picture ? 'Chiedi a questa immagine…' : 'Chiedi a questo ' + (isMD(path) ? 'documento…' : 'file…') : 'Chiedi a tutta la cartella…';
   $('asstNew').hidden = !qaChat.turns.length;
-  $('asstMore').hidden = narrowLayout.matches && !qaChat.turns.length;
+  $('asstMore').hidden = !qaChatMoreItems().some(item => item?.[0]);
   $('asstPanelTitle').textContent = !qaChatInBar() ? 'Assistente' : qaChat.turns[0]?.question || (qaChat.turns.length ? 'Conversazione' : 'Nuova conversazione');
   if (missing) input.placeholder = canReadText ? 'Chiedi sul testo dell’immagine…' : 'Attiva la lettura delle immagini…';
   send.disabled = !busy && (input.disabled || !input.value.trim());
@@ -44533,18 +44540,18 @@ function qaSoulWait(text) {
   box.append(qaSoulPlace(), label);
   return box;
 }
-// Il puntino sui pulsanti: sta rispondendo, oppure la risposta è pronta e non è ancora stata vista.
+// Il puntino sui pulsanti: sta rispondendo, oppure ha finito (bene o con un errore) e non è ancora stato visto.
 function qaChatDot() {
   const shown = qaChatShown(), job = qaChatJob(), busy = Boolean(job);
   qaSoulSync();
-  if (shown || busy || !qaChat.turns.length) qaChat.unseen = false;
-  else if (qaChat.wasBusy) qaChat.unseen = true;
-  qaChat.wasBusy = busy;
-  const dot = shown ? '' : busy ? 'run' : qaChat.unseen ? 'done' : '';
+  if (shown || busy || !qaChat.turns.length) qaChat.unseen = '';
+  else if (qaChat.wasBusy) qaChat.unseen = { error: 'error', stopped: '' }[qaChat.wasBusy.phase] ?? 'done';
+  qaChat.wasBusy = job;
+  const dot = shown ? '' : busy ? 'run' : qaChat.unseen || '';
   for (const button of [$('sideChat'), $('asstOpen'), $('asstMini')]) {
     if ((button.dataset.dot || '') === dot) continue;
     button.dataset.dot = dot;
-    button.setAttribute('aria-label', 'Assistente' + (dot === 'run' ? ', sta rispondendo' : dot === 'done' ? ', risposta pronta' : ''));
+    button.setAttribute('aria-label', 'Assistente' + (dot === 'run' ? ', sta rispondendo' : dot === 'done' ? ', risposta pronta' : dot === 'error' ? ', risposta non riuscita' : ''));
   }
 }
 // Cambio con il mouse: scivola solo il contenuto. Il testo si reimpagina una volta sola, poi si sposta
@@ -44645,15 +44652,17 @@ function qaChatSelection(range) {
 $('asstOpen').onclick = () => qaChatOpen(!qaChatShown());
 $('sideChat').onclick = () => { if (!sidebarShowsChat()) qaChatOpen(); else $('asstInput').focus(); };
 $('sideFiles').onclick = () => { qaChat.openedBar = false; if (sidebarShowsChat()) qaChatOpen(false, false); };
-$('asstMore').onclick = () => {
+// Le voci del menu ⋯ in alto: se non ce n'è nessuna il pulsante sparisce.
+function qaChatMoreItems() {
   const now = settings.assistantPlace, place = (id, name, label, title) => [name, label, title, () => qaChatSetPlace(id), now === id];
-  qaChatMenu($('asstMore'), [
+  return [
     qaChat.turns.some(turn => turn.text && !turn.noAnswer) && !qaChatJob() && ['save', 'Salva la conversazione', 'Salva tutta la conversazione in una bozza, in Le mie bozze', () => qaChatDraft(qaChat.turns)],
     !narrowLayout.matches && ['', 'Dove tenere la chat'],
     ...narrowLayout.matches ? [] : [place('sidebar', 'panel', 'Nella barra laterale', 'Si alterna ai documenti'), place('float', 'float', 'Fluttuante', 'Una finestra sopra il documento, da spostare e ridimensionare'), place('right', 'panel-right', 'A destra', 'Una colonna accanto al documento')],
     $('asstPanel').dataset.place === 'float' && qaFloatStored() && ['undo', 'Rimetti nell’angolo', 'Posizione e misura iniziali (doppio clic sul titolo)', qaFloatReset]
-  ]);
-};
+  ];
+}
+$('asstMore').onclick = () => qaChatMenu($('asstMore'), qaChatMoreItems());
 $('asstClose').onclick = () => qaChatOpen(false);
 $('asstMinimize').onclick = () => qaChatOpen(false, true, true);
 $('asstNew').onclick = () => { qaChatClear(); $('asstInput').focus(); };
@@ -44705,7 +44714,10 @@ $('asstPanel').addEventListener('keydown', event => {
   if (event.key !== 'Escape' || event.isComposing) return;
   event.preventDefault();
   event.stopPropagation();
-  if ($('asstPeek').matches(':popover-open')) qaPeekHide();
+  // Prima si chiude ciò che è aperto sopra la chat, anche se il fuoco è rimasto fuori: mai fermare la risposta per questo.
+  if ($('asstMenu').matches(':popover-open')) qaChatMenuClose();
+  else if ($('asstPicker').matches(':popover-open')) { $('asstPicker').hidePopover(); $('asstInput').focus(); }
+  else if ($('asstPeek').matches(':popover-open')) qaPeekHide();
   else if (qaChat.rework) { qaChat.rework = 0; if (qaChat.turns.length) qaChatPaint(qaChat.turns.at(-1)); qaChatSync(); }
   else if (qaChatJob()) qaChatStop();
   else qaChatOpen(false);
@@ -44737,6 +44749,21 @@ $('asstPanel').addEventListener('keydown', event => {
   });
   addEventListener('resize', () => { if (!$('asstPanel').hidden && $('asstPanel').dataset.place !== 'float' && !qaChatInBar() && !drag) qaChatWidth(); });
 })();
+// Nella finestra stretta la chat sta sopra il documento: Tab gira al suo interno, non fra i comandi coperti.
+addEventListener('keydown', event => {
+  const panel = $('asstPanel'), at = document.activeElement;
+  if (event.key !== 'Tab' || event.ctrlKey || event.metaKey || event.altKey || event.isComposing || event.defaultPrevented) return;
+  if (panel.hidden || panel.dataset.place !== 'over' || !$('backdrop').hidden || document.querySelector('dialog[open]')) return;
+  const inside = panel.contains(at);
+  // Accanto a una chat che copre solo una parte si può lavorare nel documento; se copre tutto il fuoco rientra.
+  if (!inside && !(panel.offsetWidth >= innerWidth - 1 && (at === document.body || $('main').contains(at)))) return;
+  const stops = [...panel.querySelectorAll('button, input, textarea, a[href], summary, [tabindex]')]
+    .filter(node => node.tabIndex >= 0 && !node.disabled && !node.closest('[popover]') && node.checkVisibility({ visibilityProperty: true }));
+  const first = stops[0], last = stops.at(-1);
+  if (!first || inside && at !== (event.shiftKey ? first : last)) return;
+  event.preventDefault();
+  (event.shiftKey ? last : first).focus();
+});
 // Alt/⌥ + Maiusc + D: apre il pannello, ci torna dentro o lo chiude.
 addEventListener('keydown', event => {
   if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey || event.code !== 'KeyD' || event.isComposing) return;

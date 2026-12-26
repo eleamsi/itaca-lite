@@ -95,6 +95,46 @@ const parts = {
     await page.evaluate(() => { settings.assistantOrb = false; qaChatRender(); }); await page.click('#asstMinimize'); await page.waitForTimeout(60); check('senza animazione dell’assistente non vola nulla', await page.evaluate(() => !document.querySelector('.ac-flight'))); await page.waitForTimeout(450);
     await page.evaluate(() => { settings.assistantOrb = true; qaChatDot(); }); await page.emulateMedia({ reducedMotion: 'reduce' }); await page.waitForTimeout(350); await page.click('#asstMini'); s = await now(); check('movimento ridotto: si apre subito', clean(s) && s.panel, s);
   },
+  async menu(page) {
+    const at = () => page.evaluate(() => ({ focus: document.activeElement.id || document.activeElement.textContent.trim(), open: $('asstMenu').matches(':popover-open'), more: Boolean($('asstMore').offsetParent), phase: qaChat.turns.at(-1)?.phase }));
+    await add(page, 'done', { text: 'Fatto.', flowAt: 9 });
+    await page.focus('#asstMore'); await page.keyboard.press('Enter'); const seen = [(await at()).focus];
+    for (let k = 0; k < 4; k++) { await page.keyboard.press('ArrowDown'); seen.push((await at()).focus); }
+    check('menu: ↓ passa da tutte le voci e ricomincia', seen.join() === 'Salva la conversazione,Nella barra laterale,Fluttuante,A destra,Salva la conversazione', seen);
+    await page.keyboard.press('ArrowUp'); let s = await at(); check('menu: ↑ torna in fondo', s.focus === 'A destra', s);
+    await page.keyboard.press('ArrowUp'); await page.keyboard.press('Enter'); check('menu: Invio sceglie', await page.evaluate(() => $('asstPanel').dataset.place === 'float'));
+    // Mentre risponde Esc chiude prima il menu, dovunque sia il fuoco
+    await add(page, 'writing', { text: 'Sto scrivendo', flowAt: 5 }); await page.click('#asstMore'); s = await at(); check('menu aperto mentre risponde', s.open, s);
+    await page.evaluate(() => $('asstMore').focus()); await page.keyboard.press('Escape'); s = await at(); check('Esc chiude il menu e non ferma la risposta', !s.open && s.phase === 'writing' && s.focus === 'asstMore', s);
+    await page.keyboard.press('Escape'); s = await at(); check('Esc senza menu ferma la risposta', s.phase === 'stopped', s);
+    await page.evaluate(() => qaChatClear());
+    await page.setViewportSize({ width: 390, height: 760 }); await page.waitForTimeout(150); await page.evaluate(() => qaChatOpen());
+    await add(page, 'writing'); s = await at(); check('stretta, mentre risponde: niente ⋯ vuoto', !s.more, s);
+    await turn(page, { phase: 'done', text: 'Fatto.', flowAt: 9 }); s = await at(); check('stretta, risposta pronta: torna ⋯', s.more, s);
+    await page.click('#asstMore'); s = await at(); check('stretta: Salva la conversazione', s.open && s.focus === 'Salva la conversazione', s); await page.keyboard.press('Escape');
+    await add(page, 'writing'); await turn(page, { phase: 'error', error: 'No' }); await page.evaluate(() => { qaChat.turns.shift(); qaChatRender(); }); s = await at(); check('stretta, solo un errore: niente ⋯', !s.more, s);
+  },
+  async avviso(page) {
+    const dot = () => page.evaluate(() => { const m = $('asstMini'); return { dot: m.dataset.dot, label: m.getAttribute('aria-label'), color: getComputedStyle(m, '::after').backgroundColor }; });
+    await page.evaluate(() => qaChatSetPlace('float')); await add(page, 'writing'); await page.click('#asstMinimize'); await page.waitForTimeout(450);
+    let a = await dot(); check('globo: sta rispondendo', a.dot === 'run', a);
+    await turn(page, { phase: 'done', text: 'Fatto.', flowAt: 9 }); a = await dot(); check('globo: risposta pronta', a.dot === 'done' && a.label.endsWith('risposta pronta'), a); const good = a.color;
+    await add(page, 'writing'); await turn(page, { phase: 'error', error: 'Non riuscita' }); a = await dot(); check('globo: errore diverso da risposta pronta', a.dot === 'error' && a.label.endsWith('risposta non riuscita') && a.color !== good, [a, good]);
+    if (process.argv[2]) { await page.waitForTimeout(400); await page.screenshot({ path: path.join(process.argv[2], 'avviso-errore.png') }); }
+    await page.click('#asstMini'); await page.waitForTimeout(500); a = await dot(); check('riaperta: niente avviso', !a.dot, a);
+    await add(page, 'writing'); await page.click('#asstMinimize'); await page.waitForTimeout(450); await turn(page, { phase: 'stopped' }); a = await dot(); check('fermata: nessun avviso', !a.dot, a);
+  },
+  async stretta(page) {
+    await page.setViewportSize({ width: 390, height: 760 }); await page.waitForTimeout(200); await page.evaluate(() => { if ($('asstPanel').hidden) qaChatOpen(); });
+    await add(page, 'writing', { text: 'Sto scrivendo', flowAt: 5 });
+    const walk = async (key, times) => { const out = []; for (let k = 0; k < times; k++) { await page.keyboard.press(key); out.push(await page.evaluate(() => $('asstPanel').contains(document.activeElement) ? document.activeElement.id || 'chat' : 'FUORI ' + (document.activeElement.id || document.activeElement.tagName))); } return out; };
+    await page.focus('#asstSend'); let w = await walk('Tab', 14); check('stretta: Tab resta nella chat', !w.some(x => x.startsWith('FUORI')) && w.includes('asstClose') && w.includes('asstSend'), w);
+    await page.focus('#asstClose'); w = await walk('Shift+Tab', 14); check('stretta: Maiusc + Tab resta nella chat', !w.some(x => x.startsWith('FUORI')) && w.includes('asstClose') && w.includes('asstSend'), w);
+    await page.evaluate(() => document.activeElement.blur()); w = await walk('Tab', 1); check('stretta: il fuoco perso rientra nella chat', !w[0].startsWith('FUORI'), w);
+    await page.click('#asstPick').catch(() => {}); w = await walk('Tab', 6); check('stretta: anche con la scelta del file aperta', !w.some(x => x.startsWith('FUORI')), w);
+    await page.evaluate(() => { if ($('asstPicker').matches(':popover-open')) $('asstPicker').hidePopover(); qaChatOpen(false); $('asstOpen').focus(); }); w = await walk('Tab', 3); check('chat chiusa: Tab torna libero', w.some(x => x.startsWith('FUORI')), w);
+    await page.setViewportSize({ width: 1200, height: 760 }); await page.waitForTimeout(200); await page.evaluate(() => { qaChatSetPlace('right'); qaChatOpen(); qaChatStop(); $('asstNew').focus(); }); w = await walk('Shift+Tab', 3); check('larga: Tab esce dalla chat come prima', w.some(x => x.startsWith('FUORI')), w);
+  },
   async nuvoletta(page) {
     await page.evaluate(() => {
       qaChatOpen(false);
