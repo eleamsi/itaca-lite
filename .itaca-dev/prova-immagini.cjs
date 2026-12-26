@@ -759,6 +759,70 @@ const parts = {
     check('diagramma su foglio bianco', await page.evaluate(() => getComputedStyle(previewImage).backgroundColor === 'rgb(255, 255, 255)' && getComputedStyle(previewViewport).borderRadius === '0px'), await page.evaluate(() => [previewImage.className, getComputedStyle(previewImage).backgroundColor, getComputedStyle(previewViewport).borderRadius].join(' | ')));
     await shoot('anteprima-diagramma'); await theme('dark'); await shoot('anteprima-diagramma-scuro'); await key('Escape');
   },
+  // Passaggio tra le immagini: quelle lontane, dopo la rinomina, i file che non si aprono; bordi e testo.
+  passaggi: async t => {
+    const { page, open, theme, key, click, tool } = t;
+    await open('png', 3); await page.click('#paintClose');
+    const count = () => page.evaluate(() => $('previewCount').textContent + ' ' + (previewPath || '').split('/').pop());
+    const to = text => page.waitForFunction(text => ($('previewCount').textContent + ' ' + (previewPath || '').split('/').pop()) === text, text).then(() => true, () => false);
+    // Un file nuovo ogni volta: riscrivendo lo stesso si aprirebbe la vista delle modifiche.
+    let docs = 0;
+    const doc = text => page.evaluate(async ([text, name]) => { (await mockRoot.getFileHandle(name, { create: true })).blob = new Blob([text]); await showFolder(mockRoot, () => true, name); }, [text, 'guida' + ++docs + '.md']);
+    const show = i => page.evaluate(async i => { const image = ed.querySelectorAll('img[data-src]')[i]; if (!image.naturalWidth) { image.scrollIntoView(); for (let n = 0; n < 60 && !image.naturalWidth; n++) await new Promise(r => setTimeout(r, 50)); } showImagePreview(image, findImagePath(image)); }, i);
+    await page.evaluate(async () => {
+      const dir = mockRoot.map.get('_allegati');
+      for (const [name, color] of [['1.png', '#2a9d50'], ['2.png', ''], ['3.png', '#1f6fd1'], ['4.png', '']]) {
+        const c = document.createElement('canvas'); c.width = 400; c.height = 200; const x = c.getContext('2d'); x.fillStyle = color; x.fillRect(0, 0, 400, 200);
+        const f = await dir.getFileHandle(name, { create: true }); f.blob = color ? await new Promise(r => c.toBlob(r)) : new Blob(['non è un’immagine'], { type: 'image/png' });
+      }
+    });
+    // Rinomina «Ovunque» dalla seconda di tre
+    await show(1); check('rinomina: parte dalla seconda', await to('2 di 3 ordini.png'), await count());
+    await key('e'); await page.waitForFunction(() => imagePaintState?.usage?.ready && !imagePaintState.busy);
+    await page.click('[data-paint-scope=all]'); await page.fill('#paintName', 'elenco'); await key('Control+s'); await page.waitForFunction(() => !imagePaint.open);
+    check('rinomina: nome nuovo, ancora la seconda', await to('2 di 3 elenco.png'), await count());
+    await key('ArrowRight'); check('rinomina: si arriva alla terza', await to('3 di 3 elenco.png'), await count());
+    await key('ArrowLeft'); await to('2 di 3 elenco.png'); await key('ArrowLeft'); check('rinomina: si torna alla prima', await to('1 di 3 elenco.png'), await count());
+    check('rinomina: «Modifica» sull’immagine mostrata', await page.evaluate(() => previewSource() === ed.querySelectorAll('img[data-src]')[0]));
+    await key('Escape');
+    // Guida lunga: la seconda non è mai stata raggiunta; la variante dell'altro tema e il file che manca non contano
+    await doc('# Guida\n\n![Prima](_allegati/1.png)\n\n![Scura](_allegati/3.png#only-dark)\n\n![Manca](_allegati/non-ce.png)\n\n' + 'Testo della guida.\n\n'.repeat(400) + '![Ultima](_allegati/3.png)\n');
+    await show(0); check('lontana: già contata', await to('1 di 2 1.png'), await count());
+    check('lontana: non ancora caricata', await page.evaluate(() => ![...ed.querySelectorAll('img[data-src]')].at(-1).naturalWidth));
+    await key('ArrowRight'); check('lontana: la freccia la apre', await to('2 di 2 3.png'), await count());
+    check('lontana: immagine, descrizione e misure', await page.evaluate(() => previewImage.naturalWidth === 400 && $('previewCaption').textContent.includes('Ultima') && $('previewDetails').textContent.startsWith('400 × 200')));
+    check('lontana: «Modifica» è la sua', await page.evaluate(() => previewSource() === [...ed.querySelectorAll('img[data-src]')].at(-1)));
+    await key('ArrowLeft'); check('lontana: si torna alla prima', await to('1 di 2 1.png'), await count()); await key('Escape');
+    // Cartella con file rovinati in mezzo e in fondo
+    await page.evaluate(() => { files.delete('_allegati/elenco.png'); return openLinkedImage('_allegati/1.png'); });
+    check('rovinata: quattro nella cartella', await to('1 di 4 1.png'), await count());
+    await key('ArrowRight'); check('rovinata: passa alla terza', await to('2 di 3 3.png'), await count());
+    check('rovinata: avviso con il nome', await page.evaluate(() => document.body.innerText.includes('Impossibile aprire «2.png»')));
+    await key('ArrowRight'); check('rovinata in fondo: resta e la freccia si spegne', await to('2 di 2 3.png') && await page.isDisabled('#previewAfter'), await count());
+    await key('ArrowLeft'); check('rovinata: indietro la salta', await to('1 di 2 1.png'), await count());
+    await key('Escape'); await page.evaluate(() => openLinkedImage('_allegati/1.png')); check('riaprendo si riprova', await to('1 di 4 1.png'), await count()); await key('Escape');
+    // Nel documento, con un file rovinato fra due buoni
+    await doc('![a](_allegati/1.png)\n\n![b](_allegati/2.png)\n\n![c](_allegati/3.png)\n'); await show(0); await to('1 di 3 1.png');
+    await key('ArrowRight'); check('rovinata nel documento: saltata', await to('2 di 2 3.png'), await count()); await key('Escape');
+    // Passando alla finestra stretta niente esce dal bordo, nemmeno prima che i comandi si spostino
+    await open('png', 3);
+    await page.evaluate(() => { window.outs = []; addEventListener('resize', () => { for (const id of ['paintSave', 'paintClose', 'paintScope']) if ($(id).getBoundingClientRect().right > innerWidth + 1) outs.push(innerWidth + ' ' + id); }, true); });
+    for (const w of [900, 400, 1366, 760, 1366, 360]) { await page.setViewportSize({ width: w, height: 760 }); await page.waitForTimeout(120); }
+    check('restringendo: Salva e Chiudi sempre dentro', await page.evaluate(() => !outs.length && $('paintScope').offsetParent && $('paintScope').parentNode.id === 'paintFooter'), await page.evaluate(() => outs.join()));
+    await page.setViewportSize({ width: 1366, height: 820 }); await page.waitForTimeout(120);
+    // Il riquadro del testo non cambia misura alla conferma e il testo non scorre mentre si scrive
+    for (const [zoom, text] of [[null, 'Ciao mondo'], [1, 'Vai a «Salva» f'], [2, 'WWW\nprova più lunga ']]) {
+      await page.evaluate(zoom => setPaintZoom(zoom), zoom); await tool('text');
+      const [x, y] = await page.evaluate(() => { const b = paintStage.getBoundingClientRect(); return [b.left + 200, b.top + 200]; });
+      await page.mouse.click(x, y); await page.keyboard.type(text);
+      const field = await page.evaluate(() => [paintTextInput.offsetWidth, paintTextInput.scrollLeft, paintTextInput.scrollWidth - paintTextInput.clientWidth]);
+      if (process.env.CURSORE) await page.screenshot({ path: process.env.CURSORE + '-' + zoom + '.png', clip: { x: x - 40, y: y - 80, width: 700, height: 260 }, caret: 'initial' });
+      const wide = await page.evaluate(() => paintTextBox({ text: paintTextInput.value, size: imagePaintState.textEdit.size, points: [{ x: 0, y: 0 }] }).width);
+      await key('Escape');
+      check('testo ' + (zoom || 'adatto') + ': riquadro della stessa misura', Math.abs(field[0] - wide) <= 1 && !field[1] && field[2] <= 0, field.join() + ' ' + wide);
+      await key('Control+z');
+    }
+  },
   misure: async t => {
     const { page, open, at, drag, click, tool, live, pixel, key, near, box, shoot, theme } = t;
     await open();

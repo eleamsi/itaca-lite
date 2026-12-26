@@ -5263,6 +5263,8 @@ dialog .check-option input { width: 16px; height: 16px; margin: 0; accent-color:
   .image-paint .paint-status { display: grid; flex: 1 1 190px; align-items: center; min-height: 2.7em; }
   .paint-actions .paint-scope { margin-left: auto; }
   .paint-actions { flex-wrap: wrap; gap: 6px 10px; }
+  /* Prima che placePaintParts li porti in basso, qui spingerebbero Salva e Chiudi fuori dal bordo. */
+  .paint-header :is(.paint-scope, .paint-crop-actions, .paint-image-tools) { display: none; }
   .paint-dims { display: none; }
   .paint-actions .paint-crop-actions { width: 100%; }
   .paint-actions .paint-crop-actions button { flex: 1; }
@@ -65922,6 +65924,8 @@ let previewSize = null;
 let previewZoom = null; // null = adattata alla finestra, altrimenti scala reale (1 = 100%)
 let previewDrag = null;
 let previewPath = null, previewSourceImage = null;
+let previewSourceIndex = -1;          // posto dell'immagine nel documento, per ritrovarla se viene ridisegnato
+const previewUnreadable = new Set();  // file che non si aprono: le frecce li saltano finché l'anteprima è aperta
 let previewEditedUrl = null;
 
 // The caption names the file. The alternative text follows only when it describes the image
@@ -65978,9 +65982,24 @@ function showImagePreview(image, path, office = false) {
   setPreviewPicture(image, path, office);
 }
 
-function setPreviewPicture(image, path, office = false) {
+function setPreviewSource(image) {
+  previewSourceImage = image && ed.contains(image) ? image : null;
+  previewSourceIndex = previewSourceImage ? [...ed.querySelectorAll('img[data-src]')].indexOf(previewSourceImage) : -1;
+}
+
+// Rinominando il file il documento viene ridisegnato: l'immagine è un nodo nuovo, nello stesso posto.
+function previewSource() {
+  if (previewSourceImage && !ed.contains(previewSourceImage)) {
+    const image = ed.querySelectorAll('img[data-src]')[previewSourceIndex];
+    setPreviewSource(image && findImagePath(image) === previewPath ? image : null);
+  }
+  return previewSourceImage;
+}
+
+// `source`: l'immagine del documento, quando `image` è una copia letta apposta per l'anteprima.
+function setPreviewPicture(image, path, office = false, source = image) {
   previewPath = path;
-  previewSourceImage = ed.contains(image) ? image : null;
+  setPreviewSource(source);
   previewOfficePicture = office;
   if (office) $('editPreviewImage').hidden = true;
   else syncPreviewEditButton(path);
@@ -66000,16 +66019,29 @@ function setPreviewPicture(image, path, office = false) {
 }
 
 // Le immagini tra cui passare: quelle del documento oppure, aprendo un file, quelle della sua cartella.
+// Nel documento valgono anche quelle lontane, che Itaca non ha ancora caricato.
 function previewSiblings() {
   if (previewOfficePicture) return { list: [], at: -1 };
-  if (previewSourceImage) {
-    const list = [...ed.querySelectorAll('img[data-src]')].filter(image => image.naturalWidth);
-    return { list, at: list.indexOf(previewSourceImage) };
+  const source = previewSource();
+  if (source) {
+    const list = [...ed.querySelectorAll('img[data-src]')].filter(image => image === source || previewCanOpen(image));
+    return { list, at: list.indexOf(source) };
   }
   if (!previewPath || !files.has(previewPath)) return { list: [], at: -1 };
   const folder = parent(previewPath);
-  const list = [...files.keys()].filter(path => parent(path) === folder && isImage(path)).sort((a, b) => a.localeCompare(b, 'it', { numeric: true }));
+  const list = [...files.keys()].filter(path => parent(path) === folder && isImage(path) && (path === previewPath || !previewUnreadable.has(path)))
+    .sort((a, b) => a.localeCompare(b, 'it', { numeric: true }));
   return { list, at: list.indexOf(previewPath) };
+}
+
+function previewCanOpen(image) {
+  // Le varianti dell'altro tema (#only-light, #only-dark) non si vedono nel documento.
+  if (getComputedStyle(image).display === 'none') return false;
+  if (image.naturalWidth) return true;
+  if (previewUnreadable.has(image)) return false;
+  if (!image.dataset.wikiImg && embeddedImage.test(image.dataset.src)) return true;
+  const path = findImagePath(image);
+  return !previewUnreadable.has(path) && (draftImages.has(path) || files.has(path) && isImage(path));
 }
 
 function syncPreviewSteps() {
@@ -66022,35 +66054,57 @@ function syncPreviewSteps() {
 
 let previewFileUrl = null, previewStepping = false;
 async function stepPreview(by) {
-  const { list, at } = previewSiblings(), next = list[at + by];
-  if (at < 0 || !next || previewStepping) return;
+  const { list, at } = previewSiblings();
+  if (at < 0 || !list[at + by] || previewStepping) return;
   previewStepping = true;
-  const from = previewPath, reading = !ocrPanel.hidden;
+  const from = previewPath, reading = !ocrPanel.hidden, skipped = [];
+  const here = () => imagePreview.open && previewPath === from;
   let url = null;
   try {
     ocrPickMode(false);
     if (reading && !(await ocrLeaveZone())) return;
-    let image = next, path;
-    if (typeof next === 'string') {
-      path = next;
-      url = URL.createObjectURL(await withTimeout(files.get(path).getFile(), fileReadTimeoutMs));
-      image = new Image();
-      image.alt = path.split('/').pop();
-      image.src = url;
-      await image.decode();
-    } else path = findImagePath(next);
-    if (!imagePreview.open || previewPath !== from) return;
-    if (reading) ocrPanelReset();
-    const old = [previewFileUrl, previewEditedUrl];
-    previewFileUrl = url;
-    previewEditedUrl = url = null;
-    setPreviewPicture(image, path);
-    for (const item of old) if (item) URL.revokeObjectURL(item);
-    if (reading) previewImage.decode().catch(() => {}).then(() => { if (imagePreview.open && previewPath === path) ocrPanelShow(true); });
+    for (let index = at + by; list[index]; index += by) {
+      const next = list[index], stored = typeof next === 'string', path = stored ? next : findImagePath(next);
+      let image = next, own = null;
+      try {
+        if (stored || !next.naturalWidth) {
+          const file = await withTimeout(stored ? files.get(path).getFile() : documentImage(next), fileReadTimeoutMs);
+          if (!here()) return;
+          if (!stored && diagramPath(path)) own = await diagramOwnLook(file);
+          url = URL.createObjectURL(file);
+          image = new Image();
+          image.alt = stored ? path.split('/').pop() : next.alt;
+          image.classList.toggle('diagram-own', Boolean(own));
+          image.src = url;
+          await image.decode();
+          if (!image.naturalWidth) throw new Error('Immagine senza misure');
+        }
+      } catch (error) {
+        if (url) URL.revokeObjectURL(url);
+        url = null;
+        if (!here()) return;
+        previewUnreadable.add(path || next);
+        skipped.push(path ? '«' + path.split('/').pop() + '»' : 'un’immagine');
+        // Se è la cartella a non rispondere si aspetta un altro tentativo, senza provarle tutte in fila.
+        if (error?.name === 'TimeoutError') break;
+        continue;
+      }
+      if (!here()) return;
+      if (reading) ocrPanelReset();
+      const old = [previewFileUrl, previewEditedUrl];
+      previewFileUrl = url;
+      previewEditedUrl = url = null;
+      setPreviewPicture(image, path, false, stored ? image : next);
+      for (const item of old) if (item) URL.revokeObjectURL(item);
+      if (reading) previewImage.decode().catch(() => {}).then(() => { if (imagePreview.open && previewPath === path) ocrPanelShow(true); });
+      break;
+    }
+    if (skipped.length) {
+      syncPreviewSteps();
+      toast(skipped.length === 1 ? 'Impossibile aprire ' + skipped[0] + '.' : skipped.length + ' immagini non si possono aprire: ' + skipped.slice(0, 3).join(', ') + (skipped.length > 3 ? '…' : '.'), 'warning');
+    }
     // In fondo o all'inizio il pulsante premuto sparisce: il fuoco resta sull'immagine.
     if (document.activeElement?.disabled || document.activeElement === document.body) previewViewport.focus({ preventScroll: true });
-  } catch {
-    toast('Impossibile aprire l’immagine.');
   } finally {
     previewStepping = false;
     if (url) URL.revokeObjectURL(url);
@@ -66141,7 +66195,7 @@ function syncPreviewEditButton(path) {
   });
 }
 $('editPreviewImage').onclick = () => {
-  if (!editableDiagram(previewPath)) return openImagePaint(previewPath, previewSourceImage);
+  if (!editableDiagram(previewPath)) return openImagePaint(previewPath, previewSource());
   const path = previewPath;
   imagePreview.close();
   openDiagramEditor({ path });
@@ -66162,7 +66216,8 @@ imagePreview.addEventListener('close', () => {
   previewOfficePicture = false;
   previewDrag = null;
   previewPath = null;
-  previewSourceImage = null;
+  setPreviewSource(null);
+  previewUnreadable.clear();
   if (previewEditedUrl) URL.revokeObjectURL(previewEditedUrl);
   if (previewFileUrl) URL.revokeObjectURL(previewFileUrl);
   previewEditedUrl = previewFileUrl = null;
@@ -66725,6 +66780,7 @@ async function renamePaintedImage(state, target) {
   const result = await updateLinksAfterMove(new Map([[from, target]]), before);
   invalidateLinkIndex();
   refreshDocumentImages();
+  if (imagePreview.open && previewPath === target) syncPreviewSteps();
   rememberFolderIndex().catch(() => {});
   return result;
 }
@@ -66916,8 +66972,9 @@ async function saveImageCopy(state, blob, naming) {
   Object.assign(state, { path: copyPath, name, handle, directory: folder });
   if (imagePreview.open && previewPath === from) {
     previewPath = copyPath;
-    previewSourceImage = [...ed.querySelectorAll('img[data-src]')].find(image => findImagePath(image) === copyPath) || null;
+    setPreviewSource([...ed.querySelectorAll('img[data-src]')].find(image => findImagePath(image) === copyPath));
     setPreviewCaption(copyPath);
+    syncPreviewSteps();
   }
   invalidateLinkIndex();
   renderTree();
@@ -68710,7 +68767,7 @@ function placePaintText() {
   paintTextInput.style.font = `600 ${edit.size}px/1.25 ${paintFont}`;
   paintTextInput.style.color = paintTextInput.style.caretColor = edit.color;
   paintTextInput.style.width = paintTextInput.style.height = '0';
-  paintTextInput.style.width = Math.max(4, paintTextInput.scrollWidth + 2) + 'px';
+  paintTextInput.style.width = Math.max(4, paintTextInput.scrollWidth) + 'px';
   paintTextInput.style.height = paintTextInput.scrollHeight + 'px';
 }
 
