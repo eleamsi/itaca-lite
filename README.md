@@ -449,6 +449,16 @@ Un file che Itaca non mostra dentro il documento (**archivi ZIP**, vecchi .ppt, 
 
 È la stessa sintassi delle schede delle pagine web, con il percorso di un file al posto dell’indirizzo. In MkDocs la riga resta un normale collegamento.
 
+### Scheda di un confronto
+
+Due file di testo da soli su una riga, con `↔` in mezzo e `{ .confronto }` alla fine, diventano una scheda che li apre nel [Confronto affiancato](#confronto-affiancato). In Modifica, **Modifica** cambia i due file. Se un file non c’è più, la scheda dice quale.
+
+```markdown
+[vecchio.sql](script/vecchio.sql) ↔ [nuovo.sql](script/nuovo.sql){ .confronto }
+```
+
+In MkDocs restano due normali collegamenti. Nell’HTML esportato la scheda elenca i due file, con il collegamento a quelli inclusi; in Word e nel PDF resta il titolo.
+
 ### Schede delle pagine web
 
 Incollando l’indirizzo di una pagina web **su una riga vuota**, sotto compare la scelta **Collegamento** (come prima) o **Scheda**. La scheda è un riquadro compatto con l’icona del sito, il titolo e l’indirizzo: in Lettura un clic la apre in una nuova scheda del browser, in Modifica ci sono **Apri** e **Collegamento** per tornare al semplice link. Anche il riquadro di un collegamento a una pagina web ha il pulsante **Scheda**.
@@ -624,6 +634,8 @@ Due testi uno accanto all’altro, come in WinMerge: righe uguali, cambiate (in 
 
 **Nascondi orfani**, accanto ai conteggi in Righe e Tabelle, toglie dalla vista le righe presenti da un lato solo: restano quelle cambiate. I conteggi nascosti diventano barrati: premine uno per rivedere solo quel lato. Le righe non si perdono, copia, bozza e report le comprendono sempre.
 
+Per **tenere un confronto in un documento**, per esempio in una procedura, usa **Azioni › Inserisci nel documento** oppure **Inserisci › Confronto tra due file…**. Compare una scheda con i due nomi: in Lettura un clic apre i due file come sono in quel momento. Vale per i file di testo della cartella; le modifiche fatte nel confronto non ne fanno parte.
+
 Per partire **da zero**, premi **±** in **Altri comandi** nella barra in basso, anche con un documento aperto. Puoi trascinare l’icona fuori dal cassetto. Scrivi o incolla nei due riquadri e premi **Confronta** oppure `Ctrl/⌘ + Invio`.
 
 Puoi tenere **più confronti aperti**: premi **+** in alto (`Alt + N`) e ognuno sta in una scheda, con i suoi testi, le modifiche, le righe verificate e la posizione. Passi dall’uno all’altro con un clic o con `Alt + Pag↓/Pag↑`; `Alt + W` chiude la scheda. Il pallino indica modifiche da conservare. **–** riduce la finestra: torni al documento e nella barra in basso compare il numero dei confronti aperti, un clic li riapre. Se intanto avvii un altro confronto, per esempio da un file nell’elenco, si aggiunge come scheda. I confronti restano aperti finché non chiudi o ricarichi Itaca.
@@ -747,7 +759,7 @@ In **Spazio usato** puoi esplorare le sottocartelle, ordinare i file per dimensi
 
 Il riquadro **Controllo della documentazione** mostra i risultati dell’ultimo controllo. Scegli una delle sei categorie per esaminare le segnalazioni.
 
-Quando nessun documento è aperto (oppure all’apertura, se in **Impostazioni › Documenti › Apertura** scegli **Panoramica**), Itaca mostra una griglia di riquadri: **Stati e scadenze** (le scadenze in ordine di data e quanti documenti ha ogni stato, anche quelli creati da te: un clic su uno stato mostra quali), **Calendario** (settimane, feste italiane e santo patrono, ponti, scadenze, eventi e cose da fare), **Da fare**, **Timer e pomodoro**, **Orologio** (digitale, analogico o i quadranti Cifra, Orbita, Duna, Paletta e Atlante), **Preferiti** (documenti e qualsiasi altro file, anche fuori dalla cartella, con le icone dell’elenco), **Siti**, **Recenti**, **Al lavoro adesso**, **Radio**, **Fusi orari**, **Alba e tramonto**, **Tag**. I riquadri si spostano trascinandone l’intestazione, si allargano dal bordo destro e si nascondono dal menu ⋯; **Personalizza** mostra la disposizione in miniatura e i riquadri da aggiungere. Un clic sul **logo** (o `Alt/⌥ + P`) mostra la panoramica **sopra i documenti aperti**, che restano come li hai lasciati (modifiche non salvate, annulla, cursore): **Torna al documento**, `Alt/⌥ + P`, `Ctrl/⌘ + E` o aprire un documento li riportano in primo piano. Il riquadro **Cartelle di lavoro** mostra le cartelle salvate e le bozze: un clic apre la cartella, si riordinano trascinandole, si rinominano con la matita e si tolgono con la ×. Riquadri, cose da fare e preferiti restano in questo browser; **Impostazioni › Su un altro PC** li porta su un altro computer, insieme a tema e impostazioni.
+Quando nessun documento è aperto (oppure all’apertura, se in **Impostazioni › Documenti › Apertura** scegli **Panoramica**), Itaca mostra una griglia di riquadri: **Stati e scadenze** (le scadenze in ordine di data e quanti documenti ha ogni stato, anche quelli creati da te: un clic su uno stato mostra quali), **Calendario** (settimane, feste italiane e santo patrono, ponti, scadenze, eventi e cose da fare), **Da fare**, **Note** (un foglio per un interno, un percorso o un link: fai clic e scrivi, si salva da solo; lo aggiungi da **Personalizza**), **Timer e pomodoro**, **Orologio** (digitale, analogico o i quadranti Cifra, Orbita, Duna, Paletta e Atlante), **Preferiti** (documenti e qualsiasi altro file, anche fuori dalla cartella, con le icone dell’elenco), **Siti**, **Recenti**, **Al lavoro adesso**, **Radio**, **Fusi orari**, **Alba e tramonto**, **Tag**. I riquadri si spostano trascinandone l’intestazione, si allargano dal bordo destro e si nascondono dal menu ⋯; **Personalizza** mostra la disposizione in miniatura e i riquadri da aggiungere. Un clic sul **logo** (o `Alt/⌥ + P`) mostra la panoramica **sopra i documenti aperti**, che restano come li hai lasciati (modifiche non salvate, annulla, cursore): **Torna al documento**, `Alt/⌥ + P`, `Ctrl/⌘ + E` o aprire un documento li riportano in primo piano. Il riquadro **Cartelle di lavoro** mostra le cartelle salvate e le bozze: un clic apre la cartella, si riordinano trascinandole, si rinominano con la matita e si tolgono con la ×. Riquadri, cose da fare, note e preferiti restano in questo browser; **Impostazioni › Su un altro PC** li porta su un altro computer, insieme a tema e impostazioni.
 
 ## Presentazione
 

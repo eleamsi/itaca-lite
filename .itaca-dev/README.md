@@ -56,6 +56,7 @@ Il PNG 1024 px si ottiene dall'SVG con Chrome headless (`--default-background-co
 - `node .itaca-dev/prova-contenuti-office.cjs` usa lo stesso ambiente e controlla regole condizionali, zoom e copia di immagini e grafici con appunti simulati, numerazione, forme, campi pagina e conversione Word in Markdown.
 - `node .itaca-dev/prova-navigazione-office.cjs` controlla filtri e ordinamento su più colonne, copia, miniature, pagine affiancate e ricerca nelle due anteprime, anche in un riquadro stretto.
 - `node .itaca-dev/prova-confronti.cjs` controlla più confronti aperti in schede: stato separato, riduci e riapri, file lenti, chiusura con modifiche, righe da un lato solo nascoste. Con una cartella come argomento salva le schermate.
+- `node .itaca-dev/prova-scheda-confronto.cjs` controlla la scheda che apre un confronto da un documento (inserimento, modifica, annulla, file mancanti, esportazioni) e il riquadro Note della Panoramica.
 - `node .itaca-dev/prova-fonti.cjs` controlla, con un modello finto, le domande su tutto il documento, la seconda ricerca con altre parole, «Cerca in tutta la cartella» e gli avvisi.
 - `node .itaca-dev/prova-csv.cjs` verifica CSV e TSV locali, codifiche, separatori, intestazioni, copia, filtri e anteprime parziali nello stesso ambiente.
 - `prova.docx`, `rotto.docx`: documenti Word incorporati (valido e rovinato)
