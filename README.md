@@ -624,6 +624,8 @@ Due testi uno accanto all’altro, come in WinMerge: righe uguali, cambiate (in 
 
 Per partire **da zero**, premi **±** in **Altri comandi** nella barra in basso, anche con un documento aperto. Puoi trascinare l’icona fuori dal cassetto. Scrivi o incolla nei due riquadri e premi **Confronta** oppure `Ctrl/⌘ + Invio`.
 
+Puoi tenere **più confronti aperti**: premi **+** in alto (`Alt + N`) e ognuno sta in una scheda, con i suoi testi, le modifiche, le righe verificate e la posizione. Passi dall’uno all’altro con un clic o con `Alt + Pag↓/Pag↑`; `Alt + W` chiude la scheda. Il pallino indica modifiche da conservare. **–** riduce la finestra: torni al documento e nella barra in basso compare il numero dei confronti aperti, un clic li riapre. Se intanto avvii un altro confronto, per esempio da un file nell’elenco, si aggiunge come scheda. I confronti restano aperti finché non chiudi o ricarichi Itaca.
+
 In **Righe** fai clic sul testo e scrivi direttamente nel confronto, su uno o entrambi i lati. I colori e i numeri rimangono visibili. Le righe modificate sono sottolineate fino al ricalcolo. Premi **Aggiorna** o `Ctrl/⌘ + Invio` per vedere le nuove differenze.
 
 Se preferisci, attiva **Opzioni › Aggiornamento automatico**. Itaca attende una breve pausa dopo l’ultimo tasto. Anche partendo da zero il confronto si avvia appena entrambi i lati contengono testo e smetti di scrivere. La scelta viene ricordata. Inizialmente è disattivata.
