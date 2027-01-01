@@ -451,7 +451,7 @@ Un file che Itaca non mostra dentro il documento (**archivi ZIP**, vecchi .ppt, 
 
 ### Scheda di un confronto
 
-Due file di testo da soli su una riga, con `↔` in mezzo e `{ .confronto }` alla fine, diventano una scheda che li apre nel [Confronto affiancato](#confronto-affiancato). In Modifica, **Modifica** cambia i due file. Se un file non c’è più, la scheda dice quale.
+Due file di testo da soli su una riga, con `↔` in mezzo e `{ .confronto }` alla fine, diventano una scheda che li apre nel [Confronto affiancato](#confronto-affiancato). In Modifica, **Modifica** cambia i due file. Se un file non c’è più, la scheda dice quale. Quando rinomini un file da Itaca cambia anche il nome nella scheda, a meno che tu non l’abbia sostituito con un testo tuo (per esempio `[Produzione](script/vecchio.sql)`).
 
 ```markdown
 [vecchio.sql](script/vecchio.sql) ↔ [nuovo.sql](script/nuovo.sql){ .confronto }
@@ -634,7 +634,7 @@ Due testi uno accanto all’altro, come in WinMerge: righe uguali, cambiate (in 
 
 **Nascondi orfani**, accanto ai conteggi in Righe e Tabelle, toglie dalla vista le righe presenti da un lato solo: restano quelle cambiate. I conteggi nascosti diventano barrati: premine uno per rivedere solo quel lato. Le righe non si perdono, copia, bozza e report le comprendono sempre.
 
-Per **tenere un confronto in un documento**, per esempio in una procedura, usa **Azioni › Inserisci nel documento** oppure **Inserisci › Confronto tra due file…**. Compare una scheda con i due nomi: in Lettura un clic apre i due file come sono in quel momento. Vale per i file di testo della cartella; le modifiche fatte nel confronto non ne fanno parte.
+Per **tenere un confronto in un documento**, per esempio in una procedura, usa **Azioni › Inserisci nel documento** oppure **Inserisci › Confronto tra due file…**. Compare una scheda con i due nomi: in Lettura un clic apre i due file come sono in quel momento. Se dal confronto inserisci un testo incollato, un blocco di codice o un file che hai modificato lì, Itaca ne salva una copia in `_allegati` insieme al documento: puoi cambiarle il nome e l’originale resta com’è. Per un file modificato puoi anche scegliere di usare l’originale.
 
 Per partire **da zero**, premi **±** in **Altri comandi** nella barra in basso, anche con un documento aperto. Puoi trascinare l’icona fuori dal cassetto. Scrivi o incolla nei due riquadri e premi **Confronta** oppure `Ctrl/⌘ + Invio`.
 

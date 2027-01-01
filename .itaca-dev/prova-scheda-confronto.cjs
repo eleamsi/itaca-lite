@@ -68,8 +68,29 @@ const shots = process.argv[2]; // cartella per le schermate (facoltativa)
   await ev(() => qCompare('.cmp-insert').click()); await wait(100);
   ok('dal confronto: scheda inserita e confronto ridotto', await ev(() => !compareDialog.open && compareTabs.length === 1 && document.querySelectorAll('#editor [data-embed-kind=compare]').length === 2), await ev(() => getMarkdown()));
   ok('scheda inserita: file trovati', await ev(() => [...ed.querySelectorAll('[data-embed-kind=compare]')].every(x => x.dataset.pdfState === 'ready')));
-  await p.click('#compareChip'); await ev(() => { compareState.pasted.right = 'x'; return setCompareSide('right', 'paste'); }); await wait(60);
-  ok('con un testo incollato non si inserisce', await ev(() => qCompare('.cmp-insert').hidden));
+  // Testi che non sono file: diventano allegati scritti con il documento.
+  await p.click('#compareChip'); await ev(() => { compareState.pasted.right = 'incollato\ndue'; return setCompareSide('right', 'paste'); }); await wait(60);
+  await ev(() => qCompare('.cmp-insert').click()); await wait(60);
+  ok('testo incollato: chiede solo il suo nome', await p.locator('#dialog input').count() === 1 && await p.inputValue('#dialog [name=right]') === 'Confronto destra.txt');
+  if (shots) await p.screenshot({ path: shots + '/scheda-copia.png' });
+  await p.fill('#dialog [name=right]', '');
+  ok('senza nome non si inserisce', await p.isDisabled('#dialogOK'));
+  await p.fill('#dialog [name=right]', 'prova: uno'); await p.click('#dialogOK'); await wait(120);
+  ok('copia in sospeso, scheda pronta', await ev(() => draftImages.size === 1 && [...draftImages.keys()][0].endsWith('_allegati/prova_ uno.txt') && [...ed.querySelectorAll('[data-embed-kind=compare]')].every(x => x.dataset.pdfState === 'ready')), await ev(() => JSON.stringify([[...draftImages.keys()], getMarkdown()])));
+  await ev(() => { const x = [...ed.querySelectorAll('[data-embed-kind=compare]')].find(x => x.dataset.extSrc2.includes('prova')); return runPdfAction(x, 'open'); }); await wait(60);
+  ok('si apre anche prima di salvare', await ev(() => compareDialog.open && compareState.right.text === 'incollato\ndue'));
+  // File modificato nel confronto: copia o originale.
+  await ev(() => { compareState.right = compareEdited(compareState.right, ['cambiato', 'due']); renderCompare(); qCompare('.cmp-insert').click(); }); await wait(60);
+  ok('file modificato: nome proposto e scelta dell’originale', await p.inputValue('#dialog [name=right]') === 'prova_ uno-modificato.txt' && await p.locator('#dialog [name=rightOriginal]').count() === 1);
+  await p.check('#dialog [name=rightOriginal]');
+  ok('con l’originale il nome non serve', await p.isDisabled('#dialog [name=right]') && await p.isEnabled('#dialogOK'));
+  await p.uncheck('#dialog [name=rightOriginal]');
+  await p.click('#dialogOK'); await wait(120);
+  ok('copia modificata', await ev(async () => draftImages.size === 2 && await [...draftImages.values()][1].text() === 'cambiato\ndue' && await [...draftImages.values()][0].text() === 'incollato\ndue'));
+  await ev(async () => { await save(); }); await wait(300);
+  ok('salvando si scrivono tutte e due', await ev(async () => { const dir = prova.kids.get('_allegati'); return draftImages.size === 0 && !dirty && dir?.kids.get('prova_ uno.txt')?.text instanceof Object === false && dir.kids.has('prova_ uno.txt') && dir.kids.has('prova_ uno-modificato.txt') && files.has('_allegati/prova_ uno-modificato.txt'); }), await ev(() => JSON.stringify([[...draftImages.keys()], dirty, [...prova.kids.keys()]])));
+  await ev(() => { const x = [...ed.querySelectorAll('[data-embed-kind=compare]')].find(x => x.dataset.extSrc2.includes('modificato')); return runPdfAction(x, 'open'); }); await wait(60);
+  ok('dopo il salvataggio si apre dal disco', await ev(() => compareDialog.open && compareState.right.text === 'cambiato\ndue'));
   await ev(() => { compareState.history = []; compareDialog.close(); compareTabs.length = 0; }); await wait(50);
   // Menu Inserisci e «/».
   ok('voce nel menu Inserisci e in «/»', await ev(() => { renderToolbarMenu($('insertMenu'), 'insert'); return !!$('insertMenu').querySelector('[data-compare-files]') && slashCatalog().some(x => x.id === 'compare-files'); }));
@@ -82,6 +103,13 @@ const shots = process.argv[2]; // cartella per le schermate (facoltativa)
   // Markdown.
   await ev(() => setDocumentMode('source')); await wait(150);
   ok('in Markdown', await ev(() => { if (!sourceMode) return false; src.setSelectionRange(src.value.length, src.value.length); putCompareCard(['script/terzo.sql', 'script/nuovo.sql']); return /\n\n\[terzo\.sql\]\(script\/terzo\.sql\) ↔ \[nuovo\.sql\]\(script\/nuovo\.sql\)\{ \.confronto \}\n$/.test(src.value); }), await ev(() => src.value));
+  ok('il nome segue il file, un testo scelto resta', await ev(() => {
+    const go = (text, from = 'doc.md') => rewriteMovedLinks(text, from, from, new Map([['a.sql', 'b [1].sql'], ['c.sql', 'd.sql']]), new Set(['a.sql', 'c.sql', 'doc.md']), new Set(['b [1].sql', 'd.sql', 'doc.md'])).text;
+    const both = go('x\n\n> [a.sql](a.sql) ↔ [c.sql](c.sql){ .confronto }\r\n');
+    const back = rewriteMovedLinks(both, 'doc.md', 'doc.md', new Map([['b [1].sql', 'a.sql'], ['d.sql', 'c.sql']]), new Set(['b [1].sql', 'd.sql', 'doc.md']), new Set(['a.sql', 'c.sql', 'doc.md'])).text;
+    window.esito = [both, back, go('[Produzione](a.sql) ↔ [c.sql](c.sql){ .confronto }'), go('Vedi [a.sql](a.sql).')];
+    return /^x\n\n> \[b \\\[1\\\]\.sql\]\(.+\) ↔ \[d\.sql\]\(d\.sql\)\{ \.confronto \}\r\n$/.test(both) && back.includes('[a.sql](a.sql) ↔ [c.sql](c.sql)') && /^\[Produzione\]\(.+\) ↔ \[d\.sql\]/.test(esito[2]) && esito[3].startsWith('Vedi [a.sql](');
+  }), await ev(() => JSON.stringify(window.esito)));
   // Esportazioni: fuori da Itaca restano i nomi e i due file.
   ok('HTML: due collegamenti', await ev(async c => { const out = await renderExportPage('doc.md', c, { all: new Set(files.keys()), anchorId: (x, y) => y, asset: async (from, to) => 'allegati/' + to }); const h = document.createElement('div'); h.innerHTML = typeof out === 'string' ? out : out.html ?? out.outerHTML ?? ''; if (out instanceof Node) h.append(out); const f = h.querySelector('figure.pdf-embed'); return f?.querySelectorAll('a').length === 2 && f.textContent.includes('Confronto: a b.sql ↔ nuovo.sql') && !h.querySelector('iframe'); }, card));
   ok('Word: titolo', await ev(async c => { const h = document.createElement('div'); h.append(...renderedPdfEmbed(c)); const blob = await buildWordDocument(h, { title: 'x', path: 'doc.md', index: files }); const zip = await JSZip.loadAsync(blob); return (await zip.file('word/document.xml').async('string')).includes('Confronto: a b.sql ↔ nuovo.sql'); }, card));
