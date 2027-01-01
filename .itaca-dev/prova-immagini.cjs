@@ -554,7 +554,7 @@ const parts = {
       check(`testata dei diagrammi in alto a ${width}`, top.every(v => v <= 2), JSON.stringify(top));
     }
     const plan = await page.evaluate(() => ({ v: APP_VERSION, extras: JSON.stringify(tourPlan('3.3.0', '3.2.1')), groups: shortcutGroups.find(g => g[0] === 'Modifica immagine')[1].length }));
-    check('tour con l’etichetta nuova', plan.extras.includes('Immagini: sposta'), plan.extras.slice(0, 300));
+    check('tour con la scheda nuova', plan.extras.includes('"scene":"imageFix"'), plan.extras.slice(0, 300));
     check('versione', plan.v === '3.3.0');
   },
   gruppo: async t => {
